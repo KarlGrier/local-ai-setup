@@ -1,0 +1,46 @@
+v0.2.13 PORT BASELINE GATE (work/r23/gate-0213/gap-gate0213.sh; rules gate0213_rules.py, frozen 2cc6c39a9323): the pinned-off port (engine-r23p0213 639dfb1b7042) against P028x - CLI forms for exactness / long40, the daily's served form (B) against the port's (P) for the screen and Basalt; measurements only, nothing switches
+AMENDMENT 2026-11-07 (Karl; applies from now on, not to finished gates; recorded before the confirmation gap): per-workload prompt numbers exclude the chat-cache save and are taken on the engine clock; the overall screen rule stays on the client clock minus the save at -1 %; the save is judged as its own line (its two levels taken into account); INFO flag: a workload's outside-engine time worse in every pass
+VERDICT: BASELINE FAIL (speed screen)
+DECODE (Karl 11-10: is the switch gap's -2.5 % real beyond noise?): P -1.69 % vs B (B 172.7, P 169.8 tok/s, geometric means of 3 passes; noise 3.26 % = the larger arm's pass spread; passes B 170.8, 176.4, 170.8 / P 170.7, 170.7, 167.8) -> WITHIN NOISE; the switch gap's one pass: P 166.1 vs B 170.4 tok/s (-2.5 %)
+exact7 vs P028x: 7/7 identical (the v0.2.13 port's CLI form with the pins is P028x bit for bit on exact7)
+speed screen [11-07 amendment]: prompt numbers exclude the chat-cache save (aggregate: client TTFT minus the save; per workload: the engine's prompt ms minus the save)
+speed screen decode: P -1.69 % vs B (B 172.7, P 169.8; noise 3.3 %) -> BORDERLINE
+speed screen prompt: P -0.35 % vs B (B 2,194.6, P 2,186.9; noise 1.1 %) -> PASS
+per-workload no-loss (P vs B) [11-07 amendment: prompt = engine prompt ms minus the chat-cache save] FAILS: R1-verify20k decode -1.7 % (noise 1.3 %); R4-agent33k decode -4.3 % (noise 3.2 %); (info) client clock minus the save, slower beyond its noise: W3-research -0.20 % (noise 0.17 %), R4-agent33k -0.23 % (noise 0.19 %); (info) outside-engine time worse in every pass - for review (INFO): R4-agent33k P +15.7 ms vs B (spread 1.5 ms)
+chat-cache save [11-07 amendment]: P -1.3 % vs B (save index = each save / the stored median of its level, geometric mean per pass then over passes; 3 / 3 passes; noise 2.1 %) -> PASS
+(info) save 132 MiB: stored band 2-4; B 3 ms (mean 3.0), P 4 ms (mean 4.0)
+(info) save 133 MiB: stored band 2-5; B 3/3 ms (mean 3.0), P 3/3 ms (mean 3.0)
+(info) save 151 MiB: stored band 5-8; B -, P 6/5/5 ms (mean 5.3)
+(info) save 152 MiB: stored band 5-8; B 5/5/5 ms (mean 5.0), P -
+(info) save 186 MiB: stored band 9-16; B 10/10/10 ms (mean 10.0), P 10/10/10 ms (mean 10.0)
+(info) save 578 MiB: stored band 45-81; B 50/49/49 ms (mean 49.3), P 48/48/48 ms (mean 48.0)
+(info) save 614 MiB: stored band 50-90; B 55/53/54 ms (mean 54.0), P 54/55/54 ms (mean 54.3)
+(info) save 1238 MiB: stored band 102-113 / 123-137; B 106/107/128 ms (fast 2, slow 1), P 106/127/126 ms (fast 1, slow 2); the level mix is not judged
+Basalt conv decode: P 156.9 vs B 154.9 (+1.2 %; spread 4.4 %) -> PASS
+Basalt struct decode: P 231.0 vs B 233.3 (-1.0 %; spread 3.8 %) -> PASS
+Basalt prose decode: P 144.2 vs B 145.4 (-0.8 %; spread 6.1 %) -> PASS
+Basalt blend: P 204.6 vs B 206.1 (-0.7 %) -> PASS
+Basalt 16K prompt: P 3,983.3 vs B 3,963.3 (+0.5 %) -> PASS
+Basalt 64K prompt: P 4,548.2 vs B 4,567.3 (-0.4 %) -> PASS
+  (info) decode per workload, P vs B: W1-think +2.0 % (noise 16.6 %); W2-code -3.5 % (noise 9.2 %); W3-research -2.2 % (noise 4.5 %); A-edit -6.3 % (noise 13.4 %); B-write +3.4 % (noise 9.1 %); R1-verify20k -1.7 % (noise 1.3 %); R2-report54k -3.6 % (noise 8.7 %); R3-extract5k +1.1 % (noise 6.6 %); R4-agent33k -4.3 % (noise 3.2 %)
+  (info) beyond their own noise: R1-verify20k -1.7 %, R4-agent33k -4.3 %
+BASELINE (the pinned-off v0.2.13 port = P028x): FAIL
+  - speed screen: FAIL
+  (info) gapend: INFO the gap's steps ended 73 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) e7_vs_p0211: INFO exact7 g1311101804-p213a vs g23p-p211a: 7/7, slots MATCHED [NOT like for like: PH has U, the stored g23p-p211a (P0211x-h) ran without it - INFO only]
+  (info) e7_af2_stored: INFO exact7 r23sw11101048-P vs r23aa11091954-S2: 7/7, slots MATCHED [like for like: both stored runs have U and STRATA_ADAPT_FETCH=2]
+  (info) logits_vs_p028x: INFO 0 of 40 first-token logit files differ from gap 16's x28h (it ran without U) [NOT like for like: PH has U, gap 16's x28h ran without it (U was exact there: 0 of 40, 11-09)]
+  (info) logits_vs_p0211: INFO 0 of 40 first-token logit files differ from the v0.2.11 gate's p211 (it ran without U) [NOT like for like: PH has U, the v0.2.11 gate's p211 ran without it]
+  (info) c1_ref: INFO C1 parity / unit tests + the read-back: PASS; C2 served outputs against the daily: EXACT - EXACT: 8 of 8 requests B-reproducible, 0 of them differ on P; B n; C3 the sampled test (X = P vs R1 = B, noise twin R2 = B): PASS - D2(X, R1) 1.328 <= the noise bound 11.345 (ba; C4 web search end to end: PASS - PASS: 3 of 3 requests completed on B and judged on P, 3 pass (CITE_FORM tool-; C5 (information): the lost-answer guard fired 0 time(s) over 64 client requests (70 server runs) in 6 P server
+  (info) swref_speed: INFO INFO screen speed (one pass each, no noise estimate): decode geomean P 166.1 vs B 170.4 tok/s (-2.5 %), prompt geomean P 2,203.1 vs B 2,205.1 tok/s (-0.1 %; the 11-07 amendment's client clock minus the save)
+  (info) THE SINGLE-CARD FALLBACK (configs/P0213x-single.json; INFO, never a verdict): env_SG PASS 1 engine process(es), 46 env keys as configured, server pins checked; fenv_SG PASS ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names; lines_SG PASS 5/5 wanted lines; none of the unwanted lines; lossless_SG INFO patchtest lossless: cfg: PASS (tail skip 0, adapt-async 0, CPU share 0.4, 0.2.7 defaults ROUTE_PRIOR=0 PROMPT_ATTN_IMMA=0 GR_V3=1 PREFILL_LA; lost_SG PASS #3961's error line in 0 place(s) over 1 server log(s) of the port's arms; single_SG INFO the single-card start (P0213x-single, the RTX 5080 alone): 3 of 3 requests answered; decode conv 117.7 tok/s (512 tokens, length), struct 12; start_SG INFO SG chain rc 0; 3 client record(s)
+  (info) pcie_B1: B1.englog: 0.40
+  (info) pcie_B2: B2.englog: 0.40
+  (info) pcie_B3: B3.englog: 0.40
+  (info) pcie_P1: P1.englog: 0.40
+  (info) pcie_P2: P2.englog: 0.40
+  (info) pcie_P3: P3.englog: 0.40
+  (info) skip_e7_af2: the INFO pair not run (P0213G_AF2_E7=0, the default: the same pair is stored - e7_af2_stored)
+Taken from the switch gap (switchref), not re-run here: C1 the C++ parity / unit tests, the server test suite, the node tests and the read-back start; C2 the served outputs against the daily (EXACT); C3 the sampled test; C4 web search end to end (3 search prompts); C5 the lost-answer guard's count.
+NOT COVERED by the switch gap nor by this gate: the live tool-call test (B vs P), the picture / vision and the chat-cache served-form checks (port0211 ran them).
+Nothing switches (8080 stays the daily); a PASS makes r23-port0213 the checked base for the Qwen4 port.

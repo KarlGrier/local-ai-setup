@@ -1,0 +1,179 @@
+# v0.2.16 port, stage 2 gate 2C: built as two gates, 2C-serve and 2C-shapes (2026-11-20, desk; nothing run; review fixes 03:40)
+
+This builds the plan in results/r25/GATE-2C-PLAN-1120.md. Nothing in it has run on the GPU or against a server.
+- **What ran:** the selftests, the mock tests and `--dry-run`, plus the shape prep's CPU builds (below).
+- **The arms:** P2 = results/r25/port0216/r25-port0216-s2.json on engine-r25p0216s2 (f2a94d8c83a9, r25-port0216 at
+  981f2ab47). The comparison base is the daily, configs/P028x.json on engine-r23afetch (153ce47d3ef0).
+- **Nothing switches.**
+
+## Why two gates
+
+| gate | folder | GPU parts | 8080 down: expected / worst |
+|---|---|---|---|
+| **2C-serve** (parts 1-6) | work/r25/gate-0216s2c/ | 2, 3, 4, 5, 6 | ~22 / 60 min |
+| **2C-shapes** (part 7) | work/r25/gate-0216s2s/ | 7 | ~55 / 95 min |
+
+- One gap for both would be ~80 min expected and over 2.5 h worst case with the daily down.
+- The shapes also wait for seven CPU builds; the serve gate does not need them.
+- The two gaps run one after the other, never together.
+
+## The machinery (both gates)
+
+Both drivers carry gate 2B's machinery (work/r25/gate-0216s2b/gap-gate0216s2b.sh, lines 86-656). It was copied by a
+generator with exact, counted substitutions; the generators are kept for the review in each gate's scratch/gen/. 2C-serve's
+rules are assembled the same way, from verbatim blocks of 2B's and stage 1's rules. Every part of the machinery was kept:
+- the refusals;
+- port_gap4.sh begin / end, with PG_MAY_START = the window rule;
+- the lock-fd rule;
+- the kernel-error stop and kernel checks;
+- the watchdog, the deadline and the per-run limits;
+- the swap rule, the MemAvailable watch, the foreign-GPU check and the card map;
+- the lock sweep, the pid file and the signal trap;
+- the critical "Strata gaps" alerts, `--dry-run` and `--mock`.
+
+The changes:
+- **Which programs count as the gap's own:**
+  - 2C-serve: the two picture readers.
+  - 2C-shapes: the shape engines and every program of the shape build trees.
+
+  Without this, a served start's reader or a parity program would count as a foreign GPU user.
+- **The window rule is gate 2B's, verbatim:** the comment block, KARL_NIGHT_1119, window_ok and cmd_window. Both mock tests
+  check that the text is identical.
+- **The steps.**
+
+The starters are 2B's gate-start.sh with the files they name changed.
+
+## 2C-serve, part by part
+
+| part | tool (where it was copied from) | pass rule |
+|---|---|---|
+| 1 serve suite | stage 1's suite() (work/r25/gate-0216s1/gap-gate0216s1.sh), port tree only; stage 1's suite_fails / named_status, verbatim | `servesuite` = a "Ran N tests" line and 0 FAIL / ERROR; keep_live, thinking_hold, undecl_tests (test_undeclared_calls) each ran with none failed |
+| 1 fence4 | port0211_rules.py fence4 on strata-r25p0216/terminal (stage 1's step) | PASS |
+| 2 live tool calls | work/r22/gap16-toolcalls.sh's form: toolrecovery_live.py, 27 prompts x 2, TB (the daily's test form) then TP (P2's) | g16's rule: TP spurious <= TB's, lost <= TB's, the same count, no errors |
+| 2 strict rule live | **DESIGNED HERE** (no earlier live probe; the rule's tests are mock-engine unit tests): serve_client.py undecl, 6 undeclared + 4 declared requests | PASS = >= 1 undeclared call out with its name and argument right, 0 sent back as text, >= 1 declared call, 0 errors, and the count agrees with both the metric and the server log. The client records its own byte range of the log, so the live test's calls earlier in the same start are not counted. FAIL on any LOST / error / count mismatch. NOT DECIDED if the model writes no undeclared call. The daily's run is "as on the daily" (INFO + FLAG) |
+| 3 mismatch guard | gap-port0211.sh has no such step (it predates the guard). The form used: work/r23/gap-u-adopt.sh's served check = u_adopt.py served(), copied into serve_client.py guard | on TP and SP: 400 + "DeepSeek isn't running", and one chat answers. TB = the daily (INFO) |
+| 4 server pins, live | armenv --dump (2B's) on every P2 start, then a new srvpins check | the server process has STRATA_STREAM_WRITE_TIMEOUT_S=0 and STRATA_BLOCKING_CONSOLE=1 in /proc |
+| 4 server pins, desk | **DESIGNED HERE** (read only): gate0216s2c_rules.py launcher | strata-ensure.sh -> phase_end.sh ondemand keep -> switch-model.sh strata -> run-strata.sh start. Its env line passes every key of the config's env to server.py; nothing on that path clears STRATA_ keys; P2's config yields both pins; the port's server.py reads them. The fallback config is INFO |
+| 5 keep=1 | stage 1's continuation check (gap9_verdicts.py cont on the seeded six) + **DESIGNED HERE**: serve_client.py keep | cont_SP: >= 1 continuation, all resumed. keep_SP: K1 continued (second pass reads <= 64); K2 has no room for the wrap-up, so none is sent; K3 carries exactly one engine line "the kept one-shot session (keep=1) was not continued: dropped" |
+| 6 pictures | round 22's picture test (work/r22/pic_budget.py: its 4K screenshot, truth.json, DESCRIBE / TRANSCRIBE prompts and scoring) + vision_check.py's terminal screenshot; the CPU comparison is upstream's tools/vision/own/compare_towers.py form | pic_cpu: both readers read both pictures; tokens, ms per picture and cosine are INFO. pic_answers: both arms read the table exactly on both transcriptions; any difference is a FLAG, Karl decides |
+
+**Pictures, in detail:**
+- **The prompts and the picture are an earlier test's.** On 10-21 the daily's CPU reader read that table 13/13 at 1,000
+  tokens.
+- **The arms differ in one thing only:** SP is P2 with the daily's mtmd reader; SV is P2 with v0.2.16's own reader.
+- **The answers need the engine, so they run inside the gap.** This departs from the plan's "pictures can run outside the
+  gap". Only the reader-alone comparison runs before the gap, on the CPU.
+
+**Part 2, not live:** stock v0.2.16's looser "call" (#4622). This is by design, with the tool-markup retry pinned off.
+
+**Parts and verdict:** seven part lines (the six parts plus the build / config / start checks). Line 1 is "2C-SERVE PASS IN
+EVERY PART", "FAIL (parts)" or "NOT DECIDED (parts)". A start that a start gate leaves out writes none of its checks, and
+the parts it feeds are named NOT DECIDED.
+
+## 2C-shapes
+
+- **The form:** work/r23/shape-gap/gap-shape0213.sh + shape_prep.sh + shape_rules.py (11-09), retargeted to r25-port0216
+  and the engine/ / terminal/ layout.
+  - The rows, their order and the parity / smoke steps are r23's.
+  - The smoke config is derived from P2, with the fork off and v2 on.
+  - The steps now run inside 2B's watch: each is one watched job (gjob), so the kernel poll, the swap rule, the
+    foreign-GPU check and a time limit apply to every ctest run, probe and served start.
+  - 2B's srvrun is left out: the smoke's served start is r23's, with its own env check and chat.
+- **The build script:** build-shapes0216.sh, a copy of build-port0213.sh's geo / geofile modes with the port's own build
+  flags.
+- **The prep makes all seven builds.** In r23 the four full-shape builds already existed.
+- **The rule per row is DESIGNED HERE.** r23's gap was information only and had no rule.
+  - **PASS:** the builds are clean at HEAD. Every GEO_TESTS ctest entry and the three programs run directly pass or skip
+    (77). The smoke's guard lines are as expected, the engine env is right, one chat answers, there is no fatal line, and
+    the manifest has GDN at 0 / 0.
+  - **The one known failure:** upstream's gguf_geometry_test, at the q4 rows only. Its fixture is Flash-Next's (r23,
+    ISSUE-DRAFT-geometry-tests-1109.md), and the test is unchanged in v0.2.16. At flash_next it must pass.
+  - **Checked here:** r23's Xid 31 came from upstream's gr_parity at q4_big. The fix (af25236da, test only) is on the port
+    branch.
+
+## Test counts
+
+| test | result |
+|---|---|
+| gate0216s2c_rules.py selftest | 50 / 0 |
+| serve_client.py selftest | 14 / 0 |
+| pic_client.py selftest | 8 / 0 |
+| 2C-serve mock (gap-mock-test.sh; driver + starter) | 71 checks, all passed |
+| shape_rules0216.py selftest | 59 / 0 |
+| 2C-shapes mock (driver + starter) | 42 checks, all passed |
+| 2C-serve `--dry-run` | 0 refusals (03:27, after the review fixes; SV made with the built reader) |
+| 2C-shapes `--dry-run` | 0 refusals (03:28); the prep record verified by sha256, the seven build records clean at HEAD |
+
+**The mocks found two bugs, both fixed and now covered by checks:**
+- **The decision rules' handling of a stop.** A stop forced every part (or row) to NOT DECIDED, and in 2C-shapes a parity row
+  cut by its time limit or by a kernel stop was judged FAIL from its NOT RUN entries. Now, as in 2B: steps that were left out
+  or seen at the stop are NOT DECIDED, finished parts and rows keep their state, and line 1 names the stop.
+- **The undeclared probe's server-log count** covered the whole start, including the live test's calls. It now covers only the
+  probe's own byte range of the log.
+
+## The review (11-20 03:13-03:35, work/day-1118/review-s1/r0216/s2c/REVIEW-NOTES.txt) and the fixes
+
+The verdicts: 2C-serve CLEAN WITH LOWS (3 LOW), 2C-shapes NOT CLEAN (2 SHOULD), build-vision0216.sh CLEAN WITH LOWS (1 LOW).
+Every changed file has a `.before-review` copy.
+- **2C-shapes SHOULD 1 (a run cut by the deadline's shortened cap):** a ctest run, a direct program, the CLI probe or the
+  served start whose cap() the deadline shortened and that ends rc 124 / 137 now writes `cut_STEP`. The step is left out,
+  its NOT RUN entries and timeouts are not judged, and the row is NOT DECIDED, never FAIL. At its full cap a timeout stays a
+  FAIL (r23's rule). New: shape_rules0216 selftest cases (a ctest cut, a probe cut, a full-cap timeout still FAIL) and mock
+  scenarios CT and CP.
+- **2C-shapes SHOULD 2:** the disk check uses FREE_GB=100, as 2C-serve's (a mock U check).
+- **2C-serve LOW 1:** FAIL only when a call in THE TEMPLATE'S EXACT FORM (Karl 11-14: `<tool_call>\n<function=NAME>\n`,
+  `<parameter=K>\nV\n</parameter>\n` per parameter, `</function>\n</tool_call>`; test_undeclared_calls.py's block()) is
+  left as text. Malformed markup left as text is the right reading: the new verdict MALFORMED, INFO. New: serve_client and
+  rules selftest cases for each, and mock scenario UM (one malformed reply among five calls: PASS).
+- **2C-serve LOW 2:** every picture request now carries a fixed seed (PIC_SEED0 + its number), the same on SP and SV.
+  - Both server trees pass a request's `seed` into the engine's GEN / GENI line (sampling_keys: port server.py 1273-1275,
+    daily 1443-1445; the picture path builds GENI with it).
+  - pic_answers is NOT DECIDED if the two arms' seeds differ.
+  - The exact-answer rule is unchanged.
+- **2C-serve LOW 3, no change:** the launcher check is a TEXT check of strata-ensure -> phase_end -> switch-model ->
+  run-strata. It reproduces run-strata.sh's env extraction on the config but starts nothing; the live half is srvpins on the
+  gate's own P2 starts.
+- **build-vision0216.sh LOW:** a build that ends rc 0 without bin/strata-vision now exits 3, and no reader is copied.
+
+**v0.2.16's own reader is built** (on the coordinator's word): one user unit, build-vision0216, under work/r23/nogap-run.sh,
+11-20 03:26-03:27.
+- The build ran 16 steps on the CPU, rc 0; nogap-run's rc 0.
+- engine-r25p0216vision/strata-vision is `5f99ff778671`, identical to the build's bin/strata-vision; SOURCE names 981f2ab47.
+- strata-r25p0216's tracked tree is still clean.
+- 2C-serve now makes SV, so its pictures part can be decided.
+- My RUN-ORDER command had given nogap-run the same log file as the build's own build-vision.log, so nogap-run's start line
+  was overwritten. The result is unaffected, and the command now uses build-vision-run.log.
+
+## The shape prep (CPU, DONE)
+
+- **How it ran:** one user unit, shape-prep0216, under work/r23/nogap-run.sh, started 02:10 11-20.
+  - It waited out the gap that was open (02:06-02:26).
+  - Its build step ran the seven builds strictly one after another.
+  - Each build also waited while any other ninja or build-* unit ran (the 12 GB floor); none did.
+- **The result:** "shape_prep0216.sh headers synth pack build guard lists record: OK" at 03:10:43; nogap-run rc 0; the unit
+  is inactive.
+  - **The three synthetic files are byte-identical to r23's** (sha256 659cfea849f9 / 3b89e705a5d9 / 2ea2cbd3e08b).
+  - **Seven builds, every one rc 0** at HEAD 981f2ab47, about 6 min each, 02:27-03:10:
+    - flash_next (no engine copy; its strata differs from engine-r25p0216s2's, as expected for a tests-ON build);
+    - full shapes: q4_mid 000d07f1cbd8, q4_big e681dd324edc, q4_deep d5f0540f7d4d;
+    - 4-layer: q4_mid-4l 1282422b63e6, q4_big-4l 45ee540c5ca1, q4_deep-4l 1cabffd143ce.
+  - The lowest MemAvailable during the builds was 31.4 GB.
+  - **patch_guard_test (GPUs hidden): 7 of 7 PASS.** The real header has 1 guard off at q4_mid and q4_big (the fork,
+    as intended) and 0 at q4_deep and flash_next.
+  - **The ctest lists:** 93 registered GEO_TESTS entries per build (r23 had 82), plus the 2 programs run directly.
+  - **READY.json:** sha256 8b0fb54e513b.
+- **Disk:** models/q4geo 28 GB; the seven build trees ~4.5 GB. strata-r25p0216's tracked tree is still clean.
+
+## Open
+
+1. (Done 03:27: v0.2.16's own picture reader is built, see above.)
+2. **toolrecovery_live.py's jan shape reads Jan's assistant file and its MCP servers' source files at run time** (under
+   ~/.local/share/Jan and ~/ai/deep-research/tools), as gap 16 and the v0.2.11 gate did. None of it was read here.
+3. **The keep probe's K2 assumes the wrap-up does not fit.** With max_tokens 16 and an 8-token thinking budget, about 8
+   tokens are left. REASONING_WRAP_UP is 75 characters (about 16-18 tokens). If it ever fit, K2 would run two passes, and
+   the rule then says NOT DECIDED, not PASS.
+4. **The shapes need a cleanup after their gate** (r23's cleanup-shape0213.sh form, not written): models/q4geo ~29 GB and
+   seven build trees ~8 GB. It needs Karl's OK.
+5. **The .ready files are not written** (the review comes first). Both RUN-ORDER.txt files give the exact commands.
+
+Measured and drafted with Claude Code.

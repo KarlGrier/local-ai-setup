@@ -4,7 +4,8 @@
 model = "strata-qwen3.8-flash-next-iq3s"
 model_provider = "strata"
 model_reasoning_effort = "medium"    # 2026-10-17; xhigh on demand: -c model_reasoning_effort="xhigh" or /model
-model_context_window = 131072          # Strata's max_context (/v1/models)
+model_context_window = 262144
+model_auto_compact_token_limit = 131064  # 2026-11-14 (Karl): compact at 131,064 so a full 131K answer fits in 262K          # Strata's max_context (/v1/models)
 show_raw_agent_reasoning = true        # Strata returns the thinking itself (no summaries): show it
 hide_agent_reasoning = false
 approval_policy = "on-request"

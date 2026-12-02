@@ -1,0 +1,56 @@
+v0.2.16 PORT GATE 2B, SPEED (work/r25/gate-0216s2b/gap-gate0216s2b.sh; rules gate0216s2b_rules.py, frozen 7f4ab88f34c0): B = the daily as served (P028x, engine-r23afetch) vs P2 = the port's stage-2 config as served (r25-port0216-s2.json on engine-r25p0216s2: STRATA_PREFILL_V2=1, STRATA_GR_FORK=0); a measurement - nothing switches
+VERDICT: 2B: P2 SLOWER AT DECODE, WARM 16K, WARM 128K, WARM 200K
+DECODE (stage 1's method: the adjusted metric, 4 v 4, the verdict required at slopes 2.3 / 3.03 / 4.2; P2 = the fork OFF): P2 SLOWER - judged on the acceptance-adjusted time (both guards ok); SLOWER at every slope 2.3 / 3.03 / 4.2
+  adjusted (at the base's 3.463 tokens/window): slope 2.30: 166.89 -> 161.46 (-3.25 %, noise 0.88 %) SLOWER; slope 3.03: 166.89 -> 161.84 (-3.02 %, noise 0.70 %) SLOWER; slope 4.20: 166.89 -> 162.45 (-2.66 %, noise 0.51 %) SLOWER; this comparison's own pooled slope 4.63 (a read-out)
+  raw tok/s 166.89 -> 163.46 (-2.05 %, noise 1.60 %) SLOWER; guards: tokens/window 3.463 v 3.532 (+2.00 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.319 v 4.342, at equal acceptance -0.79 % (limit 0.84 %) ok; implied net at P2's own acceptance (slope 3.03) -2.04 %
+  starts: B1 166.56 tok/s, 3.412 tok/window, 20.486 ms/window, width 4.248, B4 166.39 tok/s, 3.478 tok/window, 20.904 ms/window, width 4.359, B5 168.24 tok/s, 3.492 tok/window, 20.754 ms/window, width 4.327, B8 166.35 tok/s, 3.470 tok/window, 20.857 ms/window, width 4.341, P2 163.99 tok/s, 3.582 tok/window, 21.840 ms/window, width 4.419, P3 163.28 tok/s, 3.501 tok/window, 21.440 ms/window, width 4.295, P6 162.68 tok/s, 3.471 tok/window, 21.336 ms/window, width 4.287, P7 163.90 tok/s, 3.575 tok/window, 21.810 ms/window, width 4.368
+COLD 16k (a fresh server's first prompt, B vs P2; stage 1's rule): P2 AT LEAST AS FAST - prompt tok/s (engine) B 4,326 -> P2 4,423 (+2.23 %, noise 1.00 %); TTFT B 3.74 -> P2 3.66 s (-2.14 %, noise 1.00 %); 3 v 3 starts, 16,035 prompt tokens; (info) every needle answer right
+COLD 128k (a fresh server's first prompt, B vs P2; stage 1's rule): P2 AT LEAST AS FAST - prompt tok/s (engine) B 4,578 -> P2 4,614 (+0.79 %, noise 1.00 %); TTFT B 28.07 -> P2 27.85 s (-0.78 %, noise 1.00 %); 3 v 3 starts, 128,160 prompt tokens; (info) every needle answer right
+COLD 200k (a fresh server's first prompt, B vs P2; stage 1's rule): P2 AT LEAST AS FAST - prompt tok/s (engine) B 4,375 -> P2 4,397 (+0.50 %, noise 1.00 %); TTFT B 45.89 -> P2 45.66 s (-0.50 %, noise 1.00 %); 3 v 3 starts, 200,303 prompt tokens; (info) every needle answer right
+WARM 16k (3 follow-up turns on the cached conversation, B vs P2): P2 SLOWER (TTFT, new-token prompt tok/s beyond noise) - TTFT B 0.145 -> P2 0.151 s (+4.61 %, noise 3.00 %); new-token prompt tok/s (engine) B 221 -> P2 210 (-5.13 %, noise 3.00 %); 3 v 3 starts x 3 follow-ups, 29 new tokens on a 16,113-token context; (info) the first follow-up (uncounted, the first small chunk) TTFT B 0.165 v P2 0.171 s
+WARM 128k (3 follow-up turns on the cached conversation, B vs P2): P2 SLOWER (TTFT, new-token prompt tok/s beyond noise) - TTFT B 0.166 -> P2 0.171 s (+3.28 %, noise 3.00 %); new-token prompt tok/s (engine) B 211 -> P2 204 (-3.56 %, noise 3.00 %); 3 v 3 starts x 3 follow-ups, 29 new tokens on a 128,238-token context; (info) the first follow-up (uncounted, the first small chunk) TTFT B 0.179 v P2 0.185 s
+WARM 200k (3 follow-up turns on the cached conversation, B vs P2): P2 SLOWER (TTFT, new-token prompt tok/s beyond noise) - TTFT B 0.174 -> P2 0.183 s (+5.43 %, noise 3.00 %); new-token prompt tok/s (engine) B 214 -> P2 200 (-6.21 %, noise 3.00 %); 3 v 3 starts x 3 follow-ups, 29 new tokens on a 200,381-token context; (info) the first follow-up (uncounted, the first small chunk) TTFT B 0.186 v P2 0.195 s
+SHORT (cold prompts of ~300-900 tokens: v2's staged path on P2, MMQ on the daily; B vs P2; the save excluded): P2 AT LEAST AS FAST - TTFT (net of the save) B 434.2 -> P2 431.6 ms (-0.59 %, noise 2.00 %); prompt tok/s (engine, net of the save) B 1,411 -> P2 1,421 (+0.73 %, noise 2.00 %); 3 v 3 starts x 8 prompts (4,768 prompt tokens a start); (info) per size, mean TTFT B v P2: 300: 349 v 347 ms; 500: 402 v 400 ms; 700: 480 v 475 ms; 900: 506 v 505 ms; (info) the warm-up round (uncounted: each size's first use) TTFT B 541 v P2 524 ms
+  THE SAVE BEFORE A SHORT PROMPT (11-07 amendment: excluded from both short numbers; INFO here): median B 1 ms v P2 1 ms over 24 / 24 counted prompts - below g17's 20-ms judging floor (INFO only)
+NEEDLES (INFO, as stage 1: every answer checked - the cold codes, the follow-ups' code / line / colour / place, the short prompts' codes): cold B 9/9 v P2 9/9; warm follow-ups B 36/36 v P2 36/36; short B 36/36 v P2 36/36 right
+START LINES AND THE ENVIRONMENT ON EVERY COUNTED P2 START: PASS - startlines_P2: 16 of 16 counted P2 starts - 5/5 wanted lines (the v2 kernels' line among them), none unwanted, the fork OFF and v2 on in the engine's and the server's environment as each served
+FETCH ADMISSIONS (each counted P2 decode start must admit): PASS - admits_P2: every counted P2 decode start admitted (the fetch tier exercised); admissions per window B 82.339 v P2 81.837 (P2 / B 0.99, INFO); B1 195040 in 2499 windows; B4 205665 in 2426 windows; B5 199346 in 2410 windows; B8 204318 in 2434 windows; P2 203159 in 2438 windows; P3 198033 in 2440 windows; P6 191137 in 2425 windows; P7 198542 in 2361 windows
+  (info) WORK PER REQUEST (INFO, B v P2, means over the counted starts): think-s1: tokens 1536 v 1536, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 1024 v 1024; code-s1: tokens 512 v 512, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit None v None; W3-s1: tokens 2048 v 2048, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R1-s1: tokens 3596 v 3757, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 3072 v 3072; R4-s1: tokens 336 v 316, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R4-s2: tokens 464 v 400, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536
+2B CHECKS (the build / config / pin checks, the start gates, the start lines, lossless, lost answers, the continuations): PASS
+  (info) gapend: INFO the gap's steps ended 48 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) reqplan: PASS PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  (info) info_swap_c16B1: 23:21:52 the step's first swap-out episode (a one-off push-out: logged only)
+  (info) pcie_B1: B1.englog: 0.40
+  (info) pcie_B4: B4.englog: 0.40
+  (info) pcie_B5: B5.englog: 0.40
+  (info) pcie_B8: B8.englog: 0.40
+  (info) pcie_P2: P2.englog: 0.40
+  (info) pcie_P3: P3.englog: 0.40
+  (info) pcie_P6: P6.englog: 0.40
+  (info) pcie_P7: P7.englog: 0.40
+  (info) pcie_c128B1: c128B1.englog: no refinement line
+  (info) pcie_c128B2: c128B2.englog: no refinement line
+  (info) pcie_c128B3: c128B3.englog: no refinement line
+  (info) pcie_c128P1: c128P1.englog: no refinement line
+  (info) pcie_c128P2: c128P2.englog: no refinement line
+  (info) pcie_c128P3: c128P3.englog: no refinement line
+  (info) pcie_c16B1: c16B1.englog: no refinement line
+  (info) pcie_c16B2: c16B2.englog: no refinement line
+  (info) pcie_c16B3: c16B3.englog: no refinement line
+  (info) pcie_c16P1: c16P1.englog: no refinement line
+  (info) pcie_c16P2: c16P2.englog: no refinement line
+  (info) pcie_c16P3: c16P3.englog: no refinement line
+  (info) pcie_c200B1: c200B1.englog: no refinement line
+  (info) pcie_c200B2: c200B2.englog: no refinement line
+  (info) pcie_c200B3: c200B3.englog: no refinement line
+  (info) pcie_c200P1: c200P1.englog: no refinement line
+  (info) pcie_c200P2: c200P2.englog: no refinement line
+  (info) pcie_c200P3: c200P3.englog: no refinement line
+  (info) pcie_sB1: sB1.englog: no refinement line
+  (info) pcie_sB2: sB2.englog: no refinement line
+  (info) pcie_sB3: sB3.englog: no refinement line
+  (info) pcie_sP1: sP1.englog: no refinement line
+  (info) pcie_sP2: sP2.englog: no refinement line
+  (info) pcie_sP3: sP3.englog: no refinement line
+NOT COVERED here (2A / 2C / 2D): correctness (2A), the serve suite and fence4, the live tool-call test, the mismatch guard, pictures, the q4 shape parity, the pinned defaults (KV host DMA, KV prefetch, ...).
+NEXT: the decode is slower without the fork (worth +2.3 / +2.7 % when adopted): the fork's fix (desk, beside stage 2) comes before any switch - Karl decides. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

@@ -1,0 +1,138 @@
+gate0217p3t_rules.py - r26 (written 2026-11-23 at the desk, NOT RUN on gate data; only its selftest ran, on stored and
+synthetic data): THE P3 TOOL-CALL GATE - gate 2C-serve on P3's tool-call part alone, with more requests (the coordinator 11-23,
+for Karl's 11-21 rule, verbatim: "Spurious tool calls: judge only the build under test, with a paired per-request test against the
+daily (same requests and seeds). If it lacks power, add requests; don't pool across builds."). Written from work/r26/gate-0217p3c/
+gate0217p3c_rules.py (2fe198c9df45, in review) by work/r26/gate-0217p3t/scratch/make_gate0217p3t.py, every change counted
+there. p3c's run (150 pairs) gives the paired test 51 % / 66 % power for a doubled port rate; this run adds 204 pairs of THE SAME
+BUILD and `combine` judges both runs' pairs together (354 pairs: 94 % at the per-kind rates, 86 % at the uniform 6.2 %). A
+MEASUREMENT GATE: per part PASS / FAIL / NOT DECIDED; nothing it says switches anything. The arms (make_configs0217p3t.py, at run
+time into OUTDIR/configs; it also makes and checks SP / SV as p3c does - P3's recipe check covers its served form - but this gate
+never starts them):
+  TB  the daily's test form + its model guard key (configs/P028x.json on engine-r23afetch 153ce47d3ef0)
+  TP  P3's test form + its guard key (results/r26/port0217/r26-port0217-p3.json on engine-r26p0217s2: STRATA_GR_FORK=1,
+      STRATA_POOL_DEP=1, STRATA_PREFILL_V2=1, "undeclared_tool_calls": "call", "tool_markup_retry": false)
+THE REQUESTS (toolrecovery_live.py on TB and TP, the same seeds on both arms; tcplant): the 16 must-not prompts x 10 more, reps
+8-17 (--only <them> --reps 10 --seed-base 2810008: after p3c's reps 0-1 and 2-7; OUTDIR/toolcalls/TBN, TPN) and the 11 must-call
+prompts x 4 more, reps 2-5 (--seed-base 2810002: after p3c's reps 0-1; TBC, TPC) - 204 a side. No (prompt, rep) and no seed of
+p3c's run repeats (the client's seed rule 2810000 + slot x 16 + rep; the selftest checks that no two of the 27 prompts' reps 0-17
+share a seed). The driver: work/r26/gate-0217p3t/gap-gate0217p3t.sh (the 2C / p3c machinery, verbatim). Written down BEFORE any
+run; the driver freezes this text (and the sha256 of every file the gap runs) into rules.txt; `decide` flags a later change.
+p3c's rule functions this gate does not call (the serve suite, the probes, the guard, keep=1, the pictures, p3c's own
+toolcalls_rule) stay in the file, selftested as in p3c; the driver calls only the subcommands named at the end.
+NOTHING SWITCHES: 8080 stays the daily.
+
+0 BEFORE THE GAP (no GPU; REQUIRED unless INFO; a failure of build_p2 / build8 / buildopts / cfg / pins / pins_tp / tcplant /
+  combine_pre is a refusal):
+  build_p2 / build8 / buildopts   gate 2B's (engine-r26p0217s2 = the recorded build of r26-port0217 at HEAD, 39 commits, the
+             tree clean; 8-row windows; no STRATA_MMQ line, STRATA_OWN_CPU_QUANT=OFF)
+  cfg        make_configs0217p3t.py make + check (p3c's maker: P3 = make_p3.py's output from P2 - its check and its build -, P2 =
+             the identity gate's recipe from 2A's P2)
+  pins / pins_tp   PINS3 with STRATA_GR_FORK=1 (the fork ON) and STRATA_POOL_DEP=1 (Karl's 11-21 adoption) on
+             r26-port0217-p3.json and TP.json (pins_sp / pins_sv: INFO here)
+  tcplant    (INFO in decide) the plan above, the combined count and its power
+  combine_pre (INFO in decide; FAIL = a hard refusal) when p3c's run is there: its configs/TB.json and TP.json = this run's apart
+             from the log and the comment, and its manifest's sha256 of P3, P2, 2A's P2, P028x and make_p3.py = this run's - else
+             this gap could never be combined with it (that would pool across builds); p3c's run not there yet -> INFO
+  reader_src (INFO here) as p3c's
+PART TOOL CALLS (GPU, served starts TB and TP):
+  toolcalls  THIS RUN's records. (a) LOST, AS MERGED (the rule of 11-20, Karl option 1, its LOST half):
+             (a) LOST: every LOST / LOST? response of either arm is REPLAYED THROUGH THAT ARM'S OWN PARSER (its config's
+             server tree's serve/frontend.py OutputParser, built as its chat route builds it: thinking on, the request's own
+             tools - rebuilt by toolrecovery_live.py's build_body from the record's prompt id, shape and repeat, its seed
+             checked against the record's - converted by the tree's openai_to_messages and its with_history_tools where the
+             tree has one, stream_tools, recover = the config's tool_call_recovery, declared_only, undeclared_calls on for
+             "call"): the record's reasoning (+ "</think>" + its content when it has one) tokenized by the port tree's reference
+             tokenizer and pushed token by token through an incremental UTF-8 decoder, then finish(the record's finish) - the
+             reviewer's work/day-1118/review-s1/r0217/lost/feed.py method. CONFIRMED LOST = the parser parsed a call for a
+             declared tool that is not among the reply's calls, or held one at the stop (a call state or pending, its name
+             declared): ONE CONFIRMED LOST CALL ON THE PORT FAILS THE PART, whatever the daily did. Otherwise NO CALL (INFO:
+             the model ended without a call). A record that does not hold enough to replay (a jan-shape request recorded
+             before 11-20 - its tools come from Jan's own files, not read here; from 11-20 the client records a jan request's
+             tool NAMES only, never their definitions -, a reasoning cut by the client's 20,000-character tail, a seed that
+             does not rebuild, a tree that does not load) -> NOT DECIDED, never PASS. The daily's replays are INFO.
+             THE DAILY'S PARSER AS THE GUARD (S1 of the rule review 11-20): the record's text is the port parser's own output,
+             so a call the port's parser wrongly takes as text (a quote / fence misjudgement) replays to NO CALL through it.
+             Every port LOST that replays to NO CALL is therefore replayed again through THE DAILY'S parser (the P028x tree,
+             strata-r22p028x/serve/frontend.py, built as its chat route builds it): the daily's parser parses or holds a
+             declared call -> NOT DECIDED, named "a possible port parser regression (Karl decides)"; it cannot replay it ->
+             NOT DECIDED; NO CALL on both -> NO CALL. Never NO CALL otherwise.
+             Every response's rep is counted from its set's first rep (TBC / TPC from 2, TBN / TPN from 8), so a record rebuilds
+             with the client's own seed rule. (c) each set one result file a side, every request on both arms exactly once with
+             the same seed, no seed twice on an arm, no ERROR -> else FAIL; fewer pairs than planned on both arms alike -> NOT
+             DECIDED. INFO: this run's own paired test (its counts and p - never the verdict here: the decision is
+             spurious_combined's, on both runs).
+  spurious_combined  (CPU, after the gap; gate0217p3t_rules.py combine P3C_OUTDIR OUTDIR) THE RULE OF 11-21 ON p3c's RUN AND THIS
+             RUN TOGETHER - THE SAME BUILD ONLY. REFUSED (NOT DECIDED, "would pool across builds") unless: both runs' TB.json and
+             TP.json are the same apart from the log and the comment; both manifests carry the same sha256 of P3, P2, 2A's P2,
+             P028x and make_p3.py; the engines that served (armenv's dumps, englog/TB.env.json and TP.env.json: one engine each)
+             have the same sha in both runs; build_p2 passed with the same detail in both (the engine's sha and its SOURCE line:
+             the branch and its HEAD); every TB / TP start of both runs counted and neither run was stopped (a kernel stop, the
+             priority rule). Then every response of both runs - p3c's TB / TP (reps 0-1) and TBX / TPX (reps 2-7), this run's TBN
+             / TPN (8-17) and TBC / TPC (2-5) - is paired by (prompt, rep, seed): a result file missing or doubled, a request on
+             one arm only, a request in both runs, a seed twice on an arm or an ERROR -> NOT DECIDED (each run's own gate judges
+             its records). b = the pairs spurious on the port only, c = on the daily only (g17's count: a spurious call or a
+             SPURIOUS EXTRA flag); the one-sided exact sign test (McNemar exact) p = P(X >= b | n = b + c, 1/2): p < 0.05 -> FAIL
+             (the port worse); otherwise PASS when the power for a doubled port rate at the combined count, at the 11-20 runs'
+             per-kind rates (must-not 9 of 96, must-call 1 of 66; the arms independent given the request), is >= 80 % (354 pairs:
+             94 %), else NOT DECIDED ("lacks power: add requests"). INFO: the power at the uniform 6.2 % and at the two runs' own
+             daily rates. The unfenced-markup prompts (j-explain-unfenced, o-test-unfenced) produce spurious calls on both builds
+             by design: they stay in the set, named with their share of b and c.
+AFTER THE GAP (CPU): sl_TP (gate 2A's start-line rule: all five wanted lines - the v2 line among them -, none of the unwanted, THE
+  FORK ON (STRATA_GR_FORK=1) and v2 on in the engine's and the server's environment) -> startlines_P3 (REQUIRED); srvpins_TP
+  (INFO); lossless (patchtest.sh lossless on TP's config and its slice); lost_answers (#3961's line in no TP server log).
+START GATES (every server start; gate 2B's): env_ / fenv_ / line_ / fatal_ FAIL = FAIL; foreign_ / void_ / swap_ (THE STANDING
+SWAP RULE) / rc_ / timeout_ / mem_ = the start LEFT OUT: the checks it feeds are not written -> their parts NOT DECIDED (named).
+THE KERNEL-ERROR STOP and THE PRIORITY RULE: the gap stops; every part not finished is NOT DECIDED (stopped).
+
+THE RESULT (verdict.txt: line 1, one line a part, NOTHING SWITCHES; decision.txt / .json; result-line.txt):
+  P3-TOOLCALLS FAIL (parts)          a REQUIRED check of a part failed
+  P3-TOOLCALLS NOT DECIDED (parts)   no failure, but a part not decided / not run / left out, or a stop
+  P3-TOOLCALLS PASS IN EVERY PART    every REQUIRED check passed
+All are measurements reported to Karl; no line here is a pass that switches anything.
+
+Subcommands this driver calls (Python: .venv/bin/python -I -B, nice 19; each gate subcommand takes --gate --gates):
+  pins CONFIG / armenv EXE CONFIG --sha S [--dump F] [--mock-env F] / startlines STARTLOG [SERVERLOG...] --env F / window MINUTES
+  srvpins --env F / tcplant OUT / combinepre P3C_OUTDIR CONFIGDIR / toolcallst OUTDIR / combine P3C_OUTDIR OUTDIR [--out F]
+  rules OUT / decide OUTDIR [--quiet] / selftest SCRATCH (p3c's other subcommands remain, unused here)
+
+The files this gate runs, imports or reads as configs (sha256, first 16 hex, at the freeze):
+  work/r26/gate-0217p3t/gap-gate0217p3t.sh c1a0c01d33a09f1c
+  work/r26/gate-0217p3t/gate0217p3t_rules.py f3578298db65bbda
+  work/r26/gate-0217p3t/make_configs0217p3t.py 407d9085fbe70221
+  work/r26/gate-0217p3t/serve_client.py f34e5c378091a72a
+  work/r26/gate-0217p3t/pic_client.py e2add73e6d62ab93
+  work/r26/gate-0217p3t/gate-start.sh 53b85420254a66e4
+  work/r25/gate-0216s2c/build-vision0216.sh 638543664977467c
+  engine-r25p0216vision/strata-vision.SHA256 bfa8fc2ab9d2ce9e
+  engine-r25p0216vision/SOURCE 15a56df5ddb4c860
+  strata-r26p0217/terminal/serve/frontend.py ff05e09bff789722
+  strata-r26p0217/terminal/serve/server_parts/http_api.py 9380d17aadc662ae
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r26/gate-0217id/make_configs0217id.py 1b54c7ecce5c7408
+  work/r23/confirm-0213/confirm0213_rules.py d256719406fa9da5
+  work/r23/confirm-0213/confirm_client.py ed7535323dbe7c7a
+  work/r22/toolrecovery/toolrecovery_live.py 5605c490bba0309d
+  work/r22/pic_budget.py fe839bd6dd89dbc6
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/sampled-qwen/sq.py 477ca403318425fe
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/gap9_verdicts.py 578dd45559432581
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  configs/P028x.json 88e6f86797e2afc3
+  results/r25/port0216/r25-port0216-s2.json 626c7496d649a2c0
+  results/r26/port0217/r26-port0217-s2.json 47886f3a099fd3c5
+  results/r26/port0217/r26-port0217-p3.json 70b7a1133538ec8d
+  work/r26/p3/make_p3.py 634e3bbcc6caa32b
+  run-strata.sh 62e0d3122669c06f
+  switch-model.sh c8da6ef3971b07c2
+  bringup/lib/phase_end.sh dd715f68d9e9a8e5
+  configs/usability/bin/strata-ensure.sh 5ff133ecffbbfd70
+  engine-r22p021/strata-vision.SHA256 b8ad721cbec7ef0e
+  strata-r26p0217/terminal/tools/strata_tokenizer.py 847b510673945008
+  strata-r22p028x/serve/frontend.py 0bf379134f3e5429

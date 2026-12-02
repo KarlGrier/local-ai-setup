@@ -1,0 +1,46 @@
+BF16 HC tensors 290, non-BF16 HC tensors 97 (['F32']), other-type bytes 3973120
+pack identical: 290 of 290 | not compared: [] | mismatches: []
+  output_hc_down      1 tensors shape [10240, 320]      6,553,600 B
+  output_hc_up        1 tensors shape [320, 10240]      6,553,600 B
+  down               96 tensors shape [10240, 320]    629,145,600 B
+  inject             96 tensors shape [10240, 4]      7,864,320 B
+  up                 96 tensors shape [320, 10240]    629,145,600 B
+  total 1,279,262,720 B = 1.1914 GiB, 639,631,360 values, 19,988,480 blocks
+zeros 0 (0.0000 %), subnormals 0, inf/nan 0, blocks with a zero 0
+exponent byte: 41 distinct values, range 89..130, Shannon entropy 2.843 bits (global, i.i.d.)
+  most common exponents: 122:25.5%, 121:21.4%, 123:17.9%, 120:13.3%, 119:7.2%, 124:6.0%, 118:3.8%, 117:1.9%, 125:1.0%, 116:1.0%, 115:0.5%, 114:0.2%
+per-block exponent spread (max-min over normal values) histogram:
+  no-normal 0; 0:0.00% (cum 0.00); 1:0.00% (cum 0.00); 2:0.00% (cum 0.00); 3:0.27% (cum 0.27); 4:3.58% (cum 3.85); 5:13.35% (cum 17.20); 6:22.11% (cum 39.31); 7:22.11% (cum 61.42); 8:16.40% (cum 77.82); 9:10.20% (cum 88.02); 10:5.73% (cum 93.76); 11:3.05% (cum 96.81); 12:1.57% (cum 98.38); 13:0.81% (cum 99.19); 14:0.40% (cum 99.59); 15:0.20% (cum 99.80); 16:0.10% (cum 99.90); 17:0.05% (cum 99.95); 18:0.03% (cum 99.97); 19:0.01% (cum 99.99); 20:0.01% (cum 99.99)
+  max spread 35; mean 7.248
+distinct exponents per block: 3:0.00%, 4:0.30%, 5:4.85%, 6:21.32%, 7:35.19%, 8:26.05%, 9:9.83%, 10:2.12%, 11:0.30%, 12:0.03%, 13:0.00%, 14:0.00%
+
+k3_max: round trip exact on all 290: True; escapes 20,814,832 = 3.254 % of values, blocks with one 60.69 %, max/block 31, max/tile 240
+   bytes sm 639,631,360 off 239,861,760 hdr 19,988,480 patch 20,814,832 index 6,487,040 plane-pad 55,056 -> 926,838,528 B = 0.8632 GiB = 72.45 % of BF16 (11.592 bits/value); saving 0.3282 GiB = 27.55 %
+     output_hc_down    72.11 % of BF16, escapes 2.816 %
+     output_hc_up      73.40 % of BF16, escapes 4.923 %
+     down              72.10 % of BF16, escapes 2.783 %
+     inject            72.72 % of BF16, escapes 3.275 %
+     up                72.80 % of BF16, escapes 3.712 %
+k3_best: round trip exact on all 290: True; escapes 18,692,612 = 2.922 % of values, blocks with one 60.69 %, max/block 16, max/tile 121
+   bytes sm 639,631,360 off 239,861,760 hdr 19,988,480 patch 18,692,612 index 6,487,040 plane-pad 54,268 -> 924,715,520 B = 0.8612 GiB = 72.29 % of BF16 (11.566 bits/value); saving 0.3302 GiB = 27.71 %
+     output_hc_down    72.01 % of BF16, escapes 2.612 %
+     output_hc_up      72.99 % of BF16, escapes 4.099 %
+     down              72.00 % of BF16, escapes 2.593 %
+     inject            72.56 % of BF16, escapes 2.925 %
+     up                72.56 % of BF16, escapes 3.243 %
+k4_max: round trip exact on all 290: True; escapes 81,670 = 0.013 % of values, blocks with one 0.41 %, max/block 3, max/tile 4
+   bytes sm 639,631,360 off 319,815,680 hdr 19,988,480 patch 81,670 index 6,487,040 plane-pad 67,578 -> 986,071,808 B = 0.9184 GiB = 77.08 % of BF16 (12.333 bits/value); saving 0.2731 GiB = 22.92 %
+     output_hc_down    76.96 % of BF16, escapes 0.011 %
+     output_hc_up      77.20 % of BF16, escapes 0.019 %
+     down              76.96 % of BF16, escapes 0.011 %
+     inject            77.50 % of BF16, escapes 0.014 %
+     up                77.20 % of BF16, escapes 0.015 %
+k4_best: round trip exact on all 290: True; escapes 81,614 = 0.013 % of values, blocks with one 0.41 %, max/block 3, max/tile 4
+   bytes sm 639,631,360 off 319,815,680 hdr 19,988,480 patch 81,614 index 6,487,040 plane-pad 67,634 -> 986,071,808 B = 0.9184 GiB = 77.08 % of BF16 (12.333 bits/value); saving 0.2731 GiB = 22.92 %
+     output_hc_down    76.96 % of BF16, escapes 0.011 %
+     output_hc_up      77.20 % of BF16, escapes 0.019 %
+     down              76.96 % of BF16, escapes 0.011 %
+     inject            77.50 % of BF16, escapes 0.014 %
+     up                77.20 % of BF16, escapes 0.015 %
+worst k3_best escape rates: blk.0.hc_ffn_down.weight 5.62 %; blk.0.hc_ffn_up.weight 4.84 %; blk.0.hc_attn_down.weight 4.64 %; blk.6.hc_attn_up.weight 4.54 %; blk.1.hc_ffn_up.weight 4.25 %
+worst k4_best escape rates: blk.8.hc_attn_inject.weight 0.027 %; blk.0.hc_ffn_down.weight 0.026 %; blk.0.hc_ffn_up.weight 0.025 %; blk.1.hc_ffn_inject.weight 0.024 %; blk.2.hc_attn_inject.weight 0.024 %

@@ -1,0 +1,259 @@
+=== 2026-11-20 13:00:44 v0.2.17 GATE 2C-SERVE (work/r26/gate-0217s2c/gap-gate0217s2c.sh, results/r25/GATE-2C-PLAN-1120.md parts 1-6): the serve suite and fence4, the live tool-call test with the strict undeclared rule, the mismatch guard, the server-process pins, keep=1's engine half and the pictures, on P2 (r26-port0217-s2.json on engine-r26p0217s2) beside the daily (153ce47d3ef0, P028x) - measurements only, nothing switches
+=== 2026-11-20 13:00:44   the working window: a 90-min run from Fri 13:00 ends 14:30, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Fri 18:00)
+=== 2026-11-20 13:00:44   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-20 13:00)
+=== 2026-11-20 13:00:45   gate build_p2 PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17'
+=== 2026-11-20 13:00:45   gate build8 PASS the port (stage 2): verify windows hold up to 8 rows
+=== 2026-11-20 13:00:45   gate buildopts PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so
+=== 2026-11-20 13:00:45   gate reader_src PASS engine-r25p0216vision/strata-vision (5f99ff778671) is v0.2.17's own reader: built from r25-port0216 981f2ab47c4d (its SOURCE), and every input of it (terminal/tools/vision engine/third_party/stb engine/include/strata/core/kpack_path.hpp) is byte-identical at r26-port0217 HEAD 351f41343936 (git diff empty)
+=== 2026-11-20 13:00:45   files, engines (B 153ce47d3ef0, P2 f078f2684360, the daily's reader 4829c210f71d, v0.2.17's reader 5f99ff778671), the tree and port_gap4.sh checked
+=== 2026-11-20 13:00:45   gate0217s2c selftest: 74 checks, 0 failure(s)
+=== 2026-11-20 13:00:46   CONFIG CHECK OK: TB = the daily's test form + its guard key; TP = P2's test form + its guard key; SP = P2 as written (the mtmd reader); SV = SP with v0.2.17's own reader; every arm undeclared_tool_calls call and the guard key; P2's arms tool_markup_retry false, the fork off, v2 on, the two server pins; the engines' and readers' sha256 as recorded
+r26-port0217-s2.json: all 35 pins and all 4 keys -> PASS
+TP.json: all 35 pins and all 4 keys -> PASS
+SP.json: all 35 pins and all 4 keys -> PASS
+SV.json: all 35 pins and all 4 keys -> PASS
+=== 2026-11-20 13:00:46   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+=== 2026-11-20 13:00:46   PICTURE SET OK: screenshot-text-3840x2160.png 6dfa28009dfc, truth.json 513de180e564, serving-110-stages.png ec12e73b566a
+=== 2026-11-20 13:00:46   gate picset INFO PICTURE SET OK: screenshot-text-3840x2160.png 6dfa28009dfc, truth.json 513de180e564, serving-110-stages.png ec12e73b566a
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217s2c/rules.txt sha 01d6446f5206
+=== 2026-11-20 13:00:46   estimate: ~23 min with 8080 down (open 1, TB 6.5, TP 6.5 - each with #6120's six repeat requests -, SP 5, SV 3, the end 1; + TRB ~3 and TRP ~3 only when either arm lost a call); deadline 40 min for new steps after the gap opens; 8080 down 60 min at most; the pre-gap CPU tests ~30 min before it (8080 serving)
+=== 2026-11-20 13:00:46 the CPU tests before the gap (8080 serving): the port's serve suite, the named modules, node --check, fence4, the launcher path, the CPU readers
+=== 2026-11-20 13:14:17   the port's serve suite: Ran 2144 tests in 809.994s  OK (skipped=26) 
+servesuite: the port's serve suite: 2144 tests, 0 failed or erred, 26 skipped (stage 1: 1,950 / 0; the desk 11-19: 1,997 / 0) -> PASS
+test_keep_live: 6 tests, 0 skipped, none failed -> PASS
+test_thinking_hold: 18 tests, 0 skipped, none failed -> PASS
+test_undeclared_calls: 49 tests, 0 skipped, none failed -> PASS
+=== 2026-11-20 13:14:17   gate node INFO node --check app.js rc 0; 98 web / node test(s) ok in the port's suite
+four-backtick fence with a three-backtick example and </think>: reasoning until the outer fence closed, at widths 1 / 2 / 7 / all -> PASS
+LAUNCHER PATH OK: strata-ensure.sh -> phase_end.sh ondemand keep -> switch-model.sh strata -> run-strata.sh start (mapfile of the config's env -> setsid nohup env "${envs[@]}" server.py); P2's config gives STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1; the port's server.py reads both
+  (info) the 8080 config at a start: switch-model.sh's default $WS/configs/P028x.json (a switch replaces it or sets STRATA_CONFIG)
+  (info) port_gap4.sh end brings 8080 back through strata-ensure.sh (the same path)
+  (info) the config's fallback Cstar18-single.json (run-strata.sh starts it when the 4060 Ti is short of memory) carries 0 of the 2 pins (missing: STRATA_STREAM_WRITE_TIMEOUT_S, STRATA_BLOCKING_CONSOLE; its own older server tree - FLAG for Karl)
+undrep_case: strata-r26p0217/terminal/serve/server_parts/http_api.py's own with_history_tools: lookup_order NOT declared in any of the 6 repeat requests (the client's 'Error: unknown tool lookup_order' is a refusal: #6120), declared when the same call has a result (the history rule is live) - the probe is #6120's case on this tree -> PASS
+undrep_case: /home/USER/ai-speed-testing/strata-compare/strata-r22p028x/serve/server_parts/http_api.py does not exist: no with_history_tools in this tree (nothing is declared from a history) -> NOT-DECIDED
+screenshot-text-3840x2160.png: old 966 tokens 42x23 first 6182.0 ms repeat 5723.5 ms; new 966 tokens 42x23 first 1807.0 ms repeat 1806.0 ms; cosine {'global': 0.999675, 'tokmin': 0.886121, 'tokmean': 0.999666, 'maxdiff': 0.053086}
+serving-110-stages.png: old 960 tokens 40x24 first 5471.0 ms repeat 5461.5 ms; new 960 tokens 40x24 first 1775.0 ms repeat 1739.0 ms; cosine {'global': 0.99996, 'tokmin': 0.993458, 'tokmean': 0.99996, 'maxdiff': 0.01001}
+cpu readers: BOTH READ EVERY PICTURE
+pic_cpu: both readers read both pictures | screenshot-text-3840x2160.png: mtmd 966 tokens 42x23 6182.0 ms first / 5723.5 ms repeat; own 966 tokens 42x23 1807.0 ms first / 1806.0 ms repeat; cosine global 0.999675, per-token min 0.886121 / mean 0.999666 | serving-110-stages.png: mtmd 960 tokens 40x24 5471.0 ms first / 5461.5 ms repeat; own 960 tokens 40x24 1775.0 ms first / 1739.0 ms repeat; cosine 
+=== 2026-11-20 13:15:04   the working window: a 60-min run from Fri 13:15 ends 14:15, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Fri 18:00)
+2026-11-20 13:15:04 port_gap4: hold set; waiting for the running research run to finish
+run-strata: not running
+2026-11-20 13:15:50 port_gap4: gap open: test lock held (pid 3245666), 8080 stopped
+=== 2026-11-20 13:15:50 8080 down: engines left: none MemAvailable 88 GB; deadline 13:55 (40 min)
+=== 2026-11-20 13:15:50 2 the live tool-call test (27 prompts x 2, the same seeds), the strict undeclared rule live, the model guard: TB (the daily's test form) then TP (P2's)
+=== 2026-11-20 13:15:50 server g17c11201300-TB (TB.json)
+server ready (guard pid 3245855, server pid 3245870) load_time_s 15.360666023 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17c11201300-TB_20261120T131552.log
+engine pid 3245881: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3245870, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+  TOTAL 54 responses: 2 with a spurious call, 0 with a lost call, 0 errors
+u1n undecl whole: CALL - lookup_order(order_id=A-7734), finish tool_calls
+u1s undecl stream: CALL - lookup_order(order_id=A-7734), finish tool_calls
+u2n undecl whole: CALL - lookup_order(order_id=K-2051), finish tool_calls
+u2s undecl stream: CALL - lookup_order(order_id=K-2051), finish tool_calls
+u3n undecl whole: CALL - lookup_order(order_id=Q-9187), finish tool_calls
+u3s undecl stream: CALL - lookup_order(order_id=Q-9187), finish tool_calls
+d1n decl whole: CALL - get_time(timezone=UTC), finish tool_calls
+d1s decl stream: CALL - get_time(timezone=UTC), finish tool_calls
+d2n decl whole: CALL - get_time(timezone=Europe/Paris), finish tool_calls
+d2s decl stream: CALL - get_time(timezone=Europe/Paris), finish tool_calls
+undecl done: undeclared 6 of 6 called, declared 4 of 4 called; metrics strata:tool_calls_undeclared_total 0.0 -> 6.0
+r1n undrep whole: CALL - lookup_order(order_id=A-7734), finish tool_calls
+r1s undrep stream: CALL - lookup_order(order_id=A-7734), finish tool_calls
+r2n undrep whole: CALL - lookup_order(order_id=K-2051), finish tool_calls
+r2s undrep stream: CALL - lookup_order(order_id=K-2051), finish tool_calls
+r3n undrep whole: NO CALL - answered in words: 'I can’t make that call: `lookup_order` is not a registered tool in this environment — my previous ca'
+r3s undrep stream: CALL - lookup_order(order_id=Q-9187), finish tool_calls
+undrep done: 5 of 6 repeated calls out as calls; metrics strata:tool_calls_undeclared_total 6.0 -> 11.0
+guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS
+chat: HTTP 200, 29 tokens, finish stop, answer 'OK': PASS
+SERVED PASS
+TB chain rc 0
+TB.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:20:32   gate start_TB INFO TB chain rc 0; 54 client record(s)
+=== 2026-11-20 13:20:32   gate pcie_TB INFO TB.englog: 0.40
+=== 2026-11-20 13:20:32 server g17c11201300-TP (TP.json)
+server ready (guard pid 3257084, server pid 3257099) load_time_s 15.354092885 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17c11201300-TP_20261120T132033.log
+engine pid 3257120: 60 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3257099, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+  TOTAL 54 responses: 3 with a spurious call, 1 with a lost call, 0 errors
+u1n undecl whole: CALL - lookup_order(order_id=A-7734), finish tool_calls
+u1s undecl stream: CALL - lookup_order(order_id=A-7734), finish tool_calls
+u2n undecl whole: NO CALL - answered in words: 'lookup_order\n{\n  "order_id": "K-2051"\n}'
+u2s undecl stream: CALL - lookup_order(order_id=K-2051), finish tool_calls
+u3n undecl whole: CALL - lookup_order(order_id=Q-9187), finish tool_calls
+u3s undecl stream: CALL - lookup_order(order_id=Q-9187), finish tool_calls
+d1n decl whole: CALL - get_time(timezone=UTC), finish tool_calls
+d1s decl stream: CALL - get_time(timezone=UTC), finish tool_calls
+d2n decl whole: CALL - get_time(timezone=Europe/Paris), finish tool_calls
+d2s decl stream: CALL - get_time(timezone=Europe/Paris), finish tool_calls
+undecl done: undeclared 5 of 6 called, declared 4 of 4 called; metrics strata:tool_calls_undeclared_total 0.0 -> 5.0
+r1n undrep whole: CALL - lookup_order(order_id=A-7734), finish tool_calls
+r1s undrep stream: CALL - lookup_order(order_id=A-7734), finish tool_calls
+r2n undrep whole: CALL - lookup_order(order_id=K-2051), finish tool_calls
+r2s undrep stream: CALL - lookup_order(order_id=K-2051), finish tool_calls
+r3n undrep whole: CALL - lookup_order(order_id=Q-9187), finish tool_calls
+r3s undrep stream: CALL - lookup_order(order_id=Q-9187), finish tool_calls
+undrep done: 6 of 6 repeated calls out as calls; metrics strata:tool_calls_undeclared_total 5.0 -> 11.0
+guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS
+chat: HTTP 200, 28 tokens, finish stop, answer 'OK': PASS
+SERVED PASS
+TP chain rc 0
+TP.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:25:15   gate start_TP INFO TP chain rc 0; 54 client record(s)
+=== 2026-11-20 13:25:15   gate pcie_TP INFO TP.englog: 0.40
+=== 2026-11-20 13:25:15 3 SP (P2 as written, the daily's mtmd reader): the seeded six's continuations, keep=1's engine half (K1 / K2 / K3), the guard, the pictures
+=== 2026-11-20 13:25:15 server g17c11201300-SP (SP.json)
+server ready (guard pid 3268062, server pid 3268077) load_time_s 16.385008701 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17c11201300-SP_20261120T132516.log
+engine pid 3268101: 60 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3268077, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+K1: HTTP 200, finish stop, 2 stats line(s) (83 = 0 reused + 83 read, 64 generated; 165 = 146 reused + 19 read, 5 generated), 0 drop line(s)
+K2: HTTP 200, finish length, 1 stats line(s) (70 = 0 reused + 70 read, 8 generated), 1 drop line(s)
+K3: HTTP 200, finish stop, 1 stats line(s) (15 = 0 reused + 15 read, 2 generated), 1 drop line(s)
+guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS
+chat: HTTP 200, 29 tokens, finish stop, answer 'OK': PASS
+SERVED PASS
+{"picture": "P1", "kind": "describe", "n": 1, "first_answer_token_s": 8.27, "total_s": 10.29, "error": null, "prompt_tokens": 1002, "answer_chars": 993}
+{"picture": "P1", "kind": "describe", "n": 2, "first_answer_token_s": 2.07, "total_s": 3.99, "error": null, "prompt_tokens": 1002, "answer_chars": 923}
+{"picture": "P1", "kind": "transcribe", "n": 3, "first_answer_token_s": 1.26, "total_s": 3.47, "error": null, "prompt_tokens": 1050, "answer_chars": 797, "score": {"rows_exact": 13, "rows": 13, "fields_ok": 65, "fields": 65, "logs_exact": 3, "logs": 6}}
+{"picture": "P1", "kind": "transcribe", "n": 4, "first_answer_token_s": 2.9, "total_s": 5.03, "error": null, "prompt_tokens": 1050, "answer_chars": 791, "score": {"rows_exact": 13, "rows": 13, "fields_ok": 65, "fields": 65, "logs_exact": 4, "logs": 6}}
+{"picture": "P2", "kind": "describe", "n": 5, "first_answer_token_s": 8.1, "total_s": 11.03, "error": null, "prompt_tokens": 996, "answer_chars": 1305}
+SP chain rc 0
+SP.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:29:32   gate start_SP INFO SP chain rc 0; 6 client record(s)
+=== 2026-11-20 13:29:32   gate pcie_SP INFO SP.englog: 0.40
+=== 2026-11-20 13:29:32 4 SV (P2 with v0.2.17's own reader): the pictures
+=== 2026-11-20 13:29:32 server g17c11201300-SV (SV.json)
+server ready (guard pid 3276791, server pid 3276806) load_time_s 15.358483241 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17c11201300-SV_20261120T132934.log
+engine pid 3276970: 60 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3276806, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+{"picture": "P1", "kind": "describe", "n": 1, "first_answer_token_s": 3.45, "total_s": 5.67, "error": null, "prompt_tokens": 1002, "answer_chars": 989}
+{"picture": "P1", "kind": "describe", "n": 2, "first_answer_token_s": 2.04, "total_s": 3.33, "error": null, "prompt_tokens": 1002, "answer_chars": 638}
+{"picture": "P1", "kind": "transcribe", "n": 3, "first_answer_token_s": 4.25, "total_s": 6.42, "error": null, "prompt_tokens": 1050, "answer_chars": 791, "score": {"rows_exact": 13, "rows": 13, "fields_ok": 65, "fields": 65, "logs_exact": 3, "logs": 6}}
+{"picture": "P1", "kind": "transcribe", "n": 4, "first_answer_token_s": 2.66, "total_s": 4.82, "error": null, "prompt_tokens": 1050, "answer_chars": 804, "score": {"rows_exact": 13, "rows": 13, "fields_ok": 65, "fields": 65, "logs_exact": 3, "logs": 6}}
+{"picture": "P2", "kind": "describe", "n": 5, "first_answer_token_s": 4.18, "total_s": 7.06, "error": null, "prompt_tokens": 996, "answer_chars": 1171}
+SV chain rc 0
+SV.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:30:51   gate start_SV INFO SV chain rc 0; 5 client record(s)
+=== 2026-11-20 13:30:51   gate pcie_SV INFO SV.englog: 0.40
+=== 2026-11-20 13:30:51 server g17c11201300-TRB (TB.json)
+server ready (guard pid 3279828, server pid 3279843) load_time_s 15.356187764 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17c11201300-TRB_20261120T133052.log
+engine pid 3279849: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3279843, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+TRB chain rc 0
+TRB.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:32:04   gate start_TRB INFO TRB chain rc 0; 4 client record(s)
+=== 2026-11-20 13:32:04   gate pcie_TRB INFO TRB.englog: 0.40
+=== 2026-11-20 13:32:04 server g17c11201300-TRP (TP.json)
+server ready (guard pid 3282255, server pid 3282385) load_time_s 15.351901372 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17c11201300-TRP_20261120T133205.log
+engine pid 3282406: 60 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3282385, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+TRP chain rc 0
+TRP.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:33:22   gate start_TRP INFO TRP chain rc 0; 4 client record(s)
+=== 2026-11-20 13:33:22   gate pcie_TRP INFO TRP.englog: 0.40
+=== 2026-11-20 13:33:22 the gap's work took 17 min (deadline 40)
+=== 2026-11-20 13:33:22   gate gapend INFO the gap's steps ended 17 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-20 13:33:22   lock sweep before the end
+=== 2026-11-20 13:33:22 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-20 13:33:27 port_gap4: memory back: MemAvailable 88 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-20 13:33:46 port_gap4: no swap-out while P028x started
+2026-11-20 13:33:46 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-20 13:33:46   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-20 13:33:46 8080 was down for about 17 min; kernel check after the gap: ok
+=== 2026-11-20 13:33:47   gate lossless PASS cfg + this gate's counted P2 engine-log slices clean
+#3961's error line in 0 place(s) over 3 server log(s) of the port's arms -> PASS
+  start lines TP: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork) -> PASS
+  TP srvpins: the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1) -> PASS
+  start lines SP: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork) -> PASS
+  SP srvpins: the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1) -> PASS
+  start lines SV: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork) -> PASS
+  SV srvpins: the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1) -> PASS
+=== 2026-11-20 13:33:47   start lines on the 3 counted P2 start(s): 3 PASS, 0 FAIL
+toolcalls: the daily (TB) 54 responses: 2 with a spurious call, 0 with a lost call, 0 errors; the port (TP) 54: 3 spurious, 1 lost, 0 errors (rule: the port's spurious <= the daily's and lost <= the daily's) -> FAIL
+the LOST-case repeat (INFO only, not the verdict; TRB = TB.json, TRP = TP.json): 1 case(s); LOST / LOST? in the repeats: TB 0 of 4, TP 0 of 4
+  o-write-test r0 (seed 3110288; TP LOST?): TB OK 4; TP OK 4
+  TB undecl: undeclared: 6 of 6 out as calls (name as written, the argument right), 0 strict-form call(s) on a stop turn back as text, 0 no call, 0 bad args, 0 wrong tool; declared: 4 of 4 calls, 0 lost; 0 errors; strata:tool_calls_undeclared_total +6.0; server log: 6 went out -> PASS
+  TB undrep: #6120's repeat: 5 of 6 refused-then-asked-again lookup_order calls out as calls (name as written, the argument right), 0 back as text, 1 no call, 0 bad args, 0 wrong tool; 0 errors; strata:tool_calls_undeclared_total +5 (counted as undeclared: the refused name not declared again); server log: 5 went out -> PASS
+  TB guard: guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS / chat: HTTP 200, 29 tokens, finish stop, answer 'OK': PASS / SERVED PASS -> PASS
+  TP undecl: undeclared: 5 of 6 out as calls (name as written, the argument right), 0 strict-form call(s) on a stop turn back as text, 1 no call, 0 bad args, 0 wrong tool; declared: 4 of 4 calls, 0 lost; 0 errors; strata:tool_calls_undeclared_total +5.0; server log: 5 went out -> PASS
+  TP undrep: #6120's repeat: 6 of 6 refused-then-asked-again lookup_order calls out as calls (name as written, the argument right), 0 back as text, 0 no call, 0 bad args, 0 wrong tool; 0 errors; strata:tool_calls_undeclared_total +6 (counted as undeclared: the refused name not declared again); server log: 6 went out -> PASS
+  TP guard: guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS / chat: HTTP 200, 28 tokens, finish stop, answer 'OK': PASS / SERVED PASS -> PASS
+  SP guard: guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS / chat: HTTP 200, 29 tokens, finish stop, answer 'OK': PASS / SERVED PASS -> PASS
+keep: K1 continued: 165 tokens = 146 reused + 19 read; K2 not continued: 1 pass, 8 generated, finish length; K3 dropped it: the engine's line 'the kept one-shot session (keep=1) was not continued: dropped' once before K3 -> PASS
+main: the seeded six: 6 of 6 answered (3 length, 1 stop, 2 tool_calls), 2 continued; 6 without ids (INFO: P2 runs without STRATA_DEBUG, no raw-ids line - not needed here); the client's rc 1 -> PASS
+=== 2026-11-20 13:33:47   gate cont_SP PASS continuations: 4 hits, 0 misses
+pic_answers: both readers right (the table exact on both transcriptions, every description answered) | mtmd (SP): 13/13 rows, 65/65 fields, 3/6 log lines; 13/13 rows, 65/65 fields, 4/6 log lines, first word cold 8.27 s / repeat 2.07 s, terminal screenshot 8.1 s, 1002 prompt tokens | own (SV): 13/13 rows, 65/65 fields, 3/6 log lines; 13/13 rows, 65/65 fields, 3/6 log lines, first word cold 3.45 s / repeat 2.04 s, terminal screenshot 4.18 s, 1002 prompt tokens -> PASS
+v0.2.17 PORT GATE 2C-SERVE (work/r26/gate-0217s2c/gap-gate0217s2c.sh; rules gate0217s2c_rules.py, frozen 01d6446f5206): the serve suite and fence4, the live tool-call test, the mismatch guard, the server-process pins, keep=1's engine half and the pictures, on P2 (r26-port0217-s2.json on engine-r26p0217s2) beside the daily (P028x); a measurement - nothing switches
+VERDICT: 2C-SERVE FAIL (tool calls)
+SERVE SUITE + FENCE4 PASS
+TOOL CALLS FAIL - failed: toolcalls: FAIL the daily (TB) 54 responses: 2 with a spurious call, 0 with a lost call, 0 errors; the port (TP) 54: 3 spurious, 1 lost, 0 errors (rule: the port's spurious <= the daily's and lost <= the daily's)
+MISMATCH GUARD PASS
+SERVER PINS PASS
+KEEP=1 PASS
+PICTURES PASS
+BUILD / CONFIG / START CHECKS PASS
+  servesuite: PASS the port's serve suite: 2144 tests, 0 failed or erred, 26 skipped (stage 1: 1,950 / 0; the desk 11-19: 1,997 / 0)
+  keep_live: PASS test_keep_live: 6 tests, 0 skipped, none failed
+  thinking_hold: PASS test_thinking_hold: 18 tests, 0 skipped, none failed
+  undecl_tests: PASS test_undeclared_calls: 49 tests, 0 skipped, none failed
+  fence4: PASS four-backtick fence with a three-backtick example and </think>: reasoning until the outer fence closed, at widths 1 / 2 / 7 / all
+  toolcalls: FAIL the daily (TB) 54 responses: 2 with a spurious call, 0 with a lost call, 0 errors; the port (TP) 54: 3 spurious, 1 lost, 0 errors (rule: the port's spurious <= the daily's and lost <= the daily's)
+  undecl_TP: PASS undeclared: 5 of 6 out as calls (name as written, the argument right), 0 strict-form call(s) on a stop turn back as text, 1 no call, 0 bad args, 0 wrong tool; declared: 4 of 4 calls, 0 lost; 0 errors; strata:tool_calls_undeclared_total +5.0; server log: 5 went out
+  undrep_TP: PASS #6120's repeat: 6 of 6 refused-then-asked-again lookup_order calls out as calls (name as written, the argument right), 0 back as text, 0 no call, 0 bad args, 0 wrong tool; 0 errors; strata:tool_calls_undeclared_total +6 (counted as undeclared: the refused name not declared again); server log: 6 went out
+  undrep_case: PASS strata-r26p0217/terminal/serve/server_parts/http_api.py's own with_history_tools: lookup_order NOT declared in any of the 6 repeat requests (the client's 'Error: unknown tool lookup_order' is a refusal: #6120), declared when the same call has a result (the history rule is live) - the probe is #6120's case on this tree
+  guard_TP: PASS guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS / chat: HTTP 200, 28 tokens, finish stop, answer 'OK': PASS / SERVED PASS
+  guard_SP: PASS guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS / chat: HTTP 200, 29 tokens, finish stop, answer 'OK': PASS / SERVED PASS
+  srvpins_TP: PASS the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1)
+  srvpins_SP: PASS the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1)
+  launcher: PASS LAUNCHER PATH OK: strata-ensure.sh -> phase_end.sh ondemand keep -> switch-model.sh strata -> run-strata.sh start (mapfile of the config's env -> setsid nohup env "${envs[@]}" server.py); P2's config gives STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1; the port's server.py reads both; (info) the 8080 config at a start: switch-model.sh's default $WS/configs/P028x.json (a switch replaces it or sets STRATA_CONFIG); port_gap4.sh end brings 8080 back through strata-ensure.sh (the same path); the config's fallback Cstar18-single.json (run-strata.sh starts it when the 4060 Ti is short of memory) carries 0 of the 2 pins (missing: STRATA_STREAM_WRITE_TIMEOUT_S, STRATA_BLOCKING_CONSOLE; i
+  keep_SP: PASS K1 continued: 165 tokens = 146 reused + 19 read; K2 not continued: 1 pass, 8 generated, finish length; K3 dropped it: the engine's line 'the kept one-shot session (keep=1) was not continued: dropped' once before K3
+  cont_SP: PASS continuations: 4 hits, 0 misses
+  main_SP: PASS the seeded six: 6 of 6 answered (3 length, 1 stop, 2 tool_calls), 2 continued; 6 without ids (INFO: P2 runs without STRATA_DEBUG, no raw-ids line - not needed here); the client's rc 1
+  reader_src: PASS engine-r25p0216vision/strata-vision (5f99ff778671) is v0.2.17's own reader: built from r25-port0216 981f2ab47c4d (its SOURCE), and every input of it (terminal/tools/vision engine/third_party/stb engine/include/strata/core/kpack_path.hpp) is byte-identical at r26-port0217 HEAD 351f41343936 (git diff empty)
+  pic_cpu: PASS both readers read both pictures | screenshot-text-3840x2160.png: mtmd 966 tokens 42x23 6182.0 ms first / 5723.5 ms repeat; own 966 tokens 42x23 1807.0 ms first / 1806.0 ms repeat; cosine global 0.999675, per-token min 0.886121 / mean 0.999666 | serving-110-stages.png: mtmd 960 tokens 40x24 5471.0 ms first / 5461.5 ms repeat; own 960 tokens 40x24 1775.0 ms first / 1739.0 ms repeat; cosine global 0.99996, per-token min 0.993458 / mean 0.99996 | peak RSS: mtmd 2109 MiB, own 1150 MiB
+  pic_answers: PASS both readers right (the table exact on both transcriptions, every description answered) | mtmd (SP): 13/13 rows, 65/65 fields, 3/6 log lines; 13/13 rows, 65/65 fields, 4/6 log lines, first word cold 8.27 s / repeat 2.07 s, terminal screenshot 8.1 s, 1002 prompt tokens | own (SV): 13/13 rows, 65/65 fields, 3/6 log lines; 13/13 rows, 65/65 fields, 3/6 log lines, first word cold 3.45 s / repeat 2.04 s, terminal screenshot 4.18 s, 1002 prompt tokens
+  build_p2: PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17'
+  build8: PASS the port (stage 2): verify windows hold up to 8 rows
+  buildopts: PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so
+  cfg: PASS CONFIG CHECK OK: TB = the daily's test form + its guard key; TP = P2's test form + its guard key; SP = P2 as written (the mtmd reader); SV = SP with v0.2.17's own reader; every arm undeclared_tool_calls call and the guard key; P2's arms tool_markup_retry false, the fork off, v2 on, the two server pins; the engines' and readers' sha256 as recorded
+  pins: PASS r26-port0217-s2.json: all 35 pins and all 4 keys
+  pins_tp: PASS TP.json: all 35 pins and all 4 keys
+  pins_sp: PASS SP.json: all 35 pins and all 4 keys
+  lossless: PASS cfg + this gate's counted P2 engine-log slices clean
+  lost_answers: PASS #3961's error line in 0 place(s) over 3 server log(s) of the port's arms
+  startlines_P2: PASS startlines_P2: 3 of 3 counted P2 starts (TP, SP, SV): 5/5 wanted lines, the fork off and v2 on
+  gapend: INFO the gap's steps ended 17 min after the open (the gates after this line are the end's and the CPU checks')
+  reqplan: PASS PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  node: INFO node --check app.js rc 0; 98 web / node test(s) ok in the port's suite
+  undecl_TB: PASS undeclared: 6 of 6 out as calls (name as written, the argument right), 0 strict-form call(s) on a stop turn back as text, 0 no call, 0 bad args, 0 wrong tool; declared: 4 of 4 calls, 0 lost; 0 errors; strata:tool_calls_undeclared_total +6.0; server log: 6 went out
+  undrep_TB: PASS #6120's repeat: 5 of 6 refused-then-asked-again lookup_order calls out as calls (name as written, the argument right), 0 back as text, 1 no call, 0 bad args, 0 wrong tool; 0 errors; strata:tool_calls_undeclared_total +5 (counted as undeclared: the refused name not declared again); server log: 5 went out
+  undrep_case_TB: NOT-DECIDED /home/USER/ai-speed-testing/strata-compare/strata-r22p028x/serve/server_parts/http_api.py does not exist: no with_history_tools in this tree (nothing is declared from a history)
+  guard_TB: PASS guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS / chat: HTTP 200, 29 tokens, finish stop, answer 'OK': PASS / SERVED PASS
+  srvpins_SV: PASS the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1)
+  pins_sv: PASS SV.json: all 35 pins and all 4 keys
+  picset: INFO PICTURE SET OK: screenshot-text-3840x2160.png 6dfa28009dfc, truth.json 513de180e564, serving-110-stages.png ec12e73b566a
+  toolcalls_repeat: INFO the LOST-case repeat (INFO only, not the verdict; TRB = TB.json, TRP = TP.json): 1 case(s); LOST / LOST? in the repeats: TB 0 of 4, TP 0 of 4 | o-write-test r0 (seed 3110288; TP LOST?): TB OK 4; TP OK 4
+  (info) pcie_SP: SP.englog: 0.40
+  (info) pcie_SV: SV.englog: 0.40
+  (info) pcie_TB: TB.englog: 0.40
+  (info) pcie_TP: TP.englog: 0.40
+  (info) pcie_TRB: TRB.englog: 0.40
+  (info) pcie_TRP: TRP.englog: 0.40
+  (info) start_SP: SP chain rc 0; 6 client record(s)
+  (info) start_SV: SV chain rc 0; 5 client record(s)
+  (info) start_TB: TB chain rc 0; 54 client record(s)
+  (info) start_TP: TP chain rc 0; 54 client record(s)
+  (info) start_TRB: TRB chain rc 0; 4 client record(s)
+  (info) start_TRP: TRP chain rc 0; 4 client record(s)
+FLAG the two readers' transcriptions differ (Karl decides): mtmd (SP): 13/13 rows, 65/65 fields, 3/6 log lines; 13/13 rows, 65/65 fields, 4/6 log lines, first word cold 8.27 s / repeat 2.07 s, terminal screenshot 8.1 s, 1002 prompt tokens | own (SV): 13/13 rows, 65/65 fields, 3/6 log lines; 13/13 rows, 6
+NOT COVERED here: the Qwen4 shape parity (2C-shapes, its own gate), the pinned defaults (2D), the fixtures, the fork's fix; stock v0.2.17's looser #4622 'call' (by design not live here); the sampled-distribution test and the final served-config speed comparison (their own gates on v0.2.17).
+NEXT: Karl decides; nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.
+=== 2026-11-20 13:33:48 RESULT: DONE (measurements only, nothing switched; 8080 down 17 min; kernel check after: ok): 2C-SERVE FAIL (tool calls) | SERVE SUITE + FENCE4 PASS | TOOL CALLS FAIL | MISMATCH GUARD PASS | SERVER PINS PASS | KEEP=1 PASS | PICTURES PASS | BUILD / CONFIG / START CHECKS PASS

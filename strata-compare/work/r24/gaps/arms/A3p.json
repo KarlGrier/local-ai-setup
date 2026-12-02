@@ -1,0 +1,379 @@
+{
+ "gap": "A3p",
+ "title": "PCIe share pinned at 0.40 (Karl 11-16): PCIE_MIN1 at a matched share, and what pinning the share costs, 4 v 4 v 4 free-running",
+ "plan_ref": "Karl 11-16 (after A3c: MIN1 free +2.18 %, noise 2.74 %, its one start that re-settled to 0.45 the slowest; results/r24/A3c-PCIE-SHARE-1116.txt); A3c's arm file, its free-running part; A0 Q3",
+ "kind": "free (share pinned + free)",
+ "schedule_min": "35-45",
+ "estimate_min": 36,
+ "max_min": 40,
+ "worst_over": 13,
+ "engine": "r24diag2",
+ "units": [
+  "build-r24diag2"
+ ],
+ "set": "fallback",
+ "lookup": "off",
+ "arms": {
+  "B": {
+   "desc": "the served switches (the baseline)",
+   "env": {}
+  },
+  "M": {
+   "desc": "STRATA_PCIE_MIN1=1 (the PCIe share takes 1 expert in layer-windows with exactly 2 qualifying misses; with fetch on also an admission candidate, A0 Q3)",
+   "env": {
+    "STRATA_PCIE_MIN1": "1"
+   },
+   "lines": {
+    "require_p1": [
+     "min1"
+    ]
+   }
+  },
+  "MV": {
+   "desc": "MIN1 + the admission read-back (STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1; a check start, never timed; the replay form = the share pinned at 0.40 as in A3c)",
+   "env": {
+    "STRATA_PCIE_MIN1": "1",
+    "STRATA_ADAPT_FETCH_VERIFY": "1",
+    "STRATA_ADAPT_CHECKRES": "1"
+   }
+  }
+ },
+ "steps": [
+  {
+   "tag": "REC",
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "AVM",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "MV",
+   "placement": "adaptive",
+   "groups": [],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "FBP1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "pin_share": "0.40"
+  },
+  {
+   "tag": "FMP1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "M",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "pin_share": "0.40",
+   "when": "p1:min1"
+  },
+  {
+   "tag": "FBF1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FBP2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "pin_share": "0.40"
+  },
+  {
+   "tag": "FMP2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "M",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "pin_share": "0.40",
+   "when": "p1:min1"
+  },
+  {
+   "tag": "FBF2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FBP3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "pin_share": "0.40"
+  },
+  {
+   "tag": "FMP3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "M",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "pin_share": "0.40",
+   "when": "p1:min1"
+  },
+  {
+   "tag": "FBF3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FBP4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "pin_share": "0.40"
+  },
+  {
+   "tag": "FMP4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "M",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "pin_share": "0.40",
+   "when": "p1:min1"
+  },
+  {
+   "tag": "FBF4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5
+  }
+ ],
+ "decide": {
+  "min_starts": 4,
+  "compare": [
+   {
+    "name": "PCIE_MIN1 at a pinned share 0.40",
+    "metric": "tok_s",
+    "base_tags": [
+     "FBP1",
+     "FBP2",
+     "FBP3",
+     "FBP4"
+    ],
+    "arm_tags": [
+     "FMP1",
+     "FMP2",
+     "FMP3",
+     "FMP4"
+    ],
+    "contract": "policy",
+    "verify_tag": "AVM",
+    "note": "both sides --pcie-frac 0.40 (pin_share; no PCIe probe / share line in any counted start, checked per start), everything else as served: the per-start share settling that decided A3c's MIN1 DROP is held"
+   },
+   {
+    "name": "pinning the share (base 0.40 vs base free)",
+    "metric": "tok_s",
+    "base_tags": [
+     "FBF1",
+     "FBF2",
+     "FBF3",
+     "FBF4"
+    ],
+    "arm_tags": [
+     "FBP1",
+     "FBP2",
+     "FBP3",
+     "FBP4"
+    ],
+    "contract": "none",
+    "diagnostic": true,
+    "contract_text": "no correctness check in this gap: the share's level moves expert work between the CPU and the GPU (rounding by design, as the served share does); a pinned daily would need its own gates (exact7 / long40 / the sampled test)",
+    "engagement": "the pin shown per start (no PCIe probe / share line in the pinned starts; the free starts' settled share in SHARES)",
+    "note": "a READ-OUT, not a switch verdict: within noise or better = pinning costs nothing (a daily candidate, with the gates); worse beyond noise = it costs speed"
+   }
+  ],
+  "checks": [
+   {
+    "name": "ADMISSION READ-BACK under MIN1 (AVM, share 0.40)",
+    "tag": "AVM"
+   }
+  ],
+  "readouts": {
+   "tags": [
+    "FBP1",
+    "FMP1",
+    "FBF1"
+   ],
+   "record": "REC",
+   "repeat": {
+    "base pinned 0.40": [
+     "FBP1",
+     "FBP2",
+     "FBP3",
+     "FBP4"
+    ],
+    "MIN1 pinned 0.40": [
+     "FMP1",
+     "FMP2",
+     "FMP3",
+     "FMP4"
+    ],
+    "base free (as served)": [
+     "FBF1",
+     "FBF2",
+     "FBF3",
+     "FBF4"
+    ]
+   },
+   "shares": [
+    "FBF1",
+    "FBF2",
+    "FBF3",
+    "FBF4",
+    "FBP1",
+    "FBP2",
+    "FBP3",
+    "FBP4",
+    "FMP1",
+    "FMP2",
+    "FMP3",
+    "FMP4"
+   ]
+  },
+  "limits": "BALANCE is not in this gap: by the engine code a given --pcie-frac unhooks STRATA_PCIE_BALANCE (gen:3588 pcie_given = o.pcie_frac >= 0; gen:4277-4279 pcie_balance() needs !pcie_given; serve hooks it only then, gen:10232; a request's own pcie_frac pauses it, gen:16219), so 'BALANCE pinned' and 'BALANCE + MIN1 pinned' would run BALANCE off (Karl's STOP rule, 11-16). Repeatability is read from the client's seeded requests (rec.jsonl ids): the adaptive tier and the timing-fed admissions stay on in every arm, so identical outputs are not expected even pinned; the read-out says how often they were. With 4 starts a side this is a screen (THE SPEED RULE).",
+  "text": "Karl 11-16: the PCIe share pinned at 0.40 (--pcie-frac 0.40, the base's settled share in all four A3c starts) on the base and on MIN1, beside the base as served (share free), interleaved base-pinned / MIN1-pinned / base-free x 4, free-running decode tok/s as in A3c. It tells: (1) MIN1 at a matched share - KEEP CANDIDATE needs better beyond noise, the engagement line in every counted start and the admission read-back clean (0 differing slots, 0 residency mismatches); (2) what pinning the share costs or gains against free (a READ-OUT; costing nothing makes a pinned share a daily candidate, its own gates first); (3) how often the same seeded request gave the same output in each arm's starts (REPEAT). Whether MIN1 stacks with BALANCE cannot be asked at a pinned share (LIMITS). Nothing switches."
+ }
+}

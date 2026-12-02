@@ -1,0 +1,49 @@
+{
+ "gap": "A5",
+ "title": "draft policy: STRATA_SPEC_COST=1 alone (COST_GATE and DRAFT_CUM unset) against the served policy",
+ "plan_ref": "GAP-SCHEDULE-1113.md row A5 + Karl's answers 11-13; PLAN-MAIN-1113.md A5; A0 Q4 (precedence: never SPEC_COST on top of the served pair)",
+ "kind": "free",
+ "schedule_min": "20-25",
+ "estimate_min": "19 (no sampled test: not faster) / 43 (faster: + the sampled test)",
+ "max_min": 44,
+ "worst_over": 14,
+ "engine": "r24diag",
+ "units": ["build-r24diag"],
+ "set": "main",
+ "lookup": "off",
+ "sq": {"spec": "/home/USER/ai-speed-testing/strata-compare/work/r24/gaps/specs/sq-A5.json",
+        "scorer_exe": "/home/USER/ai-speed-testing/strata-compare/engine-r22p028x/strata", "arms": ["R1", "X1", "R2"], "max_min": 16},
+ "arms": {
+  "S": {"desc": "the served draft policy (STRATA_COST_GATE r12 table + STRATA_DRAFT_CUM=1)", "env": {},
+        "lines": {"require": ["^strata: cumulative draft length ON \\(STRATA_DRAFT_CUM"]}},
+  "C": {"desc": "STRATA_SPEC_COST=1 with STRATA_COST_GATE and STRATA_DRAFT_CUM unset (serve prints no SPEC_COST line: shown by the env check and DRAFT_CUM's absent start line)",
+        "env": {"STRATA_SPEC_COST": "1", "STRATA_COST_GATE": null, "STRATA_DRAFT_CUM": null},
+        "lines": {"forbid": ["cumulative draft length ON \\(STRATA_DRAFT_CUM", "cumulative draft length \\(STRATA_DRAFT_CUM\\): \\d+ MTP windows"]}}
+ },
+ "steps": [
+  {"tag": "SB1", "kind": "serve", "form": "free", "arm": "S", "groups": ["A", "B", "C"], "min": 2.5, "limit": 5},
+  {"tag": "SC1", "kind": "serve", "form": "free", "arm": "C", "groups": ["A", "B", "C"], "min": 2.5, "limit": 5},
+  {"tag": "SB2", "kind": "serve", "form": "free", "arm": "S", "groups": ["A", "B", "C"], "min": 2.5, "limit": 5},
+  {"tag": "SC2", "kind": "serve", "form": "free", "arm": "C", "groups": ["A", "B", "C"], "min": 2.5, "limit": 5},
+  {"tag": "SB3", "kind": "serve", "form": "free", "arm": "S", "groups": ["A", "B", "C"], "min": 2.5, "limit": 5},
+  {"tag": "SC3", "kind": "serve", "form": "free", "arm": "C", "groups": ["A", "B", "C"], "min": 2.5, "limit": 5},
+  {"tag": "SPD", "kind": "cpu", "tool": "speedcheck", "args": ["SPEC_COST", "a5speed"], "min": 0.3, "limit": 2},
+  {"tag": "SQR1", "kind": "sqserve", "sqarm": "R1", "min": 4, "limit": 7, "when": "gate:a5speed=PASS"},
+  {"tag": "SQX1", "kind": "sqserve", "sqarm": "X1", "min": 4, "limit": 7, "when": "gate:a5speed=PASS"},
+  {"tag": "SQR2", "kind": "sqserve", "sqarm": "R2", "min": 2.5, "limit": 5, "when": "gate:a5speed=PASS"},
+  {"tag": "SQIDS", "kind": "cpu", "tool": "sqids", "min": 0.5, "limit": 3, "when": "gate:a5speed=PASS"},
+  {"tag": "SQSC", "kind": "sqscore", "min": 12, "limit": 20, "when": "gate:sqids_SQIDS=PASS"},
+  {"tag": "SQDEC", "kind": "cpu", "tool": "sqdecide", "min": 0.5, "limit": 3, "when": "gate:sqsc_SQSC=PASS"}
+ ],
+ "decide": {
+  "min_starts": 3,
+  "compare": [
+   {"name": "SPEC_COST", "metric": "tok_s", "base_tags": ["SB1", "SB2", "SB3"], "arm_tags": ["SC1", "SC2", "SC3"], "contract": "distribution", "sq_arm": "X1",
+    "note": "free-running (acceptance and adaptation included); SPEC_COST's table starts cold in every process (serve has no seeding), so each start's first requests are its warm-up - the per-request numbers are in decision.json"}
+  ],
+  "gate_lines": {"SPEED PART (would it be adopted?)": "a5speed", "THE SAMPLED-DISTRIBUTION TEST (sq.py's frozen rule, X1 vs R1 + R2)": "sq_X1"},
+  "readouts": {"tags": ["SB1", "SC1", "SB2", "SC2", "SB3", "SC3"]},
+  "limits": "the sampled test runs only when the speed part says SPEC_COST is faster beyond noise (nothing to adopt otherwise: the schedule's 'only if it would be adopted'); then Karl's rule holds: no speed result counts before it PASSes. SPEC_COST stacked on COST_GATE + DRAFT_CUM is never run (A0 Q4; upstream-issue list U1).",
+  "text": "A5 compares the served draft policy with SPEC_COST=1 alone, free-running, 3 interleaved starts each. SPEC_COST is a KEEP CANDIDATE only if it is faster beyond noise AND the sampled-distribution test PASSes; faster with the test FAILing = DROP (CORRECTNESS); faster with the test not decided = NOT DECIDED (the speed result does not count yet); not faster = DROP, with the sampled test not run. Nothing switches."
+ }
+}

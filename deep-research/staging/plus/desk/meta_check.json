@@ -1,0 +1,354 @@
+{
+ "records": 57692,
+ "convs": 28671,
+ "convs_with_and_without_research_subtopic": 0,
+ "agent_calls_by_conv_kind": {
+  "lead": 2630,
+  "sub": 23065
+ },
+ "agent_convs": {
+  "sub": 1326,
+  "lead": 215
+ },
+ "tool_sets": [
+  {
+   "kind": "sub",
+   "tools": [
+    "calculate",
+    "code_read",
+    "code_search",
+    "code_tree",
+    "fetch_content",
+    "github_commits",
+    "github_issues",
+    "web_search"
+   ],
+   "calls": 11613
+  },
+  {
+   "kind": "sub",
+   "tools": [
+    "fetch_content",
+    "web_search"
+   ],
+   "calls": 5726
+  },
+  {
+   "kind": "sub",
+   "tools": [
+    "calculate",
+    "code_read",
+    "code_search",
+    "code_tree",
+    "fetch_content",
+    "github_commits",
+    "github_issues",
+    "read_file",
+    "web_search"
+   ],
+   "calls": 2726
+  },
+  {
+   "kind": "lead",
+   "tools": [
+    "calculate",
+    "code_read",
+    "code_search",
+    "code_tree",
+    "fetch_content",
+    "github_commits",
+    "github_issues",
+    "research_subtopic",
+    "web_search"
+   ],
+   "calls": 1392
+  },
+  {
+   "kind": "sub",
+   "tools": [
+    "calculate",
+    "code_read",
+    "code_search",
+    "code_tree",
+    "fetch_content",
+    "github_commits",
+    "github_issues",
+    "search_semantic_scholar",
+    "web_search"
+   ],
+   "calls": 1111
+  },
+  {
+   "kind": "lead",
+   "tools": [
+    "fetch_content",
+    "research_subtopic",
+    "web_search"
+   ],
+   "calls": 773
+  },
+  {
+   "kind": "sub",
+   "tools": [
+    "fetch_content",
+    "read_file",
+    "web_search"
+   ],
+   "calls": 656
+  },
+  {
+   "kind": "sub",
+   "tools": [
+    "fetch_content",
+    "search_semantic_scholar",
+    "web_search"
+   ],
+   "calls": 508
+  },
+  {
+   "kind": "sub",
+   "tools": [
+    "code_read",
+    "code_search",
+    "code_tree",
+    "fetch_content",
+    "github_commits",
+    "github_issues",
+    "search_semantic_scholar",
+    "web_search"
+   ],
+   "calls": 486
+  },
+  {
+   "kind": "sub",
+   "tools": [
+    "calculate",
+    "code_read",
+    "code_search",
+    "code_tree",
+    "fetch_content",
+    "github_commits",
+    "github_issues",
+    "read_file",
+    "search_semantic_scholar",
+    "web_search"
+   ],
+   "calls": 180
+  },
+  {
+   "kind": "lead",
+   "tools": [
+    "calculate",
+    "code_read",
+    "code_search",
+    "code_tree",
+    "fetch_content",
+    "github_commits",
+    "github_issues",
+    "research_subtopic",
+    "search_semantic_scholar",
+    "web_search"
+   ],
+   "calls": 178
+  },
+  {
+   "kind": "lead",
+   "tools": [
+    "calculate",
+    "code_read",
+    "code_search",
+    "code_tree",
+    "fetch_content",
+    "github_commits",
+    "github_issues",
+    "read_file",
+    "research_subtopic",
+    "web_search"
+   ],
+   "calls": 174
+  },
+  {
+   "kind": "sub",
+   "tools": [
+    "fetch_content",
+    "search_arxiv",
+    "search_gutenberg",
+    "search_openalex",
+    "search_openlibrary",
+    "search_pubchem",
+    "search_pubmed",
+    "search_semantic_scholar",
+    "search_stackexchange",
+    "search_wayback",
+    "search_wikinews",
+    "search_wikipedia",
+    "search_zenodo",
+    "web_search"
+   ],
+   "calls": 59
+  },
+  {
+   "kind": "lead",
+   "tools": [
+    "code_read",
+    "code_search",
+    "code_tree",
+    "fetch_content",
+    "github_commits",
+    "github_issues",
+    "research_subtopic",
+    "search_semantic_scholar",
+    "web_search"
+   ],
+   "calls": 44
+  },
+  {
+   "kind": "lead",
+   "tools": [
+    "fetch_content",
+    "read_file",
+    "research_subtopic",
+    "web_search"
+   ],
+   "calls": 36
+  },
+  {
+   "kind": "lead",
+   "tools": [
+    "fetch_content",
+    "research_subtopic",
+    "search_semantic_scholar",
+    "web_search"
+   ],
+   "calls": 14
+  },
+  {
+   "kind": "lead",
+   "tools": [
+    "calculate",
+    "code_read",
+    "code_search",
+    "code_tree",
+    "fetch_content",
+    "github_commits",
+    "github_issues",
+    "read_file",
+    "research_subtopic",
+    "search_semantic_scholar",
+    "web_search"
+   ],
+   "calls": 12
+  },
+  {
+   "kind": "lead",
+   "tools": [
+    "fetch_content",
+    "research_subtopic",
+    "search_arxiv",
+    "search_gutenberg",
+    "search_openalex",
+    "search_openlibrary",
+    "search_pubchem",
+    "search_pubmed",
+    "search_semantic_scholar",
+    "search_stackexchange",
+    "search_wayback",
+    "search_wikinews",
+    "search_wikipedia",
+    "search_zenodo",
+    "web_search"
+   ],
+   "calls": 7
+  }
+ ],
+ "min_n_msgs_per_conv": {
+  "lead:2": 215,
+  "sub:2": 1326
+ },
+ "other_calls": {
+  "standalone_n1": 312,
+  "wrapup_of_sub": 503,
+  "standalone_n3": 2,
+  "wrapup_of_lead": 92,
+  "standalone_n6": 6
+ },
+ "other_calls_since_1107": {
+  "wrapup_of_sub": 94,
+  "wrapup_of_lead": 8,
+  "standalone_n1": 43
+ },
+ "large_all": {
+  "compact": {
+   "calls": 2555,
+   "over_100k": 0,
+   "max_prompt_tokens": 81568
+  },
+  "extract": {
+   "calls": 22353,
+   "over_100k": 1,
+   "max_prompt_tokens": 105073
+  },
+  "lead": {
+   "calls": 2722,
+   "over_100k": 30,
+   "max_prompt_tokens": 129795
+  },
+  "other": {
+   "calls": 320,
+   "over_100k": 1,
+   "max_prompt_tokens": 111385
+  },
+  "report": {
+   "calls": 2280,
+   "over_100k": 19,
+   "max_prompt_tokens": 121866
+  },
+  "sub": {
+   "calls": 23568,
+   "over_100k": 2,
+   "max_prompt_tokens": 113261
+  },
+  "verify": {
+   "calls": 3894,
+   "over_100k": 0,
+   "max_prompt_tokens": 96031
+  }
+ },
+ "large_since_1107": {
+  "compact": {
+   "calls": 288,
+   "over_100k": 0,
+   "max_prompt_tokens": 81568
+  },
+  "extract": {
+   "calls": 2424,
+   "over_100k": 0,
+   "max_prompt_tokens": 79701
+  },
+  "lead": {
+   "calls": 481,
+   "over_100k": 11,
+   "max_prompt_tokens": 127106
+  },
+  "other": {
+   "calls": 43,
+   "over_100k": 0,
+   "max_prompt_tokens": 37893
+  },
+  "report": {
+   "calls": 324,
+   "over_100k": 2,
+   "max_prompt_tokens": 100465
+  },
+  "sub": {
+   "calls": 2621,
+   "over_100k": 0,
+   "max_prompt_tokens": 84977
+  },
+  "verify": {
+   "calls": 667,
+   "over_100k": 0,
+   "max_prompt_tokens": 36601
+  }
+ }
+}

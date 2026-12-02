@@ -1,0 +1,73 @@
+=== 2026-11-16 07:35:39 r24 GAP B1: routing-trace capture over the full private corpus (DS Harness + Jan) + the 6 seeded requests + R2-report54k, and the trace's overhead on a slice (work/r24/gaps/gap-r24.sh, arm file arm-B1-1116-073539.json f4cfb144cf4a) - measurements only, nothing switches
+=== 2026-11-16 07:35:40   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 07:35:40   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-16 07:30)
+=== 2026-11-16 07:35:41   r24 selftest: 87 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-16 07:35:41   CONFIGS OK: 3 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-B1-1116-073539.json, engine r24diag2
+=== 2026-11-16 07:35:41   PLAN OK: gap B1 (routing-trace capture over the full private corpus (DS Harness + Jan) + the 6 seeded requests + R2-report54k, and the trace's overhead on a slice), 5 steps (SLOFF, CAP, SLON, TRC, TRCS), minimums 87 min, estimate 89 min (schedule 35-45 (Karl 11-13: one gap of about 80 min)), deadline 87 min
+=== 2026-11-16 07:35:42   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+=== 2026-11-16 07:35:42   CORPUS PLAN OK (full): 265 corpus request(s) (session 0: 263, others: 2) after the 6 seeded ones + R2-s1 (R2-report54k, limit 600 s), recorded model time 50.0 min, per-request limits 180-1507 s
+=== 2026-11-16 07:35:42   CORPUS PLAN OK (slice): 18 corpus request(s) (session 0: 18, others: 0) after the 6 seeded ones, recorded model time 9.8 min, per-request limits 180-356 s
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/gaps/B1/rules.txt (37 files sha-recorded)
+=== 2026-11-16 07:35:42   estimate: 89 min with 8080 down (the arm file); deadline 87 min for new steps after the open; 8080 down ~120 min at most
+=== 2026-11-16 07:35:43   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 07:35:43   the working window (120 min worst case): ok: work window (weekday hours 07:00-18:00), until Mon 18:00
+2026-11-16 07:35:43 port_gap4: hold set; waiting for the running research run to finish
+run-strata: not running
+2026-11-16 07:36:29 port_gap4: gap open: test lock held (pid 2635970), 8080 stopped
+=== 2026-11-16 07:36:29 8080 down: engines left: none MemAvailable 86 GB; deadline 09:03 (87 min)
+=== 2026-11-16 07:36:29 2 the steps of B1: SLOFF CAP SLON TRC TRCS 
+=== 2026-11-16 07:36:29 start SLOFF: r24b111160735-SLOFF (SLOFF.json, the corpus client, slice)
+server ready (guard pid 2636161, server pid 2636176) load_time_s 14.357630879 log /home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/gaps/B1/slogs/server_r24b111160735-SLOFF_20261116T073631.log
+engine pid 2636186: binary 01afd7048267, 32 STRATA_* keys, 39 args
+ENGINE OK (SLOFF): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+corpus client: 24 of 24 requests; cut at their limit: 0 (none); failed: 0 (none)
+SLOFF chain rc 0
+SLOFF: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 07:45:42   gate start_SLOFF INFO SLOFF chain rc 0; 24 client record(s)
+RECORD OK: 26 requests, 21940 windows, 70621 committed tokens, by source x T {'first:1': 26, 'lookup:2': 10, 'lookup:3': 52, 'lookup:4': 74, 'lookup:5': 45, 'lookup:6': 53, 'lookup:7': 16, 'lookup:8': 134, 'mtp:1': 73, 'mtp:2': 2618, 'mtp:3': 7344, 'mtp:4': 3746, 'mtp:5': 1600, 'mtp:6': 1331, 'mtp:7': 4818}
+=== 2026-11-16 07:45:43 start CAP: r24b111160735-CAP (CAP.json, the corpus client, full)
+server ready (guard pid 2656561, server pid 2656576) load_time_s 18.440064943 log /home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/gaps/B1/slogs/server_r24b111160735-CAP_20261116T074544.log
+engine pid 2656581: binary 01afd7048267, 35 STRATA_* keys, 41 args
+ENGINE OK (CAP): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+corpus client: 272 of 272 requests; cut at their limit: 0 (none); failed: 0 (none)
+CAP chain rc 0
+CAP: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 08:29:30   gate start_CAP INFO CAP chain rc 0; 272 client record(s)
+RECORD OK: 275 requests, 102190 windows, 333794 committed tokens, by source x T {'first:1': 275, 'lookup:2': 28, 'lookup:3': 122, 'lookup:4': 300, 'lookup:5': 413, 'lookup:6': 894, 'lookup:7': 712, 'lookup:8': 501, 'mtp:1': 465, 'mtp:2': 14556, 'mtp:3': 34306, 'mtp:4': 16328, 'mtp:5': 6302, 'mtp:6': 4982, 'mtp:7': 22006}
+=== 2026-11-16 08:29:36 start SLON: r24b111160735-SLON (SLON.json, the corpus client, slice)
+server ready (guard pid 2761138, server pid 2761153) load_time_s 14.366537045 log /home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/gaps/B1/slogs/server_r24b111160735-SLON_20261116T082937.log
+engine pid 2761158: binary 01afd7048267, 35 STRATA_* keys, 41 args
+ENGINE OK (SLON): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+corpus client: 24 of 24 requests; cut at their limit: 0 (none); failed: 0 (none)
+SLON chain rc 0
+SLON: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 08:39:30   gate start_SLON INFO SLON chain rc 0; 24 client record(s)
+RECORD OK: 26 requests, 23672 windows, 76171 committed tokens, by source x T {'first:1': 26, 'lookup:2': 8, 'lookup:3': 60, 'lookup:4': 141, 'lookup:5': 42, 'lookup:6': 88, 'lookup:7': 51, 'lookup:8': 92, 'mtp:1': 79, 'mtp:2': 2531, 'mtp:3': 7674, 'mtp:4': 4300, 'mtp:5': 1855, 'mtp:6': 1483, 'mtp:7': 5242}
+=== 2026-11-16 08:39:31 cpu TRC: tracecheck CAP
+TRACE OK: 102190 windows, records {'FILE': 1, 'REQUEST': 275, 'RESIDENCY': 275, 'WINDOW': 102190, 'LAYER': 4905120, 'TRAILER': 102190, 'CAND': 4905120, 'NEXT': 4802930, 'ADAPT': 12354, 'APPLY': 12354, 'REQEND': 275}, LAYER records per window [48]
+=== 2026-11-16 08:39:41 cpu TRCS: tracecheck SLON
+TRACE OK: 23672 windows, records {'FILE': 1, 'REQUEST': 26, 'RESIDENCY': 26, 'WINDOW': 23672, 'LAYER': 1136256, 'TRAILER': 23672, 'CAND': 1136256, 'NEXT': 1112584, 'ADAPT': 3198, 'APPLY': 3198, 'REQEND': 26}, LAYER records per window [48]
+=== 2026-11-16 08:39:46 the gap's work took 63 min (deadline 87)
+=== 2026-11-16 08:39:46   gate gapend INFO the gap's steps ended 63 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-16 08:39:46   lock sweep before the end
+=== 2026-11-16 08:39:46 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-16 08:39:51 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-16 08:40:33 port_gap4: WARNING: 130 MB swapped out while P028x started
+2026-11-16 08:40:33 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-16 08:40:33   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-16 08:40:33   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-16 08:40:33   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-16 08:40:33 8080 was down for about 64 min; kernel check after the gap: ok
+TRACE OVERHEAD (SLON vs SLOFF, the slice) (B1, free-running, decode tok/s): READ-OUT (worse) - tok/s 159.055 -> 156.882 (-1.37 %, noise 0.00 %, 1 v 1 starts); contract (none): a diagnostic (the same requests with the trace on vs off): no contract; engaged in every counted start (its start lines present); free-running at the same requests (one start a side: a coarse screen); the extra router pass can shift timing-dependent PCIe sharing and placement - the share is pinned (0.40); the widths, hit rate, admissions and slot counts per start are in the read-out
+READ-OUT (B1): the P1 lines parsed per start (values in decision.json): bytes in SLOFF, SLON, CAP; clock in SLON, CAP; depth_lookup in SLOFF, SLON, CAP; intervals in SLOFF, SLON, CAP; ple in SLOFF, SLON, CAP; windows in SLOFF, SLON, CAP
+WIDTHS (B1, the record SLOFF): 21940 windows by source x T {'first:1': 26, 'lookup:2': 10, 'lookup:3': 52, 'lookup:4': 74, 'lookup:5': 45, 'lookup:6': 53, 'lookup:7': 16, 'lookup:8': 134, 'mtp:1': 73, 'mtp:2': 2618, 'mtp:3': 7344, 'mtp:4': 3746, 'mtp:5': 1600, 'mtp:6': 1331, 'mtp:7': 4818}; depth accepted/tested {'mtp': {'1': [16213, 21457], '2': [11542, 15042], '3': [7504, 8855], '4': [5208, 5954], '5': [3909, 4471], '6': [2923, 3351]}, 'lookup': {'1': [351, 384], '2': [264, 342], '3': [219, 251], '4': [183, 195], '5': [152, 164], '6': [112, 119], '7': [101, 104]}}
+RECORD SLOFF (the slice, no trace: X9's fixed slice, its first requests = the seeded six) (B1): PASS - RECORD OK: 26 requests, 21940 windows, 70621 committed tokens, by source x T {'first:1': 26, 'lookup:2': 10, 'lookup:3': 52, 'lookup:4': 74, 'lookup:5': 45, 'lookup:6': 53, 'lookup:7': 16, 'lookup:8': 134, 'mtp:1': 73, 'mtp:2': 2618, 'mtp:3
+RECORD SLON (B1): PASS - RECORD OK: 26 requests, 23672 windows, 76171 committed tokens, by source x T {'first:1': 26, 'lookup:2': 8, 'lookup:3': 60, 'lookup:4': 141, 'lookup:5': 42, 'lookup:6': 88, 'lookup:7': 51, 'lookup:8': 92, 'mtp:1': 79, 'mtp:2': 2531, 'mtp:3'
+RECORD CAP (the seeded six + R2-report54k + the full corpus) (B1): PASS - RECORD OK: 275 requests, 102190 windows, 333794 committed tokens, by source x T {'first:1': 275, 'lookup:2': 28, 'lookup:3': 122, 'lookup:4': 300, 'lookup:5': 413, 'lookup:6': 894, 'lookup:7': 712, 'lookup:8': 501, 'mtp:1': 465, 'mtp:2': 14
+THE v2 TRACE READ BACK (CAP: framing, LAYER records a window, CAND / NEXT counts) (B1): PASS - TRACE OK: 102190 windows, records {'FILE': 1, 'REQUEST': 275, 'RESIDENCY': 275, 'WINDOW': 102190, 'LAYER': 4905120, 'TRAILER': 102190, 'CAND': 4905120, 'NEXT': 4802930, 'ADAPT': 12354, 'APPLY': 12354, 'REQEND': 275}, LAYER records per windo
+THE v2 TRACE READ BACK (SLON) (B1): PASS - TRACE OK: 23672 windows, records {'FILE': 1, 'REQUEST': 26, 'RESIDENCY': 26, 'WINDOW': 23672, 'LAYER': 1136256, 'TRAILER': 23672, 'CAND': 1136256, 'NEXT': 1112584, 'ADAPT': 3198, 'APPLY': 3198, 'REQEND': 26}, LAYER records per window [48] [
+LIMITS (B1): X10 LOW-CONFIDENCE (Karl 11-13): the corpus has only 3 sessions, 2 of them one-shot Jan runs of the same prompt - every X10 result from this capture is marked LOW-CONFIDENCE. Corpus sources: DS Harness + Jan only. The overhead pair is one start a side on the slice (session 0's first 18 steps after the seeded six; a screen), SLOFF before and SLON after CAP (CAP goes second so a slice overrun cannot push the capture past the deadline; SLON is skipped first if CAP runs long - the overhead is then NOT DECIDED). Every raw output (records, traces, request records, engine / server logs, configs) stays under tmp/r24-b1-private/ (700 / 600); only this decision's text is under results/. Replay results from this capture are causal only when they use text available at the time; hindsight results are UPPER BOUNDS (main plan B1). X7's zero census is not in engine-r24diag2 (not run).
+DECISION TEXT: B1 is a CAPTURE, not a verdict: one --dump-routing-v2 trace (+ STRATA_ROUTE_TRACE_CAND=32, STRATA_ROUTE_TRACE_NEXT=4, clock pairs) over the full private corpus in recorded order after the 6 seeded requests and R2-report54k (the long-research request) (CAP: a fresh start, the share pinned at 0.40, cache sizing unchanged, adaptation on, per-request time limits), and the trace's overhead measured on a slice (the seeded six + session 0's first 18 steps) with the same requests off vs on (SLOFF before CAP, SLON after it: a FLAG above 3 %); SLOFF's window record is X9's fixed slice. It qualifies the data for causal replay (C1, cache policy, X10-X12; X10 LOW-CONFIDENCE) or names why not.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-16 08:40:33 RESULT: DONE (measurements only, nothing switched; 8080 down 64 min; the daily back: PASS; kernel check after: ok): B1: TRACE OVERHEAD (SLON vs SLOFF, the slice) READ-OUT (worse)

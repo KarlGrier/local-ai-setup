@@ -1,0 +1,59 @@
+THE FIXTURES GATE (rule (c), the coordinator's 11-20 decisions): FIXTURES NOT DECIDED (premise: FO vs CTL: COUPLING at request 0 window 1 row 0 (pos 24224): L/X differ; FX vs FXalt: COUPLING at request 0 window 1 row 0 (pos 24224): L/X differ; FXf vs FXbroken: COUPLING at request 0 window 1 row 0 (pos 24224): L/X differ)
+
+ARMS: RECL ok; FO ok; CTL ok; FX ok; FXalt ok; FXf ok; FXbroken ok; FXrep ok; FXdf ok; FXdb ok
+SLOTS: RECL (3238, 3300), FO (3238, 3300), CTL (3238, 3300), FX (3238, 3300), FXalt (3238, 3300), FXf (3238, 3300), FXbroken (3238, 3300), FXrep (3238, 3300), FXdf (3238, 3300), FXdb (3238, 3300)
+PAIR det (FX vs FXrep): FX vs FXrep: BYTE-IDENTICAL - 1391 windows, 5618 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+PAIR ctl (FO vs CTL, masked by CTLalt.changes.json): FO vs CTL: DIFFER - first at request 0 window 1 row 0 (pos 24224): L/X differ: COUPLING (a kept row of a changed window moved: row independence fails); 4493 differing row(s) of 4496 compared; first changed window request 0 window 1; differing rows: req 0 window 1 row 0 (L/X), req 0 window 1 row 1 (L/X), req 0 window 1 row 2 (L/X), req 0 window 2 row 0 (L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X)
+PAIR fx (FX vs FXalt, masked by FXalt.changes.json): FX vs FXalt: DIFFER - first at request 0 window 1 row 0 (pos 24224): L/X differ: COUPLING (a kept row of a changed window moved: row independence fails); 5559 differing row(s) of 5606 compared; first changed window request 0 window 1; differing rows: req 0 window 1 row 0 (L/X), req 0 window 2 row 0 (L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (L/X)
+PAIR blind (FXf vs FXbroken, masked by FXalt.changes.json): FXf vs FXbroken: DIFFER - first at request 0 window 1 row 0 (pos 24224): L/X differ: COUPLING (a kept row of a changed window moved: row independence fails); 5559 differing row(s) of 5606 compared; first changed window request 0 window 1; differing rows: req 0 window 1 row 0 (L/X), req 0 window 2 row 0 (g/L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (L/X)
+PAIR info_broken (FX vs FXbroken, masked by FXalt.changes.json) INFO: FX vs FXbroken: DIFFER - first at request 0 window 1 row 0 (pos 24224): L/X differ: COUPLING (a kept row of a changed window moved: row independence fails); 5597 differing row(s) of 5606 compared; first changed window request 0 window 1; differing rows: req 0 window 1 row 0 (L/X), req 0 window 2 row 0 (L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (g/L/X)
+PAIR info_depth (FXdf vs FXdb, masked by FXalt.changes.json) INFO: FXdf vs FXdb: DIFFER - first at request 0 window 1 row 0 (pos 24224): L/X differ: COUPLING (a kept row of a changed window moved: row independence fails); 5559 differing row(s) of 5606 compared; first changed window request 0 window 1; differing rows: req 0 window 1 row 0 (L/X), req 0 window 2 row 0 (L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (g/L/X)
+GATE fix_FIX PASS FIXTURES OK: 7 of 7 forced rejections (mtp 1, mtp 5, mtp 6, lookup 7, mtp 2, mtp 3, mtp 4) in FX.wrec; FXalt.wrec = FX with the 7 fixture windows' 12 rejected rows replaced; CTLalt.wrec = RECL with 594 natural rejections
+GATE rec_RECL PASS RECORD OK: 4 requests, 1384 windows, 4496 committed tokens
+GATE fault_RECL PASS H line fault=absent (want absent); replay=0
+GATE rec_FO PASS RECORD OK: 4 requests, 1384 windows, 4496 committed tokens
+GATE fid_FO PASS FIDELITY OK: 1384 windows, 4496 committed tokens, identical
+GATE rows_FO PASS ROWS OK: 5607 rows (the sum of T), every W line with its '| g' picks, 5607 L lines of 8 ids and 5607 X lines - one each per row
+GATE same_FO PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FO PASS H line fault=absent (want absent); replay=1
+GATE rec_CTL PASS RECORD OK: 4 requests, 1384 windows, 4496 committed tokens
+GATE fid_CTL PASS FIDELITY OK: 1384 windows, 4496 committed tokens, identical
+GATE rows_CTL PASS ROWS OK: 5607 rows (the sum of T), every W line with its '| g' picks, 5607 L lines of 8 ids and 5607 X lines - one each per row
+GATE same_CTL PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_CTL PASS H line fault=absent (want absent); replay=1
+GATE rec_FX PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FX PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FX PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FX PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FX PASS H line fault=absent (want absent); replay=1
+GATE rec_FXalt PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXalt PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXalt PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXalt PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXalt PASS H line fault=absent (want absent); replay=1
+GATE rec_FXf PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXf PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXf PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXf PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXf PASS H line fault=norollback (want norollback); replay=1
+GATE rec_FXbroken PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXbroken PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXbroken PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXbroken PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXbroken PASS H line fault=norollback (want norollback); replay=1
+GATE rec_FXrep PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXrep PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXrep PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXrep PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXrep PASS H line fault=absent (want absent); replay=1
+GATE rec_FXdf PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXdf PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXdf PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXdf PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXdf PASS H line fault=depth (want depth); replay=1
+GATE rec_FXdb PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXdb PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXdb PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXdb PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXdb PASS H line fault=depth (want depth); replay=1
+NOTHING SWITCHES: the fixtures gate checks the port's rollback on the diagnostic engine engine-r25p0216rr, which is never served; the daily stays P028x; a switch needs every stage-2 gate and Karl's OK

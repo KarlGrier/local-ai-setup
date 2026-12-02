@@ -1,0 +1,169 @@
+=== 2026-11-16 09:40:05 r24 GAP A3c: A3 confirmation (Karl 11-16): PCIE_MIN1 free and PCIE_BALANCE free, 4 v 4 starts, each start's settled PCIe share read out (work/r24/gaps/gap-r24.sh, arm file arm-A3c-1116-094004.json ea5a01592d5c) - measurements only, nothing switches
+=== 2026-11-16 09:40:06   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 09:40:06   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-16 09:30)
+=== 2026-11-16 09:40:07   r24 selftest: 89 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-16 09:40:07   CONFIGS OK: 14 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-A3c-1116-094004.json, engine r24diag2
+=== 2026-11-16 09:40:07   PLAN OK: gap A3c (A3 confirmation (Karl 11-16): PCIE_MIN1 free and PCIE_BALANCE free, 4 v 4 starts, each start's settled PCIe share read out), 14 steps (REC, AVM, FB1, FM1, FL1, FB2, FM2, FL2, FB3, FM3, FL3, FB4, FM4, FL4), minimums 32 min, estimate 36 min (schedule 35-45), deadline 40 min
+=== 2026-11-16 09:40:08   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A3c/rules.txt (36 files sha-recorded)
+=== 2026-11-16 09:40:08   estimate: 36 min with 8080 down (the arm file); deadline 40 min for new steps after the open; 8080 down ~53 min at most
+=== 2026-11-16 09:40:09   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 09:40:09   the working window (53 min worst case): ok: work window (weekday hours 07:00-18:00), until Mon 18:00
+2026-11-16 09:40:09 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 2930937 (engine 2930951)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-16 09:41:27 port_gap4: gap open: test lock held (pid 3031834), 8080 stopped
+=== 2026-11-16 09:41:27 8080 down: engines left: none MemAvailable 86 GB; deadline 10:21 (40 min)
+=== 2026-11-16 09:41:27 2 the steps of A3c: REC AVM FB1 FM1 FL1 FB2 FM2 FL2 FB3 FM3 FL3 FB4 FM4 FL4 
+=== 2026-11-16 09:41:27 start REC: r24a3c11160940-REC (REC.json, set fallback)
+server ready (guard pid 3032382, server pid 3032416) load_time_s 14.354308544 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-REC_20261116T094128.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3032421: binary 01afd7048267, 32 STRATA_* keys, 43 args
+ENGINE OK (REC): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+REC chain rc 0
+REC: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:43:01   gate start_REC INFO REC chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1213 windows, 4324 committed tokens, by source x T {'first:1': 4, 'mtp:1': 8, 'mtp:2': 218, 'mtp:3': 357, 'mtp:4': 167, 'mtp:5': 82, 'mtp:6': 72, 'mtp:7': 305}
+=== 2026-11-16 09:43:01 start AVM: r24a3c11160940-AVM (AVM.json, set fallback)
+server ready (guard pid 3035701, server pid 3035716) load_time_s 14.367837037 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-AVM_20261116T094302.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3035721: binary 01afd7048267, 34 STRATA_* keys, 43 args
+ENGINE OK (AVM): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+AVM chain rc 0
+AVM: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:44:56   gate start_AVM INFO AVM chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1213 windows, 4324 committed tokens, by source x T {'first:1': 4, 'mtp:1': 8, 'mtp:2': 218, 'mtp:3': 357, 'mtp:4': 167, 'mtp:5': 82, 'mtp:6': 72, 'mtp:7': 305}
+FIDELITY OK: 1213 windows, 4324 committed tokens, identical
+SAME WORK: 3 requests, 4324 generated ids identical
+=== 2026-11-16 09:44:57 start FB1: r24a3c11160940-FB1 (FB1.json, set main)
+server ready (guard pid 3039175, server pid 3039190) load_time_s 14.357821049 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FB1_20261116T094457.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3039195: binary 01afd7048267, 31 STRATA_* keys, 37 args
+ENGINE OK (FB1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FB1 chain rc 0
+FB1: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:47:02   gate start_FB1 INFO FB1 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:47:02 start FM1: r24a3c11160940-FM1 (FM1.json, set main)
+server ready (guard pid 3043479, server pid 3043571) load_time_s 14.361443302 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FM1_20261116T094703.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3043673: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FM1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FM1 chain rc 0
+FM1: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:49:08   gate start_FM1 INFO FM1 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:49:08 start FL1: r24a3c11160940-FL1 (FL1.json, set main)
+server ready (guard pid 3047854, server pid 3047869) load_time_s 15.383264482 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FL1_20261116T094909.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3047874: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FL1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FL1 chain rc 0
+FL1: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:51:14   gate start_FL1 INFO FL1 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:51:14 start FB2: r24a3c11160940-FB2 (FB2.json, set main)
+server ready (guard pid 3052220, server pid 3052236) load_time_s 14.367599462 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FB2_20261116T095115.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3052245: binary 01afd7048267, 31 STRATA_* keys, 37 args
+ENGINE OK (FB2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FB2 chain rc 0
+FB2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:53:20   gate start_FB2 INFO FB2 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:53:20 start FM2: r24a3c11160940-FM2 (FM2.json, set main)
+server ready (guard pid 3056534, server pid 3056549) load_time_s 14.360791541 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FM2_20261116T095321.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3056554: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FM2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FM2 chain rc 0
+FM2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:55:26   gate start_FM2 INFO FM2 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:55:26 start FL2: r24a3c11160940-FL2 (FL2.json, set main)
+server ready (guard pid 3060838, server pid 3060860) load_time_s 14.363770659 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FL2_20261116T095527.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3060865: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FL2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FL2 chain rc 0
+FL2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:57:32   gate start_FL2 INFO FL2 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:57:32 start FB3: r24a3c11160940-FB3 (FB3.json, set main)
+server ready (guard pid 3065145, server pid 3065160) load_time_s 15.377046440 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FB3_20261116T095733.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3065165: binary 01afd7048267, 31 STRATA_* keys, 37 args
+ENGINE OK (FB3): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FB3 chain rc 0
+FB3: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:59:38   gate start_FB3 INFO FB3 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:59:38 start FM3: r24a3c11160940-FM3 (FM3.json, set main)
+server ready (guard pid 3069698, server pid 3069713) load_time_s 14.359194484 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FM3_20261116T095939.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3069718: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FM3): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FM3 chain rc 0
+FM3: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 10:01:48   gate start_FM3 INFO FM3 chain rc 0; 6 client record(s)
+=== 2026-11-16 10:01:48 start FL3: r24a3c11160940-FL3 (FL3.json, set main)
+server ready (guard pid 3074174, server pid 3074204) load_time_s 14.363502813 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FL3_20261116T100149.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3074220: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FL3): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FL3 chain rc 0
+FL3: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 10:03:54   gate start_FL3 INFO FL3 chain rc 0; 6 client record(s)
+=== 2026-11-16 10:03:54 start FB4: r24a3c11160940-FB4 (FB4.json, set main)
+server ready (guard pid 3078538, server pid 3078557) load_time_s 14.355792362 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FB4_20261116T100355.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3078562: binary 01afd7048267, 31 STRATA_* keys, 37 args
+ENGINE OK (FB4): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FB4 chain rc 0
+FB4: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 10:06:00   gate start_FB4 INFO FB4 chain rc 0; 6 client record(s)
+=== 2026-11-16 10:06:00 start FM4: r24a3c11160940-FM4 (FM4.json, set main)
+server ready (guard pid 3082859, server pid 3082875) load_time_s 14.356189936 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FM4_20261116T100601.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3082880: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FM4): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FM4 chain rc 0
+FM4: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 10:08:06   gate start_FM4 INFO FM4 chain rc 0; 6 client record(s)
+=== 2026-11-16 10:08:06 start FL4: r24a3c11160940-FL4 (FL4.json, set main)
+server ready (guard pid 3087144, server pid 3087161) load_time_s 14.366750126 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a3c11160940-FL4_20261116T100807.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 3087166: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FL4): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FL4 chain rc 0
+FL4: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 10:10:12   gate start_FL4 INFO FL4 chain rc 0; 6 client record(s)
+=== 2026-11-16 10:10:12 the gap's work took 28 min (deadline 40)
+=== 2026-11-16 10:10:12   gate gapend INFO the gap's steps ended 28 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-16 10:10:12   lock sweep before the end
+=== 2026-11-16 10:10:12 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-16 10:10:17 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-16 10:10:35 port_gap4: no swap-out while P028x started
+2026-11-16 10:10:35 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-16 10:10:36   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-16 10:10:36   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-16 10:10:36   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-16 10:10:36 8080 was down for about 29 min; kernel check after the gap: ok
+PCIE_MIN1 free (A3c, free-running, decode tok/s): DROP - tok/s 165.208 -> 168.810 (+2.18 %, noise 2.74 %, 4 v 4 starts); contract (policy): the read-back (AVM): 64942758 admitted slots read back, 0 differ, 0 residency mismatches; engaged in every counted start (its start lines present)
+PCIE_BALANCE free (A3c, free-running, decode tok/s): KEEP CANDIDATE - tok/s 165.208 -> 169.553 (+2.63 %, noise 0.66 %, 4 v 4 starts); contract (none): no correctness check in this gap (a CPU / GPU tier split changes rounding by design, as the served share does); engaged in every counted start (its start lines present); free-running only (timing-fed counts and exploration: run-dependent placement); it does not model the helper; upstream saw no gain on a 16-worker 9950X3D (gen:4232-4235); its engagement line comes from P1 (H) - without it the comparison is NOT DECIDED
+READ-OUT (A3c): the P1 lines parsed per start (values in decision.json): bytes in FM1, FL1; depth_lookup in FM1, FL1; intervals in FM1, FL1; min1 in FM1; model in FL1; ple in FM1, FL1; windows in FM1, FL1
+WIDTHS (A3c, the record REC): 1213 windows by source x T {'first:1': 4, 'mtp:1': 8, 'mtp:2': 218, 'mtp:3': 357, 'mtp:4': 167, 'mtp:5': 82, 'mtp:6': 72, 'mtp:7': 305}; depth accepted/tested {'mtp': {'1': [962, 1201], '2': [730, 846], '3': [495, 548], '4': [382, 405], '5': [310, 331], '6': [232, 271]}}
+ADMISSION READ-BACK under MIN1 (AVM) (A3c): HOLDS - the read-back (AVM): 64942758 admitted slots read back, 0 differ, 0 residency mismatches
+LIMITS (A3c): Free-running only: the PCIe share settles per start (the engine's 'PCIe share: ... -> pcie_frac' line; in A3 B and MIN1 settled at 0.40, BALANCE at 0.35 with the CPU pool at 39 us instead of 45). Each start's settled share is read out from its engine log after the gap (desk) and shown beside its tok/s; a difference between arms that follows the share, not the switch, is reported as such.
+DECISION TEXT: Karl 11-16: confirm A3's two free-running KEEP CANDIDATEs with at least 4 v 4 starts, interleaved B / MIN1 / BALANCE x 4, logging each start's settled PCIe share (the per-start difference alone can move decode by a couple of percent). KEEP CANDIDATE as in A3 (better beyond noise, the engagement line, MIN1's admission read-back clean); nothing switches.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-16 10:10:36 RESULT: DONE (measurements only, nothing switched; 8080 down 29 min; the daily back: PASS; kernel check after: ok): A3c: PCIE_MIN1 free DROP; PCIE_BALANCE free KEEP CANDIDATE

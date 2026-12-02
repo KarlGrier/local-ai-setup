@@ -1,0 +1,125 @@
+v0.2.13 DECODE CONFIRMATION GAP - run order (written 11-10 by a helper; Claude reviews (a fresh reviewer) and runs it;
+nothing here has run for real - only confirm0213_rules.py's selftest, confirm_client.py's selftest, make_configs_confirm.py
+(into scratch), the driver's --dry-run and the --mock test ran). Karl 11-10: "Run the ~20-min confirmation gap now: seeded
+long-context requests on both builds with decode timing on, plus the port arm with STRATA_NO_IQ4XS512 and the dispatch
+counters off. Record the decode verdict from that gap, not from the desk evidence alone." His rule (dated amendment
+2026-11-10, future gates): "when the two arms give identical outputs (exact), judge on seeded requests. When outputs may
+differ (rounding-level switches), judge on time per decode window at matched work. The overall geomean rule stays."
+The design: results/r23/port-0213/HUNT-1110.txt section 5. NOTHING SWITCHES: 8080 stays the daily.
+
+Files (work/r23/confirm-0213/):
+  gap-confirm0213.sh       the driver (exit 0 done, 1 busy, 2 a bad argument, 3 a kernel error (during the starts, after
+                           them, or during port_gap4.sh end): stopped at once - the result says whether 8080 answers now,
+                           4 port_gap4 end failed (alert "8080 not back"), 5 not run: engines still there 120 s after 8080
+                           stopped, 6 hard refusal (the baseline gate or the switch gap does not stand for this build, a
+                           sha / file / config / plan problem, the selftest), 7 signal, 8 the priority rule, 9 another
+                           instance). The baseline gate's machinery (work/r23/gate-0213/gap-gate0213.sh: the arm starts and
+                           their checks, the kernel-error stop, the Qwen4 priority rule, port_gap4.sh begin / end, the lock
+                           sweep, the per-run limits, the VmSwap watch, the foreign-GPU-user check, the pid file, the signal
+                           trap, the watchdog, --dry-run, --mock), its exact7 / long40 / screen / Basalt steps replaced by
+                           the seeded starts
+  confirm0213_rules.py     the rules (its docstring, frozen into results/r23/port-0213/confirm/rules.txt with the sha256 of
+                           every file the gap runs or reads) and the tools the driver calls: gateref, plan, armenvx,
+                           fetchoff, bself, rules, decide (+ synth for the mock, selftest). IMPORTS (by path, read-only)
+                           switch_rules.py (armenv's checks, proc_env), c2_client.py (body_of), gate0213_rules.py,
+                           make_configs0213.py (its problems() on the gate's configs) and basalt-ab scripts/abrun.py (its
+                           own workload table and request body, nonce off, the seed as its `extra`)
+  confirm_client.py        the client (one start's seeded requests): rebuilds the bodies with the rules' build_bodies and
+                           sends one only when its sha256 is the plan's; the streaming / raw-ids wait / log helpers are
+                           c2_client.py's (imported); waits for each request's engine stats lines before the next request
+  make_configs_confirm.py  the arms, written at run time into the gap's configs/: B / P / PX = the gate's B / P / P +
+                           STRATA_DECODE_TIMING=1 + STRATA_DEBUG=1 (PX + STRATA_NO_IQ4XS512=1 + STRATA_DISPATCH_STATS=0);
+                           FX / FP = the gate's X28U / PH + the same two (the fallback, fetch off) + `check`
+  confirm-start.sh         the starter (a user unit): checks the .ready, waits for no gap open and the gate's unit gate0213
+                           inactive, runs a snapshot of the driver, retries a busy refusal every 15 min for up to 6 h
+  gap-mock-test.sh         the driver and the starter against stubs (scratch/mock only)
+No file outside this folder was created or changed (the configs are written at run time into the gap's own folder).
+
+0. Before (Claude checks; the driver refuses busy / hard otherwise):
+   - the baseline gate ran and stands: results/r23/port-0213/gate/result.txt "DONE ...", verdict.txt line 2 "DECODE WITHIN
+     NOISE (P -1.69 % vs B, noise 3.26 %)"; engine-r23p0213/strata 639dfb1b7042 at strata-r23p0213 6dd81ecd1 (the driver
+     checks it: confirm0213_rules.py gateref, and gate0213_rules.py switchref for the switch gap the gate stood on);
+   - 8080 serves the daily (engine-r23afetch 153ce47d3ef0, configs/P028x.json); the gate's unit gate0213 is not running.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/; through nogap-run.sh):
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r23/confirm-0213
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/confirm0213_rules.py selftest $D/scratch/selftest
+        -> "confirm0213 selftest: 33 checks, 0 failure(s)" (the parser on the gate's stored englogs, a stored decode-timing log
+           and the stored C2 slices; the matched-work fit on the gate's 33 stored B runs; the real plan (abrun.py's / C2's
+           own bodies); 19 synthetic gaps for (a)-(d), the stops and the left-out starts; gateref on the stored gate;
+           armenvx on fake /proc readings; the configs maker with two tampered configs; the three engines' sources at their
+           build commits (read-only git): STRATA_DECODE_TIMING read once and used only in two print blocks, STRATA_NO_IQ4XS512
+           / STRATA_DISPATCH_STATS read by the port only, STRATA_DEBUG by no engine)
+     bash $W/work/r23/nogap-run.sh $D/scratch/client.log $W/.venv/bin/python -I -B $D/confirm_client.py selftest $D/scratch/client-selftest
+        -> "CONFIRM CLIENT SELFTEST OK" (a fake server whose engine lines trail the raw-ids line by 0.6 s, a non-stats
+           "strata serve: prompt" line that must not end the wait, a raw-ids line that does not parse)
+     bash $W/work/r23/nogap-run.sh $D/scratch/dry.log bash $D/gap-confirm0213.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (writes only scratch/confirm-dry, scratch/confirm-dry-logs,
+           scratch/selftest-dry, scratch/rb-cache; no lock, no GPU query, no kernel check, no request to any port)
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 57 checks, ALL CHECKS PASSED" (~6 min; writes only work/r23/confirm-0213/scratch/mock; its fake
+           engines are copies of sleep named c13mock-eng, never strata*, stopped by the test)
+
+2. Review, then write the .ready the starter requires: the sha256 (first 12 hex) of the driver, the rules, the config maker,
+   the client, the six imported files (c2_client.py, switch_rules.py, make_configs0213.py, gate0213_rules.py,
+   port0211_rules.py, g17_rules.py) and the starter itself. The starter refuses (exit 6, an alert) when any of them
+   changed, and when the snapshot it copied is not the reviewed driver:
+     D=/home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213; W=/home/USER/ai-speed-testing/strata-compare
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; sha256 $(s $D/gap-confirm0213.sh), rules $(s $D/confirm0213_rules.py), mkcfg $(s $D/make_configs_confirm.py), client $(s $D/confirm_client.py), c2 $(s $W/work/r23/switch-gap/c2_client.py), switch $(s $W/work/r23/switch-gap/switch_rules.py), mk13 $(s $W/work/r23/gate-0213/make_configs0213.py), gr $(s $W/work/r23/gate-0213/gate0213_rules.py), ru $(s $W/work/r23/port0211_rules.py), g17 $(s $W/work/r22/g17_rules.py), starter $(s $D/confirm-start.sh)" > $D/gap-confirm0213.sh.ready
+   (The other files the gap runs or reads - afetch_rules.py, sq.py, abrun.py, workloads.json, prompts/agentturn.json, the
+   stored C2 plan, with_server.sh, srv.sh, kcheck.sh, env.sh, guard.py, port_gap4.sh, stopmon.sh, monitor.py, evict.py and the
+   gate's B / P / X28U / PH configs and manifest - are sha-recorded in rules.txt at the freeze and flagged by decide if they
+   change before the decision.)
+
+3. Start the starter as a user unit (no argument):
+     systemd-run --user --unit=confirm0213 --description="v0.2.13 decode confirmation gap" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213/confirm-start.sh
+   Then confirm it runs: systemctl --user status confirm0213 (active, its pid) and the first line of
+   results/r23/port-0213/confirm-starter.log ("start (pid N): ... waiting for no gap being open and the unit gate0213 not
+   active"). The pre-gap part (8080 serving) takes ~15 s (gateref + switchref, the selftest, the configs with the engine
+   shas, the plan, the freeze). A busy refusal is retried every 15 min for up to 6 h; exits 3, 4, 5, 6, 8 and 9 are final.
+   To stop it before the gap opens: systemctl --user stop confirm0213 (nothing changed). After the gap opened, a stop
+   leaves "INTERRUPTED" in result.txt with what to check (the gap possibly open; whether 8080 listens; if it came during
+   port_gap4.sh end: check 8080 first, do not run end a second time blindly; if it came during the CPU decision after the
+   end: "the gap had already closed" - rerun confirm0213_rules.py decide).
+
+4. The gap (deadline C0213_MAX_MIN = 32 min for new starts; GAP_MAX_MIN 45 for port_gap4.sh; a critical alert if the gap is
+   still open 20 min past the deadline). Expected ~22 min with 8080 down (~28 with the fallback):
+   - B1 P2 P3 B4 B5 P6 (the main six), each a fresh test server (with_server.sh, 127.0.0.1:8081, PAID_SEARCH_KIND=test, no
+     run id), the client --set main: think-s1, code-s1, W3-s1, R1-s1, R4-s1, R4-s2 (seeded, no nonce, T 1.0 / 0.95 / 20 /
+     min-p 0.05); per start ~2.1 min (the C2 starts' measured ~51 s of load / eviction / stop / checks + ~75 s of requests);
+   - bself: B's R1-s1 / R4-s1 / R4-s2 ids on B1 B4 B5; only if they differ: the fallback FX1 FP2 FX3 FP4 (the gate's X28U /
+     PH served with fetch off, --set fallback: R1-s1, R4-s1, R4-s2; ~1.6 min a start);
+   - PX7 P8 PX9 (P-x = P + STRATA_NO_IQ4XS512=1 + STRATA_DISPATCH_STATS=0);
+   - EVERY START has a time limit (a main start 4 min, a fallback start 3) and starts only if its minimum (3 / 2 min) fits
+     before the deadline; past the limit its tree is stopped by PID (timeout_TAG FAIL, left out) and the gap goes on;
+   - every start's checks: env (port0211_rules.py envcheck --ngpu 2 --pins), the arm (switch_rules.py armenv; FX:
+     confirm0213_rules.py armenvx with x28h's sha), the start line (fetch=2 on B / P / PX; none on FX / FP), fatal lines, a
+     foreign GPU user, THE SWAP RULE (VmSwap > 0 of an engine of this gap), the client's rc, test_cleanup, the settled PCIe
+     share (INFO), a kernel check; a FAIL leaves the start out (named in the decision). (b) needs all 3 starts of each arm
+     (the gate's rule: fewer than 3 complete passes = NOT DECIDED), so ONE left-out main start leaves the DECODE line NOT
+     DECIDED (the short arm named; this gap runs no replacement start); (c) needs 2 a side;
+   - the lock sweep, port_gap4.sh end (the daily back), a kernel check; then (CPU) confirm0213_rules.py decide.
+   A KERNEL ERROR (kwatch's tmp/r19/KERNEL_ERROR, or a kernel check failing) stops it at once: the daily back, a critical
+   alert, result "KERNEL ERROR during the gap - stopped at once, ...", exit 3; kwatch is NOT cleared; the DECODE line is then
+   NOT DECIDED (stopped). An engine process still running from before the gap (8080's) is named, never stopped.
+
+5. Outputs (results/r23/port-0213/confirm/): verdict.txt (line 1 "DECODE (confirmation, 2026-11-10): REAL LOSS | WITHIN NOISE
+   | NOT DECIDED - ..." = THE RECORDED DECODE VERDICT FOR THE v0.2.13 PORT; line 2 "IDENTITY (confirmation, 2026-11-10): ...";
+   line 3 "P-x (confirmation, 2026-11-10, INFO): ..."), decision.txt / .json (the per-request tables, the timing split P - B
+   and P-x - P, the anchors against the stored C2, the PCIe share per start, the gate's flags read under the amendment, the
+   flags), result.txt, result-line.txt, summary.txt, gates.txt, rules.txt, plan.json (the bodies' sha256, not their text),
+   configs/, req/TAG/ (rec.jsonl, server.out, engine.out), englog/, with_server/, foreign/. The starter's log:
+   results/r23/port-0213/confirm-starter.log. The engine logs: logs/r23/confirm0213/engine-c0213-ARM.log.
+
+6. The priority-rule override (only when Karl says the Qwen4 day-one work is done): a dated reason line, e.g.
+     echo "2026-11-1X: Karl: the Qwen4 day-one work is done (<what>)" > /home/USER/ai-speed-testing/strata-compare/tmp/confirm0213-priority-done
+   (this gap's own marker; the gate's tmp/gate0213-priority-done does not count here).
+
+7. After: tell Karl verdict.txt's three lines. Line 1 is the decode verdict to record for the v0.2.13 port (Karl: "from that
+   gap, not from the desk evidence alone"). Note for the reading: on seeded identical outputs the noise term is the timing
+   noise of 3 starts (~0.1-0.3 %), so a REAL LOSS line can be a loss of that size (the hunt expects +0.1-0.3 % per window in
+   P); the line gives the size, the starts each arm used, the 7 comparisons and the rule's no-change false-alarm rate
+   (~12-15 % at 3 v 3, the 11-10 review's simulation) - whether a rounding-level REAL LOSS matters is Karl's call (his rule
+   has no size floor). Line 3 (2 v 2 starts: weak evidence, ~11 % false "FASTER" with no change) only names P-x as a
+   candidate switch arm for Qwen4's day one (HUNT-1110 section 6); Karl decides. NOTHING SWITCHES.

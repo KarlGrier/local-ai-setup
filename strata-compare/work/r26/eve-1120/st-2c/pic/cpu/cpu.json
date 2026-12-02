@@ -1,0 +1,147 @@
+{
+ "old": "/home/USER/ai-speed-testing/strata-compare/work/r26/eve-1120/st-2c/pic/reader-mtmd.py",
+ "new": "/home/USER/ai-speed-testing/strata-compare/work/r26/eve-1120/st-2c/pic/reader-own.py",
+ "args": {
+  "threads": 2,
+  "max_tokens": 1000,
+  "repeat": 1
+ },
+ "pictures": {
+  "screenshot-text-3840x2160.png": {
+   "old": {
+    "runs": [
+     {
+      "line": "OK 12 4 3 150",
+      "wall_ms": 0.1,
+      "tokens": 12,
+      "nx": 4,
+      "ny": 3,
+      "ms": 150.0
+     },
+     {
+      "line": "OK 12 4 3 150",
+      "wall_ms": 0.0,
+      "tokens": 12,
+      "nx": 4,
+      "ny": 3,
+      "ms": 150.0
+     }
+    ],
+    "file": "/home/USER/ai-speed-testing/strata-compare/work/r26/eve-1120/st-2c/pic/cpu/screenshot-text-3840x2160.png.old.0.sve",
+    "read": true,
+    "tokens": 12,
+    "grid": "4x3",
+    "first_ms": 150.0,
+    "repeat_ms": 150.0,
+    "first_wall_ms": 0.1
+   },
+   "new": {
+    "runs": [
+     {
+      "line": "OK 12 4 3 120",
+      "wall_ms": 0.0,
+      "tokens": 12,
+      "nx": 4,
+      "ny": 3,
+      "ms": 120.0
+     },
+     {
+      "line": "OK 12 4 3 120",
+      "wall_ms": 0.0,
+      "tokens": 12,
+      "nx": 4,
+      "ny": 3,
+      "ms": 120.0
+     }
+    ],
+    "file": "/home/USER/ai-speed-testing/strata-compare/work/r26/eve-1120/st-2c/pic/cpu/screenshot-text-3840x2160.png.new.1.sve",
+    "read": true,
+    "tokens": 12,
+    "grid": "4x3",
+    "first_ms": 120.0,
+    "repeat_ms": 120.0,
+    "first_wall_ms": 0.0
+   },
+   "cos": {
+    "global": 1.0,
+    "tokmin": 1.0,
+    "tokmean": 1.0,
+    "maxdiff": 0.001
+   }
+  },
+  "serving-110-stages.png": {
+   "old": {
+    "runs": [
+     {
+      "line": "OK 12 4 3 150",
+      "wall_ms": 0.0,
+      "tokens": 12,
+      "nx": 4,
+      "ny": 3,
+      "ms": 150.0
+     },
+     {
+      "line": "OK 12 4 3 150",
+      "wall_ms": 0.0,
+      "tokens": 12,
+      "nx": 4,
+      "ny": 3,
+      "ms": 150.0
+     }
+    ],
+    "file": "/home/USER/ai-speed-testing/strata-compare/work/r26/eve-1120/st-2c/pic/cpu/serving-110-stages.png.old.0.sve",
+    "read": true,
+    "tokens": 12,
+    "grid": "4x3",
+    "first_ms": 150.0,
+    "repeat_ms": 150.0,
+    "first_wall_ms": 0.0
+   },
+   "new": {
+    "runs": [
+     {
+      "line": "OK 12 4 3 120",
+      "wall_ms": 0.0,
+      "tokens": 12,
+      "nx": 4,
+      "ny": 3,
+      "ms": 120.0
+     },
+     {
+      "line": "OK 12 4 3 120",
+      "wall_ms": 0.0,
+      "tokens": 12,
+      "nx": 4,
+      "ny": 3,
+      "ms": 120.0
+     }
+    ],
+    "file": "/home/USER/ai-speed-testing/strata-compare/work/r26/eve-1120/st-2c/pic/cpu/serving-110-stages.png.new.1.sve",
+    "read": true,
+    "tokens": 12,
+    "grid": "4x3",
+    "first_ms": 120.0,
+    "repeat_ms": 120.0,
+    "first_wall_ms": 0.0
+   },
+   "cos": {
+    "global": 1.0,
+    "tokmin": 1.0,
+    "tokmean": 1.0,
+    "maxdiff": 0.001
+   }
+  }
+ },
+ "readers": {
+  "old": {
+   "ready": "READY 4096 mtmd",
+   "start_s": 0.005,
+   "peak_rss_mib": 9
+  },
+  "new": {
+   "ready": "READY 4096 own",
+   "start_s": 0.005,
+   "peak_rss_mib": 9
+  }
+ }
+}

@@ -1,0 +1,4 @@
+#!/bin/bash
+# negative control: tar --diff reports a difference
+for a in "$@"; do [ "$a" = -df ] && { echo "./sub/b.txt: Contents differ"; exit 1; }; done
+exec /usr/bin/tar "$@"

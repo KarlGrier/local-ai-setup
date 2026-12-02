@@ -1,0 +1,142 @@
+v0.2.17 GATE 2C-SERVE ON P3 (the serve gates on the port's new served config) - run order (written 2026-11-23 at the desk; nothing
+here has run but the rules' selftest, the mock and --dry-run, each under work/r23/nogap-run.sh). From the live, reviewed
+work/r26/gate-0217s2c/ (the 11-20 tool-call rule merged; driver ab5adc85565b, rules 38bbf8fe892f, mock 1d771c492d4c, starter
+292bb3a7d5f7, config maker ceca90e009e9) by work/r26/gate-0217p3c/scratch/make_gate0217p3c.py - every change is an edit counted
+there (141 counted edits + the common renames; the live folder is only read and its shas are asserted first; run it again after
+any change there, --check says what differs). serve_client.py, pic_client.py and fixtures/ are byte-for-byte copies.
+NOTHING SWITCHES: 8080 stays the daily (P028x). NO .ready YET (Claude writes it after one review).
+
+WHAT CHANGED FROM 2C (Karl 11-21; the coordinator's brief 11-23):
+  - THE PORT ARMS ARE P3's: results/r26/port0217/r26-port0217-p3.json (70b7a1133538, re-made 11-23 after its review: its own log;
+    work/r26/p3/make_p3.py 634e3bbcc6ca: P2 + STRATA_GR_FORK 0->1 + STRATA_POOL_DEP 0->1 + vision.exe -> engine-r25p0216vision/
+    strata-vision + vision.max_tokens 1000->2000 + log; --short-read stays 64). TP = P3's test form; SP = P3 as written (its own
+    reader at 2,000); SV = THE PICTURES' COMPARISON: SP with P2's vision section (= configs/P028x.json's: the daily's mtmd reader
+    at 1,000). NOTE: in 2C, SP was the mtmd arm and SV the own reader; the tags are kept (the safety machinery and the mock name
+    them), the readers swapped.
+  - PINS3 with P3's two values: STRATA_GR_FORK=1 (the fork ON) and STRATA_POOL_DEP=1 (named "Karl's 11-21 adoption" in a pin
+    problem); the pins gate reads P3 (P2 itself, fork 0 / POOL_DEP 0, is checked by its recipe only - the selftest's negative
+    control: pins on P2 FAIL naming both). armenv and the start lines want the fork ON in the engine's and the server's
+    environment (sl_: 5/5 wanted lines incl. the v2 kernels' line, STRATA_GR_FORK=1, STRATA_PREFILL_V2=1).
+  - P3's RECIPE CHECK (make_configs0217p3c.py p3_problems): make_p3.py's own check() (the only changes against P2 are its WANT
+    list + _comment_p3, the new values, its reader executable) with its P2 / P3 / READER pointed at the files in use, AND its
+    build() from that P2 = the P3 file key by key; P2 = the identity gate's recipe from 2A's P2 as before (s2_problems). The
+    manifest records P3's and make_p3.py's sha; the check refuses if either changed. P3's own reader not built -> the config
+    check fails (a hard refusal: P3 serves it).
+  - PART 2, THE SPURIOUS-CALL RULE OF 11-21 (Karl, verbatim: "Spurious tool calls: judge only the build under test, with a paired
+    per-request test against the daily (same requests and seeds). If it lacks power, add requests; don't pool across builds."):
+      the data: ONLY this gap's port run (TP + TPX) v this gap's daily run (TB + TBX); the stored 2C runs (v0.2.16 run 1 / run 2,
+        v0.2.17 run 1 (P2)) and this gate's own earlier attempts are listed as INFO only;
+      the test: pairs by (prompt, rep, seed) - every request on both arms exactly once, the same seed, no seed twice on an arm,
+        else FAIL; b = port-only spurious pairs, c = daily-only; one-sided exact sign test (McNemar exact), H1 the port worse,
+        p = P(X >= b | n = b + c, 1/2); FAIL if p < 0.05 (b + c = 0 -> p = 1); both arms alike but fewer pairs than planned ->
+        NOT DECIDED;
+      MORE REQUESTS (the base set unchanged: 27 prompts x 2 = 54 a side): the 16 must-not prompts x 6 more on both arms, reps 2-7
+        (toolrecovery_live.py --only <the 16> --reps 6 --seed-base 2810002, i.e. the client's own seed rule continued; files
+        OUTDIR/toolcalls/TBX, TPX) -> 150 pairs. j-explain-unfenced and o-test-unfenced (spurious on both builds by design) stay
+        in the set; the line names their share of b and c;
+      LOST stays as merged (the arm's own parser + the daily-parser cross-check; NOT DECIDED on disagreement) on the base set.
+  - PART 6: SP's served pictures (P3's own reader at 2,000) are the arm judged by the answers-right rule, SV (the daily's mtmd at
+    1,000) the comparison (PASS both right; FAIL SP wrong while SV right; NOT DECIDED SV wrong or either missing; a FLAG only
+    when SP reads LESS than SV - more is expected at 2,000, PIC-AB-RESULT-1120.md). NEW pic_budget (REQUIRED): every answer's
+    prompt tokens in its arm's band - SP 1,600-2,150, SV 700-1,150, the picture A/B's bands - and SP above SV by >= 500 on both
+    pictures (the 2C run 11-20 at 1,000: 1002 / 1050 / 996; the A/B at 2,000: 1995-2031). pic_cpu runs both readers at P3's
+    budget (2,000). reader_src as before.
+  - Names: gate0217p3c, the tag g3c, results/r26/gate-0217p3c, logs/r26/gate0217p3c, tmp/gate0217p3c.driver.pid, the unit
+    gate0217p3c, the alerts' title "v0.2.17 P3 gate 2C-serve" (-a "Strata gaps" -u critical, as before), the hold tag
+    "v0.2.17 P3 gate 2C-serve"; the starter's .ready also names P3 ("p3") and make_p3.py ("mkp3"). TB / TP's start minimum /
+    limit 6 / 14 -> 14 / 22 min (the overrun 8 as before); everything else in the safety machinery is the 2C driver's verbatim
+    (refusals, port_gap4, lock-fd, kernel checks, watchdog, the swap rule, MemAvailable, the foreign-GPU check, the card map, the
+    pid file, the trap, the lock sweep, the alerts, --dry-run, --mock). The window rule = the copied window_ok (gate 2B's
+    verbatim: weekday 07:00-18:00 + workwin may-start; its two named overrides KARL_NIGHT_1119 / KARL_EVENING_1120 are long
+    expired, so weekday 07:00-18:00 is in effect). The 2C `redecide` subcommand (the 11-20 re-decide of a stored run) is not in
+    this gate.
+
+Files (work/r26/gate-0217p3c/; sha256, first 12):
+  gap-gate0217p3c.sh      52c17fc3eecb  the driver (exits as 2C: 0 done, 1 busy - incl. outside the window, 2 a bad argument, 3 a
+                                       kernel error, 4 port_gap4 end failed, 5 engines still there, 6 hard refusal, 7 signal, 8
+                                       the priority rule, 9 another instance)
+  gate0217p3c_rules.py    2fe198c9df45  the rules (docstring = the frozen rule text) and tools (+ tcplan, picbudget)
+  make_configs0217p3c.py  4ee35d70b1e9  TB / TP / SP / SV, P3's and P2's recipe checks
+  serve_client.py         f34e5c378091  byte for byte 2C's
+  pic_client.py           e2add73e6d62  byte for byte 2C's
+  gate-start.sh           bc140fa652f6  the starter (a user unit; checks the .ready incl. p3 / mkp3, waits for builds / a gap,
+                                       runs a snapshot, retries busy every 15 min for up to 6 h)
+  gap-mock-test.sh        23e54bd4f864  the driver and the starter against stubs (scratch/mock only)
+  fixtures/run1/          byte for byte 2C's (run 1's frozen SP records and request plan)
+  scratch/make_gate0217p3c.py  5ae366a8e3d2  the generator
+
+0. Before (check again before starting): engine-r26p0217s2 = f078f2684360 = its SHA256 file = strata-r26p0217/build-r26/strata,
+   SOURCE "v0.2.17 + 39 commits (branch r26-port0217 351f41343...)"; the tree clean; engine-r25p0216vision/strata-vision =
+   5f99ff778671 = its strata-vision.SHA256; P3 = 70b7a1133538 and `make_p3.py check` says P3 CHECK OK (the only changes against
+   P2: env.STRATA_GR_FORK, env.STRATA_POOL_DEP, log, vision.exe, vision.max_tokens, _comment_p3); no build-* unit active; 8080
+   serves the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/), each under nogap-run:
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r26/gate-0217p3c
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/gate0217p3c_rules.py selftest $D/scratch/selftest
+        -> "gate0217p3c selftest: 103 checks, 0 failure(s)" (11-23 09:04)
+     bash $W/work/r23/nogap-run.sh $D/scratch/dryrun.log /bin/bash $D/gap-gate0217p3c.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (11-23 09:04: build_p2 / build8 / buildopts / reader_src PASS,
+           CONFIG CHECK OK, 35 pins + 4 keys on P3 / TP / SP / SV, the request plan, the tool-call plan, the picture set)
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log /bin/bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 93 checks, ALL CHECKS PASSED" (11-23 09:04-09:11; also 93 / 93 on the files before two docstring-only text fixes, 08:57-09:04)
+   (serve_client.py / pic_client.py are byte-identical to 2C's, whose own selftests passed 28 / 0 and 8 / 0 on 11-20: not rerun.)
+
+2. Review, then write the .ready the starter requires (the sha256, first 12 hex, of every file it names):
+     G=/home/USER/ai-speed-testing/strata-compare; D=$G/work/r26/gate-0217p3c; s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude <date>: <the review's result>; sha256 $(s $D/gap-gate0217p3c.sh), rules $(s $D/gate0217p3c_rules.py), mkcfg $(s $D/make_configs0217p3c.py), sclient $(s $D/serve_client.py), pclient $(s $D/pic_client.py), tclient $(s $G/work/r22/toolrecovery/toolrecovery_live.py), cr $(s $G/work/r23/confirm-0213/confirm0213_rules.py), dclient $(s $G/work/r23/confirm-0213/confirm_client.py), switch $(s $G/work/r23/switch-gap/switch_rules.py), ru $(s $G/work/r23/port0211_rules.py), g17 $(s $G/work/r22/g17_rules.py), sq $(s $G/work/r23/sampled-qwen/sq.py), mkid $(s $G/work/r26/gate-0217id/make_configs0217id.py), pb $(s $G/work/r22/pic_budget.py), s2a $(s $G/results/r25/port0216/r25-port0216-s2.json), s2 $(s $G/results/r26/port0217/r26-port0217-s2.json), p3 $(s $G/results/r26/port0217/r26-port0217-p3.json), mkp3 $(s $G/work/r26/p3/make_p3.py), starter $(s $D/gate-start.sh)" > $D/gap-gate0217p3c.sh.ready
+   (The other files the gap runs or reads - the r26 tree's frontend.py and http_api.py, the reused reader's SHA256 / SOURCE, ... -
+   are sha-recorded in rules.txt at the freeze and flagged by decide if they change.)
+
+3. The gate (a user unit; on a weekday, START BY 16:30 - the first window check wants the pre-gap 30 min + the worst case 60 = 90
+   min before 18:00; the gap itself begins by ~17:00):
+     systemd-run --user --unit=gate0217p3c --description="v0.2.17 P3 gate 2C-serve" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217p3c/gate-start.sh
+   Then confirm it runs: systemctl --user status gate0217p3c (active, its pid) and the first line of
+   results/r26/gate-0217p3c-starter.log. A busy refusal is retried every 15 min for up to 6 h; exits 3, 5, 6, 8 and 9 are final.
+
+4. TIME (minutes):
+     before the gap (8080 serving, CPU, nice 19): ~30 (the serve suite ~14, fence4, the launcher and undrep_case desk checks, the
+       CPU readers ~3 - both at 2,000 now -, the selftest, configs, plans);
+     with 8080 DOWN, EXPECTED ~33 at 2C run 1's own times (TB / TP 4.7 + the 96 more ~7.8 = 12.5 each, SP ~4.8, SV ~1.3, the end
+       ~0.5; 2C run 1: 8080 down 17), ~40 at the plan's estimates (open 1, TB 14.5, TP 14.5, SP 5.5, SV 3, the end 1); + TRB / TRP
+       ~1.3 each only when either arm lost a call (INFO; they fit at run 1's times, not at the estimates);
+     DEADLINE 40 for new steps (G2C_MAX_MIN); at the estimates SV begins at ~35 with its minimum 4 - it fits; 7 more repeats
+       would not;
+     WORST CASE 60 with 8080 down (GAP_MAX_MIN = 40 + 20: the longest overrun of a step begun inside its minimum, 22 - 14 = 8 for
+       a tool-call start as 14 - 6 = 8 before, + the lock sweep and port_gap4.sh end ~8 + the open's wait ~2 + slack). A
+       tool-call start's slowest observed case (every must-not prompt at its slowest 11-20 time, 128 s a round) is ~17.5 min,
+       under its 22-min limit;
+     LATEST START of the unit 16:30 (the window check: 30 + 60 = 90 min); the gap begins by ~17:00 and ends by 18:00 in the worst
+       case.
+
+5. THE TOOL-CALL PLAN, THE REQUESTS AND THE POWER (gate0217p3c_rules.py tcplan, frozen in the rules; pinned by the selftest):
+     requests a side: 54 base (27 prompts x 2) + 96 more (16 must-not prompts x 6, reps 2-7) = 150 pairs; the 16:
+       j-explain-raw, j-explain-unfenced, j-json-example, j-hermes-inline, j-decide-not, j-quote-previous, j-python-test,
+       j-template-turn, o-explain-raw, o-test-in-answer, o-test-unfenced, o-quote-previous, o-bug-report, o-nested-doc,
+       d-explain-raw, d-json-example;
+     the power of the one-sided exact sign test (alpha 0.05) for a DOUBLED port rate at 150 pairs, the two arms independent given
+       the request, at the 11-20 runs' daily rates (v0.2.16 run 1 + 2, v0.2.17 run 1; recounted by the selftest from the stored
+       runs): 51 % at 6.2 % of every response (10 of 162); 66 % at the per-kind rates (must-not 9 of 96 = 9.4 %, must-call 1 of
+       66 = 1.5 %). The base 54 alone: 18 %. The observed pairs are positively correlated (the same seed often draws the same
+       text: both 5 of 162 on 11-20), which raises the power; with no concordance at all (the least favourable) it is 48 % / 60 %;
+     80 % does NOT fit: it needs 10 more repeats at the per-kind rates (16 at the uniform 6.2 %); 10 instead of 6 costs ~10 min
+       more with 8080 down and at the plan's estimates SV could not start before the deadline. 6 is the largest that fits; the
+       line prints the design power and, INFO, the power at this run's own daily rates.
+
+6. Outputs (results/r26/gate-0217p3c/): verdict.txt (line 1: 2C-SERVE PASS IN EVERY PART / FAIL (parts) / NOT DECIDED (parts);
+   one line a part; NOTHING SWITCHES), decision.txt / .json, result.txt, result-line.txt, summary.txt, gates.txt, rules.txt,
+   tcplan.json, configs/, englog/, toolcalls/ (TB, TP, TBX, TPX, compare.txt; TRB / TRP only on a LOST), serve/, pictures/ (SP,
+   SV), cpu/. The starter's log: results/r26/gate-0217p3c-starter.log. After: the result note from decision.txt; nothing to
+   clean (no models, no builds).
+
+OPEN (for the review / Karl):
+  - the power is under 80 % (51 % / 66 %): Karl's "add requests" as far as one weekday gap allows. More would need a longer
+    worst case, or the tool-call part in a gap of its own (the same plan with EXTRA_REPS 10-16).
+  - SV's meaning changed (now the mtmd comparison; in 2C the own reader); a reviewer comparing the two gates should read SP / SV
+    by their docstrings, not by habit.
+  - the picture FLAG now fires only when P3's reader reads less than the mtmd; at 2,000 it is expected to read more (named in
+    the PASS line, not flagged).
+  - window_ok still names the two expired overrides (verbatim from 2B, as the brief asks); they cannot match any more.
+  - the jan shape of toolrecovery_live.py reads Jan's assistant file and its MCP servers' source files at run time, as in 2C
+    and gap 16 (8 of the 16 must-not prompts are jan's, so 48 of the 96 more requests use that shape) - not read here; its
+    records keep tool names only.

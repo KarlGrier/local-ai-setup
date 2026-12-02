@@ -1,0 +1,189 @@
+gate0216s2d_rules.py - r25 (written 2026-11-20 at the desk, NOT RUN on gate data; only its selftest ran, on stored and
+synthetic data): THE v0.2.16 PORT'S GATE 2D, THE PINNED DEFAULTS ONE AT A TIME (results/r25/STAGE2-PLAN-1119.md "2D", Karl's
+order 11-19: 1. KV host DMA first, 2. STRATA_KV_PREFETCH right after it). Two gaps, PD first, each ONE ARM judged ON ITS OWN
+against P2 (the port's stage-2 config, results/r25/port0216/r25-port0216-s2.json on engine-r25p0216s2 f2a94d8c83a9):
+  2D-1 (part d1)  PD = P2 + STRATA_KV_HOST_DMA=1 (P2 pins it 0)            tag letter D
+  2D-2 (part d2)  PK = P2 + STRATA_KV_PREFETCH=1 (P2 leaves it unset = off) tag letter K
+The driver: work/r25/gate-0216s2d/gap-gate0216s2d.sh PART (started by gate-start.sh PART); the configs:
+make_configs0216s2d.py; the prompt client: prompt_client.py (gate 2B's reviewed client, byte for byte). Built from gate 2A
+(work/r25/gate-0216s2a/: exact7 at pin 2500 against a reference, long40 KL and the byte compare, its machinery) and gate 2B
+(work/r25/gate-0216s2b/: the cold prompts with needles, the start lines on every start, its machinery). Written down BEFORE any
+run; the driver freezes this text (and the sha256 of every file the gap runs) into the gate's rules.txt before the gap opens;
+`decide` flags a later change. NOTHING SWITCHES: 8080 stays the daily (P028x); adoption is Karl's call.
+
+WHAT EACH SWITCH DOES (read 11-20 in the port's source, strata-r25p0216 at 981f2ab47: engine/src/prefill/prefill.cpp,
+engine/include/strata/core/kv_host_dma.hpp, docs/KV_PREFETCH.md; the variables are read nowhere else in engine/src):
+  STRATA_KV_HOST_DMA  values "1..." on, "0..." off, anything else / unset = the backend's default (CUDA: ON since v0.2.14 -
+    that is why P2 pins it 0; HIP: off). Read once per process, in the prompt path only (Prefill::run_impl and the
+    layer-major Prefill::lm_run, which STRATA_PREFILL_LAYER_MAJOR=0 keeps off). It acts on a streamed QSA layer (kv_mode 1:
+    --kv-resident 32768 below --max-context, i.e. EVERY prompt of the served and the CLI forms) with its staging pool:
+    off (P2) = the append kernel writes each new K/V cell to the pinned host copy itself (stores over PCIe) AND to the staging
+    pool; on (PD) = the append writes the staging pool and the VRAM slots only, then kv_unstage_to_host copies the chunk's
+    blocks [p0 / page, (p0 + T) / page rounded up) from the staging pool to the host copy by DMA ON THE SAME STREAM. No
+    arithmetic changes: the same quantized bytes are moved by another engine, ordered as before. Every cell a reader can see
+    is the same (the staged first block is complete; past the chunk's last cell the host copy may hold the staging pool's
+    stale bytes, which nothing reads before a later append writes them - the header's claim, and the GPU test
+    kv_host_dma_parity "both ways byte-equal" on fp16 / int8 / q4_0, PASS in gate 2A 11-19). The decode and verify windows
+    write the host copy with their own kernels (core/layer.cpp, core/verify.cpp) and never read the variable.
+  STRATA_KV_PREFETCH  values atoi != 0 on, unset / 0 off (default off; an upstream opt-in, never priced here). Read once per
+    process, in Prefill::run_impl only. On: a copy stream and two events; for every chunk after the first (p0 > 0), after
+    a streamed layer's last attention reader the NEXT streamed layer's immutable [0, p0) prefix is staged from the host copy
+    into the one staging pool on the copy stream (kv_released orders it after the reader, kv_ready orders the consumer
+    after it), instead of on the compute stream when that layer starts. The same kv_stage_from_host copy of the same bytes;
+    no arithmetic changes. Each prompt run prints "strata KV prefetch: N layer prefixes, single existing staging pool".
+    Upstream's own note (docs/KV_PREFETCH.md) claims no bitwise parity yet: this gate measures it.
+  So BOTH CAN ONLY MOVE BYTES, NOT ROUND THEM: THE PASS RULE IS THE BYTES RULE (exact7 7/7 at matched slots, 0 of 40 long40
+  logit files differ). The kernel_rule3 band does not apply - the code gives no reason for a rounding difference - and a
+  byte difference is NOT EXACT (a copy that should be exact is not), never "within the band". kl2 / kl3 are reported.
+  WHERE THE CHECKS SEE THE SWITCH: exact7's prompt items run at --max-context 131072 with --kv-resident 32768 (2A's logs:
+  "KV streaming: 32768 of 131072 cells per QSA layer"): x-p2000 (one chunk: PD's DMA runs, but nothing reads that host copy
+  - every block is resident), x-32k (3 chunks: chunks 2-3 stage [0, p0) from the host copy - PD's bytes are read, PK
+  prefetches), x-112k (114,687 tokens in 9 chunks, past 32,768 resident cells: both act on every later chunk and the decode
+  reads streamed blocks from RAM). LONG40 DOES NOT SEE EITHER SWITCH: pf_yardstick drops --kv-resident (quant_quality's
+  engine_args) - 2A's long40 log has no "KV streaming" line - so the staged path never runs there; it stays as the check
+  that the variable changes nothing off that path (both arms; pfy_stream INFO reads the arm's long40 log for it). The cold
+  128K / 200K starts stream heavily (both act), and their needle answers are generated by decode reading that K/V.
+  DECODE IS NOT MEASURED: neither variable is read on the decode or verify path; decode tok/s comes from the generated ms
+  of the stats lines, which exclude the prompt. The warm follow-ups (27-31 new tokens) read through the decode windows
+  (--short-read 64), not the prompt path: INFO only (the needles, the re-read check).
+
+THE BUILDS AND THE REFERENCES (before the gap; a failure is a hard refusal unless noted):
+  build_p2 / build8 / buildopts  as gate 2B (engine-r25p0216s2 = its SHA256 file = strata-r25p0216/build-r25/strata, SOURCE
+             "v0.2.16 + 39 commits (branch r25-port0216 HEAD)", 39 commits, the tree clean, 8-row windows, no STRATA_MMQ,
+             STRATA_OWN_CPU_QUANT=OFF); AND the binary's sha = 2A's reference's engine_sha (f2a94d8c83a9), or the references
+             below are of another binary
+  cfg        make_configs0216s2d.py make + check (P2 = 2B's P2, P2H = 2A's P2H, THE ONLY CHANGE per arm)
+  pins / pins_p2 / pins_p2h   PINS2 (2A's 27 pins and 4 keys) on r25-port0216-s2.json, P2.json and P2H.json
+  pins_arm / pins_armh        PINS2 on the arm's served and CLI configs with the part's one exception: d1 STRATA_KV_HOST_DMA
+             "1" (not its pin 0); d2 every pin plus STRATA_KV_PREFETCH "1"
+  client_ok  prompt_client.py = gate 2B's reviewed client (sha256 0df9e38709ce, its .ready) byte for byte
+  e7ref_ok   2A's exact7 reference results/r25/gate-0216s2a/e7ref.json: its engine_sha = this binary; its config_sha = the
+             sha256 of 2A's stored configs/P2H.json; this gate's P2H = that stored config (the log and the comment apart);
+             each of its 7 stored outputs (bringup/out/logs/prof/LABEL-ITEM.out) hashes to its recorded value now
+  p216_ok    2A's long40 run results/r25/gate-0216s2a/pfy/p216: 40 first-token logit files, byte-equal to stock S16E's
+             (results/r25/klstock-1119/pfy/s16e: 2A's 0 of 40)
+  promptplan the cold texts = stage 1's stored plan (2B's check); reqplan / warm_render not here (no decode; P2 and the arm
+             run the same server tree, so the rendered ids cannot differ between them)
+  d1_first   (d2 only) gate 2D-1 wrote its verdict (results/r25/gate-0216s2d-d1/verdict.txt): PD first, Karl's order
+STEP 1 EXACT7 at pin 2500 on the arm's CLI form (PDH / PKH; bringup/lib/exact7.sh REF=<2A's label>, port0211_rules.py
+  e7gate), every item's engine checked as it starts (envcli --mode e7 --kill: env_LABEL_e7) - gate 2A's machinery:
+  e7_arm     the arm vs 2A's reference g2a11191353-p216a: PASS = 7/7 identical with slots MATCHED; FAIL = fewer at MATCHED
+             slots; slots not MATCHED = NOT DECIDED (the 10-22 slot-pin rule); a run whose items did not all write an output
+             (rc_e7LABEL) or that was left out = NOT DECIDED
+  e7_ctl     ONLY WHEN e7_arm FAILED at matched slots after a clean run: P2H again vs the same reference in this gap. PASS =
+             the reference reproduces today, so the difference is the switch's -> NOT EXACT; FAIL = it does not -> the
+             arm's exact7 NOT DECIDED (and a FLAG); not run (the deadline) -> NOT DECIDED
+  guards     "strata patch guards: 7 checked, 0 off" in the arm's x-math (REQUIRED, 2A's)
+  acted_e7   (REQUIRED) the switch's path ran in the arm's exact7 prompt items: d1 - "KV streaming: 32768 of 131072 cells"
+             in x-p2000, x-32k and x-112k (the staged path in use; PD writes no line of its own); d2 - that line AND
+             "strata KV prefetch: N layer prefixes" with N > 0 in x-32k and in x-112k
+STEP 2 LONG40 on the arm's CLI form (pf_yardstick long40, envcli --mode pfy --kill: env_pfy REQUIRED):
+  bytes_arm  the 40 first-token logit files vs 2A's p216: PASS = 40 files, 0 differ; FAIL = any differs (named)
+  bytes_ctl  ONLY WHEN bytes_arm FAILED: long40 on P2H in this gap vs p216. PASS = p216 reproduces -> NOT EXACT; FAIL -> NOT
+             DECIDED (and a FLAG); not run -> NOT DECIDED
+  kl2_arm / kl3_arm   work/r22/kernel_rule2.py / kernel_rule3.py against gap 8's references (ref; unfused, cpushare), as 2A
+             - reported; under the bytes rule they decide nothing alone: bytes PASS with a kl FAIL is a contradiction (NOT
+             DECIDED, a FLAG); bytes FAIL is NOT EXACT whatever kl says
+  pfy_stream INFO: "KV streaming" lines in the arm's long40 log (expected 0: long40 does not see either switch)
+THE EXACTNESS VERDICT: EXACT = e7_arm PASS, bytes_arm PASS, kl2_arm PASS and kl3_arm PASS. NOT EXACT = e7_arm FAIL with
+  e7_ctl PASS, or bytes_arm FAIL with bytes_ctl PASS (named). Otherwise NOT DECIDED (named). THE BASIS, named in the result
+  text (EXACT_BASIS): long40 cannot see either switch, so the exactness of the switch itself rests on exact7's x-32k / x-112k
+  items and the cold prompts' needles; long40 shows the variable changes nothing off the staged path.
+STEP 3 COLD PROMPTS 128K / 200K, P2 vs the arm - GATE 2B'S COLD METHOD (prompt_client.py --size, its records, 2B's
+  counting) WITH 4 V 4 STARTS A SIZE (the coordinator 11-20: 2B ran 3 v 3, whose noise sat on the 1 % floor - one more pass to
+  resolve gains near 1-1.5 %): 16 fresh test servers, 4 passes in turned order (per pass, per size: P2 then the arm on odd
+  passes, the arm then P2 on even), each the cold prompt as its first request (stage 1's text, its needle) then 2B's 4
+  follow-up turns.
+  Per start: the engine's prompt tok/s (read / read ms of the stats line) and the client's TTFT. A start counts when its
+  start gates are clean, the request answered with its stats line and the read was cold (<= 64 tokens reused). Per size:
+  change = mean(arm) / mean(P2) - 1; noise = the largest of the two arms' half-ranges relative to P2's mean, 2 standard
+  errors of the difference (the pooled per-start sd) and the 1.0 % floor (2B's rel_noise); the two arms' mean prompt token
+  counts within 2 %.
+    FASTER        prompt tok/s ABOVE P2's beyond noise AND TTFT BELOW P2's beyond noise (Karl 11-19: "faster beyond the 1 %
+                  noise"; both measures, so a faster engine read the client does not see is not FASTER)
+    SLOWER        prompt tok/s below beyond noise, or TTFT above beyond noise (2B's rule, named which)
+    WITHIN NOISE  neither
+    NOT DECIDED   fewer than 2 counted starts on a side, or the token counts differ
+  THE ARM ACTED (every counted start's sl_TAG, REQUIRED via startlines_all): 2B's start-line rule (all five wanted lines,
+  the v2 line among them, none of the unwanted, the fork 0 and v2 1 in the engine's and the server's environment as it
+  served) AND "KV streaming: 32768 of 262144 cells per QSA layer" in its engine-log slice AND the switches in its dumped
+  environment (engine and server): P2 - STRATA_KV_HOST_DMA=0, STRATA_KV_PREFETCH unset; PD - 1 / unset; PK - 0 / 1 AND, on a
+  PK start, "strata KV prefetch: N layer prefixes" lines adding up to N > 0 (the prefetch ran); on a P2 / PD start no such
+  line. startlines_all = every counted start's sl_ PASS; one FAIL -> FAIL; a counted start not checked -> NOT DECIDED.
+  WARM (INFO): the 3 counted follow-ups' mean TTFT per arm and size, and 2B's read-count rule on every answered follow-up
+  (read <= its new part + 64): a follow-up read above it is a FLAG naming the start ("follow-up re-read defect").
+  NEEDLES (INFO, as 2B): every answer checked (the cold code, the follow-ups' code / line / colour / place); the arm wrong
+  more often than P2 -> a FLAG.
+AFTER THE GAP (CPU): lost_answers (#3961's line in no counted start's server log), lossless_P / lossless_X (patchtest.sh
+  lossless on each arm's config and its counted starts' engine-log slices) - REQUIRED.
+
+START GATES (every server start, every CLI job; 2A / 2B's rule): env_TAG (port0211_rules.py envcheck --ngpu 2 --pins on a
+served start; envcli on a CLI job), fenv_TAG (this file's armenv: one engine of the binary's sha, the fetch / instrumentation /
+fork / v2 keys AND both switches as configured in the engine and its server, the parent's --config), line_TAG (the fetch=2 start
+line; only when the start served), fatal_TAG: a FAIL = FAIL (named). foreign_ / void_ / swap_ (THE STANDING SWAP RULE, Karl
+10-26 / 10-27, as work/ds41/tune/tunearm.sh applies it: an engine of this gate with VmSwap > 0, or swap-ins in 5 samples in a row
+(2 s apart) while swap use is not falling adding up to >= 4 MB, or swap-outs in 5 samples in a row adding up to >= 4 MB after the
+step's first swap-out episode (a new episode after >= 30 s without swap-outs; the first one is logged only, info_swap_TAG) /
+rc_ / timeout_ / mem_ (MemAvailable < 12 GB on 2 polls in a row): the start or run is LEFT OUT -> NOT DECIDED where it was
+needed (named). THE KERNEL-ERROR STOP as 2A / 2B: every gate inside the stop's window or of the step it names is "seen at the
+stop" (NOT DECIDED, stopped first), never a FAIL reason.
+
+THE RESULT (verdict.txt, six lines; decision.txt / .json; result-line.txt). Line 1, in this order:
+  2D-N FAIL (named)                          a REQUIRED check or a start gate failed (the measurement may not be the arm's)
+  2D-N ARM: NOT ADOPTABLE - NOT EXACT (...)  the exactness was decided NOT EXACT (also when other parts are not decided)
+  2D-N ARM: NOT ADOPTABLE - SLOWER AT ...    a cold size SLOWER
+  2D-N NOT DECIDED (named)                   a REQUIRED check, the exactness or a cold size not decided, a start left out, a
+                                             stop (kernel error, the priority rule)
+  2D-N ARM: ADOPTABLE - EXACT, FASTER AT 128K AND 200K   every REQUIRED check passed, EXACT, FASTER at both sizes, and no
+                                             needle / re-read FLAG on the arm (a PROPOSAL: Karl decides, nothing switches)
+  2D-N ARM: NOT ADOPTABLE - WITHIN NOISE AT ... / - FLAG ...   otherwise
+  Lines 2-6: EXACTNESS (the verdict, exact7, the bytes, kl2 / kl3, and its basis) / COLD 128K, 200K / NEEDLES (INFO) / DECODE
+  NOT MEASURED / NOTHING SWITCHES. Before any switch the final port-vs-daily comparison runs on exactly the config that would
+  be served (Karl 11-19); the two switches together and the 16K / warm / short prompts are left to it.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  pins CONFIG [--part P] / armenv EXE CONFIG --sha S [--dump F] [--mock-env F] / client FILE / refs P2H --sha S
+  promptplan OUT / window MINUTES / acted PROF LABEL --part P / e7outs PROF LABEL / bytes DIR REFDIR / pfystream DIR
+  startlines STARTLOG [SERVERLOG...] --env F --letter L / cold OUTDIR --part P / rules OUT / decide OUTDIR --part P / selftest
+  (every gate subcommand also takes --gate --gates)
+
+The files this gate runs, imports or reads as configs and references (sha256, first 16 hex, at the freeze):
+  work/r25/gate-0216s2d/gap-gate0216s2d.sh e54f2a0b4543cace
+  work/r25/gate-0216s2d/gate0216s2d_rules.py 22ccf932663ba0a4
+  work/r25/gate-0216s2d/make_configs0216s2d.py fd82e1134fe48cc3
+  work/r25/gate-0216s2d/prompt_client.py 0df9e38709ce830c
+  work/r25/gate-0216s2d/gate-start.sh 8ac8594100ed4896
+  work/r25/gate-0216s2b/prompt_client.py 0df9e38709ce830c
+  work/r25/gate-0216s2b/gate0216s2b_rules.py 12febffafb55c969
+  work/r25/gate-0216s2a/make_configs0216s2a.py 5f19c9e23bcc7f2a
+  work/r25/gate-0216s2b/make_configs0216s2b.py c57cefcf00748f6d
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r24/gaps/r24_rules.py fd0e6ef0b75b1db7
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/basalt_rules.py 5fb44880d107f797
+  work/r23/basalt_fix_rules.py 57e084be7983d644
+  work/r23/sampled-qwen/sq.py 477ca403318425fe
+  bringup/lib/exact7.sh f00520ecd4cf9a5a
+  bringup/lib/run.sh 310c36dcd1ef3945
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/guard.py 77992eb71027afb5
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/lib/p0_table.py 88895e273abb65e8
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/pf_yardstick.py 2cff17137bcbd5e9
+  work/r22/kernel_rule2.py 9bac97c44a74dd1e
+  work/r22/kernel_rule3.py 02fd08dbe12cbb36
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  results/r25/port/build-r25p0216.sh e56a9334157ace8c
+  results/r25/port0216/r25-port0216-s1.json 69cffe2c9ac17fa4
+  results/r25/port0216/r25-port0216-s2.json 626c7496d649a2c0
+  results/r25/gate-0216s1/coldplan.json 6d688d1d4c28a5ea
+  results/r25/gate-0216s2a/e7ref.json 83a8af091d1d540e
+  results/r25/gate-0216s2a/configs/P2H.json a2c6ad17a1f55396
+  results/r25/gate-0216s2a/pfy/p216/index.json 0bcedeb745bf6dba
+  strata-r25p0216/engine/src/prefill/prefill.cpp 179bf09010cd5dcb
+  strata-r25p0216/engine/include/strata/core/kv_host_dma.hpp 7f2c88421fe4e373

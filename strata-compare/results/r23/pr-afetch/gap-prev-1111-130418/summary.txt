@@ -1,0 +1,62 @@
+=== 2026-11-11 12:18:18 PR GAP (work/r23/pr-afetch-gap/gap-pr-afetch.sh, Karl 11-11): upstream main + the PR's patch (engine-pr-afetch 4e4bd70e6821) with the helper cache on - force_check.py gen, VF, U1 F1 F2 U2, FAULT; upstream's GPU ctest entries; exact7 unset vs stock v0.2.13 (INFO) - measurements only, nothing switches
+=== 2026-11-11 12:18:18   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-11 12:15)
+=== 2026-11-11 12:18:18   files, the engine (4e4bd70e6821 at c6b3f3971f9f), the tree, build-tests, the stored exact7 reference and port_gap4.sh checked
+=== 2026-11-11 12:18:20   pr_rules selftest: 61 checks, 0 failure(s)
+=== 2026-11-11 12:18:21   CONFIG OK: FC.json = ST.json key for key + exe /home/USER/ai-speed-testing/strata-compare/engine-pr-afetch/strata (4e4bd70e6821), profile_src /home/USER/ai-speed-testing/strata-compare/strata-cstar18/data/expert-profile.bin; 41 env keys, the helper cache 3300 slots
+=== 2026-11-11 12:18:23   ctestsplit /home/USER/ai-speed-testing/strata-compare/strata-pr-afetch/build-tests: 286 registered entries = 116 without the CUDA runtime (3 interpreted) + 170 with it
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r23/pr-afetch/gap/rules.txt sha f27c339045d9
+=== 2026-11-11 12:18:24   estimate: ~45 min with 8080 down (open 2, the seven force_check runs ~20 at ~3 min a run (VF ~2), the 170 GPU ctest entries ~17 (cap 20), exact7 ~4, the end 2); deadline 50 min for new runs after the gap opens; 8080 down ~65 min at most
+2026-11-11 12:18:24 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 810967 (engine 810982)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-11 12:19:42 port_gap4: gap open: test lock held (pid 1033964), 8080 stopped
+=== 2026-11-11 12:19:42 8080 down: engines left: none MemAvailable 86 GB; deadline 13:09 (50 min)
+=== 2026-11-11 12:19:42 2 force_check.py on FC.json: gen, VF (the read-back), U1 F1 F2 U2 (score --path decode), FAULT (the harness check)
+=== 2026-11-11 12:19:42 force_check gen: gen (FC.json, engine 4e4bd70e6821)
+engine pid 1034517: 41 env keys (gen) -> ENV OK
+ENV CHECK OK: 1 engine start(s) (gen): 41 env keys as configured, no other STRATA_*, the args as force_check.py builds them, binary 4e4bd70e6821
+=== 2026-11-11 12:21:37   gate rc_gen PASS force_check exit 0: raw28k: 28672 prompt, 3 forced tokens
+lines gen: PASS - 19 requests, 8868 generated, 138.0 tok/s (engine), PCIe share 0.40
+SET CHECK FAILED: 8 item(s) with under 400 forced tokens: raw1100, raw1536, raw2000, raw3000
+subset /home/USER/ai-speed-testing/strata-compare/results/r23/pr-afetch/gap/fc/SET-VF.json: 10 items of /home/USER/ai-speed-testing/strata-compare/results/r23/pr-afetch/gap/fc/SET.json
+=== 2026-11-11 12:21:37   counts gen: NO - set_gen FAIL
+=== 2026-11-11 12:21:37   gate skip_scores INFO gen does not count (counts gen: NO - set_gen FAIL): no score runs
+=== 2026-11-11 12:21:37 3 upstream's GPU ctest entries: 170 of build-tests (both GPUs, cut at 1200 s)
+=== 2026-11-11 12:30:48   ctest gpu rc 8: 99% tests passed, 1 tests failed out of 170
+parity gpu: 167 pass / 2 skip / 1 fail / 0 not run of 170; failed: ple_parity -> FAIL
+=== 2026-11-11 12:30:48 4 exact7 pra11111218-pr (FC.json, STRATA_ADAPT_FETCH unset, pin 2500) against the stored stock v0.2.13 run g1311101804-s213 (INFO)
+pra11111218-pr-x-math   out fcf88201 (g1311101804-s213 fcf88201) =  ms/round 34.22  prompt ms 456
+pra11111218-pr-s-math   out 3159af33 (g1311101804-s213 3159af33) =  ms/round 30.85  prompt ms 459
+pra11111218-pr-x-code   out f0ee8954 (g1311101804-s213 f0ee8954) =  ms/round 23.49  prompt ms 462
+pra11111218-pr-s-code   out 7be7fe64 (g1311101804-s213 7be7fe64) =  ms/round 18.97  prompt ms 466
+pra11111218-pr-x-p2000  out 3e219376 (g1311101804-s213 3e219376) =  ms/round 39.26  prompt ms 1085
+pra11111218-pr-x-32k    out 651f56c8 (g1311101804-s213 651f56c8) =  ms/round 41.14  prompt ms 7514
+pra11111218-pr-x-112k   out a393ca0a (g1311101804-s213 a393ca0a) =  ms/round 35.32  prompt ms 25692
+exact7 pra11111218-pr: 7/7 identical to g1311101804-s213
+exact7-slots pra11111218-pr: 3238+3300 slots (5080 + 4060 Ti); g1311101804-s213: 3238+3300 -> MATCHED
+engine pid 1055559: 41 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 41 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-11 12:34:10   exact7 pra11111218-pr: every item wrote its output
+exact7 pra11111218-pr: 7/7, slots MATCHED -> PASS
+=== 2026-11-11 12:34:10 the gap's work took 14 min (deadline 50)
+=== 2026-11-11 12:34:10   gate gapend INFO the gap's steps ended 14 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-11 12:34:10   lock sweep before the end
+=== 2026-11-11 12:34:10 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-11 12:34:15 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-11 12:34:36 port_gap4: no swap-out while P028x started
+2026-11-11 12:34:37 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-11 12:34:37   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-11 12:34:37 8080 was down for about 14 min; kernel check after the gap: ok
+PR GAP (work/r23/pr-afetch-gap/gap-pr-afetch.sh; rules pr_rules.py): upstream main + the PR's patch (engine-pr-afetch) on the helper-cache config (configs/FC.json); information for the PR, nothing switches
+G upstream's GPU ctest entries: FAIL - gpu: 167 pass / 2 skip / 1 fail / 0 not run of 170; failed: ple_parity
+E exact7, STRATA_ADAPT_FETCH unset (INFO): bit-identical to stock v0.2.13 (exact7 pra11111218-pr: 7/7, slots MATCHED; against g1311101804-s213)
+FC F1 (STRATA_ADAPT_FETCH=1): NOT DECIDED - left out or not run: gen (set_gen FAIL), U1 (rc_U1 not written; env_U1 not written; line_U1 not written), U2 (rc_U2 not written; env_U2 not written; line_U2 not written), F1 (rc_F1 not written; env_F1 not written; line_F1 not written)
+FC F2 (STRATA_ADAPT_FETCH=2): NOT DECIDED - left out or not run: gen (set_gen FAIL), U1 (rc_U1 not written; env_U1 not written; line_U1 not written), U2 (rc_U2 not written; env_U2 not written; line_U2 not written), F2 (rc_F2 not written; env_F2 not written; line_F2 not written)
+FC harness (unset + STRATA_FORCE_FAULT=7:0.3 must be REJECTED): NOT RUN - left out or not run: gen (set_gen FAIL), U1 (rc_U1 not written; env_U1 not written; line_U1 not written), U2 (rc_U2 not written; env_U2 not written; line_U2 not written), FAULT (rc_FAULT not written; env_FAULT not written; line_FAULT not written)
+  (info) U1: LEFT OUT (rc_U1 not written; env_U1 not written; line_U1 not written) | 
+  (info) U2: LEFT OUT (rc_U2 not written; env_U2 not written; line_U2 not written) | 
+VF read-back (STRATA_ADAPT_FETCH=2 + STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1, first 10 items): NOT DECIDED (not run; rc_VF not written; env_VF not written; line_VF not written)
+NOTHING SWITCHES: information for the PR text (results/r23/pr-afetch/PR-TEXT.txt's placeholder).
+=== 2026-11-11 12:34:37 RESULT: DONE (measurements only, nothing switched; 8080 down 14 min; kernel check after: ok): GPU tests FAIL; exact7 bit-identical to stock v0.2.13; force_check F1 NOT DECIDED, F2 NOT DECIDED, NOT RUN; read-back NOT DECIDED

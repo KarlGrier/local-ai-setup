@@ -1,0 +1,6 @@
+2D-v17-5 PS: NOT ADOPTABLE - NOT EXACT
+EXACTNESS NOT EXACT - exact7: 6/7 identical (x-112k differs), slots MATCHED; P2 reproduced the reference 7/7 in this gap (e7_ctl PASS) [the share moves prompt rows between the CPU and the GPU (and a 1,792-3,071-token chunk from the fused kernels to the staged entry), measured each run: its code expects rounding-level differences (mean KL ~0.004 below 1,024 tokens, ~0.011 at 1-3K: prefill.cpp's own line); Karl's 2D rule is bit-exact, no rounding-level rule is applied here] | exactness = exact7's seven items at pin 2500 vs the identity gate's reference (bit-exact required, Karl 11-20); no long40
+SHORT FASTER | COLD 16K WITHIN NOISE
+NEEDLES short P2 36/36, PS 36/36; cold P2 4/4, PS 4/4; warm P2 16/16, PS 16/16 (INFO)
+DECODE NOT MEASURED: the share is on the prompt path only (prefill.cpp); the follow-ups (read through the decode windows) are INFO
+NOTHING SWITCHES: 2D-v17 measures one v0.2.17 default against P2; adoption is Karl's call, and before any switch the final port-vs-daily comparison runs on exactly the config that would be served (Karl 11-19)

@@ -1,0 +1,76 @@
+=== 2026-11-16 08:41:10 r24 GAP X9: deadline map: B1's fixed slice (SLOFF's first requests = the seeded six) with F (PCIe stamps) + I (clock pairs) + the v2 trace's per-layer host stamps (work/r24/gaps/gap-r24.sh, arm file arm-X9-1116-084110.json 8dfd11e20486) - measurements only, nothing switches
+  arm file: SOFT step XT: optional P1 group VT not known yet - the step runs without it (its read-out missing)
+=== 2026-11-16 08:41:11   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 08:41:11   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-16 08:30)
+=== 2026-11-16 08:41:13 NOT STARTED (hard): r24_rules.py selftest failed (r24 selftest: 89 checks, 1 failure(s)) - nothing changed
+=== 2026-11-16 08:45:08 r24 GAP X9: deadline map: B1's fixed slice (SLOFF's first requests = the seeded six) with F (PCIe stamps) + I (clock pairs) + the v2 trace's per-layer host stamps (work/r24/gaps/gap-r24.sh, arm file arm-X9-1116-084508.json 8dfd11e20486) - measurements only, nothing switches
+  arm file: SOFT step XT: optional P1 group VT not known yet - the step runs without it (its read-out missing)
+=== 2026-11-16 08:45:09   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 08:45:09   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-16 08:30)
+=== 2026-11-16 08:45:11   r24 selftest: 87 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-16 08:45:11   CONFIGS OK: 3 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-X9-1116-084508.json, engine r24diag2
+=== 2026-11-16 08:45:11   PLAN OK: gap X9 (deadline map: B1's fixed slice (SLOFF's first requests = the seeded six) with F (PCIe stamps) + I (clock pairs) + the v2 trace's per-layer host stamps), 4 steps (XOFF, XT, XOFF2, TRC), minimums 8 min, estimate 12 min (schedule 15), deadline 12 min
+=== 2026-11-16 08:45:11   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/gaps/X9/rules.txt (36 files sha-recorded)
+=== 2026-11-16 08:45:11   estimate: 12 min with 8080 down (the arm file); deadline 12 min for new steps after the open; 8080 down ~24 min at most
+=== 2026-11-16 08:45:13   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 08:45:13   the working window (24 min worst case): ok: work window (weekday hours 07:00-18:00), until Mon 18:00
+2026-11-16 08:45:13 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 2783811 (engine 2783825)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-16 08:46:31 port_gap4: gap open: test lock held (pid 2852095), 8080 stopped
+=== 2026-11-16 08:46:31 8080 down: engines left: none MemAvailable 86 GB; deadline 08:58 (12 min)
+=== 2026-11-16 08:46:31 2 the steps of X9: XOFF XT XOFF2 TRC 
+=== 2026-11-16 08:46:31 start XOFF: r24x911160845-XOFF (XOFF.json, set main)
+server ready (guard pid 2853370, server pid 2853387) load_time_s 14.367248648 log /home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/gaps/X9/slogs/server_r24x911160845-XOFF_20261116T084632.log
+engine pid 2853392: binary 01afd7048267, 34 STRATA_* keys, 39 args
+ENGINE OK (XOFF): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+XOFF chain rc 0
+XOFF: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 08:48:36   gate start_XOFF INFO XOFF chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2428 windows, 8669 committed tokens, by source x T {'first:1': 8, 'lookup:2': 1, 'lookup:3': 9, 'lookup:4': 22, 'lookup:5': 8, 'lookup:6': 10, 'lookup:8': 45, 'mtp:1': 11, 'mtp:2': 331, 'mtp:3': 661, 'mtp:4': 371, 'mtp:5': 188, 'mtp:6': 173, 'mtp:7': 590}
+FIDELITY OK: 2428 windows, 8669 committed tokens, identical (the first 8 of the record's 26 requests)
+SAME WORK: 6 requests, 8690 generated ids identical
+=== 2026-11-16 08:48:37 start XT: r24x911160845-XT (XT.json, set main)
+server ready (guard pid 2858523, server pid 2858538) load_time_s 14.365381353 log /home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/gaps/X9/slogs/server_r24x911160845-XT_20261116T084838.log
+engine pid 2858543: binary 01afd7048267, 36 STRATA_* keys, 41 args
+ENGINE OK (XT): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+XT chain rc 0
+XT: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 08:50:42   gate start_XT INFO XT chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2428 windows, 8669 committed tokens, by source x T {'first:1': 8, 'lookup:2': 1, 'lookup:3': 9, 'lookup:4': 22, 'lookup:5': 8, 'lookup:6': 10, 'lookup:8': 45, 'mtp:1': 11, 'mtp:2': 331, 'mtp:3': 661, 'mtp:4': 371, 'mtp:5': 188, 'mtp:6': 173, 'mtp:7': 590}
+FIDELITY OK: 2428 windows, 8669 committed tokens, identical (the first 8 of the record's 26 requests)
+SAME WORK: 6 requests, 8690 generated ids identical
+=== 2026-11-16 08:50:43 start XOFF2: r24x911160845-XOFF2 (XOFF2.json, set main)
+server ready (guard pid 2863280, server pid 2863295) load_time_s 15.382599588 log /home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/gaps/X9/slogs/server_r24x911160845-XOFF2_20261116T085044.log
+engine pid 2863300: binary 01afd7048267, 34 STRATA_* keys, 39 args
+ENGINE OK (XOFF2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+XOFF2 chain rc 0
+XOFF2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 08:52:49   gate start_XOFF2 INFO XOFF2 chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2428 windows, 8669 committed tokens, by source x T {'first:1': 8, 'lookup:2': 1, 'lookup:3': 9, 'lookup:4': 22, 'lookup:5': 8, 'lookup:6': 10, 'lookup:8': 45, 'mtp:1': 11, 'mtp:2': 331, 'mtp:3': 661, 'mtp:4': 371, 'mtp:5': 188, 'mtp:6': 173, 'mtp:7': 590}
+FIDELITY OK: 2428 windows, 8669 committed tokens, identical (the first 8 of the record's 26 requests)
+SAME WORK: 6 requests, 8690 generated ids identical
+=== 2026-11-16 08:52:50 cpu TRC: tracecheck XT
+TRACE OK: 2428 windows, records {'FILE': 1, 'REQUEST': 8, 'RESIDENCY': 8, 'WINDOW': 2428, 'LAYER': 116544, 'TRAILER': 2428, 'ADAPT': 242, 'APPLY': 242, 'REQEND': 8}, LAYER records per window [48]
+=== 2026-11-16 08:52:55 the gap's work took 6 min (deadline 12)
+=== 2026-11-16 08:52:55   gate gapend INFO the gap's steps ended 6 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-16 08:52:55   lock sweep before the end
+=== 2026-11-16 08:52:55 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-16 08:53:00 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-16 08:53:15 port_gap4: no swap-out while P028x started
+2026-11-16 08:53:15 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-16 08:53:16   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-16 08:53:16   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-16 08:53:16   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-16 08:53:16 8080 was down for about 6 min; kernel check after the gap: ok
+TRACE DISTORTION (XT vs XOFF + XOFF2) (X9, fixed work, time per window at matched work): READ-OUT (within noise) - ms/window 21.033 -> 21.061 (+0.13 %, noise 0.17 %, 2 v 1 starts); contract (none): a diagnostic: no contract; engaged in every counted start (its start lines present); the same fixed slice (B1's OFF1 replayed, the same window ids); placement adaptive as in the capture, so slot counts and admissions per start are in the read-out
+READ-OUT (X9): the P1 lines parsed per start (values in decision.json): bytes in XOFF, XT, XOFF2; clock in XT; depth_lookup in XOFF, XT, XOFF2; intervals in XOFF, XT, XOFF2; ple in XOFF, XT, XOFF2; stamps in XT; windows in XOFF, XT, XOFF2 - the map itself is built offline from XT's v2 trace (LAYER host stamps, TRAILER PCIe stamps and clock pairs) - not by this gap
+STAMPS / CLOCK PAIRS (X9): 8 pcie-stamps line(s), unstamped layer-steps 0 (none: the stamp words are in order); 8 clock-pair line(s), widths -379136..-15616 ns - FLAG: a negative width = clock drift
+THE v2 TRACE READ BACK (XT: framing, LAYER records a window) (X9): PASS - TRACE OK: 2428 windows, records {'FILE': 1, 'REQUEST': 8, 'RESIDENCY': 8, 'WINDOW': 2428, 'LAYER': 116544, 'TRAILER': 2428, 'ADAPT': 242, 'APPLY': 242, 'REQEND': 8}, LAYER records per window [48] [fw]
+LIMITS (X9): engine-r24diag2 has no per-request VERIFY_TRACE dump (FORMATS.md): the map uses F (STRATA_PCIE_STAMPS=1: every window's layer-step GPU stamps), I (STRATA_CLOCK_PAIR=1: the host-GPU offset bound per window) and the v2 trace's LAYER host stamps (ns[6] per layer step) instead. The PCIe mode is the v2 trace's FILE record (pcie_mode; 2 = the copy kernel), read when the map is built. UMC counters are not readable here (X3: amd_umc not loaded, root needed) - no RAM-bus sampling interval resolves the ~190 us layer intervals: every quiet span is a CANDIDATE LOW-TRAFFIC INTERVAL, never 'idle RAM'. PRIVATE (Karl 11-13): its records and traces stay under tmp/r24-b1-private/.
+DECISION TEXT: X9 is a DIAGNOSTIC: done when it gives a usable read-out or a documented limit. It reads B1's fixed slice once traced (XT) between two untraced replays and reports candidate low-traffic intervals with the CPU-GPU alignment uncertainty, and the trace's distortion (window ms, a FLAG above 3 %; widths are the record's). Nothing is built from it without Karl's OK.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-16 08:53:16 RESULT: DONE (measurements only, nothing switched; 8080 down 6 min; the daily back: PASS; kernel check after: ok): X9: TRACE DISTORTION (XT vs XOFF + XOFF2) READ-OUT (within noise)

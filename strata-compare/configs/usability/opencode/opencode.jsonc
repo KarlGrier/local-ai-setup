@@ -4,6 +4,9 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "strata/qwen3.8-flash",
   "update": "disable",
+  // 2026-11-14 (Karl): 262K daily; compaction at 262,144 - 131,080 = 131,064 tokens (later than the old 115,072),
+  // so a full 131,072-token answer still fits.
+  "compaction": { "buffer": 131080 },
   "providers": {
     "strata": {
       "name": "Strata (local)",
@@ -20,7 +23,7 @@
           "modelID": "strata-qwen3.8-flash-next-iq3s",
           "name": "Qwen3.8 Flash (Strata C*18, IQ3_S)",
           "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
-          "limit": { "context": 131072, "output": 32768 },
+          "limit": { "context": 262144, "output": 131072 },
           "compatibility": { "reasoningField": "reasoning_content" },
           "settings": { "reasoningEffort": "medium" },
           // 2026-10-17: default level from the suite runs (REPORT.md Round 21); the others on demand:

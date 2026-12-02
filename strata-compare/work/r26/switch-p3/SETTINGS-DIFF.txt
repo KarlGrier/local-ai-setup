@@ -1,0 +1,103 @@
+SERVED SETTINGS: /home/USER/ai-speed-testing/strata-compare/configs/P028x.json (old) v /home/USER/ai-speed-testing/strata-compare/configs/P028x.json.p3-1123 (new)
+
+(1) THE KEY SETTINGS (old | new; = when equal)
+  context window (--max-context)             = 262144
+  resident KV (--kv-resident)                = 32768
+  KV format (--kv)                           = int8
+  drafting window (--spec)                   = 7
+  draft gate (--spec-min-p)                  = 0.5
+  prompt reads (--prefill)                   = auto:16384
+  5080 expert slots (--expert-cache)         = auto
+  helper slots (--expert-cache-device1)      = 3300
+  VRAM reserve (--vram-reserve-mib)          = 713
+  chat cache (--chat-cache / -mib)           = 16
+  chat cache MiB                             = 12288
+  conversation cache MiB                     = 0
+  conversation spill MiB                     * <absent>  ->  0
+  PLE in flight                              = 128
+  short read                                 * <absent>  ->  64
+  pictures (--vision)                        = True
+  output cap (config sampling.max_tokens)    = <absent>
+  output cap (the server's own rule)         = answer-room cap from 1024 tokens; no request cap: clamp to the room left (fit_ma
+  sampling default temperature               = 1.0
+  sampling default top_p                     = 0.95
+  sampling default top_k                     = 20
+  sampling default min_p                     = 0.05
+  env STRATA_ADAPT_FETCH                     = 2
+  env STRATA_HC_UPMIX                        = 1
+  env STRATA_GR_FORK                         = 1
+  env STRATA_PREFILL_V2                      = 1
+  env STRATA_POOL_DEP                        * <absent>  ->  1
+  env STRATA_DEFAULTS                        = 026
+  env STRATA_PREFILL_CPU_SHARE               = 0.4
+  env CUDA_VISIBLE_DEVICES                   = GPU-UUID-RTX5080,GPU-UUID-RTX4060TI-638b-f72a-8e24-ab7edca6305
+  undeclared_tool_calls                      = call
+  tool_call_recovery                         = False
+  tool_markup_retry                          * <absent>  ->  False
+  drafting                                   * <absent>  ->  mtp
+  model_name                                 = strata-qwen3.8-flash-next-iq3s
+  fallback                                   = /home/USER/ai-speed-testing/strata-compare/configs/Cstar18-single.json
+  port                                       = 8081
+  host                                       = 127.0.0.1
+  cwd                                        = /home/USER/ai-speed-testing/strata-compare/bringup/out/r20a
+  tokenizer                                  = /home/USER/ai-speed-testing/strata-compare/bringup/out/r20a/pack/tokenizer
+  log                                        * /home/USER/ai-speed-testing/strata-compare/logs/engine-P028x.log  ->  /home/USER/ai-speed-testing/strata-compare/logs/engine-r26p0217-p3.log
+  model guard (model_not_running)            = deepseek-v4.1-flash
+  picture reader exe                         * /home/USER/ai-speed-testing/strata-compare/engine-r22p021/strata-vision  ->  /home/USER/ai-speed-testing/strata-compare/engine-r25p0216vision/strata-vision
+  picture reader max_tokens                  * 1000  ->  2000
+  picture reader gpu                         = False
+  picture reader threads                     = 16
+  picture reader mmproj                      = /home/USER/ai-speed-testing/strata-compare/models/vision-r22/mmproj-Qwen3.8-Flas
+  web_search                                 = {"max_page_chars": 12000, "max_results": 6, "max_rounds": 20, "searxng": "http:/
+  mcp                                        = {"max_rounds": 20}
+
+(2) EVERY DIFFERENCE (47)
+  INFO       _comment_p3: <absent> -> (text)  [documentation]
+  INFO       _comment_r25: <absent> -> (text)  [documentation]
+  INFO       _comment_r26: <absent> -> (text)  [documentation]
+  INFO       _comment_s2: <absent> -> (text)  [documentation]
+  INFO       _comment_undeclared: (text) -> (text)  [documentation]
+  INTENDED   drafting: <absent> -> mtp  [v0.2.10+'s server key, pinned with the defaults (the drafter = the MTP head, as P028x)]
+  INTENDED   exe: /home/USER/ai-speed-testing/strata-compare/engine-r23afetch/strata -> /home/USER/ai-speed-testing/strata-compare/engine-r26p0217s2/strata  [the engine: engine-r26p0217s2 (f078f2684360 = v0.2.17 + our 39 commits)]
+  INTENDED   log: /home/USER/ai-speed-testing/strata-compare/logs/engine-P028x.log -> /home/USER/ai-speed-testing/strata-compare/logs/engine-r26p0217-p3.log  [the log: P3's own engine log (see the NOTE on a gate re-using P3's file)]
+  INTENDED   server: /home/USER/ai-speed-testing/strata-compare/strata-r22p028x/serve/server.py -> /home/USER/ai-speed-testing/strata-compare/strata-r26p0217/terminal/serve/server.py  [the tree: strata-r26p0217's server (v0.2.17 layout, terminal/serve)]
+  INTENDED   tool_markup_retry: <absent> -> False  [v0.2.16's tool-markup retry off beside the strict undeclared-call rule (the recipe)]
+  INTENDED   user_args: <absent> -> ['--kv-resident', '32768']  [v0.2.10+'s server key, pinned with the defaults (--kv-resident 32768, as P028x's args)]
+  INTENDED   vision.exe: /home/USER/ai-speed-testing/strata-compare/engine-r22p021/strata-vision -> /home/USER/ai-speed-testing/strata-compare/engine-r25p0216vision/strata-vision  [the reader: the port's own CPU picture reader (engine-r25p0216vision, = v0.2.17's)]
+  INTENDED   vision.max_tokens: 1000 -> 2000  [the reader's budget: 2,000 (the picture A/B's P2K arm)]
+  INTENDED   env STRATA_ARENA_FILE_CACHE: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_ARENA_RAM_FALLBACK: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_BLOCKING_CONSOLE: <absent> -> 1  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_DF_PDL: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_EXP_MODE: <absent> -> 0  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   env STRATA_GDN_CONVL2: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_GDN_TC: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_GR_R2: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_GR_V3_PF: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_IL_PAD: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_KV_HOST_DMA: <absent> -> 0  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   env STRATA_L2_PF: <absent> -> 0  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   env STRATA_LOOKUP_MAX_T: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_MTP_BATCH_F16: <absent> -> 0  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   env STRATA_MTP_KEEP: <absent> -> 1  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_NO_KQ512: <absent> -> 1  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   env STRATA_OOMD_PACER: <absent> -> 0  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   env STRATA_PCIE_K_RULE: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_PCIE_SHARE_MAX: <absent> -> 0.60  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_PCIE_START: <absent> -> old  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_PENALTY_PROMPT: <absent> -> 1  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_POOL_DEP: <absent> -> 1  [POOL_DEP adopted (Karl 11-21)]
+  INTENDED   env STRATA_PREFILL_CPU_SHARE_AUTO: <absent> -> 0  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   env STRATA_Q80_ROWS1: <absent> -> 0  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   env STRATA_QSA_FUSE_NR: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_SMALL_UNR: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_SPILL_OFF: <absent> -> 1  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_SPLIT_CPU_SHARE: <absent> -> 0  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   env STRATA_STREAM_WRITE_TIMEOUT_S: <absent> -> 0  [a pinned new default (switch_rules.py port_pins, the v0.2.13 port's pins)]
+  INTENDED   env STRATA_TOOL_MARKUP_RETRY: <absent> -> 0  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   env STRATA_WINDOW_WARM: <absent> -> 0  [a pinned new default, named with this value in P3's recipe comments]
+  INTENDED   arg --conversation-spill-mib: <absent> -> 0  [v0.2.16's conversation-cache SSD tier off (the recipe)]
+  INTENDED   arg --short-read: <absent> -> 64  [--short-read 64, the recipe's value (P2 and P3 alike; the --short-read 40 arm is an open item)]
+  INFO       args order: (order) -> (order)  [the new flags only add places; the shared flags keep their order]
+
+SETTINGS DIFF: 47 differences, 41 INTENDED, 6 INFO, 0 UNEXPECTED

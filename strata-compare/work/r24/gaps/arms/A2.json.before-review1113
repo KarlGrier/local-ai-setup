@@ -1,0 +1,429 @@
+{
+ "gap": "A2",
+ "title": "QIL + HC_PERSIST, each alone against the baseline (+ X8's test binary)",
+ "plan_ref": "GAP-SCHEDULE-1113.md row A2; PLAN-MAIN-1113.md A2; A0 Q1 (QIL), Q2 (HC_PERSIST vs GR_FORK); PLAN-EXPERIMENTAL X8 (X1 SCREEN PASS)",
+ "kind": "fixed (kernel)",
+ "schedule_min": "40-50",
+ "estimate_min": 51,
+ "max_min": 50,
+ "worst_over": 16,
+ "engine": "r24diag2",
+ "units": [
+  "build-r24diag2"
+ ],
+ "set": "fallback",
+ "lookup": "off",
+ "arms": {
+  "B": {
+   "desc": "the served switches (the baseline)",
+   "env": {}
+  },
+  "Q": {
+   "desc": "STRATA_QIL=1 (q8_1 + its interleave in one launch; the 5080 verifier, 2-4-row windows only, A0 Q1)",
+   "env": {
+    "STRATA_QIL": "1"
+   }
+  },
+  "H": {
+   "desc": "STRATA_HC_PERSIST=1 (the verifier's 96 per-layer HC reads as one persistent kernel, before GR_FORK; A0 Q2)",
+   "env": {
+    "STRATA_HC_PERSIST": "1"
+   },
+   "lines": {
+    "require": [
+     "^strata hc: CUDA0: STRATA_HC_PERSIST=1: the verifier's hyper-connection read runs as one"
+    ],
+    "forbid": [
+     "STRATA_HC_PERSIST=1 is off here"
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "tag": "REC",
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "B1",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "Q1",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "Q",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "B2",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "H1",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "H",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "B3",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "B4",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "Q2",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "Q",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "B5",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "H2",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "H",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "B6",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "B7",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "Q3",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "Q",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "B8",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "H3",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "H",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "B9",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 1.8,
+   "limit": 4
+  },
+  {
+   "tag": "BPICK",
+   "kind": "cpu",
+   "tool": "widthcmp",
+   "args": [
+    "B1",
+    "B2"
+   ],
+   "min": 0.3,
+   "limit": 2
+  },
+  {
+   "tag": "QPICK",
+   "kind": "cpu",
+   "tool": "widthcmp",
+   "args": [
+    "B1",
+    "Q1"
+   ],
+   "min": 0.3,
+   "limit": 2
+  },
+  {
+   "tag": "HPICK",
+   "kind": "cpu",
+   "tool": "widthcmp",
+   "args": [
+    "B1",
+    "H1"
+   ],
+   "min": 0.3,
+   "limit": 2
+  },
+  {
+   "tag": "E7B",
+   "kind": "exact7",
+   "arm": "B",
+   "ref": "label:g1311101804-x28h",
+   "min": 4,
+   "limit": 8
+  },
+  {
+   "tag": "E7Q",
+   "kind": "exact7",
+   "arm": "Q",
+   "ref": "E7B",
+   "min": 4,
+   "limit": 8
+  },
+  {
+   "tag": "L40H",
+   "kind": "long40",
+   "arm": "H",
+   "min": 10,
+   "limit": 18
+  },
+  {
+   "tag": "KL",
+   "kind": "cpu",
+   "tool": "kl",
+   "args": [
+    "L40H:H"
+   ],
+   "min": 0.5,
+   "limit": 3,
+   "when": "gate:l40_L40H=PASS"
+  },
+  {
+   "tag": "X8",
+   "kind": "testbin",
+   "pin": "x8",
+   "min": 3,
+   "limit": 6,
+   "when": "pinned:x8"
+  }
+ ],
+ "decide": {
+  "min_starts": 3,
+  "compare": [
+   {
+    "name": "QIL",
+    "metric": "ms_window",
+    "base_tags": [
+     "B1",
+     "B2",
+     "B3",
+     "B4",
+     "B5",
+     "B6",
+     "B7",
+     "B8",
+     "B9"
+    ],
+    "arm_tags": [
+     "Q1",
+     "Q2",
+     "Q3"
+    ],
+    "contract": "byte",
+    "e7": "E7Q",
+    "slots_matched": true,
+    "note": "QIL acts only in 2-4-row windows on the 5080 verifier (A0 Q1); its contract is byte equality, so exact7 must be 7/7 with slots MATCHED"
+   },
+   {
+    "name": "HC_PERSIST",
+    "metric": "ms_window",
+    "base_tags": [
+     "B1",
+     "B2",
+     "B3",
+     "B4",
+     "B5",
+     "B6",
+     "B7",
+     "B8",
+     "B9"
+    ],
+    "arm_tags": [
+     "H1",
+     "H2",
+     "H3"
+    ],
+    "contract": "rounding",
+    "kl": "H",
+    "slots_matched": true,
+    "note": "another summation order than GR_FORK: rounding-level is the contract (the KL rule on long40 = the prompt path); its start line must say it ran (A0 Q2: the check against the fork on an unzeroed scratch may fail - then it is NOT DECIDED, not slower)"
+   }
+  ],
+  "gate_lines": {
+   "X8 (fused HC kernel test binary, X1 SCREEN PASS -> X8 screen)": "x8_X8",
+   "long40 HC_PERSIST": "l40_L40H",
+   "OFF = UNCHANGED (exact7 of r24diag2 with every switch unset against P028x's stored g1311101804-x28h, pin 2500; FORMATS.md section 6 item 1)": "e7_E7B",
+   "GREEDY PICKS B1 vs B2 (the same windows, the same config: the repeat; 0 mismatches expected)": "fww_BPICK",
+   "GREEDY PICKS B1 vs Q1 (QIL in the same windows: 0 expected for a byte-identical switch)": "fww_QPICK",
+   "GREEDY PICKS B1 vs H1 (HC_PERSIST in the same windows: the decode path at the token level, INFO against A1's width-to-width WCMP)": "fww_HPICK"
+  },
+  "readouts": {
+   "tags": [
+    "B1",
+    "Q1",
+    "H1"
+   ],
+   "record": "REC"
+  },
+  "limits": "QIL's share of the windows is the record's 2-4-row windows (WIDTHS below); HC_PERSIST's decode path at the token level is the greedy-pick count HPICK (INFO, read against A1's width-to-width WCMP: no rule is applied here); long40 reads the PROMPT path with every expert on the CPU (quant_quality's fixed yardstick), so it shows the prompt path's HC reads, not the verifier's 96 decode reads; X8 runs only when P4's binary is pinned (PINS x8) and is judged by its own pass / kill lines.",
+  "text": "Each switch alone against the baseline, interleaved B / QIL / B / HC_PERSIST / B for 3 rounds at fixed work (REC's token histories and widths, placement held: --adapt-swaps 0, --expert-cache 2500, slots compared). Time per decode window at matched work decides speed. QIL counts only as BYTE-IDENTICAL (exact7 7/7, slots MATCHED); HC_PERSIST only as ROUNDING-LEVEL ON LONG40 (the yardstick KL rule) with its start line present. KEEP CANDIDATE = faster beyond the starts' noise with the contract holding: a proposal to Karl for the Qwen4 day-one list or the daily, nothing switches. X8: SCREEN PASS / KILL THIS ROUND from its binary's own round-trip and output-equality report, or NOT DECIDED."
+ }
+}

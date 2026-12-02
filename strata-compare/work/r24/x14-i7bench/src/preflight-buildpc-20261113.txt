@@ -1,0 +1,121 @@
+x14bench 1.0 (2026-11-13) - X14 i7 expert-kernel benchmark (CPU expert path of the served Strata engine, AVX2 only)
+run at 2026-11-13 11:10:13 -0600; mode: PREFLIGHT ONLY (correctness, no timing)
+command line: ./x14bench --dir . --out x14-result-20261113-111013.txt --preflight-only
+
+--- build
+binary sha256 da9e962cfd78397024223de701a1f8c7574a8491cb2744c80d3376f65fc4a193 (this file: /proc/self/exe)
+built 2026-11-13 11:09:08 -0600 on the build host with g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, static (ldd (Ubuntu GLIBC 2.39-0ubuntu8.12) 2.39, libstdc++ static)
+engine CPU path: Strata branch r23-adaptfetch f381bfdf55098dba601fab70e0d6c756a1da586f (tree 2260660993d533e03e71353191197d1697531082; 0 local changes in src/include/third_party)
+  TUs: pool expert_layout hadamard native_expert tq_cpu (x86-64 baseline); q2_avx2 iq_avx2 (-mavx2 -mfma -mf16c, AVX-VNNI copies
+  under target attributes); kq_avx2 nvfp4_avx2 tq_avx2 (-mavx2 -mfma -mf16c); kq_avx1 q2_avx1 iq_avx1 (AVX1); -O3 -DNDEBUG gnu++20
+  NOT compiled: expert.cpp iq_avx512.cpp nvfp4_avx512.cpp tq_avx512.cpp (AVX-512): stubs that abort, never reached
+ggml: llama.cpp 3cf03257f219afbe7334045ff7c6a06ac68c627d (0 local changes in ggml), ggml-base + ggml-cpu static, GGML_NATIVE=OFF,
+  -msse4.2 -mf16c -mfma -mbmi2 -mavx -mavx2 (the engine's STRATA_PORTABLE set), AVX-512/AMX/AVX-VNNI off, no OpenMP/repack/llamafile
+glibc string functions: the EVEX/AVX-512 variants are replaced by jumps to their AVX2 siblings (glibc_evex_shim.S)
+sources: x14bench.cpp=1acc13f5414f023d avx512_stubs.cpp=9f5241ae53ec32d2 glibc_evex_shim.S=34650d70a462f602 build.sh=8081fa4896cb9366 extract_fixture.py=a71a30e47fd735f7
+
+--- machine
+CPU: AMD Ryzen 9 9950X3D 16-Core Processor (AuthenticAMD family 26 model 0x44 stepping 0); Linux 7.0.0-43-generic x86_64
+environment: Linux; logical CPUs allowed 32 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31); physical cores 16
+P/E: not a hybrid CPU (CPUID.7:EDX[15] clear): every core is a full-size core, counted as P
+physical cores (first logical CPU): P 16 [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], E 0 [], unknown 0 []
+process priority (nice): 19
+RAM: MemTotal 94167 MiB, MemAvailable 89181 MiB, SwapTotal 32767 MiB, SwapFree 32767 MiB; cpufreq governor: performance; SMT: on
+
+--- ISA path
+engine probes: cpu_avx2_ok 1, cpu_avx512_ok 0 (forced off: STRATA_FORCE_AVX2=1; no AVX-512 code is in this binary), cpu_avxvnni_ok 1 (VEX-encoded AVX-VNNI), cpu_gather_fast 0, isa cap 3
+this CPU's own AVX-512: F 1 BW 1 VL 1 VNNI 1 VBMI 1 (unused either way)
+ggml-cpu as compiled: AVX 1 AVX2 1 FMA 1 F16C 1 BMI2 1 AVX_VNNI 0 AVX512 0
+engine switches: all at their defaults (no STRATA_*/GGML_* from the caller); arithmetic = Default (the daily decode's)
+
+--- fixture
+# x14 fixture v1: real routed experts of Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S (ISTA-DASLab GGUF), shard 1 of 2
+# source Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf (54817524224 bytes); blob = gate rows | up rows | down rows
+# expert profile sha256 8f59b4aa8873209dff11c11e37bcda9529a1335b724a1afeea37bf6388975baf; CPU-served = rank >= 7885 (main 4585 + helper 3300 slots)
+# per-layer weight = CPU entries per window, results/r12/p0-profile.md (LDR 20421 windows, decode 5022 windows, pooled)
+# selection: 2048 experts, 20 per layer + the rest by weight, seed 1113
+manifest sha256 59a6fd8c1714387a6ac63b11687040e041f1652a5b4c3d90edae42f6c1b46aae; 2048 experts in 4 files, 3.880 GiB of expert weights
+  file experts-00.bin 1073356800 B sha256 edef4eddd44cc83fbd5c590828d53a55a86b38e9a40686a2d80387c0a21bd950
+  file experts-01.bin 1072775168 B sha256 181e8c41f967cd0ca606dd3160ba4793ed66c89a16bfc098a49a5c3c697073a3
+  file experts-02.bin 1073586176 B sha256 aa924b319f6bd35e8aeff0e42202c7a49ec9dc7dc322edbbbc527a4a75962250
+  file experts-03.bin 951533568 B sha256 95c9b4668f45cf3822a88c0cb8ccf2f6cef123cfb88a96f7f77dddc3d21c93ae
+format coverage (gate-up / down; every routed-expert format of this model):
+  format           layers                     experts      MiB   blob MB  CPU share  per layer
+  IQ3_XXS/IQ4_NL   14 layers                      588     1220     2.176      28.3%      29.2%
+  IQ2_S/Q2_0       1,8,10,13,36                   234      337     1.510      12.3%      10.4%
+  IQ2_S/IQ4_NL     15 layers                      658     1237     1.971      32.9%      31.2%
+  IQ3_XXS/Q2_0     12,20,30                       129      211     1.715       6.3%       6.2%
+  IQ3_S/IQ4_NL     17,25,27,28,29,35,40,44,45     361      802     2.330      16.6%      18.8%
+  IQ3_S/Q2_0       21                              42       75     1.869       2.0%       2.1%
+  IQ4_XS/IQ4_NL    47                              36       91     2.662       1.5%       2.1%
+  (CPU share = the format's share of CPU-served routed entries, per-layer weights from the manifest; per layer = each layer equal)
+
+kernels the engine's dispatch takes here (input: q8_K rows, 2920 B per token row, quantized before the timed region):
+  IQ3_XXS/IQ4_NL   gate/up 1 row: ggml-cpu vec_dot iq3_xxs x q8_K (AVX2 build), per row and token
+                   gate/up 2 rows: Strata iq256_gu_rows (AVX2 multi-token rows)
+                   hidden quant: ggml-cpu from_float -> q8_0
+                   down 1 row: ggml-cpu vec_dot iq4_nl x q8_0 (AVX2 build), per row and token; 2 rows: Strata iq4nl256_down_rows (AVX2 multi-token)
+  IQ2_S/Q2_0       gate/up 1 row: ggml-cpu vec_dot iq2_s x q8_K (AVX2 build), per row and token
+                   gate/up 2 rows: Strata iq256_gu_rows (AVX2 multi-token rows)
+                   hidden quant: Strata act_quant_q8_1_avx2 (int8, fp32 scale per 32)
+                   down 1 row: Strata q2_0_gguf_rows_multi_avx2 (any token count); 2 rows: Strata q2_0_gguf_rows_multi_avx2 (any token count)
+  IQ2_S/IQ4_NL     gate/up 1 row: ggml-cpu vec_dot iq2_s x q8_K (AVX2 build), per row and token
+                   gate/up 2 rows: Strata iq256_gu_rows (AVX2 multi-token rows)
+                   hidden quant: ggml-cpu from_float -> q8_0
+                   down 1 row: ggml-cpu vec_dot iq4_nl x q8_0 (AVX2 build), per row and token; 2 rows: Strata iq4nl256_down_rows (AVX2 multi-token)
+  IQ3_XXS/Q2_0     gate/up 1 row: ggml-cpu vec_dot iq3_xxs x q8_K (AVX2 build), per row and token
+                   gate/up 2 rows: Strata iq256_gu_rows (AVX2 multi-token rows)
+                   hidden quant: Strata act_quant_q8_1_avx2 (int8, fp32 scale per 32)
+                   down 1 row: Strata q2_0_gguf_rows_multi_avx2 (any token count); 2 rows: Strata q2_0_gguf_rows_multi_avx2 (any token count)
+  IQ3_S/IQ4_NL     gate/up 1 row: ggml-cpu vec_dot iq3_s x q8_K (AVX2 build), per row and token
+                   gate/up 2 rows: Strata iq256_gu_rows (AVX2 multi-token rows)
+                   hidden quant: ggml-cpu from_float -> q8_0
+                   down 1 row: ggml-cpu vec_dot iq4_nl x q8_0 (AVX2 build), per row and token; 2 rows: Strata iq4nl256_down_rows (AVX2 multi-token)
+  IQ3_S/Q2_0       gate/up 1 row: ggml-cpu vec_dot iq3_s x q8_K (AVX2 build), per row and token
+                   gate/up 2 rows: Strata iq256_gu_rows (AVX2 multi-token rows)
+                   hidden quant: Strata act_quant_q8_1_avx2 (int8, fp32 scale per 32)
+                   down 1 row: Strata q2_0_gguf_rows_multi_avx2 (any token count); 2 rows: Strata q2_0_gguf_rows_multi_avx2 (any token count)
+  IQ4_XS/IQ4_NL    gate/up 1 row: ggml-cpu vec_dot iq4_xs x q8_K (AVX2 build), per row and token
+                   gate/up 2 rows: Strata iq256_gu_rows (AVX2 multi-token rows)
+                   hidden quant: ggml-cpu from_float -> q8_0
+                   down 1 row: ggml-cpu vec_dot iq4_nl x q8_0 (AVX2 build), per row and token; 2 rows: Strata iq4nl256_down_rows (AVX2 multi-token)
+  AVX2 i-quant row variant, this (main) thread: scalar grid lookups + AVX-VNNI (VEX) dot copies
+
+loaded only the 21 preflight experts (--preflight-only)
+
+--- correctness preflight (per format: 2 real experts, 2 token rows)
+reference: gate/up/down weights dequantized by ggml-base's to_float, the same q8_K input dequantized, sums in float64.
+S1 = gate/up+SwiGLU rows vs the reference; S2 = down rows vs the reference on the engine's own quantized hidden;
+E2E = the whole expert vs a float64 reference with an UNquantized hidden (includes the 8-bit hidden quantization).
+tolerance (rel. L2): S1, S2 <= 1e-04 (integer block sums are exact; only float accumulation order differs), E2E <= 2e-02;
+pool = the engine's ExpertPool (2 experts in one job) must be bitwise the direct stage calls.
+  format           layer:expert S1 (1 row/2 rows)   S2 (1/2)            E2E (1/2)           1 vs 2    pool==direct     result
+  IQ3_XXS/IQ4_NL   0:11,18      1.1e-07/1.3e-07     8.3e-08/9.6e-08     8.6e-03/9.7e-03     1.5e-07   yes/yes          PASS
+  IQ2_S/Q2_0       1:12,29      1.0e-07/1.2e-07     1.7e-07/1.7e-07     9.2e-03/9.2e-03     2.2e-07   yes/yes          PASS
+  IQ2_S/IQ4_NL     2:58,62      1.0e-07/1.3e-07     7.9e-08/9.3e-08     9.2e-03/1.0e-02     1.3e-07   yes/yes          PASS
+  IQ3_XXS/Q2_0     12:41,72     1.2e-07/1.4e-07     1.8e-07/1.8e-07     9.7e-03/9.7e-03     2.3e-07   yes/yes          PASS
+  IQ3_S/IQ4_NL     17:10,21     1.2e-07/1.5e-07     8.2e-08/9.9e-08     8.6e-03/8.9e-03     1.1e-07   yes/yes          PASS
+  IQ3_S/Q2_0       21:9,13      1.2e-07/1.4e-07     1.8e-07/1.9e-07     9.1e-03/9.1e-03     2.8e-07   yes/yes          PASS
+  IQ4_XS/IQ4_NL    47:3,32      1.2e-07/1.3e-07     8.2e-08/9.7e-08     8.3e-03/9.6e-03     1.3e-07   yes/yes          PASS
+  (1 vs 2 = max |out(1-row path) - out(2-row path)| / max |out| for the same token: ggml's one-token dot and Strata's
+   multi-token rows sum in a different order, by design - info, not a check)
+CORRECTNESS: PASS (every format)
+
+--- timing plan
+job types: 1/2/3 distinct experts of one layer x 1/2 token rows (the job's rows, shared by its experts);
+per config 63000 timed jobs = 6 types x 7 formats x 1500 samples, interleaved in one seeded random order (seed 1113),
+after 3000 untimed warm-up jobs; the same job sequence for every config.
+expert rotation: each format cycles through its experts in a shuffled order (layer chosen in proportion to its
+experts, then the layer's own shuffled cycle); a job never reuses an expert of the job before (0 cases), and
+between two uses of one expert at least 212 MiB of other experts are read (1st percentile 323 MiB).
+configs:
+  P8    CPUs 0,1,2,3,4,5,6,7: 8 P-core threads (host + 7 pool workers), one per P-core
+  C20   UNAVAILABLE: this CPU has 16 physical cores
+  C16   CPUs 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15: 16 physical-core threads (host + 15 pool workers), every physical core (stand-in for C20 on this CPU)
+  P16s  CPUs 0,1,2,3,4,5,6,7,16,17,18,19,20,21,22,23: 16 P-core SMT threads (host + 15 pool workers): both hardware threads of 8 P-cores
+  L28   CPUs 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27: 28 logical threads (host + 27 pool workers): every core's first thread, then second threads
+
+job-runner self-test (the timing's code path, pool pinned to CPUs 0,1,2,3, no latency measured): 42 jobs (6 types x 7 formats),
+  0 output rows differ from the direct stage calls or are not finite -> PASS
+
+(preflight only: no timing was run)

@@ -1,0 +1,378 @@
+=== 2026-11-24 03:35:09 CATCH-UP STEP 1 GATE CU-c6 (work/r26/gate-p3cu/gap-gatep3cu.sh c6, Karl 11-23: one switch at a time under the 2D rule): PK = P3 with no STRATA_NO_KQ512 (the AVX-512 VNNI rows) (the only change) vs P3 (r26-port0217-p3.json on engine-r26p0217s2) - exact7 against P3H's exact7 in this gap (bit-exact required), then ONLY IF EXACT cold 16k 4 v 4 and the short prompts 3 v 3 (FASTER = a row's TTFT and prompt tok/s beyond noise, the other not slower) - results only, nothing adopted, nothing switches
+=== 2026-11-24 03:35:09   the working window: a 74-min run from Tue 03:35 ends 04:49, inside a window Karl opened (ok: work window (Karl 11-23 20:00: open night until 06:30 Tue 11-24 (P3 soak, catch-up step 1 on P3, OWN_CPU_QUANT exactness; no switch toni)
+=== 2026-11-24 03:35:09   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-24 03:31)
+=== 2026-11-24 03:35:09   gate prev_first PASS gate CU-c5 wrote its verdict (CU-c5 PU: EXACT, WITHIN NOISE AT DECODE (the strict rule wants faster beyond noise))
+=== 2026-11-24 03:35:09   gate build_p3 PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17'
+=== 2026-11-24 03:35:09   gate build8 PASS the rebased port: verify windows hold up to 8 rows
+=== 2026-11-24 03:35:09   gate buildopts PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so
+=== 2026-11-24 03:35:09   files, the engine (f078f2684360), the tree and port_gap4.sh checked
+=== 2026-11-24 03:35:12   gatep3cu selftest: 65 checks, 0 failure(s)
+=== 2026-11-24 03:35:12   CONFIG CHECK OK: part c6: P3's file = make_p3.py's output from P2; P3 = gate 2B's served recipe on it, P3H = the identity gate's CLI recipe on it; PK = P3 and PKH = P3H with only no STRATA_NO_KQ512 (v0.2.17's default: the AVX-512 VNNI rows for Q4_K gate/up and Q5_1 / Q8_0 down experts); served at 262144 with STRATA_ADAPT_FETCH=2 and INSTR, the CLI forms at 131072; the fork ON and POOL_DEP 1 everyw
+r26-port0217-p3.json: all 35 pins and all 4 keys -> PASS
+P3.json: all 35 pins and all 4 keys -> PASS
+P3H.json: all 35 pins and all 4 keys -> PASS
+PK.json: all 35 pins and all 4 keys (STRATA_NO_KQ512=unset: the arm's one change) -> PASS
+PKH.json: all 35 pins and all 4 keys (STRATA_NO_KQ512=unset: the arm's one change) -> PASS
+CLIENT OK: prompt_client.py = gate 2B's reviewed client byte for byte (sha256 0df9e38709ce)
+PROMPT PLAN OK: the 16k cold text is stage 1's (sha256 dc81b583c96f = results/r25/gate-0216s1/coldplan.json); 4 follow-ups (3 counted); 12 short prompts (8 counted), est. 267-902 tokens
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r26/gate-p3cu-c6/rules.txt sha 73666abe912a
+=== 2026-11-24 03:35:12   estimate: ~24 min with 8080 down when EXACT (open 1, exact7 P3H 3.5 + the arm 3.5, 8 cold 16k starts 8.3, 6 short starts 6.6, the end 1); not exact: the control +3.5 and no speed part, ~12.5 min; deadline 49 min for new steps after the gap opens; 8080 down 64 min at most; the pre-gap work ~1 min before it (8080 serving)
+=== 2026-11-24 03:35:13   the working window: a 64-min run from Tue 03:35 ends 04:39, inside a window Karl opened (ok: work window (Karl 11-23 20:00: open night until 06:30 Tue 11-24 (P3 soak, catch-up step 1 on P3, OWN_CPU_QUANT exactness; no switch toni)
+2026-11-24 03:35:13 port_gap4: hold set; waiting for the running research run to finish
+2026-11-24 03:35:58 port_gap4: a chat is being answered on 8080, or a request just finished - the gap waits for it
+2026-11-24 03:36:58 port_gap4: no chat being answered any more - going on
+2026-11-24 03:36:58 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 3076626 (engine 3076640)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-24 03:38:16 port_gap4: gap open: test lock held (pid 3079404), 8080 stopped
+=== 2026-11-24 03:38:16 8080 down: engines left: none MemAvailable 87 GB; deadline 04:27 (49 min)
+=== 2026-11-24 03:38:16 2 exact7 at pin 2500: first P3H (P3's CLI form: the fork on, no STRATA_ADAPT_FETCH, --max-context 131072) - THE REFERENCE, taken in this gap (exact7.sh's own built-in comparison of that run, REF=c13, is not judged); then PK's CLI form (PKH.json: no STRATA_NO_KQ512 (the AVX-512 VNNI rows)) against it
+=== 2026-11-24 03:38:16 exact7 gcu611240335-p3r (P3H.json against c13, pin 2500)
+gcu611240335-p3r-x-math   out c6e6915b (C*13 a46e2e9f) DIFFERENT  ms/round 32.84  prompt ms 423
+gcu611240335-p3r-s-math   out 7410b13a (C*13 ea6fbe6c) DIFFERENT  ms/round 31.89  prompt ms 421
+gcu611240335-p3r-x-code   out b24d7621 (C*13 3748f95d) DIFFERENT  ms/round 26.31  prompt ms 476
+gcu611240335-p3r-s-code   out 05e24ba5 (C*13 94953719) DIFFERENT  ms/round 23.03  prompt ms 418
+gcu611240335-p3r-x-p2000  out 3e219376 (C*13 3e219376) =  ms/round 37.30  prompt ms 1029
+gcu611240335-p3r-x-32k    out 0d545d7f (C*13 651f56c8) DIFFERENT  ms/round 33.95  prompt ms 7027
+gcu611240335-p3r-x-112k   out a393ca0a (C*13 a944c147) DIFFERENT  ms/round 31.39  prompt ms 24763
+exact7 gcu611240335-p3r: 1/7 identical to C*13
+exact7-slots gcu611240335-p3r: 3238+3300 slots (5080 + 4060 Ti); C*13: ? -> DIFFER
+engine pid 3083991: 59 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 59 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-24 03:41:33   exact7 gcu611240335-p3r: every item wrote its output
+=== 2026-11-24 03:41:33   gate e7_ref PASS P3H's exact7 gcu611240335-p3r ran clean (its env checked, no foreign GPU user, no swap, 7 outputs): the reference
+=== 2026-11-24 03:41:33 exact7 gcu611240335-k3cu (PKH.json against gcu611240335-p3r, pin 2500)
+gcu611240335-k3cu-x-math   out c6e6915b (gcu611240335-p3r c6e6915b) =  ms/round 32.94  prompt ms 434
+gcu611240335-k3cu-s-math   out 7410b13a (gcu611240335-p3r 7410b13a) =  ms/round 31.89  prompt ms 422
+gcu611240335-k3cu-x-code   out b24d7621 (gcu611240335-p3r b24d7621) =  ms/round 26.28  prompt ms 417
+gcu611240335-k3cu-s-code   out 05e24ba5 (gcu611240335-p3r 05e24ba5) =  ms/round 23.04  prompt ms 435
+gcu611240335-k3cu-x-p2000  out 3e219376 (gcu611240335-p3r 3e219376) =  ms/round 37.33  prompt ms 1023
+gcu611240335-k3cu-x-32k    out 0d545d7f (gcu611240335-p3r 0d545d7f) =  ms/round 34.06  prompt ms 6989
+gcu611240335-k3cu-x-112k   out a393ca0a (gcu611240335-p3r a393ca0a) =  ms/round 31.53  prompt ms 24774
+exact7 gcu611240335-k3cu: 7/7 identical to gcu611240335-p3r
+exact7-slots gcu611240335-k3cu: 3238+3300 slots (5080 + 4060 Ti); gcu611240335-p3r: 3238+3300 -> MATCHED
+engine pid 3089448: 58 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 58 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-24 03:44:50   exact7 gcu611240335-k3cu: every item wrote its output
+exact7 gcu611240335-k3cu: 7/7, slots MATCHED -> PASS
+=== 2026-11-24 03:44:50   gate guards PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+{'STRATA_NO_KQ512': None} prints no line of its own: the proof is the engine's environment (envcli on every item, armenv on every served start)
+=== 2026-11-24 03:44:50   gate speed_part INFO ran: e7_ref and e7_arm PASS (EXACT) - the served A/B follows
+=== 2026-11-24 03:44:50 3 cold prompts P3 vs PK at 16k, each followed by 2B's 4 follow-up turns (a fresh test server each; 4 passes, P3 PK / PK P3 / P3 PK / PK P3)
+=== 2026-11-24 03:44:50 server gcu611240335-c16P1 (P3.json)
+server ready (guard pid 3090670, server pid 3090685) load_time_s 15.348223745 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-c16P1_20261124T034451.log
+engine pid 3090706: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3090685, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.684 s, stats: 0 reused + 16035 read in 3647 ms (4396.76 tok/s), answer right
+  warm-16k-f0 (uncounted): finish stop, TTFT 0.166 s, stats: 16043 reused + 27 read in 151 ms (bound 99), warm, answer right
+  warm-16k-f1: finish stop, TTFT 0.154 s, stats: 16078 reused + 31 read in 139 ms (bound 103), warm, answer right
+  warm-16k-f2: finish stop, TTFT 0.141 s, stats: 16117 reused + 27 read in 126 ms (bound 99), warm, answer right
+  warm-16k-f3: finish stop, TTFT 0.141 s, stats: 16145 reused + 28 read in 126 ms (bound 93), warm, answer right
+cold client (16k): ok; warm follow-ups: 4 of 4 answered, 4 on the cached conversation (judged by the rules, not by this exit code)
+c16P1 chain rc 0
+c16P1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:45:52   gate start_c16P1 INFO c16P1 chain rc 0; 5 client record(s)
+=== 2026-11-24 03:45:52   gate pcie_c16P1 INFO c16P1.englog: no refinement line
+=== 2026-11-24 03:45:52 server gcu611240335-c16K1 (PK.json)
+server ready (guard pid 3092527, server pid 3092542) load_time_s 15.352065932 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-c16K1_20261124T034554.log
+engine pid 3092563: 62 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3092542, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.609 s, stats: 0 reused + 16035 read in 3572 ms (4489.08 tok/s), answer right
+  warm-16k-f0 (uncounted): finish stop, TTFT 0.166 s, stats: 16043 reused + 27 read in 151 ms (bound 99), warm, answer right
+  warm-16k-f1: finish stop, TTFT 0.154 s, stats: 16078 reused + 31 read in 139 ms (bound 103), warm, answer right
+  warm-16k-f2: finish stop, TTFT 0.139 s, stats: 16117 reused + 27 read in 124 ms (bound 99), warm, answer right
+  warm-16k-f3: finish stop, TTFT 0.138 s, stats: 16145 reused + 28 read in 123 ms (bound 93), warm, answer right
+cold client (16k): ok; warm follow-ups: 4 of 4 answered, 4 on the cached conversation (judged by the rules, not by this exit code)
+c16K1 chain rc 0
+c16K1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:46:54   gate start_c16K1 INFO c16K1 chain rc 0; 5 client record(s)
+=== 2026-11-24 03:46:54   gate pcie_c16K1 INFO c16K1.englog: no refinement line
+=== 2026-11-24 03:46:55 server gcu611240335-c16K2 (PK.json)
+server ready (guard pid 3094344, server pid 3094359) load_time_s 15.358383729 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-c16K2_20261124T034656.log
+engine pid 3094380: 62 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3094359, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.606 s, stats: 0 reused + 16035 read in 3570 ms (4491.6 tok/s), answer right
+  warm-16k-f0 (uncounted): finish stop, TTFT 0.165 s, stats: 16043 reused + 27 read in 150 ms (bound 99), warm, answer right
+  warm-16k-f1: finish stop, TTFT 0.154 s, stats: 16078 reused + 31 read in 138 ms (bound 103), warm, answer right
+  warm-16k-f2: finish stop, TTFT 0.138 s, stats: 16117 reused + 27 read in 123 ms (bound 99), warm, answer right
+  warm-16k-f3: finish stop, TTFT 0.137 s, stats: 16145 reused + 28 read in 122 ms (bound 93), warm, answer right
+cold client (16k): ok; warm follow-ups: 4 of 4 answered, 4 on the cached conversation (judged by the rules, not by this exit code)
+c16K2 chain rc 0
+c16K2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:47:56   gate start_c16K2 INFO c16K2 chain rc 0; 5 client record(s)
+=== 2026-11-24 03:47:56   gate pcie_c16K2 INFO c16K2.englog: no refinement line
+=== 2026-11-24 03:47:57 server gcu611240335-c16P2 (P3.json)
+server ready (guard pid 3096171, server pid 3096186) load_time_s 15.349460569 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-c16P2_20261124T034758.log
+engine pid 3096207: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3096186, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.605 s, stats: 0 reused + 16035 read in 3569 ms (4492.86 tok/s), answer right
+  warm-16k-f0 (uncounted): finish stop, TTFT 0.166 s, stats: 16043 reused + 27 read in 150 ms (bound 99), warm, answer right
+  warm-16k-f1: finish stop, TTFT 0.154 s, stats: 16078 reused + 31 read in 139 ms (bound 103), warm, answer right
+  warm-16k-f2: finish stop, TTFT 0.14 s, stats: 16117 reused + 27 read in 125 ms (bound 99), warm, answer right
+  warm-16k-f3: finish stop, TTFT 0.137 s, stats: 16145 reused + 28 read in 122 ms (bound 93), warm, answer right
+cold client (16k): ok; warm follow-ups: 4 of 4 answered, 4 on the cached conversation (judged by the rules, not by this exit code)
+c16P2 chain rc 0
+c16P2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:48:58   gate start_c16P2 INFO c16P2 chain rc 0; 5 client record(s)
+=== 2026-11-24 03:48:58   gate pcie_c16P2 INFO c16P2.englog: no refinement line
+=== 2026-11-24 03:48:59 server gcu611240335-c16P3 (P3.json)
+server ready (guard pid 3097987, server pid 3098002) load_time_s 15.350323685 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-c16P3_20261124T034900.log
+engine pid 3098028: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3098002, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.612 s, stats: 0 reused + 16035 read in 3576 ms (4484.06 tok/s), answer right
+  warm-16k-f0 (uncounted): finish stop, TTFT 0.166 s, stats: 16043 reused + 27 read in 151 ms (bound 99), warm, answer right
+  warm-16k-f1: finish stop, TTFT 0.154 s, stats: 16078 reused + 31 read in 139 ms (bound 103), warm, answer right
+  warm-16k-f2: finish stop, TTFT 0.141 s, stats: 16117 reused + 27 read in 126 ms (bound 99), warm, answer right
+  warm-16k-f3: finish stop, TTFT 0.14 s, stats: 16145 reused + 28 read in 125 ms (bound 93), warm, answer right
+cold client (16k): ok; warm follow-ups: 4 of 4 answered, 4 on the cached conversation (judged by the rules, not by this exit code)
+c16P3 chain rc 0
+c16P3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:50:00   gate start_c16P3 INFO c16P3 chain rc 0; 5 client record(s)
+=== 2026-11-24 03:50:00   gate pcie_c16P3 INFO c16P3.englog: no refinement line
+=== 2026-11-24 03:50:01 server gcu611240335-c16K3 (PK.json)
+server ready (guard pid 3099827, server pid 3099842) load_time_s 15.340766920 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-c16K3_20261124T035002.log
+engine pid 3099863: 62 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3099842, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.609 s, stats: 0 reused + 16035 read in 3573 ms (4487.83 tok/s), answer right
+  warm-16k-f0 (uncounted): finish stop, TTFT 0.166 s, stats: 16043 reused + 27 read in 151 ms (bound 99), warm, answer right
+  warm-16k-f1: finish stop, TTFT 0.154 s, stats: 16078 reused + 31 read in 139 ms (bound 103), warm, answer right
+  warm-16k-f2: finish stop, TTFT 0.141 s, stats: 16117 reused + 27 read in 126 ms (bound 99), warm, answer right
+  warm-16k-f3: finish stop, TTFT 0.141 s, stats: 16145 reused + 28 read in 125 ms (bound 93), warm, answer right
+cold client (16k): ok; warm follow-ups: 4 of 4 answered, 4 on the cached conversation (judged by the rules, not by this exit code)
+c16K3 chain rc 0
+c16K3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:51:02   gate start_c16K3 INFO c16K3 chain rc 0; 5 client record(s)
+=== 2026-11-24 03:51:02   gate pcie_c16K3 INFO c16K3.englog: no refinement line
+=== 2026-11-24 03:51:03 server gcu611240335-c16K4 (PK.json)
+server ready (guard pid 3101786, server pid 3101801) load_time_s 15.348368595 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-c16K4_20261124T035104.log
+engine pid 3101823: 62 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3101801, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.608 s, stats: 0 reused + 16035 read in 3572 ms (4489.08 tok/s), answer right
+  warm-16k-f0 (uncounted): finish stop, TTFT 0.165 s, stats: 16043 reused + 27 read in 150 ms (bound 99), warm, answer right
+  warm-16k-f1: finish stop, TTFT 0.154 s, stats: 16078 reused + 31 read in 139 ms (bound 103), warm, answer right
+  warm-16k-f2: finish stop, TTFT 0.141 s, stats: 16117 reused + 27 read in 126 ms (bound 99), warm, answer right
+  warm-16k-f3: finish stop, TTFT 0.14 s, stats: 16145 reused + 28 read in 125 ms (bound 93), warm, answer right
+cold client (16k): ok; warm follow-ups: 4 of 4 answered, 4 on the cached conversation (judged by the rules, not by this exit code)
+c16K4 chain rc 0
+c16K4.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:52:04   gate start_c16K4 INFO c16K4 chain rc 0; 5 client record(s)
+=== 2026-11-24 03:52:04   gate pcie_c16K4 INFO c16K4.englog: no refinement line
+=== 2026-11-24 03:52:05 server gcu611240335-c16P4 (P3.json)
+server ready (guard pid 3103603, server pid 3103619) load_time_s 15.359028671 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-c16P4_20261124T035206.log
+engine pid 3103640: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3103619, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.599 s, stats: 0 reused + 16035 read in 3563 ms (4500.42 tok/s), answer right
+  warm-16k-f0 (uncounted): finish stop, TTFT 0.165 s, stats: 16043 reused + 27 read in 150 ms (bound 99), warm, answer right
+  warm-16k-f1: finish stop, TTFT 0.154 s, stats: 16078 reused + 31 read in 139 ms (bound 103), warm, answer right
+  warm-16k-f2: finish stop, TTFT 0.14 s, stats: 16117 reused + 27 read in 126 ms (bound 99), warm, answer right
+  warm-16k-f3: finish stop, TTFT 0.139 s, stats: 16145 reused + 28 read in 124 ms (bound 93), warm, answer right
+cold client (16k): ok; warm follow-ups: 4 of 4 answered, 4 on the cached conversation (judged by the rules, not by this exit code)
+c16P4 chain rc 0
+c16P4.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:53:06   gate start_c16P4 INFO c16P4 chain rc 0; 5 client record(s)
+=== 2026-11-24 03:53:06   gate pcie_c16P4 INFO c16P4.englog: no refinement line
+=== 2026-11-24 03:53:06 3 short prompts P3 vs PK: 12 cold prompts of ~300-900 tokens a start (4 uncounted warm-up, 8 counted; 3 passes, P3 PK / PK P3 / P3 PK)
+=== 2026-11-24 03:53:07 server gcu611240335-sP1 (P3.json)
+server ready (guard pid 3105432, server pid 3105447) load_time_s 15.350733246 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-sP1_20261124T035308.log
+engine pid 3105468: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3105447, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  short-300-r0 (warm-up, uncounted): 279 prompt, finish stop, TTFT 0.616 s, stats: 0 reused + 279 read in 585 ms (save before it 0 ms), answer right
+  short-500-r0 (warm-up, uncounted): 497 prompt, finish stop, TTFT 0.421 s, stats: 0 reused + 497 read in 408 ms (save before it 0 ms), answer right
+  short-700-r0 (warm-up, uncounted): 685 prompt, finish stop, TTFT 0.484 s, stats: 0 reused + 685 read in 472 ms (save before it 0 ms), answer right
+  short-900-r0 (warm-up, uncounted): 898 prompt, finish stop, TTFT 0.516 s, stats: 0 reused + 898 read in 503 ms (save before it 2 ms), answer right
+  short-300-r1: 283 prompt, finish stop, TTFT 0.354 s, stats: 0 reused + 283 read in 342 ms (save before it 2 ms), answer right
+  short-500-r1: 500 prompt, finish stop, TTFT 0.408 s, stats: 0 reused + 500 read in 396 ms (save before it 0 ms), answer right
+  short-700-r1: 686 prompt, finish stop, TTFT 0.474 s, stats: 0 reused + 686 read in 461 ms (save before it 0 ms), answer right
+  short-900-r1: 918 prompt, finish stop, TTFT 0.505 s, stats: 0 reused + 918 read in 493 ms (save before it 2 ms), answer right
+  short-300-r2: 279 prompt, finish stop, TTFT 0.343 s, stats: 0 reused + 279 read in 331 ms (save before it 2 ms), answer right
+  short-500-r2: 502 prompt, finish stop, TTFT 0.391 s, stats: 0 reused + 502 read in 380 ms (save before it 0 ms), answer right
+  short-700-r2: 687 prompt, finish stop, TTFT 0.47 s, stats: 0 reused + 687 read in 458 ms (save before it 0 ms), answer right
+  short-900-r2: 913 prompt, finish stop, TTFT 0.503 s, stats: 0 reused + 913 read in 491 ms (save before it 2 ms), answer right
+short client: 8 counted + 4 warm-up prompts, ok
+sP1 chain rc 0
+sP1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:54:14   gate start_sP1 INFO sP1 chain rc 0; 12 client record(s)
+=== 2026-11-24 03:54:14   gate pcie_sP1 INFO sP1.englog: no refinement line
+=== 2026-11-24 03:54:14 server gcu611240335-sK1 (PK.json)
+server ready (guard pid 3107940, server pid 3107955) load_time_s 15.350831184 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-sK1_20261124T035415.log
+engine pid 3107976: 62 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3107955, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  short-300-r0 (warm-up, uncounted): 279 prompt, finish stop, TTFT 0.619 s, stats: 0 reused + 279 read in 589 ms (save before it 0 ms), answer right
+  short-500-r0 (warm-up, uncounted): 497 prompt, finish stop, TTFT 0.423 s, stats: 0 reused + 497 read in 410 ms (save before it 0 ms), answer right
+  short-700-r0 (warm-up, uncounted): 685 prompt, finish stop, TTFT 0.482 s, stats: 0 reused + 685 read in 469 ms (save before it 0 ms), answer right
+  short-900-r0 (warm-up, uncounted): 898 prompt, finish stop, TTFT 0.52 s, stats: 0 reused + 898 read in 508 ms (save before it 2 ms), answer right
+  short-300-r1: 283 prompt, finish stop, TTFT 0.356 s, stats: 0 reused + 283 read in 344 ms (save before it 2 ms), answer right
+  short-500-r1: 500 prompt, finish stop, TTFT 0.405 s, stats: 0 reused + 500 read in 393 ms (save before it 0 ms), answer right
+  short-700-r1: 686 prompt, finish stop, TTFT 0.477 s, stats: 0 reused + 686 read in 465 ms (save before it 0 ms), answer right
+  short-900-r1: 918 prompt, finish stop, TTFT 0.508 s, stats: 0 reused + 918 read in 495 ms (save before it 2 ms), answer right
+  short-300-r2: 279 prompt, finish stop, TTFT 0.345 s, stats: 0 reused + 279 read in 333 ms (save before it 2 ms), answer right
+  short-500-r2: 502 prompt, finish stop, TTFT 0.396 s, stats: 0 reused + 502 read in 384 ms (save before it 0 ms), answer right
+  short-700-r2: 687 prompt, finish stop, TTFT 0.471 s, stats: 0 reused + 687 read in 459 ms (save before it 0 ms), answer right
+  short-900-r2: 913 prompt, finish stop, TTFT 0.497 s, stats: 0 reused + 913 read in 485 ms (save before it 2 ms), answer right
+short client: 8 counted + 4 warm-up prompts, ok
+sK1 chain rc 0
+sK1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:55:21   gate start_sK1 INFO sK1 chain rc 0; 12 client record(s)
+=== 2026-11-24 03:55:21   gate pcie_sK1 INFO sK1.englog: no refinement line
+=== 2026-11-24 03:55:21 server gcu611240335-sK2 (PK.json)
+server ready (guard pid 3110456, server pid 3110471) load_time_s 15.359274473 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-sK2_20261124T035522.log
+engine pid 3110492: 62 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3110471, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  short-300-r0 (warm-up, uncounted): 279 prompt, finish stop, TTFT 0.616 s, stats: 0 reused + 279 read in 585 ms (save before it 0 ms), answer right
+  short-500-r0 (warm-up, uncounted): 497 prompt, finish stop, TTFT 0.42 s, stats: 0 reused + 497 read in 407 ms (save before it 0 ms), answer right
+  short-700-r0 (warm-up, uncounted): 685 prompt, finish stop, TTFT 0.478 s, stats: 0 reused + 685 read in 465 ms (save before it 0 ms), answer right
+  short-900-r0 (warm-up, uncounted): 898 prompt, finish stop, TTFT 0.516 s, stats: 0 reused + 898 read in 504 ms (save before it 2 ms), answer right
+  short-300-r1: 283 prompt, finish stop, TTFT 0.356 s, stats: 0 reused + 283 read in 343 ms (save before it 2 ms), answer right
+  short-500-r1: 500 prompt, finish stop, TTFT 0.404 s, stats: 0 reused + 500 read in 392 ms (save before it 0 ms), answer right
+  short-700-r1: 686 prompt, finish stop, TTFT 0.48 s, stats: 0 reused + 686 read in 467 ms (save before it 0 ms), answer right
+  short-900-r1: 918 prompt, finish stop, TTFT 0.508 s, stats: 0 reused + 918 read in 496 ms (save before it 2 ms), answer right
+  short-300-r2: 279 prompt, finish stop, TTFT 0.345 s, stats: 0 reused + 279 read in 333 ms (save before it 2 ms), answer right
+  short-500-r2: 502 prompt, finish stop, TTFT 0.394 s, stats: 0 reused + 502 read in 383 ms (save before it 0 ms), answer right
+  short-700-r2: 687 prompt, finish stop, TTFT 0.464 s, stats: 0 reused + 687 read in 452 ms (save before it 0 ms), answer right
+  short-900-r2: 913 prompt, finish stop, TTFT 0.501 s, stats: 0 reused + 913 read in 489 ms (save before it 2 ms), answer right
+short client: 8 counted + 4 warm-up prompts, ok
+sK2 chain rc 0
+sK2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:56:28   gate start_sK2 INFO sK2 chain rc 0; 12 client record(s)
+=== 2026-11-24 03:56:28   gate pcie_sK2 INFO sK2.englog: no refinement line
+=== 2026-11-24 03:56:28 server gcu611240335-sP2 (P3.json)
+server ready (guard pid 3112974, server pid 3112989) load_time_s 15.346439929 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-sP2_20261124T035629.log
+engine pid 3113010: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3112989, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  short-300-r0 (warm-up, uncounted): 279 prompt, finish stop, TTFT 0.621 s, stats: 0 reused + 279 read in 590 ms (save before it 0 ms), answer right
+  short-500-r0 (warm-up, uncounted): 497 prompt, finish stop, TTFT 0.421 s, stats: 0 reused + 497 read in 408 ms (save before it 0 ms), answer right
+  short-700-r0 (warm-up, uncounted): 685 prompt, finish stop, TTFT 0.478 s, stats: 0 reused + 685 read in 466 ms (save before it 0 ms), answer right
+  short-900-r0 (warm-up, uncounted): 898 prompt, finish stop, TTFT 0.517 s, stats: 0 reused + 898 read in 504 ms (save before it 2 ms), answer right
+  short-300-r1: 283 prompt, finish stop, TTFT 0.354 s, stats: 0 reused + 283 read in 342 ms (save before it 2 ms), answer right
+  short-500-r1: 500 prompt, finish stop, TTFT 0.405 s, stats: 0 reused + 500 read in 393 ms (save before it 0 ms), answer right
+  short-700-r1: 686 prompt, finish stop, TTFT 0.47 s, stats: 0 reused + 686 read in 458 ms (save before it 0 ms), answer right
+  short-900-r1: 918 prompt, finish stop, TTFT 0.506 s, stats: 0 reused + 918 read in 493 ms (save before it 2 ms), answer right
+  short-300-r2: 279 prompt, finish stop, TTFT 0.343 s, stats: 0 reused + 279 read in 332 ms (save before it 2 ms), answer right
+  short-500-r2: 502 prompt, finish stop, TTFT 0.396 s, stats: 0 reused + 502 read in 384 ms (save before it 0 ms), answer right
+  short-700-r2: 687 prompt, finish stop, TTFT 0.469 s, stats: 0 reused + 687 read in 457 ms (save before it 0 ms), answer right
+  short-900-r2: 913 prompt, finish stop, TTFT 0.501 s, stats: 0 reused + 913 read in 489 ms (save before it 2 ms), answer right
+short client: 8 counted + 4 warm-up prompts, ok
+sP2 chain rc 0
+sP2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:57:36   gate start_sP2 INFO sP2 chain rc 0; 12 client record(s)
+=== 2026-11-24 03:57:36   gate pcie_sP2 INFO sP2.englog: no refinement line
+=== 2026-11-24 03:57:36 server gcu611240335-sP3 (P3.json)
+server ready (guard pid 3115646, server pid 3115661) load_time_s 15.353577022 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-sP3_20261124T035737.log
+engine pid 3115682: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3115661, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  short-300-r0 (warm-up, uncounted): 279 prompt, finish stop, TTFT 0.619 s, stats: 0 reused + 279 read in 588 ms (save before it 0 ms), answer right
+  short-500-r0 (warm-up, uncounted): 497 prompt, finish stop, TTFT 0.422 s, stats: 0 reused + 497 read in 409 ms (save before it 0 ms), answer right
+  short-700-r0 (warm-up, uncounted): 685 prompt, finish stop, TTFT 0.478 s, stats: 0 reused + 685 read in 466 ms (save before it 0 ms), answer right
+  short-900-r0 (warm-up, uncounted): 898 prompt, finish stop, TTFT 0.521 s, stats: 0 reused + 898 read in 509 ms (save before it 2 ms), answer right
+  short-300-r1: 283 prompt, finish stop, TTFT 0.354 s, stats: 0 reused + 283 read in 342 ms (save before it 2 ms), answer right
+  short-500-r1: 500 prompt, finish stop, TTFT 0.405 s, stats: 0 reused + 500 read in 393 ms (save before it 0 ms), answer right
+  short-700-r1: 686 prompt, finish stop, TTFT 0.479 s, stats: 0 reused + 686 read in 467 ms (save before it 0 ms), answer right
+  short-900-r1: 918 prompt, finish stop, TTFT 0.506 s, stats: 0 reused + 918 read in 494 ms (save before it 2 ms), answer right
+  short-300-r2: 279 prompt, finish stop, TTFT 0.344 s, stats: 0 reused + 279 read in 333 ms (save before it 2 ms), answer right
+  short-500-r2: 502 prompt, finish stop, TTFT 0.395 s, stats: 0 reused + 502 read in 383 ms (save before it 0 ms), answer right
+  short-700-r2: 687 prompt, finish stop, TTFT 0.474 s, stats: 0 reused + 687 read in 462 ms (save before it 0 ms), answer right
+  short-900-r2: 913 prompt, finish stop, TTFT 0.499 s, stats: 0 reused + 913 read in 487 ms (save before it 2 ms), answer right
+short client: 8 counted + 4 warm-up prompts, ok
+sP3 chain rc 0
+sP3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:58:43   gate start_sP3 INFO sP3 chain rc 0; 12 client record(s)
+=== 2026-11-24 03:58:43   gate pcie_sP3 INFO sP3.englog: no refinement line
+=== 2026-11-24 03:58:43 server gcu611240335-sK3 (PK.json)
+server ready (guard pid 3118218, server pid 3118280) load_time_s 15.355107574 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gcu611240335-sK3_20261124T035844.log
+engine pid 3118464: 62 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3118280, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=1, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0, --short-read 64; STRATA_GR_
+  short-300-r0 (warm-up, uncounted): 279 prompt, finish stop, TTFT 0.615 s, stats: 0 reused + 279 read in 584 ms (save before it 0 ms), answer right
+  short-500-r0 (warm-up, uncounted): 497 prompt, finish stop, TTFT 0.421 s, stats: 0 reused + 497 read in 409 ms (save before it 0 ms), answer right
+  short-700-r0 (warm-up, uncounted): 685 prompt, finish stop, TTFT 0.48 s, stats: 0 reused + 685 read in 468 ms (save before it 0 ms), answer right
+  short-900-r0 (warm-up, uncounted): 898 prompt, finish stop, TTFT 0.514 s, stats: 0 reused + 898 read in 501 ms (save before it 2 ms), answer right
+  short-300-r1: 283 prompt, finish stop, TTFT 0.357 s, stats: 0 reused + 283 read in 345 ms (save before it 2 ms), answer right
+  short-500-r1: 500 prompt, finish stop, TTFT 0.403 s, stats: 0 reused + 500 read in 392 ms (save before it 0 ms), answer right
+  short-700-r1: 686 prompt, finish stop, TTFT 0.476 s, stats: 0 reused + 686 read in 464 ms (save before it 0 ms), answer right
+  short-900-r1: 918 prompt, finish stop, TTFT 0.507 s, stats: 0 reused + 918 read in 495 ms (save before it 2 ms), answer right
+  short-300-r2: 279 prompt, finish stop, TTFT 0.345 s, stats: 0 reused + 279 read in 333 ms (save before it 2 ms), answer right
+  short-500-r2: 502 prompt, finish stop, TTFT 0.394 s, stats: 0 reused + 502 read in 382 ms (save before it 0 ms), answer right
+  short-700-r2: 687 prompt, finish stop, TTFT 0.471 s, stats: 0 reused + 687 read in 459 ms (save before it 0 ms), answer right
+  short-900-r2: 913 prompt, finish stop, TTFT 0.502 s, stats: 0 reused + 913 read in 489 ms (save before it 2 ms), answer right
+short client: 8 counted + 4 warm-up prompts, ok
+sK3 chain rc 0
+sK3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 03:59:50   gate start_sK3 INFO sK3 chain rc 0; 12 client record(s)
+=== 2026-11-24 03:59:50   gate pcie_sK3 INFO sK3.englog: no refinement line
+=== 2026-11-24 03:59:50 the gap's work took 21 min (deadline 49)
+=== 2026-11-24 03:59:50   gate gapend INFO the gap's steps ended 21 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-24 03:59:50   lock sweep before the end
+=== 2026-11-24 03:59:50 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-24 03:59:55 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-24 04:00:14 port_gap4: no swap-out while P028x started
+2026-11-24 04:00:14 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-24 04:00:14   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-24 04:00:14 8080 was down for about 21 min; kernel check after the gap: ok
+=== 2026-11-24 04:00:14   gate lossless_P PASS P3.json + its counted starts' engine-log slices clean
+=== 2026-11-24 04:00:14   gate lossless_X PASS PK.json + its counted starts' engine-log slices clean
+#3961's error line in 0 place(s) over 14 server log(s) of the port's arms -> PASS
+  start lines c16P1: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=1 in the engine and the server -> PASS
+  start lines c16K1: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=unset in the engine and the server -> PASS
+  start lines c16K2: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=unset in the engine and the server -> PASS
+  start lines c16P2: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=1 in the engine and the server -> PASS
+  start lines c16P3: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=1 in the engine and the server -> PASS
+  start lines c16K3: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=unset in the engine and the server -> PASS
+  start lines c16K4: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=unset in the engine and the server -> PASS
+  start lines c16P4: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=1 in the engine and the server -> PASS
+  start lines sP1: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=1 in the engine and the server -> PASS
+  start lines sK1: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=unset in the engine and the server -> PASS
+  start lines sK2: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=unset in the engine and the server -> PASS
+  start lines sP2: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=1 in the engine and the server -> PASS
+  start lines sP3: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=1 in the engine and the server -> PASS
+  start lines sK3: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_NO_KQ512=unset in the engine and the server -> PASS
+=== 2026-11-24 04:00:15   start lines on the 14 counted start(s): 14 PASS, 0 FAIL
+CATCH-UP STEP 1 GATE CU-c6 (work/r26/gate-p3cu/gap-gatep3cu.sh c6; rules gatep3cu_rules.py, frozen 73666abe912a): PK = P3 with STRATA_NO_KQ512=unset (the only change) vs P3 (r26-port0217-p3.json on engine-r26p0217s2); one arm on its own - results only, nothing adopted, nothing switches
+VERDICT: CU-c6 PK: EXACT, WITHIN NOISE AT SHORT, COLD 16K (the strict rule wants faster beyond noise)
+READING: exact, within noise
+EXACTNESS EXACT - exact7 7/7 vs P3H's exact7 in this gap (exact7 gcu611240335-k3cu: 7/7, slots MATCHED) | exactness = exact7's seven items at pin 2500 vs P3H's exact7 in the same gap (bit-exact required, the 2D rule); no long40
+SHORT (cold prompts of ~300-900 tokens: the CPU share's chunks; P2 vs PK; gate 2B's method; the save excluded): WITHIN NOISE - TTFT (net of the save) P2 430.2 -> PK 430.8 ms (+0.14 %, noise 2.00 %); prompt tok/s (engine, net of the save) P2 1,425 -> PK 1,424 (-0.11 %, noise 2.00 %); 3 v 3 starts x 8 prompts (4,768 prompt tokens a start); (info) per size, mean TTFT P2 v PK: 300: 347 v 349 ms; 500: 400 v 399 ms; 700: 473 v 473 ms; 900: 501 v 502 ms; (info) the warm-up round (uncounted: each size's first use) TTFT P2 509 v PK 508 ms
+  THE SAVE BEFORE A SHORT PROMPT (11-07 amendment: excluded from both short numbers; INFO here): median P2 1 ms v PK 1 ms over 24 / 24 counted prompts - below g17's 20-ms judging floor (INFO only)
+COLD 16K (a fresh server's first prompt, P2 vs PK; gate 2D's method; its chunks are above the share's limit): WITHIN NOISE - prompt tok/s (engine) P2 4,469 -> PK 4,489 (+0.47 %, noise 1.16 %); TTFT P2 3.62 -> PK 3.61 s (-0.47 %, noise 1.17 %); 4 v 4 starts, 16,035 prompt tokens; (info) every needle answer right
+WARM 16K (INFO: a follow-up reads through the decode windows): TTFT of the 3 counted follow-ups P2 0.145 v PK 0.144 s over 4 / 4 starts; re-reads: none
+NEEDLES (INFO, as 2B: the short prompts' codes, the cold code, the follow-ups' code / line / colour / place): short P2 36/36 v PK 36/36; cold P2 4/4 v PK 4/4; warm follow-ups P2 16/16 v PK 16/16 right
+DECODE NOT MEASURED: a prompt-path switch (the 2D rule: the short / cold 16k rows); the follow-ups (read through the decode windows) are INFO
+START LINES AND THE PART'S KEYS ON EVERY COUNTED START: PASS - startlines_all: 14 of 14 counted starts - 5/5 wanted lines, none unwanted, the fork ON and v2 on, the part's keys as each arm's
+CU-c6 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers): PASS
+  (info) gapend: INFO the gap's steps ended 21 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) acted_e7_info: INFO {'STRATA_NO_KQ512': None} prints no line of its own: the proof is the engine's environment (envcli on every item, armenv on every served start)
+  (info) speed_part: INFO ran: e7_ref and e7_arm PASS (EXACT) - the served A/B follows
+  (exactness) e7_ref: PASS P3H's exact7 gcu611240335-p3r ran clean (its env checked, no foreign GPU user, no swap, 7 outputs): the reference
+  (exactness) e7_arm: PASS exact7 gcu611240335-k3cu: 7/7, slots MATCHED
+  (exactness) guards: PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+  (info) pcie_c16K1: c16K1.englog: no refinement line
+  (info) pcie_c16K2: c16K2.englog: no refinement line
+  (info) pcie_c16K3: c16K3.englog: no refinement line
+  (info) pcie_c16K4: c16K4.englog: no refinement line
+  (info) pcie_c16P1: c16P1.englog: no refinement line
+  (info) pcie_c16P2: c16P2.englog: no refinement line
+  (info) pcie_c16P3: c16P3.englog: no refinement line
+  (info) pcie_c16P4: c16P4.englog: no refinement line
+  (info) pcie_sK1: sK1.englog: no refinement line
+  (info) pcie_sK2: sK2.englog: no refinement line
+  (info) pcie_sK3: sK3.englog: no refinement line
+  (info) pcie_sP1: sP1.englog: no refinement line
+  (info) pcie_sP2: sP2.englog: no refinement line
+  (info) pcie_sP3: sP3.englog: no refinement line
+NOT COVERED here: the switches together (each is judged alone against P3), the other side of each (prompts for the decode switches, decode for the prompt ones), long40, the non-exact switches' distribution (the NLL + KL rule, later) - and the switches this gate does not price (RUN-ORDER.txt says why, each).
+NEXT: CU-c7 is next (it runs only after this verdict, inside the window); results only, Karl decides anything further. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.
+=== 2026-11-24 04:00:15 RESULT: DONE (measurements only, nothing switched; 8080 down 21 min; kernel check after: ok): CU-c6 PK: EXACT, WITHIN NOISE AT SHORT, COLD 16K (the strict rule wants faster beyond noise) | EXACTNESS EXACT | SHORT WITHIN NOISE | COLD 16K WITHIN NOISE | NEEDLES short P2 36/36, PK 36/36; cold P2 4/4, PK 4/4; warm P2 16/16, PK 16/16 (INFO)

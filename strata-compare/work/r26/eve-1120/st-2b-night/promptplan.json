@@ -1,0 +1,281 @@
+{
+ "plan": "r25 gate 2B prompts (synthetic haystacks, C256's generator): stage 1's cold prompts, the warm follow-ups, the short prompts",
+ "fields": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.05
+ },
+ "thinking": false,
+ "sizes": {
+  "16k": {
+   "target_tokens": 16000,
+   "lines": 515,
+   "seed": 7700016,
+   "est_tokens": 15984,
+   "text_sha256": "dc81b583c96f678b1f43d7c2b2d585ce92670461f4cf1686c00bc7fad6b1d0c9",
+   "needle": {
+    "depth": 0.5,
+    "line": 258,
+    "what": "the amber bell tower",
+    "code": "P2Z-7893"
+   },
+   "max_tokens": 32
+  },
+  "128k": {
+   "target_tokens": 128000,
+   "lines": 4122,
+   "seed": 7700128,
+   "est_tokens": 127833,
+   "text_sha256": "17c9f82947c8f5babe4ef1b6bc960d17bbaf3eedd31dcf7c11d27df70ae5442e",
+   "needle": {
+    "depth": 0.5,
+    "line": 2061,
+    "what": "the amber granary",
+    "code": "J7Z-8166"
+   },
+   "max_tokens": 32
+  },
+  "200k": {
+   "target_tokens": 200000,
+   "lines": 6441,
+   "seed": 7700200,
+   "est_tokens": 199804,
+   "text_sha256": "a7765c87b465d4db87e5a05e6034fc62d63a4c467326c917fd590890cadad76d",
+   "needle": {
+    "depth": 0.5,
+    "line": 3220,
+    "what": "the umber lighthouse",
+    "code": "B4M-5188"
+   },
+   "max_tokens": 32
+  }
+ },
+ "warm": [
+  {
+   "name": "f0",
+   "question": "Repeat that access code once more. Reply with the code only.",
+   "check": "code",
+   "counted": false,
+   "seed": 7700101
+  },
+  {
+   "name": "f1",
+   "question": "On which line of the document is that note? Reply with the line number only.",
+   "check": "line",
+   "counted": true,
+   "seed": 7700102
+  },
+  {
+   "name": "f2",
+   "question": "Which colour is named in that note? Reply with one word.",
+   "check": "colour",
+   "counted": true,
+   "seed": 7700103
+  },
+  {
+   "name": "f3",
+   "question": "Which place is named in that note? Reply with the place only.",
+   "check": "place",
+   "counted": true,
+   "seed": 7700104
+  }
+ ],
+ "warm_read_margin": 64,
+ "short": [
+  {
+   "name": "short-300-r0",
+   "round": 0,
+   "target_tokens": 300,
+   "lines": 8,
+   "seed": 7700300,
+   "counted": false,
+   "est_tokens": 268,
+   "text_sha256": "81e4b3cde20e958ceafdaeecb26aa26427f54cd6f0087e51404a708376871bf9",
+   "needle": {
+    "depth": 0.5,
+    "line": 4,
+    "what": "the amber mill",
+    "code": "J2S-1231"
+   }
+  },
+  {
+   "name": "short-500-r0",
+   "round": 0,
+   "target_tokens": 500,
+   "lines": 15,
+   "seed": 7700301,
+   "counted": false,
+   "est_tokens": 483,
+   "text_sha256": "5de74cf9ceb3f21f1912286cb9cf38b6a3ef2a20947edc06432add78f665d4f6",
+   "needle": {
+    "depth": 0.5,
+    "line": 8,
+    "what": "the crimson granary",
+    "code": "M0Q-4272"
+   }
+  },
+  {
+   "name": "short-700-r0",
+   "round": 0,
+   "target_tokens": 700,
+   "lines": 21,
+   "seed": 7700302,
+   "counted": false,
+   "est_tokens": 671,
+   "text_sha256": "af37423fd3e6782570d146c3cf5d5b3970fdadbd215f0fb554a3c9c71d20497f",
+   "needle": {
+    "depth": 0.5,
+    "line": 10,
+    "what": "the ivory granary",
+    "code": "D6S-4940"
+   }
+  },
+  {
+   "name": "short-900-r0",
+   "round": 0,
+   "target_tokens": 900,
+   "lines": 28,
+   "seed": 7700303,
+   "counted": false,
+   "est_tokens": 882,
+   "text_sha256": "701347ec945acbfd5eef64e6c7d5f37d0ae9390cd0911a364391be89ba2cf206",
+   "needle": {
+    "depth": 0.5,
+    "line": 14,
+    "what": "the cobalt granary",
+    "code": "N9X-1050"
+   }
+  },
+  {
+   "name": "short-300-r1",
+   "round": 1,
+   "target_tokens": 300,
+   "lines": 8,
+   "seed": 7700310,
+   "counted": true,
+   "est_tokens": 271,
+   "text_sha256": "cd4765eb79948cae0ef1a61dab286ef4a2dc92bd3452a789143b87eaef59e7c2",
+   "needle": {
+    "depth": 0.5,
+    "line": 4,
+    "what": "the silver bell tower",
+    "code": "V9R-5564"
+   }
+  },
+  {
+   "name": "short-500-r1",
+   "round": 1,
+   "target_tokens": 500,
+   "lines": 15,
+   "seed": 7700311,
+   "counted": true,
+   "est_tokens": 487,
+   "text_sha256": "1255ccfc9868aa348542d3f882addecce31b1db8d2db5ccfe8fcb9785ccbfff7",
+   "needle": {
+    "depth": 0.5,
+    "line": 8,
+    "what": "the crimson ferry",
+    "code": "B5D-7386"
+   }
+  },
+  {
+   "name": "short-700-r1",
+   "round": 1,
+   "target_tokens": 700,
+   "lines": 21,
+   "seed": 7700312,
+   "counted": true,
+   "est_tokens": 674,
+   "text_sha256": "5588ce2ed7d5c47c78506ef7252cc6c164ad40fe47203fc6c8f404ac5f627ce8",
+   "needle": {
+    "depth": 0.5,
+    "line": 10,
+    "what": "the silver bell tower",
+    "code": "H2X-2347"
+   }
+  },
+  {
+   "name": "short-900-r1",
+   "round": 1,
+   "target_tokens": 900,
+   "lines": 28,
+   "seed": 7700313,
+   "counted": true,
+   "est_tokens": 902,
+   "text_sha256": "c82346f2126bef94e4947a9edec5fb1960e8e9ad3d118e5fdf96f2fd88afe35b",
+   "needle": {
+    "depth": 0.5,
+    "line": 14,
+    "what": "the crimson orchard",
+    "code": "C7J-9856"
+   }
+  },
+  {
+   "name": "short-300-r2",
+   "round": 2,
+   "target_tokens": 300,
+   "lines": 8,
+   "seed": 7700320,
+   "counted": true,
+   "est_tokens": 267,
+   "text_sha256": "27dc13c35dfcf22ec9610cb0a6df2cd9b3f6b45c2c468cfae5d805bed6b4fe70",
+   "needle": {
+    "depth": 0.5,
+    "line": 4,
+    "what": "the amber bell tower",
+    "code": "T8G-5272"
+   }
+  },
+  {
+   "name": "short-500-r2",
+   "round": 2,
+   "target_tokens": 500,
+   "lines": 15,
+   "seed": 7700321,
+   "counted": true,
+   "est_tokens": 490,
+   "text_sha256": "10f60f0562ba5283f146ec7ca7190964604c9da8e859b91ea0aeeb2dbfba04ca",
+   "needle": {
+    "depth": 0.5,
+    "line": 8,
+    "what": "the silver mill",
+    "code": "R3J-9859"
+   }
+  },
+  {
+   "name": "short-700-r2",
+   "round": 2,
+   "target_tokens": 700,
+   "lines": 21,
+   "seed": 7700322,
+   "counted": true,
+   "est_tokens": 674,
+   "text_sha256": "094e324d78cddb434a8ffdd4395ec80aded6f4cd9b10825bb6755bf91df17625",
+   "needle": {
+    "depth": 0.5,
+    "line": 10,
+    "what": "the umber mill",
+    "code": "M1H-8836"
+   }
+  },
+  {
+   "name": "short-900-r2",
+   "round": 2,
+   "target_tokens": 900,
+   "lines": 28,
+   "seed": 7700323,
+   "counted": true,
+   "est_tokens": 896,
+   "text_sha256": "96b3e4e0f4b4016e8a178d36da4a3ccdcbe9dad2553be2dcfb70307f4755009e",
+   "needle": {
+    "depth": 0.5,
+    "line": 14,
+    "what": "the amber granary",
+    "code": "P7P-9576"
+   }
+  }
+ ],
+ "cold_max_reused": 64,
+ "settle_s": 0.5
+}

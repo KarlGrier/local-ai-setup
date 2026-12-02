@@ -30,8 +30,12 @@ RECIPES (each its own engine log in --log-dir, engine-g0213-NAME.log: never a se
        server.py; the same args and env (the 19 pins; U, an upstream switch, stays) - s0211-h's form.
   NOV2 PH without STRATA_PREFILL_V2 (v2 on = off, exact7).
   SG   configs/P0213x-single.json's test form (the single-card fallback start, INFO), when that file exists.
-  Used as they are, from configs/: x28h.json (P028x's CLI reference, engine-r22p028x f4c4f654fb24, every gap's) and
-  s028-h.json (stock 0.2.8, only when PH is not exact7-identical to x28h).
+  X28U configs/x28h.json + STRATA_HC_UPMIX=1 (P028x's CLI reference with U - the served reference since 11-09 - on
+       engine-r22p028x f4c4f654fb24, which reads the switch): exact7 x28h, the reference of PH (both with U).
+  S28U configs/s028-h.json + STRATA_HC_UPMIX=1 (stock 0.2.8 engine-r22s028t, which reads the switch too): exact7 s028,
+       against ST (both with U) - only when PH is not exact7-identical to X28U.
+  (11-10 review: every exact7 pair is like for like in U - OFF / ST / PH / NOV2 carry U from P0213x.json; x28h.json and
+  s028-h.json are only read as the sources of X28U / S28U.)
 
 CHECKS (`check`; every one must hold, else CONFIG CHECK FAILED and the gate does not open):
   - B and P: switch_rules.py cfg_problems() (B = x28h + U + fetch=2 key by key on the daily's binary; P = P0213x's test
@@ -42,6 +46,8 @@ CHECKS (`check`; every one must hold, else CONFIG CHECK FAILED and the gate does
     _comment, drafting, user_args - and x28h's "fallback": null);
   - OFF = PH minus exactly our six switches and the two chat-cache flags; ST = OFF with exe / server swapped, nothing
     else; NOV2 = PH minus STRATA_PREFILL_V2, nothing else; SG = P0213x-single.json's test form and `singlecheck` holds;
+  - X28U = x28h.json + STRATA_HC_UPMIX=1 and S28U = s028-h.json + STRATA_HC_UPMIX=1, nothing else (log / _comment aside);
+    PH's env beyond X28U's = exactly the port's 19 pins;
   - every gate config: the standard sampling (T 1.0 / 0.95 / 20 / min-p 0.05), no STRATA_DEBUG, no STRATA_ADAPT_FETCH*
     but B's / P's STRATA_ADAPT_FETCH=2, its log in --log-dir under the gate's name;
   - the source configs' sha256 at `make` = now (manifest.json);
@@ -88,7 +94,7 @@ OURS = ("STRATA_SPEC_EXACT", "STRATA_GR_FORK", "STRATA_PREFILL_V2", "STRATA_ROUT
 CHAT = ("--chat-cache", "--chat-cache-mib")   # our serve flags (stock has none)
 GPU_5080 = "GPU-UUID-RTX5080"
 SINGLE_DROP_ENV = ("STRATA_DISJOINT_ADAPT",)
-NAMES = ("B", "P", "PH", "OFF", "ST", "NOV2", "SG")
+NAMES = ("B", "P", "PH", "OFF", "ST", "NOV2", "SG", "X28U", "S28U")
 STANDARD = {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0.05}
 FETCH_PREFIX = "STRATA_ADAPT_FETCH"
 _M = {}
@@ -145,6 +151,8 @@ COMMENTS = {
           "reference for 'every switch off = the release'",
     "NOV2": "PH without STRATA_PREFILL_V2 (exact7 v2 on vs off)",
     "SG": "configs/P0213x-single.json's test form (the single-card fallback start; INFO)",
+    "X28U": "configs/x28h.json + STRATA_HC_UPMIX=1 (P028x's CLI reference with U, like PH): exact7 x28h",
+    "S28U": "configs/s028-h.json + STRATA_HC_UPMIX=1 (stock 0.2.8 with U, like ST): exact7 s028",
 }
 
 
@@ -157,6 +165,9 @@ def recipe(n, log_dir):
         if not SGC.exists():
             return None
         c = s.test_form(SGC)
+    elif n in ("X28U", "S28U"):
+        c = json.loads((X28H if n == "X28U" else S028).read_text())
+        c["env"] = dict(c.get("env", {}), STRATA_HC_UPMIX="1")
     else:
         c = s.test_form(P13)
         if n in ("OFF", "ST"):
@@ -339,6 +350,15 @@ def problems(out, no_sha=False):
         bad.append("NOV2 is not PH minus STRATA_PREFILL_V2")
     if "SG" in cfgs:
         bad += [f"(single) {x}" for x in single_problems(SGC)]
+    for n, src in (("X28U", X28H), ("S28U", S028)):
+        w = json.loads(src.read_text())
+        w["env"] = dict(w.get("env", {}), STRATA_HC_UPMIX="1")
+        if sorted(k for k in set(cfgs[n]) | set(w) if k not in top_ok and cfgs[n].get(k) != w.get(k)):
+            bad.append(f"{n} is not {src.name} + STRATA_HC_UPMIX=1")
+    xu = cfgs["X28U"]
+    extra = {k: v for k, v in ph["env"].items() if k not in xu["env"]}
+    if extra != pins or any(ph["env"].get(k) != v for k, v in xu["env"].items()):
+        bad.append("PH's env is not X28U's + exactly the port's 19 pins")
     for n, c in cfgs.items():
         e = c.get("env", {})
         if c.get("sampling") != STANDARD:
@@ -350,8 +370,10 @@ def problems(out, no_sha=False):
             bad.append(f"{n}: fetch keys {fk}")
         if c.get("log") != logname(log_dir, n):
             bad.append(f"{n}: log {c.get('log')}")
-        if n != "B" and n != "ST" and c.get("exe") != str(E13):
+        if n not in ("B", "ST", "X28U", "S28U") and c.get("exe") != str(E13):
             bad.append(f"{n}: exe {c.get('exe')} (want {E13})")
+        if c.get("env", {}).get("STRATA_HC_UPMIX") != "1":
+            bad.append(f"{n}: STRATA_HC_UPMIX is not 1 (every exact7 pair is like for like in U)")
     if ph.get("drafting") != "mtp" or ph.get("user_args") != ["--kv-resident", "32768"]:
         bad.append("PH lacks the port's keys (drafting mtp, user_args --kv-resident 32768)")
     if not no_sha:
@@ -373,6 +395,7 @@ def cmd_check(a):
     line = ("CONFIG CHECK OK: B / P = switch_rules.py's arms (the daily / the port, served form); PH = P minus "
             "STRATA_ADAPT_FETCH = x28h + the port's 19 pins + U; OFF = PH minus our six switches; ST = OFF on stock "
             f"v0.2.13; NOV2 = PH minus v2{'; SG = P0213x-single (one GPU)' if 'SG' in made else '; no SG (no P0213x-single.json)'}"
+            "; X28U / S28U = x28h / s028-h + U (every exact7 pair like for like in U)"
             + ("" if getattr(a, "no_sha", False) else f"; engine {P_SHA}, stock = its SHA256 file")
             if not bad else "CONFIG CHECK FAILED: " + "; ".join(bad))
     print(line)

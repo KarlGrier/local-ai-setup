@@ -13,8 +13,13 @@ L=$SC/results/r23/gap-series.log; mkdir -p $SC/results/r23
 # reuses the decode-path check's downtime)
 STEPS=(work/ds41/gate/gap-ctie-served.sh)
 say() { echo "$(date '+%F %T') $*" | tee -a $L; }
-alert() { say "$1"; echo "$(date '+%m-%d %H:%M') GAP SERIES STOPPED: $1" >> $SC/NOTES.md
-          notify-send -a "Strata gaps" -u critical "Gap series stopped" "$1" 2> /dev/null || true; }
+# 11-13 (Karl, "Close Steam first"; review MUST 2): an alert names Steam while it runs (no model starts beside it; a
+# gap's end waits for it) - bringup/lib/steam-guard.sh check: exit 3 = Steam runs. Backup: gap-series.sh.before-review1113
+STEAM_GUARD=/home/USER/ai-speed-testing/strata-compare/bringup/lib/steam-guard.sh
+steam_note() { local r=0; bash "$STEAM_GUARD" check > /dev/null 2>&1 < /dev/null 8>&- 9>&- || r=$?
+  [ "$r" = 3 ] && echo " - NOTE: Steam is running (no model starts while it runs; quit it with Steam > Exit)"; return 0; }
+alert() { local m; m="$1$(steam_note)"; say "$m"; echo "$(date '+%m-%d %H:%M') GAP SERIES STOPPED: $m" >> $SC/NOTES.md
+          notify-send -a "Strata gaps" -u critical "Gap series stopped" "$m" 2> /dev/null || true; }
 # a question has started after the gap launched at time T ended: the first "hold released" line at or after T (the
 # queue logs it when the gap's hold goes), then a "running" line at or after that - or the queue has nothing left / is
 # not running. (During a gap the queue is held, so no question can start between T and the release.)
@@ -103,7 +108,7 @@ for ((idx = 0; idx < ${#STEPS[@]}; idx++)); do
     case "$RETRIED" in
       *" $s "*)   # its one retry refused too: skip it, alert Karl
         say "$s refused again on its one retry (exit 1; 8080 untouched) - skipped; the next step goes on"
-        notify-send -a "Strata gaps" -u critical "Gap skipped" "$s refused twice (its one retry too) - skipped; see $L" 2> /dev/null || true
+        notify-send -a "Strata gaps" -u critical "Gap skipped" "$s refused twice (its one retry too) - skipped; see $L$(steam_note)" 2> /dev/null || true
         echo "$(date '+%m-%d %H:%M') GAP SERIES: $s refused twice (before opening its gap, also on its one retry) - SKIPPED; Karl decides whether to rerun it" >> $SC/NOTES.md
         continue ;;
     esac

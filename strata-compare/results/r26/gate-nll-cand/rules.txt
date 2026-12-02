@@ -1,0 +1,78 @@
+gatenll_rules.py - THE LONG-TEXT NLL GATE (Karl 11-20: "Fork text rule: (b). Add the long-text NLL check (text NLL over the
+base, across thousands of tokens) and let the fork back on if that and every other rule pass. Calibrate it first: stock v0.2.17
+and today's daily must pass the same check against the same reference ... Make it the rule for every future change ... keep the
+per-row KL figures in the report as information."). The design: results/r26/NLL-GATE-DESIGN.md. Written 2026-11-20 at the desk,
+NOT RUN on a gap. THIS DOCSTRING IS THE RULE TEXT (frozen into the gate's rules.txt before the gap opens).
+
+THE MEASUREMENT. Every arm reads the frozen corpus (work/r26/gate-nll/corpus: 24 documents, 98,354 tokens, 4 kinds x 6:
+code, agent transcripts, prose, research; make_corpus.py check must pass) through the VERIFY WINDOWS, where STRATA_GR_FORK acts:
+one `strata --serve` engine per arm, `GEN 1 <ids>` per document from position 0, STRATA_LOGPOS rows (FP32 head logits, top 64).
+The fixed scorer form, the same on every arm (only the exe and the arm's env differ): the RTX 5080 alone; --expert-cache 1
+(every routed expert on the CPU pool), --adapt-every 100000, --adapt-swaps 0, --pcie-frac 0, --suffix-draft 0, --prompt-cache 0,
+--kv fp16, --spec 7, --prefill 512, --short-read 4464, --max-context 4912; STRATA_ROUTE_TAIL_SKIP=0 (NEG: 4),
+STRATA_PREFILL_CPU_SHARE=0, STRATA_PCIE_FRAC_DEFAULT=old, STRATA_ADAPT_FETCH=0, STRATA_ADAPT_ASYNC=0, STRATA_LOGPOS_TOPK=64.
+
+THE ARMS (configs written at run time by `mkcfg` into the gate's configs/, each = its recipe; `mkcfg --check` key by key):
+  REF    THE REFERENCE: configs/r21n1.json (P021n, engine-r22p021n 68befe4e03bf) - kernel_rule3's / gap 8's `ref`
+  ST     stock v0.2.17 (engine-v0217stock): P2 minus our five switches (the identity gate's ST recipe)
+  B      the daily: configs/P028x.json (engine-r23afetch 153ce47d3ef0)
+  P2     the port as configured: results/r26/port0217/r26-port0217-s2.json (engine-r26p0217s2, STRATA_GR_FORK=0)
+  POS    P2 + STRATA_GR_V3=0 (the positive control: another summation order of the read the fork replaces) - must PASS
+  NEG    P2 + STRATA_ROUTE_TAIL_SKIP=4 (the negative control: up to 6 of the 10 routed experts dropped) - must FAIL
+  CAND   P2 with STRATA_GR_FORK=1 (the candidate)
+  ANCHOR REF again, on documents 1, 7, 13, 19 (one per kind), in the candidate gap
+PARTS: cal = REF ST B POS NEG; cand = ANCHOR CAND P2 (only after cal's decision says CALIBRATED).
+
+AN ARM COUNTS only when: the engine's environment and arguments as it started = its config + the fixed form (envwatch, by
+/proc/PID/exe in the run's tree; a mismatch is stopped by PID before it measures); every planned document read, each with
+exactly n-1 rows at positions 0..n-2 naming the corpus's next token, every request "0 reused"; for NEG the engine's "route tail
+skip: N missed experts skipped" line with N > 0, for every other arm no such line with N > 0; and none of the driver's
+left-out gates (foreign GPU user, swap, memory floor, run limit, the start voided, the rc). A kernel-error stop during a part:
+that part is NOT DECIDED (stopped).
+
+THE STATISTICS. NLL_X,j,t = -log p_X(next token) at position t of document j. On the reference's positions:
+  d_X = sum_j sum_t (NLL_X - NLL_REF) / sum_j (n_j - 1) (token-weighted nats/token); d_X,j = the same within document j.
+  THE BAND  B = max(|d_ST|, |d_B|); per document B_j = max(|d_ST,j|, |d_B,j|).
+  BOOTSTRAP BY DOCUMENT: 10,000 replicates, seed 20261120, documents drawn with replacement WITHIN each kind (as many as the kind
+  has), the same draws for every arm; each replicate recomputes every d* and B*.
+THE RULE for an arm X (the candidate; the controls):
+  AGGREGATE  Delta = d_X - B. X FAILS the aggregate if the 5th percentile of Delta* > 0 (its excess over the band shown at
+             one-sided 95 %); otherwise it passes (an excess inside the interval is not a failure). A lower NLL than REF never
+             fails (signed for X, |d| for the calibrators: kernel_rule3's form).
+  DOCUMENT   document j STANDS OUT if d_X,j - B_j > z * s_j, s_j = sqrt(SE_j^2 + tau^2): SE_j = the sd of (d_X,j - B_j)* over
+             2,000 within-document block-bootstrap replicates (blocks of 256 positions, the same blocks for every arm, seed
+             20261120 + j); tau = the RMS over the documents of (d_ST,j - d_B,j), how far the two accepted builds disagree on a
+             document (a document-level shift persists through a text, so blocks inside it understate its noise: 11-05); z = 2.865
+             (the one-sided 1 - 0.05/24 normal quantile: Bonferroni over the documents). X fails if any document stands out.
+  X PASSES = AGGREGATE PASS and no document stands out.
+THE VERDICTS.
+  cal:  CALIBRATED when REF ST B POS NEG all count, POS PASSES and NEG FAILS. POS fails -> NOT CALIBRATED - TOO TIGHT. NEG passes
+        -> NOT DECIDED - BLIND. An arm missing / not counted -> NOT DECIDED (named). Stock and the daily define the band (they
+        pass by construction): INFO leave-one-out (each against the other alone).
+  cand: needs cal's CALIBRATED decision (its rows, the same rules.txt sha) AND the ANCHOR's rows byte-identical to cal's REF rows
+        on its documents (else NOT DECIDED: the reference does not reproduce across gaps). CAND PASS | CAND FAIL (aggregate and /
+        or the documents, named). INFO: P2 (fork off) against the same band; THE FORK'S OWN EFFECT d(CAND) - d(P2) with its
+        document-bootstrap 90 % interval, beside the positive control's own effect d(POS) - d(P2).
+  INFO everywhere (Karl: the per-row KL figures stay as information): top-64 KL(REF || X) mean / p90 / rows > 1, changed top-1,
+  the equal-weight mean over documents, per kind, the NLL without <|im_end|>'s mass, each document's REF NLL (a document under
+  0.25 nats/token flagged as possibly recalled), the minimum detectable excess (B + 1.645 x the sd of Delta*).
+NOTHING SWITCHES: every verdict is a proposal to Karl.
+
+  mkcfg OUTDIR --log-dir D [--no-sha] [--mock-exe PATH] [--gate G --gates F]   the arm configs + manifest.json, then the check
+  mkcfg-check OUTDIR [--no-sha] [--mock-exe PATH] [--gate G --gates F]
+  corpus [--gate G --gates F]                    make_corpus.py's check on the frozen corpus
+  run CONFIG OUTDIR [--docs all|anchor] [--corpus DIR]     the runner (score.tsv, index.json, stderr.txt)
+  envwatch --job PID --config CFG --arm ARM [--kill] [--mock] [--max-s S] [--gate G --gates F]
+  armcheck ARMDIR --config CFG --arm ARM [--docs all|anchor] [--gate G --gates F]
+  window MINUTES [--gate G --gates F]            gate 2B's window_ok, imported from its rules file
+  rules OUT | decide OUTDIR --part cal|cand [--cal CALDIR] [--quiet] | selftest SCRATCH
+
+FROZEN FILES (sha256, first 12):
+  fd59516e3fce  /home/USER/ai-speed-testing/strata-compare/work/r26/gate-nll/gatenll_rules.py
+  76d5e95e62d5  /home/USER/ai-speed-testing/strata-compare/work/r26/gate-nll/make_corpus.py
+  3bf3dd18415c  /home/USER/ai-speed-testing/strata-compare/work/r26/gate-nll/corpus/SHA256SUMS
+  be2b14ca9217  /home/USER/ai-speed-testing/strata-compare/work/r26/gate-nll/corpus/ids.json
+  16b59b5eb6e4  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2b/gate0216s2b_rules.py
+  75dd5b7b3956  /home/USER/ai-speed-testing/strata-compare/configs/r21n1.json
+  88e6f86797e2  /home/USER/ai-speed-testing/strata-compare/configs/P028x.json
+  47886f3a099f  /home/USER/ai-speed-testing/strata-compare/results/r26/port0217/r26-port0217-s2.json

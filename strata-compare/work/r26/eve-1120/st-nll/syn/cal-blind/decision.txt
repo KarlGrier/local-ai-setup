@@ -1,0 +1,18 @@
+NLL GATE CALIBRATION: NOT DECIDED - BLIND (the negative control tail-skip 4 passes)
+BAND max(|d_ST| 0.0510, |d_B| 0.0045) = 0.0510 nats/token; minimum detectable excess ~0.0757 (band + 1.645 x sd 0.0150)
+POS PASS: d -0.0138 (90 % -0.0239..-0.0030), band 0.0510, excess -0.0649 (5th pct -0.0895) -> aggregate PASS; documents standing out (tau 0.0646): none | NEG PASS: d -0.0166 (90 % -0.0314..-0.0010), band 0.0510, excess -0.0676 (5th pct -0.0952) -> aggregate PASS; documents standing out (tau 0.0646): none
+INFO leave-one-out: ST against the other alone PASS (d -0.0510, band 0.0045); B against the other alone PASS (d -0.0045, band 0.0510)
+INFO KL (top 64) / top-1: ST KL mean 0.1482 p90 0.1071 >1 395 top-1 changed 0/28776; B KL mean 0.1094 p90 0.1018 >1 267 top-1 changed 0/28776; POS KL mean 0.1173 p90 0.1022 >1 287 top-1 changed 0/28776; NEG KL mean 0.1163 p90 0.1004 >1 285 top-1 changed 0/28776
+NOTHING SWITCHES: every verdict is a proposal to Karl
+
+part cal; rules 6c621d1a0513; verdict NOT DECIDED - BLIND
+d (nats/token, vs REF): ST -0.0510, B -0.0045, POS -0.0138, NEG -0.0166
+per kind ST: agent -0.0622, code -0.0456, prose -0.0600, research -0.0363
+per kind B: agent -0.0168, code +0.0138, prose -0.0253, research +0.0104
+per kind POS: agent -0.0099, code -0.0284, prose -0.0284, research +0.0113
+per kind NEG: agent -0.0475, code -0.0217, prose -0.0135, research +0.0165
+INFO ST: equal-weight -0.0510, without <|im_end|> -0.0510
+INFO B: equal-weight -0.0045, without <|im_end|> -0.0045
+INFO POS: equal-weight -0.0138, without <|im_end|> -0.0138
+INFO NEG: equal-weight -0.0166, without <|im_end|> -0.0166
+REF NLL per document: 1:1.920, 2:1.902, 3:1.904, 4:1.928, 5:1.885, 6:1.972, 7:1.912, 8:1.933, 9:1.920, 10:1.924, 11:1.840, 12:1.987, 13:1.939, 14:1.966, 15:1.916, 16:1.884, 17:1.908, 18:1.918, 19:1.975, 20:1.893, 21:1.871, 22:1.939, 23:1.905, 24:1.958

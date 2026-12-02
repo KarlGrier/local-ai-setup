@@ -58,7 +58,7 @@ Release notes v0.1.5–v0.1.11 read (GitHub releases API).
   `/v1/chat/completions`) and ships its font locally (Outfit, OFL). Telemetry reads NVML via ctypes and psutil (local).
 * **New dependency:** `psutil` (pip, into the workspace venv).
 * **Listening address:** still 127.0.0.1 by default; 0.0.0.0 only with `--host`/`"host"` in the config (issue #26).
-  With a non-loopback host the server prints LAN addresses (a UDP `connect` to 10.255.255.255 to find the local IP —
+  With a non-loopback host the server prints LAN addresses (a UDP `connect` to IP-10-REDACTED to find the local IP —
   sends nothing). I pass `--host 127.0.0.1` explicitly everywhere.
 * **New endpoints:** `GET /metrics`, `GET/POST /settings` (POST changes server-wide default sampling/thinking for all
   clients and persists them in the workspace; protected only by the optional API key — acceptable on loopback, but on a

@@ -1,0 +1,11 @@
+[Unit]
+Description=Decode watch after the switch to P3 (Karl's post-switch item 4): the day's real-session decode tok/s and acceptance on 8080 v P028x's history, DAY report in results/r26/decode-watch/, a critical alert only when P3 is lower beyond the noise floor; it never acts (rollback is Karl's call) and disables its timer after the 5th working day (r26, work/r26/decode-watch/watch.py)
+After=default.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/USER/ai-speed-testing/strata-compare
+ExecStart=/home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/work/r26/decode-watch/watch.py run
+StandardOutput=append:/home/USER/ai-speed-testing/strata-compare/results/r26/decode-watch/watch.log
+StandardError=append:/home/USER/ai-speed-testing/strata-compare/results/r26/decode-watch/watch.log
+Nice=19

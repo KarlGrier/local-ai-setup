@@ -1,0 +1,13 @@
+Qwen sampled-distribution test p3s-port0217-1123 (spec sha256 40f951b91cde5765): ALL PASS
+folder /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217p3s/sampled; rule: rule.txt (sq.py rule); c 11.3449, lambda80 15.4577
+
+d2_ref_scorer: 9.751
+d2_noise_ref: 6.0203
+band: 11.3449
+
+X: sampled PASS - D2(X, R1) 10.142 <= the noise bound 11.345 (band >= it whatever R2 gives) | read-back {} -> OVERALL PASS
+
+arm | samples (valid) | tokens | top-1 rate / expected | D2 vs scorer | decode windows | tok/window | PCIe share % | problems
+R1 | 32 (32) | 16384 | 0.87939 / 0.87623 | 9.751 | 5464 | 3.0 | 21.29 | -
+R2 | 16 (16) | 8192 | 0.86926 / 0.87073 | 1.512 | 2823 | 2.9 | 21.53 | -
+X | 32 (32) | 16384 | 0.88098 / 0.88281 | 2.224 | 5353 | 3.06 | 21.41 | -

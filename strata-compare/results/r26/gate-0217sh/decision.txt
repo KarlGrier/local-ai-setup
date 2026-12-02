@@ -1,0 +1,27 @@
+v0.2.17 PORT GATE 2C-SHAPES (work/r26/gate-0217sh/gap-shape0217.sh; rules shape_rules0217.py, frozen e79708e6420a): upstream's geometry parity programs at flash_next / q4_mid / q4_big / q4_deep and a load + answer smoke per q4 shape, on r26-port0217 with P3's settings (the q2n rule: stock v0.2.17 in the same gap) - a measurement, nothing switches
+VERDICT: 2C-SHAPES PASS: flash_next, q4_mid, q4_big, q4_deep
+
+flash_next (reference): PASS - builds build rc 0, parity programs 94 pass / 2 skip / 0 fail
+q4_mid: PASS - builds full shape build rc 0, 4-layer build rc 0, stock build rc 0, parity programs 92 pass / 2 skip / 2 fail (2 known), loads and answers yes
+q4_big: PASS - builds full shape build rc 0, 4-layer build rc 0, stock build rc 0, parity programs 92 pass / 2 skip / 2 fail (2 known), loads and answers yes
+q4_deep: PASS - builds full shape build rc 0, 4-layer build rc 0, stock build rc 0, parity programs 93 pass / 2 skip / 1 fail (1 known), loads and answers yes
+
+FAILS (each with its program):
+  none
+
+INFO (guards / manifest / env from the smoke records; known failures):
+  q4_mid: gguf_geometry_test fails as known (its fixture is Flash-Next's (embedding_length 2560, ...): at another compiled shape it ref)
+  q4_mid: prefill_fused_iq_test_q2n fails as UPSTREAM'S - stock v0.2.17 fails it IDENTICALLY in this gap (11 output lines equal, timings masked): prefill fused MoE (native formats) parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than the ceiling of its class (no
+  q4_mid guards: GUARDS AS EXPECTED
+  q4_mid manifest: MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+  q4_mid env: ENV CHECK OK
+  q4_big: gguf_geometry_test fails as known (its fixture is Flash-Next's (embedding_length 2560, ...): at another compiled shape it ref)
+  q4_big: prefill_fused_iq_test_q2n fails as UPSTREAM'S - stock v0.2.17 fails it IDENTICALLY in this gap (11 output lines equal, timings masked): prefill fused MoE (native formats) parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than the ceiling of its class (no
+  q4_big guards: GUARDS AS EXPECTED
+  q4_big manifest: MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+  q4_big env: ENV CHECK OK
+  q4_deep: gguf_geometry_test fails as known (its fixture is Flash-Next's (embedding_length 2560, ...): at another compiled shape it ref)
+  q4_deep guards: GUARDS AS EXPECTED
+  q4_deep manifest: MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+  q4_deep env: ENV CHECK OK
+NOTHING SWITCHES: 2C-shapes is a measurement; the port becomes the Qwen4 day-one base only on Karl's word; the daily stays P028x

@@ -1,0 +1,72 @@
+THE DECODE WATCH AFTER THE SWITCH TO P3 (Karl's post-switch item 4, verbatim: "Decode watch: for the next ~5 working days,
+log real-session decode tok/s (and acceptance) from the daily monitor and compare it with P028x's recent history. If P3 is
+lower by more than the noise floor, tell me; rollback is my call.") - written 2026-11-23 at the desk; the timer is NOT
+installed or enabled (the coordinator enables it after the switch). The watch reads logs only and never acts.
+
+FILES (sha256, first 12):
+  watch.py                    a413b6aaee5e  baseline / run / selftest (its header: the rules)
+  units/decode-watch.service  80c595a7a6d0  oneshot: watch.py run (nice 19; stdout -> results/r26/decode-watch/watch.log)
+  units/decode-watch.timer    9c7bd4bc082b  Mon..Fri 17:40, Persistent=true; watch.py disables it after the 5th working day
+  results/r26/decode-watch/BASELINE-1123.md  87a4d10d39f8  P028x's history table + the noise floor (watch.py baseline, 11-23)
+  scratch/explore.py          1460544134dd  the first desk look at the logs (the same two regexes)
+
+THE SOURCE ("the daily monitor"): the served engine's own per-request timing line in the served config's "log"
+(logs/engine-P028x.log for P028x; logs/engine-r26p0217-p3.log for P3), one per request:
+  strata serve: prompt P tokens = R reused + K read in T ms (X tok/s), G generated in T ms (D tok/s), drafts accepted a of
+  b, c checkpoints, w windows, x drafts per window
+There is no monitor service recording decode (scripts/monitor.py and the guard record memory / GPU; /metrics keeps only
+the last 12 requests in memory). PRIVACY: only two kinds of line are parsed, by anchored regexes with digit-only fields:
+  STATS_RE  ^strata serve: prompt (\d+) tokens = (\d+) reused \+ (\d+) read in (\d+) ms \(([\d.]+) tok/s\), (\d+) generated
+            in (\d+) ms \(([\d.]+) tok/s\), drafts accepted (\d+) of (\d+), (\d+) checkpoints, (\d+) windows, ([\d.]+) drafts
+            per window$
+  START_RE  ^\[strata\] (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) engine started: (/[\w./-]+) --serve( |$)
+  (the server logs logs/run/strata_<time>_8080.log: their name's time, their file time and the config= path of line 1 only)
+Every other line is read past and never kept. 8080's own sessions only: a start counts when an 8080 server log of
+configs/P028x.json was running at that moment (tests run on 8081 with their own logs; two 11-06 starts in the served log
+with no 8080 server around them - 500 request lines - are left out). Requests with < 64 generated tokens (warm-up, "Say
+OK.", probes) are left out. The research queue's requests on 8080 count (they are the daily's real use); the post-switch
+check adds ~3 counted requests to P3's first day (negligible against a day's median).
+
+P028x'S HISTORY (engine-r23afetch 153ce47d3ef0, since 11-09 20:06; BASELINE-1123.md): 6,085 counted requests on 8 days (6
+with >= 30); none since 11-19 (gates and gaps since). Mostly 16-64K prompts (the research runs):
+  day         counted  decode median  acceptance  relative decode (v the rest)
+  11-09 Mon        10     138.9         0.624       -3.4 % (n 8: too few for the floor)
+  11-10 Tue        13     147.0         0.698       +5.4 % (n 8: too few)
+  11-11 Wed       475     166.7         0.745       +6.7 %
+  11-13 Fri       555     131.9         0.684       -8.3 %
+  11-14 Sat     3,391     146.6         0.738       +1.2 %
+  11-17 Tue       780     139.9         0.699       -1.5 %
+  11-18 Wed       232     145.6         0.710       +3.9 %
+  11-19 Thu       629     144.1         0.701       +3.6 %
+  (the history spans the 11-14 changes: --max-context 262144 at 14:18, undeclared_tool_calls "call" at 21:40)
+LIKE FOR LIKE: cells by generated length (64-255 / 256-1023 / 1024-4095 / 4096+) x prompt size (<4K / 4-16K / 16-64K / 64K+) x
+acceptance (<0.5 / 0.5-0.7 / 0.7-0.8 / 0.8+); relative decode = the median over the requests of (tok/s / the history's cell
+median); acceptance compared within (generated, prompt) cells.
+THE NOISE FLOOR (the history's own spread, each window against the rest): one day +/- 8.3 % decode (+/- 5.6 % acceptance); a
+2-day pool +/- 4.3 % (3.9 %); 3 days +/- 4.7 %; 4 days +/- 5.9 %; 5 days +/- 5.7 %. So the real-session watch can only see a
+drop larger than ~5-8 %; the fixture comparison of gate 3F (decode -0.65 %, its noise 1.61 %) stays the precise one.
+
+VERDICT (watch.py run; a P3 day with >= 30 counted requests, and the cumulative pool with the k-day floor): relative decode
+< 1 - floor -> LOWER BEYOND NOISE -> a critical alert (notify-send -a "Strata gaps" -u critical: the ntfy path) and exit 1;
+> 1 + floor -> HIGHER; else WITHIN NOISE; fewer requests -> TOO FEW REQUESTS. Acceptance gets its own verdict (information).
+Each run writes results/r26/decode-watch/DAY-<date>.md (today so far + every P3 day + the cumulative pool + the table by
+generated length); after the 5th working day of P3 (weekdays from its first start) FINAL-<date>.md and the watch disables
+its own timer.
+
+AFTER THE SWITCH (the coordinator; not before - with no P3 start the run only says "no P3 request yet"):
+  install -m 644 /home/USER/ai-speed-testing/strata-compare/work/r26/decode-watch/units/decode-watch.service /home/USER/ai-speed-testing/strata-compare/work/r26/decode-watch/units/decode-watch.timer /home/USER/.config/systemd/user/
+  systemctl --user daemon-reload
+  systemctl --user enable --now decode-watch.timer
+  systemctl --user list-timers decode-watch.timer        (next: the next weekday 17:40)
+  A run by hand at any time: /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/work/r26/decode-watch/watch.py run --no-alert
+  Stop early: systemctl --user disable --now decode-watch.timer
+
+TESTS RUN AT THE DESK (each under work/r23/nogap-run.sh):
+  watch.py selftest: 11 checks, 0 failures (synthetic logs: equal -> WITHIN NOISE; 10 % lower -> LOWER BEYOND NOISE on the days
+  and the pool, exit 1, one critical alert; 10 % higher -> HIGHER; a gate start with no 8080 server excluded (60 lines);
+  content lines - one starting like a timing line inside other text, one with private text - never parsed; a timing line
+  with anything after it not parsed; working days Tue 11-24..Mon 11-30 = 5; after the 5th: FINAL + the timer disabled; the
+  floor from the history's spread).
+  watch.py baseline on the real logs -> BASELINE-1123.md (above).
+  watch.py run on the real logs into scratch/run-dry (DW_TEST=1, no alert): "no P3 request yet", rc 0.
+  systemd-analyze --user verify of both units: clean.

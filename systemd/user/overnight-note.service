@@ -1,0 +1,6 @@
+[Unit]
+Description=Weekday 17:45 note to Karl's phone: is reviewed GPU work ready for tonight (Karl 2026-11-13)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /home/USER/ai-speed-testing/strata-compare/configs/usability/bin/overnight-note.sh

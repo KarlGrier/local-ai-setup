@@ -1,0 +1,20 @@
+[Unit]
+Description=Weekly backup of the Strata fork and local-ai-setup (backup/tools/weekly/weekly-backup.sh; Karl 11-10): refuses and sends one ntfy instead of pushing anything doubtful; logs in backup/logs/
+After=default.target
+# a run that ends without its own ntfy (killed, crashed) gets one from this unit
+OnFailure=weekly-backup-failed.service
+
+[Service]
+Type=oneshot
+# nogap-run.sh: waits while a gap is open, runs the driver under nice 19 as a session leader and freezes that whole
+# session while a gap is open; its own lines go to the first argument. The driver writes backup/logs/weekly-*.log.
+ExecStart=/bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/backup/logs/weekly-nogap.log /bin/bash /home/USER/ai-speed-testing/backup/tools/weekly/weekly-backup.sh
+Nice=19
+IOSchedulingClass=idle
+# no start timeout: a run frozen behind a long gap must not be killed half-way; every step has its own timeout
+TimeoutStartSec=infinity
+# 3 = refused, 4 = failed: the driver already sent its one ntfy; anything else triggers OnFailure=
+SuccessExitStatus=3 4
+KillMode=control-group
+# test-only switches must never reach a real run
+UnsetEnvironment=WB_TEST SCAN_TEST SCAN_SECRET_FILES SCAN_HOME NOGAP_LP GITLEAKS_CONFIG EXP_BACKUP EXP_BOUNDARY EXP_CLONE EXP_FR EXP_SCRATCH EXP_TOOLS EXP_WS

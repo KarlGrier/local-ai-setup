@@ -1,0 +1,262 @@
+=== 2026-11-11 10:26:27 REPRO GAP, DESIGN B (work/r23/repro-gap/gap-repro1111.sh, Karl 11-11): seeded think-s1, code-s1, R1-s1, R4-s1 on fresh starts of the daily's engine (153ce47d3ef0): B1 D (as served) -> B2 DP (--pcie-frac 0.40) -> B3 DPS (+ --suffix-draft 0) -> B4 DPX (+ --adapt-swaps 0 + STRATA_IQ_MT_MIN=1, only when a B3 like pair differed), 3 starts a step - measurements only, nothing switches or is pinned
+=== 2026-11-11 10:26:27   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-11 10:15)
+=== 2026-11-11 10:26:28   files, the engine (153ce47d3ef0, r23-adaptfetch f381bfdf55098dba601fab70e0d6c756a1da586f) and port_gap4.sh checked
+=== 2026-11-11 10:26:30   repro selftest: 47 checks, 0 failure(s)
+=== 2026-11-11 10:26:30   CONFIG CHECK OK: D = the gate's B.json (= the daily's test form now = C2's B-dbg arm) + STRATA_DEBUG=1; DP / DPS / DPX = D + --pcie-frac 0.40 [--suffix-draft 0 [--adapt-swaps 0 + STRATA_IQ_MT_MIN=1]]; no STRATA_DECODE_TIMING; the names and their effects checked in the engine source (r23-adaptfetch f381bfdf5509); engine 153ce47d3ef0 holds the names
+=== 2026-11-11 10:26:31   PLAN OK: 4 seeded requests (think-s1 1536 seed 7100001, code-s1 512 seed 7100001, R1-s1 4096 seed 7400001, R4-s1 2048 seed 7400001), the confirmation's bodies byte for byte (sha256 and bytes), the standard sampling, no nonce; plan sha b7143aaf3704
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r23/port-0213/repro/rules.txt sha fc2f3fea6a6a
+=== 2026-11-11 10:26:31   estimate: with 8080 down ~19-21 min for B1 + B2 + B3 (open ~1, 9 starts at ~1.9 min, the end ~1-2), ~25-27 with B4, + ~2 if B1 adds its 4th start, ~7-9 / ~13-15 if the gap stops after B1 / B2; deadline 32 min for new starts after the gap opens; 8080 down ~45 min at most
+2026-11-11 10:26:31 port_gap4: hold set; waiting for the running research run to finish
+2026-11-11 10:27:16 port_gap4: a Jan job is active - the gap waits for it
+2026-11-11 11:25:48 port_gap4: no Jan job active any more - going on
+2026-11-11 11:25:48 port_gap4: hold set; waiting for the running research run to finish
+2026-11-11 11:26:33 port_gap4: a chat is being answered on 8080, or a request just finished - the gap waits for it
+2026-11-11 11:27:34 port_gap4: no chat being answered any more - going on
+2026-11-11 11:27:34 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 34190 (engine 34204)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-11 11:28:52 port_gap4: gap open: test lock held (pid 778596), 8080 stopped
+=== 2026-11-11 11:28:52 8080 down: engines left: none MemAvailable 85 GB; deadline 12:00 (32 min)
+=== 2026-11-11 11:28:52 2 step B1 D: D1 D2 D3 (a fresh server each; think-s1, code-s1, R1-s1, R4-s1, seeded)
+=== 2026-11-11 11:28:52 server rp11111026-D1 (D.json)
+server ready (guard pid 779722, server pid 779739) load_time_s 14.333320474 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_rp11111026-D1_20261111T112853.log
+engine pid 779744: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 779739, 0 server pin(s)
+ENV CHECK OK
+engine pid 779744: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+engine pid 779744: 37 args; step flags: none
+ARGS OK (D): 1 engine, argv = [exe, --serve, *D.json's args], step flags none
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3764 tokens (stop), 3764 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 289 tokens (tool_calls), 289 ids, continuation False, 1 engine run(s)
+done: 4 of 4 requests (main); server.out / engine.out copied
+D1 chain rc 0
+D1.englog (D): the step's start lines as configured -> PASS
+=== 2026-11-11 11:30:36   gate start_D1 INFO D1 chain rc 0; 4 client record(s)
+=== 2026-11-11 11:30:36   gate pcie_D1 INFO D1: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us)
+=== 2026-11-11 11:30:37 server rp11111026-D2 (D.json)
+server ready (guard pid 783169, server pid 783191) load_time_s 14.336611694 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_rp11111026-D2_20261111T113037.log
+engine pid 783197: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 783191, 0 server pin(s)
+ENV CHECK OK
+engine pid 783197: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+engine pid 783197: 37 args; step flags: none
+ARGS OK (D): 1 engine, argv = [exe, --serve, *D.json's args], step flags none
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3814 tokens (stop), 3814 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 277 tokens (tool_calls), 277 ids, continuation False, 1 engine run(s)
+done: 4 of 4 requests (main); server.out / engine.out copied
+D2 chain rc 0
+D2.englog (D): the step's start lines as configured -> PASS
+=== 2026-11-11 11:32:21   gate start_D2 INFO D2 chain rc 0; 4 client record(s)
+=== 2026-11-11 11:32:21   gate pcie_D2 INFO D2: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us)
+=== 2026-11-11 11:32:21 server rp11111026-D3 (D.json)
+server ready (guard pid 786548, server pid 786563) load_time_s 14.337146873 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_rp11111026-D3_20261111T113222.log
+engine pid 786568: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 786563, 0 server pin(s)
+ENV CHECK OK
+engine pid 786568: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+engine pid 786568: 37 args; step flags: none
+ARGS OK (D): 1 engine, argv = [exe, --serve, *D.json's args], step flags none
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3698 tokens (stop), 3698 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 424 tokens (tool_calls), 424 ids, continuation False, 1 engine run(s)
+done: 4 of 4 requests (main); server.out / engine.out copied
+D3 chain rc 0
+D3.englog (D): the step's start lines as configured -> PASS
+=== 2026-11-11 11:34:05   gate start_D3 INFO D3 chain rc 0; 4 client record(s)
+=== 2026-11-11 11:34:05   gate pcie_D3 INFO D3: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us)
+=== 2026-11-11 11:34:05   B1 (exit 14): STEP B1 D (the daily as served) (repro gap, now): DOES NOT REPEAT (SHORT ONLY) - ids differ across fresh starts on R1-s1, R4-s1; per request: think-s1 REPEATS (identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)); code-s1 REPEATS (identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)); R1-s1 DOES NOT REPEAT (D1 vs D2 (one schedule: 0.55 0.55->0.40; the same earlier outputs): ids di
+=== 2026-11-11 11:34:05 2 step B2 DP: DP1 DP2 DP3 (a fresh server each; think-s1, code-s1, R1-s1, R4-s1, seeded)
+=== 2026-11-11 11:34:05 server rp11111026-DP1 (DP.json)
+server ready (guard pid 790151, server pid 790166) load_time_s 14.330409285 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_rp11111026-DP1_20261111T113406.log
+engine pid 790171: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 790166, 0 server pin(s)
+ENV CHECK OK
+engine pid 790171: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+engine pid 790171: 39 args; step flags: --pcie-frac 0.40
+ARGS OK (DP): 1 engine, argv = [exe, --serve, *DP.json's args], step flags --pcie-frac 0.40
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3693 tokens (stop), 3693 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 402 tokens (tool_calls), 402 ids, continuation False, 1 engine run(s)
+done: 4 of 4 requests (main); server.out / engine.out copied
+DP1 chain rc 0
+DP1.englog (DP): the step's start lines as configured -> PASS
+=== 2026-11-11 11:35:50   gate start_DP1 INFO DP1 chain rc 0; 4 client record(s)
+=== 2026-11-11 11:35:50   gate pcie_DP1 INFO DP1: slots 4585, no probe, no share change
+=== 2026-11-11 11:35:50 server rp11111026-DP2 (DP.json)
+server ready (guard pid 793571, server pid 793586) load_time_s 14.338782177 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_rp11111026-DP2_20261111T113551.log
+engine pid 793591: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 793586, 0 server pin(s)
+ENV CHECK OK
+engine pid 793591: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+engine pid 793591: 39 args; step flags: --pcie-frac 0.40
+ARGS OK (DP): 1 engine, argv = [exe, --serve, *DP.json's args], step flags --pcie-frac 0.40
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3898 tokens (stop), 3898 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 374 tokens (tool_calls), 374 ids, continuation False, 1 engine run(s)
+done: 4 of 4 requests (main); server.out / engine.out copied
+DP2 chain rc 0
+DP2.englog (DP): the step's start lines as configured -> PASS
+=== 2026-11-11 11:37:34   gate start_DP2 INFO DP2 chain rc 0; 4 client record(s)
+=== 2026-11-11 11:37:34   gate pcie_DP2 INFO DP2: slots 4585, no probe, no share change
+=== 2026-11-11 11:37:34 server rp11111026-DP3 (DP.json)
+server ready (guard pid 797074, server pid 797089) load_time_s 14.347743766 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_rp11111026-DP3_20261111T113735.log
+engine pid 797094: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 797089, 0 server pin(s)
+ENV CHECK OK
+engine pid 797094: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+engine pid 797094: 39 args; step flags: --pcie-frac 0.40
+ARGS OK (DP): 1 engine, argv = [exe, --serve, *DP.json's args], step flags --pcie-frac 0.40
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3662 tokens (stop), 3662 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 575 tokens (tool_calls), 575 ids, continuation False, 1 engine run(s)
+done: 4 of 4 requests (main); server.out / engine.out copied
+DP3 chain rc 0
+DP3.englog (DP): the step's start lines as configured -> PASS
+=== 2026-11-11 11:39:18   gate start_DP3 INFO DP3 chain rc 0; 4 client record(s)
+=== 2026-11-11 11:39:18   gate pcie_DP3 INFO DP3: slots 4585, no probe, no share change
+=== 2026-11-11 11:39:18   B2 (exit 14): STEP B2 DP (D + --pcie-frac 0.40) (repro gap, now): DOES NOT REPEAT (SHORT ALSO) - ids differ across fresh starts on think-s1, code-s1, R1-s1, R4-s1; per request: think-s1 DOES NOT REPEAT (DP1 vs DP2 (one schedule: fixed; the same earlier outputs): ids differ from position 217 (1536 vs 1536 ids); 2 like pairs differ); code-s1 REPEATS WITHIN THE HISTORY (groups DP1 DP3 | DP2; like pairs identical: 
+=== 2026-11-11 11:39:18 2 step B3 DPS: DPS1 DPS2 DPS3 (a fresh server each; think-s1, code-s1, R1-s1, R4-s1, seeded)
+=== 2026-11-11 11:39:18 server rp11111026-DPS1 (DPS.json)
+server ready (guard pid 800476, server pid 800491) load_time_s 14.337737221 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_rp11111026-DPS1_20261111T113919.log
+engine pid 800496: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 800491, 0 server pin(s)
+ENV CHECK OK
+engine pid 800496: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+engine pid 800496: 41 args; step flags: --pcie-frac 0.40, --suffix-draft 0
+ARGS OK (DPS): 1 engine, argv = [exe, --serve, *DPS.json's args], step flags --pcie-frac 0.40 --suffix-draft 0
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3864 tokens (stop), 3864 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 351 tokens (tool_calls), 351 ids, continuation False, 1 engine run(s)
+done: 4 of 4 requests (main); server.out / engine.out copied
+DPS1 chain rc 0
+DPS1.englog (DPS): the step's start lines as configured -> PASS
+=== 2026-11-11 11:41:02   gate start_DPS1 INFO DPS1 chain rc 0; 4 client record(s)
+=== 2026-11-11 11:41:02   gate pcie_DPS1 INFO DPS1: slots 4586, no probe, no share change
+=== 2026-11-11 11:41:03 server rp11111026-DPS2 (DPS.json)
+server ready (guard pid 804015, server pid 804035) load_time_s 14.333233672 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_rp11111026-DPS2_20261111T114104.log
+engine pid 804040: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 804035, 0 server pin(s)
+ENV CHECK OK
+engine pid 804040: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+engine pid 804040: 41 args; step flags: --pcie-frac 0.40, --suffix-draft 0
+ARGS OK (DPS): 1 engine, argv = [exe, --serve, *DPS.json's args], step flags --pcie-frac 0.40 --suffix-draft 0
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3864 tokens (stop), 3864 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 351 tokens (tool_calls), 351 ids, continuation False, 1 engine run(s)
+done: 4 of 4 requests (main); server.out / engine.out copied
+DPS2 chain rc 0
+DPS2.englog (DPS): the step's start lines as configured -> PASS
+=== 2026-11-11 11:42:47   gate start_DPS2 INFO DPS2 chain rc 0; 4 client record(s)
+=== 2026-11-11 11:42:47   gate pcie_DPS2 INFO DPS2: slots 4586, no probe, no share change
+=== 2026-11-11 11:42:47 server rp11111026-DPS3 (DPS.json)
+server ready (guard pid 807388, server pid 807403) load_time_s 14.343586476 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_rp11111026-DPS3_20261111T114248.log
+engine pid 807408: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 807403, 0 server pin(s)
+ENV CHECK OK
+engine pid 807408: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2', 'STRATA_DEBUG': '1'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+engine pid 807408: 41 args; step flags: --pcie-frac 0.40, --suffix-draft 0
+ARGS OK (DPS): 1 engine, argv = [exe, --serve, *DPS.json's args], step flags --pcie-frac 0.40 --suffix-draft 0
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3864 tokens (stop), 3864 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 351 tokens (tool_calls), 351 ids, continuation False, 1 engine run(s)
+done: 4 of 4 requests (main); server.out / engine.out copied
+DPS3 chain rc 0
+DPS3.englog (DPS): the step's start lines as configured -> PASS
+=== 2026-11-11 11:44:31   gate start_DPS3 INFO DPS3 chain rc 0; 4 client record(s)
+=== 2026-11-11 11:44:31   gate pcie_DPS3 INFO DPS3: slots 4586, no probe, no share change
+=== 2026-11-11 11:44:31   B3 (exit 0): STEP B3 DPS (D + --pcie-frac 0.40 --suffix-draft 0) (repro gap, now): REPEATS - all 4 requests identical (ids and work) on 3 starts (DPS1 DPS2 DPS3); per request: think-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)); code-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)); R1-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS
+=== 2026-11-11 11:44:31   gate notrun_B4 INFO B4 runs only when a B3 like pair differed (B3 REPEATS)
+=== 2026-11-11 11:44:31 the gap's work took 15 min (deadline 32)
+=== 2026-11-11 11:44:31   gate gapend INFO the gap's steps ended 15 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-11 11:44:31   lock sweep before the end
+=== 2026-11-11 11:44:31 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-11 11:44:36 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-11 11:44:50 port_gap4: no swap-out while P028x started
+2026-11-11 11:44:50 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-11 11:44:50   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-11 11:44:50 8080 was down for about 15 min; kernel check after the gap: ok
+THE REPRO GAP, DESIGN B (work/r23/repro-gap/gap-repro1111.sh; rules repro_rules.py; Karl 11-11 'design B ... Not A'): seeded think-s1 / code-s1 / R1-s1 / R4-s1 on fresh starts of the daily's engine (engine-r23afetch 153ce47d3ef0): B1 D (as served) -> B2 DP (--pcie-frac 0.40) -> B3 DPS (+ --suffix-draft 0) -> B4 DPX (+ --adapt-swaps 0 + STRATA_IQ_MT_MIN=1); B1-B3 always, B4 only when a B3 like pair differed (Design B); measurements only
+STEP B1 D (the daily as served) (repro gap, 2026-11-11): DOES NOT REPEAT (SHORT ONLY) - ids differ across fresh starts on R1-s1, R4-s1; per request: think-s1 REPEATS (identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)); code-s1 REPEATS (identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)); R1-s1 DOES NOT REPEAT (D1 vs D2 (one schedule: 0.55 0.55->0.40; the same earlier outputs): ids differ from position 285 (3764 vs 3814 ids); 3 like pairs differ); R4-s1 NOT DECIDED (no like pair (an earlier request differs between the starts on one schedule); groups D1 | D2 | D3)
+STEP B2 DP (D + --pcie-frac 0.40) (repro gap, 2026-11-11): DOES NOT REPEAT (SHORT ALSO) - ids differ across fresh starts on think-s1, code-s1, R1-s1, R4-s1; per request: think-s1 DOES NOT REPEAT (DP1 vs DP2 (one schedule: fixed; the same earlier outputs): ids differ from position 217 (1536 vs 1536 ids); 2 like pairs differ); code-s1 REPEATS WITHIN THE HISTORY (groups DP1 DP3 | DP2; like pairs identical: DP1=DP3; the others differ after an earlier request differed); R1-s1 DOES NOT REPEAT (DP1 vs DP3 (one schedule: fixed; the same earlier outputs): ids differ from position 596 (3693 vs 3662 ids)); R4-s1 NOT DECIDED (no like pair (an earlier request differs between the starts on one schedule); groups DP1 | DP2 | DP3)
+STEP B3 DPS (D + --pcie-frac 0.40 --suffix-draft 0) (repro gap, 2026-11-11): REPEATS - all 4 requests identical (ids and work) on 3 starts (DPS1 DPS2 DPS3); per request: think-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)); code-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)); R1-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)); R4-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s))
+STEP B4 DPX (D + --pcie-frac 0.40 --suffix-draft 0 --adapt-swaps 0 + STRATA_IQ_MT_MIN=1) (repro gap, 2026-11-11): NOT RUN (B4 runs only when a B3 like pair differed (B3 REPEATS))
+EXPLANATION (repro gap, 2026-11-11): cause 1 (the per-start PCIe share) NOT CONFIRMED (with the share fixed (B2) a short request still differs on like starts: think-s1 DP1 vs DP2 (one schedule: fixed; the same earlier outputs): ids differ from position 217 (1536 vs 1536 ids); 2 like pairs differ); cause 3 (the lookup drafter) CONFIRMED (the lookup drafter is involved: B2's long requests differ on like starts, and with --suffix-draft 0 (B3) all 4 repeat, ids and work; --suffix-draft 0 removes the drafter entirely, so this does not single out its timing-based window policy); step B4 not run (B4 runs only when a B3 like pair differed (B3 REPEATS)). Nothing changes on the daily (Karl 11-11: keep it adaptive; identical outputs on the live 8080 are not required)
+
+B1 D (the daily as served): DOES NOT REPEAT (SHORT ONLY) - ids differ across fresh starts on R1-s1, R4-s1
+  starts: D1 clean [0.55 0.55->0.40], D2 clean [0.55 0.55->0.40], D3 clean [0.55 0.55->0.40]
+  think-s1  REPEATS - identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)
+  code-s1   REPEATS - identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)
+  R1-s1     DOES NOT REPEAT - D1 vs D2 (one schedule: 0.55 0.55->0.40; the same earlier outputs): ids differ from position 285 (3764 vs 3814 ids); 3 like pairs differ
+  R4-s1     NOT DECIDED - no like pair (an earlier request differs between the starts on one schedule); groups D1 | D2 | D3
+B2 DP (D + --pcie-frac 0.40): DOES NOT REPEAT (SHORT ALSO) - ids differ across fresh starts on think-s1, code-s1, R1-s1, R4-s1
+  starts: DP1 clean [fixed], DP2 clean [fixed], DP3 clean [fixed]
+  think-s1  DOES NOT REPEAT - DP1 vs DP2 (one schedule: fixed; the same earlier outputs): ids differ from position 217 (1536 vs 1536 ids); 2 like pairs differ
+  code-s1   REPEATS WITHIN THE HISTORY - groups DP1 DP3 | DP2; like pairs identical: DP1=DP3; the others differ after an earlier request differed
+  R1-s1     DOES NOT REPEAT - DP1 vs DP3 (one schedule: fixed; the same earlier outputs): ids differ from position 596 (3693 vs 3662 ids)
+  R4-s1     NOT DECIDED - no like pair (an earlier request differs between the starts on one schedule); groups DP1 | DP2 | DP3
+B3 DPS (D + --pcie-frac 0.40 --suffix-draft 0): REPEATS - all 4 requests identical (ids and work) on 3 starts (DPS1 DPS2 DPS3)
+  starts: DPS1 clean [fixed [4586 slots]], DPS2 clean [fixed [4586 slots]], DPS3 clean [fixed [4586 slots]]
+  think-s1  REPEATS - identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)
+  code-s1   REPEATS - identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)
+  R1-s1     REPEATS - identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)
+  R4-s1     REPEATS - identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)
+B4 DPX (D + --pcie-frac 0.40 --suffix-draft 0 --adapt-swaps 0 + STRATA_IQ_MT_MIN=1): NOT RUN - B4 runs only when a B3 like pair differed (B3 REPEATS)
+
+PREDICTIONS (REPRO-1111 section 7, information):
+  P1 (B1) think-s1 and code-s1 REPEAT WITHIN THE SHARE: HOLDS (REPEATS, REPEATS)
+  P2 (B1) a D start on a stored schedule gives that schedule's stored think-s1 / code-s1 ids: HOLDS (D1 think-s1 = conf-B4, D1 think-s1 = C2-B1, D1 think-s1 = C2-B2, D1 code-s1 = conf-B4, D2 think-s1 = conf-B4, D2 think-s1 = C2-B1, D2 think-s1 = C2-B2, D2 code-s1 = conf-B4, D3 think-s1 = conf-B4, D3 think-s1 = C2-B1, D3 think-s1 = C2-B2, D3 code-s1 = conf-B4)
+  P3 (B1) R1-s1 DOES NOT REPEAT: HOLDS (DOES NOT REPEAT)
+  P4 (B2) think-s1 and code-s1 REPEAT: FAILS (DOES NOT REPEAT, REPEATS WITHIN THE HISTORY)
+  P5 (B2) DP's think-s1 is a class of its own (not the stored class 1): HOLDS (3 of 3 DP starts differ from conf-B4's)
+  P6 (B2, 'most likely') R1-s1 still DOES NOT REPEAT: HOLDS (DOES NOT REPEAT)
+  P7 (B3) all 4 REPEAT: HOLDS (REPEATS)
+
+(info) schedule D1: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us)
+(info) schedule D2: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us)
+(info) schedule D3: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us)
+(info) schedule DP1: slots 4585, no probe, no share change
+(info) schedule DP2: slots 4585, no probe, no share change
+(info) schedule DP3: slots 4585, no probe, no share change
+(info) schedule DPS1: slots 4586, no probe, no share change
+(info) schedule DPS2: slots 4586, no probe, no share change
+(info) schedule DPS3: slots 4586, no probe, no share change
+(info) B1 think-s1: work - D1 D2 D3: work identical
+(info) B1 code-s1: work - D1 D2 D3: work identical
+(info) B1 R1-s1: work - no two starts with identical ids
+(info) B1 R4-s1: work - no two starts with identical ids
+(info) B1 speed (INFO, decode tok/s per start; not a verdict): think-s1 D1 173.6, D2 173.4, D3 173.7; code-s1 D1 189.6, D2 189.6, D3 189.7; R1-s1 D1 169.7, D2 167.7, D3 167.9; R4-s1 D1 144.6, D2 142.7, D3 148.4
+(info) B2 think-s1: work - DP1 DP3: work identical
+(info) B2 code-s1: work - DP1 DP3: work identical
+(info) B2 R1-s1: work - no two starts with identical ids
+(info) B2 R4-s1: work - no two starts with identical ids
+(info) B2 speed (INFO, decode tok/s per start; not a verdict): think-s1 DP1 172.0, DP2 169.4, DP3 171.8; code-s1 DP1 180.5, DP2 191.3, DP3 180.5; R1-s1 DP1 161.6, DP2 171.7, DP3 164.2; R4-s1 DP1 146.4, DP2 144.3, DP3 168.1
+(info) B3 think-s1: work - DPS1 DPS2 DPS3: work identical
+(info) B3 code-s1: work - DPS1 DPS2 DPS3: work identical
+(info) B3 R1-s1: work - DPS1 DPS2 DPS3: work identical
+(info) B3 R4-s1: work - DPS1 DPS2 DPS3: work identical
+(info) B3 speed (INFO, decode tok/s per start; not a verdict): think-s1 DPS1 173.8, DPS2 173.9, DPS3 173.9; code-s1 DPS1 175.4, DPS2 175.3, DPS3 175.5; R1-s1 DPS1 163.1, DPS2 163.3, DPS3 163.3; R4-s1 DPS1 154.4, DPS2 154.7, DPS3 154.5
+(info) stored conf-B1: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.45 (51 us), think-s1#0: 0.45 -> 0.40 (46 us); think-s1 1536 ids, code-s1 512 ids
+(info) stored conf-B4: slots 4585, probe 55.7 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (47 us); think-s1 1536 ids, code-s1 512 ids
+(info) stored conf-B5: slots 4585, probe 57.5 GB/s -> 0.55, think-s1#0: 0.55 -> 0.45 (54 us); think-s1 1536 ids, code-s1 512 ids
+(info) stored C2-B1: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us); think-s1 1536 ids
+(info) stored C2-B2: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us); think-s1 1536 ids
+(info) gapend: INFO the gap's steps ended 15 min after the open (the gates after this line are the end's and the CPU checks')
+(info) notrun_B4: INFO B4 runs only when a B3 like pair differed (B3 REPEATS)
+(info) step_B1: INFO rc 14: STEP B1 D (the daily as served) (repro gap, now): DOES NOT REPEAT (SHORT ONLY) - ids differ across fresh starts on R1-s1, R4-s1; per request: think-s1 REPEATS (identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)); code-s1 REPEATS (identical ids and work on 3 starts (D1 D2 D3), 1 sche
+(info) step_B2: INFO rc 14: STEP B2 DP (D + --pcie-frac 0.40) (repro gap, now): DOES NOT REPEAT (SHORT ALSO) - ids differ across fresh starts on think-s1, code-s1, R1-s1, R4-s1; per request: think-s1 DOES NOT REPEAT (DP1 vs DP2 (one schedule: fixed; the same earlier outputs): ids differ from position 217 (1536 vs 1536 i
+(info) step_B3: INFO rc 0: STEP B3 DPS (D + --pcie-frac 0.40 --suffix-draft 0) (repro gap, now): REPEATS - all 4 requests identical (ids and work) on 3 starts (DPS1 DPS2 DPS3); per request: think-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)); code-s1 REPEATS (identical ids and work on 3
+Measurements only: nothing changes on the daily (Karl 11-11: keep it adaptive; identical outputs on the live 8080 are not required).
+=== 2026-11-11 11:44:51 RESULT: DONE (measurements only, nothing switched; 8080 down 15 min; kernel check after: ok): B1 DOES NOT REPEAT (SHORT ONLY) | B2 DOES NOT REPEAT (SHORT ALSO) | B3 REPEATS | B4 NOT RUN

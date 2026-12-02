@@ -32,7 +32,7 @@ import statistics
 import struct
 import sys
 
-GEN_VERSION = "1 (2026-11-09)"
+GEN_VERSION = "1.1 (2026-11-11)"  # 1.1: the at-a-glance timing row names the runner-up instead of assuming the GPU-reach wait
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ======================================================================================================= GGUF header
@@ -1387,8 +1387,10 @@ def build(inp, inputs_path):
             slow = max(parts, key=lambda x: x[1])
             w(f"**Slowest step: {slow[0]}, {slow[1]:.2f} of {ms:.2f} ms ({100 * slow[1] / ms:.0f} %)** {r1}.")
             F.add("decode window ms / slowest part", f"{ms:.2f} / {slow[0]} {slow[1]:.2f}", r1)
+            nxt = max((p_ for p_ in parts if p_ is not slow), key=lambda x: x[1])   # 1.1: name the runner-up, whichever it is
             glance.append(("decode window (verify step)", f"{ms:.2f} ms for {tok:.2f} tokens; slowest part: {slow[0]} "
-                           f"{slow[1]:.2f} ms ({100 * slow[1] / ms:.0f} %); the GPU-reach wait {reach:.2f} ms is close behind", r1))
+                           f"{slow[1]:.2f} ms ({100 * slow[1] / ms:.0f} %); next: {nxt[0]} {nxt[1]:.2f} ms "
+                           f"({100 * nxt[1] / ms:.0f} %)", r1))
             F.add("tokens per window (decode-timing pass)", f"{tok:.2f} (width {Tw:.2f})", r1)
             if "t2" in T:
                 v2, ln2 = T["t2"]
@@ -1717,6 +1719,7 @@ def selftest(_args):
     check("speeds: 64K decode gap listed", any(w_ == "Decode speed at 64K context" for w_, _ in items))
     check("per-position gap not listed when depth lines exist", not any("per draft position" in w_ for w_, _ in items))
     check("timing: slowest step = the CPU pool, 9.67 of 23.17 ms", "Slowest step: CPU pool (missed experts) inside the host's per-layer work, 9.67 of 23.17 ms (42 %)" in text)
+    check("timing: at a glance names the runner-up (the GPU-reach wait, 9.60 ms)", "next: GPU-reach wait (dense layers + the GPU's own MoE branch, host-measured) 9.60 ms" in text)
     check("timing: config difference reported", "STRATA_DECODE_TIMING" in text)
     check("guard line parsed", "| x-pp64k-1 | 61 | 34.2 GiB |" in text)
     check("monitor swap growth", "2940 -> 2950 -> 2950" in text and "10 MiB in 1 steps" in text)

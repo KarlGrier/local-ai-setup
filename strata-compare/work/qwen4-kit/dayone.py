@@ -713,6 +713,7 @@ CFG=@@CFG@@; EXE=@@EXE@@; NGPU=@@NGPU@@
 TREE=@@TREE@@                # the release's source tree: patchtest.sh TREE=, its tools
 X=$WS/configs/x28h.json; X_EXE=$WS/engine-r22p028x/strata; P028X_SHA=f4c4f654fb24   # P028x as served, without vision
 SERVED_AF_SHA=153ce47d3ef0   # 11-09 (Karl: ADAPT_FETCH=2 daily): 8080 may run P028x on the fetch build engine-r23afetch
+SERVED_P3_SHA=f078f2684360   # 11-23 (Karl approved P3 as the daily; the switch by work/r26/switch-p3/served-p3.sh): 8080 may run P3 (engine-r26p0217s2)
 ENGINES="@@ENGINES@@"        # engine process names (exact): the preflight and the waits; add the release's if it is new
 R=@@RESULTS@@; O=$R/gap-@@KIND@@; G=$O/gates.txt; PROF=$WS/bringup/out/logs/prof
 STARTS=$R/gap-@@KIND@@-starts.log; S=$STARTS             # until the pre-gap checks pass (then $O/summary.txt)
@@ -754,6 +755,7 @@ preflight() {   # refuse (exit 1, nothing touched) when a measurement holds the 
     if [ -n "$l" ] && [ "$q" = "$l" ]; then
       case $(cat /proc/$p/comm 2> /dev/null) in
         strata|strata-host) [ "$(sha12 /proc/$p/exe 2> /dev/null)" = $P028X_SHA ] || [ "$(sha12 /proc/$p/exe 2> /dev/null)" = $SERVED_AF_SHA ] \
+          || [ "$(sha12 /proc/$p/exe 2> /dev/null)" = $SERVED_P3_SHA ] \
           || bad="$bad 8080-engine:$p($(readlink /proc/$p/exe))";;
         strata-vision) ;;
         *) bad="$bad 8080:$p($(cat /proc/$p/comm 2> /dev/null))";;

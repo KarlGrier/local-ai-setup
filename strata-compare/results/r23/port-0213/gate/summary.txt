@@ -1,0 +1,517 @@
+=== 2026-11-10 18:04:45 v0.2.13 BASELINE GATE (work/r23/gate-0213/gap-gate0213.sh, Karl 11-10): the pinned-off port (639dfb1b7042) against P028x - exact7 + long40 on the CLI forms, the 3-pass screen and Basalt's speed rule on the served forms (B = the daily 153ce47d3ef0, P = the port), the decode line, the single-card fallback (INFO) - measurements only, nothing switches
+=== 2026-11-10 18:04:45   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-10 18:00)
+=== 2026-11-10 18:04:46   SWITCHREF OK: the switch gap (switch-gap): SWITCH CHECKS PASS, B 153ce47d3ef0 = the daily, P 639dfb1b7042 at 6dd81ecd1 = the build under test, the 4 source configs unchanged; it covers C1 (parity / unit / server / node tests, the read-back), C2 (served outputs), C3 (sampled), C4 (web search, 3 prompts), C5 (the guard's count) (SWITCH CHECKS PASS | C1 PASS, C2 EXACT, C3 PASS, C4 PASS (0 paid), C5 0
+=== 2026-11-10 18:04:46   gate build_x PASS engine-r23p0213 639dfb1b7042 = v0.2.13 + 36 commits (branch r23-port0213 6dd81ecd194864d443d9568c17300fc4d4f98b9c), tree 121929d40eee314b42b2b08626092c
+=== 2026-11-10 18:04:46   gate build_stock PASS engine-v0213stock 96428c387ee6 = stock v0.2.13 (d2f096475817d4666c364c820b0ca830f751cfc5, detached worktree strata-v0213stock), none of our com
+=== 2026-11-10 18:04:46   gate build8 PASS the port and stock v0.2.13: verify windows hold up to 8 rows
+=== 2026-11-10 18:04:46   files, engines (B 153ce47d3ef0, P 639dfb1b7042, x28h f4c4f654fb24, stock 96428c387ee6), the trees and port_gap4.sh checked
+=== 2026-11-10 18:04:47   gate0213 selftest: 57 checks, 0 failure(s)
+=== 2026-11-10 18:04:48   CONFIG CHECK OK: B / P = switch_rules.py's arms (the daily / the port, served form); PH = P minus STRATA_ADAPT_FETCH = x28h + the port's 19 pins + U; OFF = PH minus our six switches; ST = OFF on stock v0.2.13; NOV2 = PH minus v2; SG = P0213x-single (one GPU); X28U / S28U = x28h / s028-h + U (every exact7 pair like for like in U); engine 639dfb1b7042, stock = its SHA256 file
+P0213x.json: all 19 pins and both keys -> PASS
+PH.json: all 19 pins and both keys -> PASS
+four-backtick fence with a three-backtick example and </think>: reasoning until the outer fence closed, at widths 1 / 2 / 7 / all -> PASS
+exact7 r23sw11101048-P: 7/7 identical to r23aa11091954-S2
+exact7-slots r23sw11101048-P: [(3238, 3300)] -> MATCHED
+  single-card plan: conv 512 tokens, struct 512 tokens, prose 512 tokens -> /home/USER/ai-speed-testing/strata-compare/results/r23/port-0213/gate/single/single-plan.json
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r23/port-0213/gate/rules.txt sha 2cc6c39a9323
+=== 2026-11-10 18:04:48   estimate: ~81 min with 8080 down (open 1, exact7 6 sets 20 (+3.3 with stock 0.2.8), long40 9, the screen 22, Basalt 18 cold runs 24, the single card 3, the end 2; +7 with P0213G_AF2_E7=1); deadline 130 min for new steps after the gap opens; 8080 down ~2.6 h at most (155 min)
+2026-11-10 18:04:48 port_gap4: hold set; waiting for the running research run to finish
+run-strata: not running
+2026-11-10 18:05:35 port_gap4: gap open: test lock held (pid 2719391), 8080 stopped
+=== 2026-11-10 18:05:35 8080 down: engines left: none MemAvailable 86 GB; deadline 20:15 (130 min)
+=== 2026-11-10 18:05:35 2 exact7 at pin 2500 (CLI forms, no STRATA_ADAPT_FETCH, every pair with U): stock v0.2.13, every switch off = the release FIRST, x28h + U, the port = P028x, its repeat, v2 on = off
+=== 2026-11-10 18:05:35 exact7 g1311101804-s213 (ST.json, pin 2500)
+g1311101804-s213-x-math   out fcf88201 (C*13 a46e2e9f) DIFFERENT  ms/round 34.97  prompt ms 548
+g1311101804-s213-s-math   out 3159af33 (C*13 ea6fbe6c) DIFFERENT  ms/round 31.28  prompt ms 464
+g1311101804-s213-x-code   out f0ee8954 (C*13 3748f95d) DIFFERENT  ms/round 23.73  prompt ms 466
+g1311101804-s213-s-code   out 7be7fe64 (C*13 94953719) DIFFERENT  ms/round 19.15  prompt ms 464
+g1311101804-s213-x-p2000  out 3e219376 (C*13 3e219376) =  ms/round 40.42  prompt ms 1081
+g1311101804-s213-x-32k    out 651f56c8 (C*13 651f56c8) =  ms/round 42.04  prompt ms 7517
+g1311101804-s213-x-112k   out a393ca0a (C*13 a944c147) DIFFERENT  ms/round 35.76  prompt ms 25654
+exact7 g1311101804-s213: 2/7 identical to C*13
+exact7-slots g1311101804-s213: 3238+3300 slots (5080 + 4060 Ti); C*13: ? -> DIFFER
+engine pid 2764307: 41 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 41 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-10 18:09:24   exact7 g1311101804-s213: every item wrote its output
+=== 2026-11-10 18:09:24 exact7 g1311101804-p213off (OFF.json against g1311101804-s213, pin 2500)
+g1311101804-p213off-x-math   out fcf88201 (g1311101804-s213 fcf88201) =  ms/round 35.37  prompt ms 496
+g1311101804-p213off-s-math   out 3159af33 (g1311101804-s213 3159af33) =  ms/round 31.27  prompt ms 460
+g1311101804-p213off-x-code   out f0ee8954 (g1311101804-s213 f0ee8954) =  ms/round 23.78  prompt ms 462
+g1311101804-p213off-s-code   out 7be7fe64 (g1311101804-s213 7be7fe64) =  ms/round 19.34  prompt ms 482
+g1311101804-p213off-x-p2000  out 3e219376 (g1311101804-s213 3e219376) =  ms/round 39.70  prompt ms 1064
+g1311101804-p213off-x-32k    out 651f56c8 (g1311101804-s213 651f56c8) =  ms/round 41.58  prompt ms 7504
+g1311101804-p213off-x-112k   out a393ca0a (g1311101804-s213 a393ca0a) =  ms/round 35.62  prompt ms 25644
+exact7 g1311101804-p213off: 7/7 identical to g1311101804-s213
+exact7-slots g1311101804-p213off: 3238+3300 slots (5080 + 4060 Ti); g1311101804-s213: 3238+3300 -> MATCHED
+engine pid 2791182: 41 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 41 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-10 18:12:46   exact7 g1311101804-p213off: every item wrote its output
+exact7 g1311101804-p213off: 7/7, slots MATCHED -> PASS
+=== 2026-11-10 18:12:46 exact7 g1311101804-x28h (X28U.json, pin 2500)
+g1311101804-x28h-x-math   out 6b251415 (C*13 a46e2e9f) DIFFERENT  ms/round 33.46  prompt ms 485
+g1311101804-x28h-s-math   out 8c25c022 (C*13 ea6fbe6c) DIFFERENT  ms/round 32.68  prompt ms 458
+g1311101804-x28h-x-code   out 3585ad6f (C*13 3748f95d) DIFFERENT  ms/round 25.12  prompt ms 460
+g1311101804-x28h-s-code   out 2fe9fd9e (C*13 94953719) DIFFERENT  ms/round 23.76  prompt ms 460
+g1311101804-x28h-x-p2000  out 3e219376 (C*13 3e219376) =  ms/round 37.43  prompt ms 1058
+g1311101804-x28h-x-32k    out 651f56c8 (C*13 651f56c8) =  ms/round 39.46  prompt ms 7194
+g1311101804-x28h-x-112k   out a393ca0a (C*13 a944c147) DIFFERENT  ms/round 32.57  prompt ms 24455
+exact7 g1311101804-x28h: 2/7 identical to C*13
+exact7-slots g1311101804-x28h: 3238+3300 slots (5080 + 4060 Ti); C*13: ? -> DIFFER
+engine pid 2796673: 28 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 28 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-10 18:16:03   exact7 g1311101804-x28h: every item wrote its output
+=== 2026-11-10 18:16:03 exact7 g1311101804-p213a (PH.json against g1311101804-x28h, pin 2500)
+g1311101804-p213a-x-math   out 6b251415 (g1311101804-x28h 6b251415) =  ms/round 33.35  prompt ms 459
+g1311101804-p213a-s-math   out 8c25c022 (g1311101804-x28h 8c25c022) =  ms/round 32.67  prompt ms 458
+g1311101804-p213a-x-code   out 3585ad6f (g1311101804-x28h 3585ad6f) =  ms/round 25.09  prompt ms 455
+g1311101804-p213a-s-code   out 2fe9fd9e (g1311101804-x28h 2fe9fd9e) =  ms/round 23.78  prompt ms 460
+g1311101804-p213a-x-p2000  out 3e219376 (g1311101804-x28h 3e219376) =  ms/round 37.56  prompt ms 1063
+g1311101804-p213a-x-32k    out 651f56c8 (g1311101804-x28h 651f56c8) =  ms/round 39.81  prompt ms 7190
+g1311101804-p213a-x-112k   out a393ca0a (g1311101804-x28h a393ca0a) =  ms/round 32.43  prompt ms 24463
+exact7 g1311101804-p213a: 7/7 identical to g1311101804-x28h
+exact7-slots g1311101804-p213a: 3238+3300 slots (5080 + 4060 Ti); g1311101804-x28h: 3238+3300 -> MATCHED
+engine pid 2801751: 47 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 47 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-10 18:19:20   exact7 g1311101804-p213a: every item wrote its output
+exact7 g1311101804-p213a: 7/7, slots MATCHED -> PASS
+=== 2026-11-10 18:19:20   gate guards PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn gr_fork draft_cum prefill_v2]
+=== 2026-11-10 18:19:20 exact7 g1311101804-p213b (PH.json against g1311101804-p213a, pin 2500)
+g1311101804-p213b-x-math   out 6b251415 (g1311101804-p213a 6b251415) =  ms/round 33.36  prompt ms 459
+g1311101804-p213b-s-math   out 8c25c022 (g1311101804-p213a 8c25c022) =  ms/round 32.71  prompt ms 457
+g1311101804-p213b-x-code   out 3585ad6f (g1311101804-p213a 3585ad6f) =  ms/round 25.11  prompt ms 484
+g1311101804-p213b-s-code   out 2fe9fd9e (g1311101804-p213a 2fe9fd9e) =  ms/round 23.78  prompt ms 457
+g1311101804-p213b-x-p2000  out 3e219376 (g1311101804-p213a 3e219376) =  ms/round 37.65  prompt ms 1060
+g1311101804-p213b-x-32k    out 651f56c8 (g1311101804-p213a 651f56c8) =  ms/round 39.79  prompt ms 7197
+g1311101804-p213b-x-112k   out a393ca0a (g1311101804-p213a a393ca0a) =  ms/round 32.59  prompt ms 24451
+exact7 g1311101804-p213b: 7/7 identical to g1311101804-p213a
+exact7-slots g1311101804-p213b: 3238+3300 slots (5080 + 4060 Ti); g1311101804-p213a: 3238+3300 -> MATCHED
+engine pid 2806921: 47 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 47 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-10 18:22:37   exact7 g1311101804-p213b: every item wrote its output
+exact7 g1311101804-p213b: 7/7, slots MATCHED -> PASS
+=== 2026-11-10 18:22:38 exact7 g1311101804-nov2 (NOV2.json against g1311101804-p213a, pin 2500)
+g1311101804-nov2-x-math   out 6b251415 (g1311101804-p213a 6b251415) =  ms/round 33.42  prompt ms 475
+g1311101804-nov2-s-math   out 8c25c022 (g1311101804-p213a 8c25c022) =  ms/round 32.64  prompt ms 456
+g1311101804-nov2-x-code   out 3585ad6f (g1311101804-p213a 3585ad6f) =  ms/round 25.14  prompt ms 460
+g1311101804-nov2-s-code   out 2fe9fd9e (g1311101804-p213a 2fe9fd9e) =  ms/round 23.80  prompt ms 458
+g1311101804-nov2-x-p2000  out 3e219376 (g1311101804-p213a 3e219376) =  ms/round 37.61  prompt ms 1064
+g1311101804-nov2-x-32k    out 651f56c8 (g1311101804-p213a 651f56c8) =  ms/round 39.52  prompt ms 7496
+g1311101804-nov2-x-112k   out a393ca0a (g1311101804-p213a a393ca0a) =  ms/round 32.78  prompt ms 25657
+exact7 g1311101804-nov2: 7/7 identical to g1311101804-p213a
+exact7-slots g1311101804-nov2: 3238+3300 slots (5080 + 4060 Ti); g1311101804-p213a: 3238+3300 -> MATCHED
+engine pid 2812046: 46 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 46 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-10 18:25:55   exact7 g1311101804-nov2: every item wrote its output
+exact7 g1311101804-nov2: 7/7, slots MATCHED -> PASS
+exact7 g1311101804-p213a: 7/7 identical to g23p-p211a
+exact7-slots g1311101804-p213a: [(3238, 3300)] -> MATCHED
+=== 2026-11-10 18:25:55   gate skip_e7_af2 INFO the INFO pair not run (P0213G_AF2_E7=0, the default: the same pair is stored - e7_af2_stored)
+=== 2026-11-10 18:25:55 3 KL: pf_yardstick long40 on PH (the port's CLI form); kernel_rule2 + kernel_rule3 against gap 8's references
+pfy p213: 40 prompts, 40 logit rows
+pfy p213:   strata: prompt experts: v2 kernels for IQ3_XXS gate/up (17 of 48 layers), IQ4_NL down (39 of 48 layers) (STRATA_PREFILL_V2=1, adapted from Basalt)
+pfy p213: 2026-11-10T18:34:33 pfyg1311101804 exit=0 518s min_MemAvailable=38.3GiB@298s min_5080_free=7357MiB@509s max_tree_RSS=48.7GiB max_swap_used=0.40GiB min_4060Ti_free=1179MiB ok
+engine pid 2813230: 48 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 1 --pcie-frac 0 --adapt-every 100000 --suffix-draft 0 --prompt-cache 0 --prefill auto --kv fp16 --kv-resident None -> ENV OK
+ENV CHECK OK: 1 engine start(s) (pfy), 48 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-10 18:34:35   gate logits_vs_p028x INFO 0 of 40 first-token logit files differ from gap 16's x28h (it ran without U)
+=== 2026-11-10 18:34:35   gate logits_vs_p0211 INFO 0 of 40 first-token logit files differ from the v0.2.11 gate's p211 (it ran without U)
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r23/port-0213/gate/pfy - bounds: top-1 >= 34 prompts, KL mean <= 0.401361, KL p90 <= 0.365952, rows KL > 1 <= 4
+unfused    top-1 35/40  KL mean 0.161958  p90 0.365952  rows > 1: 3  (max 2.4641, not judged)
+cpushare   top-1 35/40  KL mean 0.364874  p90 0.215046  rows > 1: 3  (max 9.7615, not judged)
+p213       top-1 35/40  KL mean 0.085689  p90 0.193319  rows > 1: 0  (max 0.9993, not judged)  -> PASS
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r23/port-0213/gate/pfy (10-26 rule, 40 prompts, NLL on 36) - bounds: KL mean <= 0.401361, KL p90 <= 0.402547, rows KL > 1 <= 4, changed top-1 <= 5.5, NLL above ref's (4.1273) <= 0.0860
+unfused    KL mean 0.161958  p90 0.365952  rows > 1: 3  changed top-1 5/40  NLL 4.2055 (+0.0782)
+cpushare   KL mean 0.364874  p90 0.215046  rows > 1: 3  changed top-1 5/40  NLL 4.0883 (-0.0390)
+p213       KL mean 0.085689  p90 0.193319  rows > 1: 0  changed top-1 5/40  NLL 4.1034 (-0.0239)  -> PASS
+=== 2026-11-10 18:34:36   gate kl2_p213 PASS p213 top-1 35/40 KL mean 0.085689 p90 0.193319 rows > 1: 0 (max 0.9993, not judged) -> PASS
+=== 2026-11-10 18:34:36   gate kl3_p213 PASS p213 KL mean 0.085689 p90 0.193319 rows > 1: 0 changed top-1 5/40 NLL 4.1034 (-0.0239) -> PASS
+=== 2026-11-10 18:34:36 4 the screen: B P x 3 passes in turned order (B P / P B / B P) on the served forms
+=== 2026-11-10 18:34:36 server g1311101804-B1 (B.json)
+server ready (guard pid 2826405, server pid 2826420) load_time_s 14.322996616 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-B1_20261110T183437.log
+engine pid 2826428: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2826420, 0 server pin(s)
+ENV CHECK OK
+engine pid 2826428: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+B1n W1-think r0: prompt 111 ttft 0.302 s, 3072 tokens, 167.77 tok/s, length
+B1n W2-code r0: prompt 124 ttft 0.319 s, 3072 tokens, 177.14 tok/s, length
+B1n W3-research r0: prompt 26729 ttft 5.798 s, 2048 tokens, 185.91 tok/s, length
+B1a A-edit r0: prompt 2677 ttft 1.013 s, 725 tokens, 168.65 tok/s, tool_calls
+B1a B-write r0: prompt 1368 ttft 0.848 s, 1367 tokens, 180.34 tok/s, tool_calls
+B1r R1-verify20k r0: prompt 24239 ttft 5.308 s, 3591 tokens, 162.98 tok/s, stop
+B1r R2-report54k r0: prompt 54069 ttft 11.514 s, 2852 tokens, 162.87 tok/s, stop
+B1r R3-extract5k r0: prompt 5012 ttft 1.363 s, 1139 tokens, 182.94 tok/s, stop
+B1r R4-agent33k r0: prompt 33415 ttft 7.546 s, 287 tokens, 151.95 tok/s, tool_calls
+B1 chain rc 0
+B1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 18:37:59   gate start_B1 INFO B1 chain rc 0; 10 client record(s)
+screen pass B1: 9 of 9 workload records
+=== 2026-11-10 18:37:59   gate pcie_B1 INFO B1.englog: 0.40
+=== 2026-11-10 18:37:59 server g1311101804-P1 (P.json)
+server ready (guard pid 2832998, server pid 2833013) load_time_s 15.351649175 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-P1_20261110T183800.log
+engine pid 2833032: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2833013, 2 server pin(s)
+ENV CHECK OK
+engine pid 2833032: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+P1n W1-think r0: prompt 109 ttft 0.294 s, 3072 tokens, 171.9 tok/s, length
+P1n W2-code r0: prompt 126 ttft 0.327 s, 3072 tokens, 176.31 tok/s, length
+P1n W3-research r0: prompt 26726 ttft 5.803 s, 2048 tokens, 181.26 tok/s, length
+P1a A-edit r0: prompt 2676 ttft 1.009 s, 172 tokens, 170.68 tok/s, tool_calls
+P1a B-write r0: prompt 1370 ttft 0.836 s, 1509 tokens, 176.69 tok/s, tool_calls
+P1r R1-verify20k r0: prompt 24240 ttft 5.311 s, 3834 tokens, 161.68 tok/s, stop
+P1r R2-report54k r0: prompt 54068 ttft 11.519 s, 3751 tokens, 160.01 tok/s, stop
+P1r R3-extract5k r0: prompt 5012 ttft 1.357 s, 1204 tokens, 195.59 tok/s, stop
+P1r R4-agent33k r0: prompt 33416 ttft 7.57 s, 364 tokens, 147.17 tok/s, tool_calls
+P1 chain rc 0
+P1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 18:41:33   gate start_P1 INFO P1 chain rc 0; 10 client record(s)
+screen pass P1: 9 of 9 workload records
+=== 2026-11-10 18:41:33   gate pcie_P1 INFO P1.englog: 0.40
+=== 2026-11-10 18:41:33 server g1311101804-P2 (P.json)
+server ready (guard pid 2839770, server pid 2839787) load_time_s 15.354215242 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-P2_20261110T184134.log
+engine pid 2839826: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2839787, 2 server pin(s)
+ENV CHECK OK
+engine pid 2839826: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+P2n W1-think r0: prompt 111 ttft 0.301 s, 3072 tokens, 193.8 tok/s, length
+P2n W2-code r0: prompt 124 ttft 0.313 s, 3072 tokens, 170.68 tok/s, length
+P2n W3-research r0: prompt 26730 ttft 5.799 s, 2048 tokens, 175.45 tok/s, length
+P2a A-edit r0: prompt 2676 ttft 1.018 s, 496 tokens, 161.34 tok/s, tool_calls
+P2a B-write r0: prompt 1369 ttft 0.847 s, 1384 tokens, 191.75 tok/s, tool_calls
+P2r R1-verify20k r0: prompt 24240 ttft 5.304 s, 3677 tokens, 161.4 tok/s, stop
+P2r R2-report54k r0: prompt 54066 ttft 11.524 s, 2425 tokens, 147.18 tok/s, stop
+P2r R3-extract5k r0: prompt 5013 ttft 1.386 s, 1096 tokens, 193.54 tok/s, stop
+P2r R4-agent33k r0: prompt 33417 ttft 7.573 s, 492 tokens, 148.94 tok/s, tool_calls
+P2 chain rc 0
+P2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 18:44:56   gate start_P2 INFO P2 chain rc 0; 10 client record(s)
+screen pass P2: 9 of 9 workload records
+=== 2026-11-10 18:44:56   gate pcie_P2 INFO P2.englog: 0.40
+=== 2026-11-10 18:44:56 server g1311101804-B2 (B.json)
+server ready (guard pid 2846284, server pid 2846299) load_time_s 14.322066388 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-B2_20261110T184457.log
+engine pid 2846304: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2846299, 0 server pin(s)
+ENV CHECK OK
+engine pid 2846304: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+B2n W1-think r0: prompt 112 ttft 0.292 s, 3072 tokens, 195.64 tok/s, length
+B2n W2-code r0: prompt 123 ttft 0.305 s, 3072 tokens, 180.05 tok/s, length
+B2n W3-research r0: prompt 26727 ttft 5.788 s, 2048 tokens, 182.96 tok/s, length
+B2a A-edit r0: prompt 2677 ttft 1.014 s, 272 tokens, 191.31 tok/s, tool_calls
+B2a B-write r0: prompt 1371 ttft 0.84 s, 2042 tokens, 174.03 tok/s, tool_calls
+B2r R1-verify20k r0: prompt 24241 ttft 5.303 s, 3614 tokens, 164.65 tok/s, stop
+B2r R2-report54k r0: prompt 54070 ttft 11.522 s, 2601 tokens, 154.41 tok/s, stop
+B2r R3-extract5k r0: prompt 5013 ttft 1.356 s, 1483 tokens, 195.09 tok/s, stop
+B2r R4-agent33k r0: prompt 33417 ttft 7.549 s, 269 tokens, 155.3 tok/s, tool_calls
+B2 chain rc 0
+B2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 18:48:19   gate start_B2 INFO B2 chain rc 0; 10 client record(s)
+screen pass B2: 9 of 9 workload records
+=== 2026-11-10 18:48:19   gate pcie_B2 INFO B2.englog: 0.40
+=== 2026-11-10 18:48:19 server g1311101804-B3 (B.json)
+server ready (guard pid 2852829, server pid 2852844) load_time_s 14.326560424 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-B3_20261110T184820.log
+engine pid 2852852: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2852844, 0 server pin(s)
+ENV CHECK OK
+engine pid 2852852: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+B3n W1-think r0: prompt 109 ttft 0.297 s, 3072 tokens, 168.16 tok/s, length
+B3n W2-code r0: prompt 124 ttft 0.314 s, 3072 tokens, 169.56 tok/s, length
+B3n W3-research r0: prompt 26729 ttft 5.789 s, 2048 tokens, 177.84 tok/s, length
+B3a A-edit r0: prompt 2679 ttft 1.018 s, 316 tokens, 175.28 tok/s, tool_calls
+B3a B-write r0: prompt 1370 ttft 0.845 s, 2350 tokens, 171.93 tok/s, tool_calls
+B3r R1-verify20k r0: prompt 24240 ttft 5.308 s, 3901 tokens, 163.32 tok/s, stop
+B3r R2-report54k r0: prompt 54071 ttft 11.523 s, 3056 tokens, 163.1 tok/s, stop
+B3r R3-extract5k r0: prompt 5013 ttft 1.383 s, 1264 tokens, 194.05 tok/s, stop
+B3r R4-agent33k r0: prompt 33417 ttft 7.554 s, 299 tokens, 156.83 tok/s, tool_calls
+B3 chain rc 0
+B3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 18:51:53   gate start_B3 INFO B3 chain rc 0; 10 client record(s)
+screen pass B3: 9 of 9 workload records
+=== 2026-11-10 18:51:53   gate pcie_B3 INFO B3.englog: 0.40
+=== 2026-11-10 18:51:53 server g1311101804-P3 (P.json)
+server ready (guard pid 2859650, server pid 2859669) load_time_s 15.358277052 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-P3_20261110T185154.log
+engine pid 2859695: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2859669, 2 server pin(s)
+ENV CHECK OK
+engine pid 2859695: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+P3n W1-think r0: prompt 110 ttft 0.296 s, 3072 tokens, 176.54 tok/s, length
+P3n W2-code r0: prompt 124 ttft 0.326 s, 3072 tokens, 161.47 tok/s, length
+P3n W3-research r0: prompt 26728 ttft 5.808 s, 2048 tokens, 178.06 tok/s, length
+P3a A-edit r0: prompt 2675 ttft 1.016 s, 712 tokens, 169.46 tok/s, tool_calls
+P3a B-write r0: prompt 1371 ttft 0.847 s, 1636 tokens, 175.81 tok/s, tool_calls
+P3r R1-verify20k r0: prompt 24238 ttft 5.311 s, 3781 tokens, 159.68 tok/s, stop
+P3r R2-report54k r0: prompt 54071 ttft 11.526 s, 3848 tokens, 156.06 tok/s, stop
+P3r R3-extract5k r0: prompt 5011 ttft 1.382 s, 964 tokens, 189.47 tok/s, stop
+P3r R4-agent33k r0: prompt 33415 ttft 7.558 s, 417 tokens, 148.06 tok/s, tool_calls
+P3 chain rc 0
+P3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 18:55:32   gate start_P3 INFO P3 chain rc 0; 10 client record(s)
+screen pass P3: 9 of 9 workload records
+=== 2026-11-10 18:55:32   gate pcie_P3 INFO P3.englog: 0.40
+=== 2026-11-10 18:55:32 5 Basalt's community-1 fixtures, cold, 3 passes in turned order (M H / H M / M H): M = B (the daily), H = P (the port); decode / pp16k / pp64k
+=== 2026-11-10 18:55:32 server g1311101804-bpM-decode-1 (B.json)
+server ready (guard pid 2866585, server pid 2866602) load_time_s 14.330016837 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpM-decode-1_20261110T185533.log
+engine pid 2866607: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2866602, 0 server pin(s)
+ENV CHECK OK
+engine pid 2866607: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpM-decode-1 pass 1 conv: 1149 tokens (stop), 156.1 tok/s decode
+g1311101804-bpM-decode-1 pass 1 struct: 7230 tokens (stop), 230.4 tok/s decode
+g1311101804-bpM-decode-1 pass 1 prose: 1200 tokens (length), 150.1 tok/s decode
+bpM-decode-1 chain rc 0
+bpM-decode-1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 18:57:12   gate start_bpM-decode-1 INFO bpM-decode-1 chain rc 0; 3 client record(s)
+=== 2026-11-10 18:57:12 server g1311101804-bpM-pp16k-1 (B.json)
+server ready (guard pid 2869767, server pid 2869782) load_time_s 14.322609191 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpM-pp16k-1_20261110T185713.log
+engine pid 2869787: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2869782, 0 server pin(s)
+ENV CHECK OK
+engine pid 2869787: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpM-pp16k-1 pass 1 pp16k: 16676 tokens, 3963.2 tok/s engine
+bpM-pp16k-1 chain rc 0
+bpM-pp16k-1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 18:58:09   gate start_bpM-pp16k-1 INFO bpM-pp16k-1 chain rc 0; 1 client record(s)
+=== 2026-11-10 18:58:09 server g1311101804-bpM-pp64k-1 (B.json)
+server ready (guard pid 2871629, server pid 2871644) load_time_s 14.336167090 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpM-pp64k-1_20261110T185810.log
+engine pid 2871649: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2871644, 0 server pin(s)
+ENV CHECK OK
+engine pid 2871649: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpM-pp64k-1 pass 1 pp64k: 66617 tokens, 4567.7 tok/s engine
+bpM-pp64k-1 chain rc 0
+bpM-pp64k-1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 18:59:17   gate start_bpM-pp64k-1 INFO bpM-pp64k-1 chain rc 0; 1 client record(s)
+=== 2026-11-10 18:59:17 server g1311101804-bpH-decode-1 (P.json)
+server ready (guard pid 2873572, server pid 2873587) load_time_s 15.346689892 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpH-decode-1_20261110T185918.log
+engine pid 2873606: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2873587, 2 server pin(s)
+ENV CHECK OK
+engine pid 2873606: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpH-decode-1 pass 1 conv: 1159 tokens (stop), 153.6 tok/s decode
+g1311101804-bpH-decode-1 pass 1 struct: 7230 tokens (stop), 229.4 tok/s decode
+g1311101804-bpH-decode-1 pass 1 prose: 1200 tokens (length), 144.9 tok/s decode
+bpH-decode-1 chain rc 0
+bpH-decode-1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:00:57   gate start_bpH-decode-1 INFO bpH-decode-1 chain rc 0; 3 client record(s)
+=== 2026-11-10 19:00:58 server g1311101804-bpH-pp16k-1 (P.json)
+server ready (guard pid 2876903, server pid 2876918) load_time_s 14.333898512 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpH-pp16k-1_20261110T190059.log
+engine pid 2876937: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2876918, 2 server pin(s)
+ENV CHECK OK
+engine pid 2876937: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpH-pp16k-1 pass 1 pp16k: 16676 tokens, 3986.4 tok/s engine
+bpH-pp16k-1 chain rc 0
+bpH-pp16k-1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:01:55   gate start_bpH-pp16k-1 INFO bpH-pp16k-1 chain rc 0; 1 client record(s)
+=== 2026-11-10 19:01:55 server g1311101804-bpH-pp64k-1 (P.json)
+server ready (guard pid 2878681, server pid 2878696) load_time_s 15.351798427 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpH-pp64k-1_20261110T190156.log
+engine pid 2878715: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2878696, 2 server pin(s)
+ENV CHECK OK
+engine pid 2878715: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpH-pp64k-1 pass 1 pp64k: 66617 tokens, 4548.1 tok/s engine
+bpH-pp64k-1 chain rc 0
+bpH-pp64k-1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:03:03   gate start_bpH-pp64k-1 INFO bpH-pp64k-1 chain rc 0; 1 client record(s)
+=== 2026-11-10 19:03:03 server g1311101804-bpH-decode-2 (P.json)
+server ready (guard pid 2880650, server pid 2880665) load_time_s 14.334888940 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpH-decode-2_20261110T190304.log
+engine pid 2880684: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2880665, 2 server pin(s)
+ENV CHECK OK
+engine pid 2880684: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpH-decode-2 pass 2 conv: 1111 tokens (stop), 156.5 tok/s decode
+g1311101804-bpH-decode-2 pass 2 struct: 7230 tokens (stop), 232.3 tok/s decode
+g1311101804-bpH-decode-2 pass 2 prose: 1095 tokens (stop), 143.8 tok/s decode
+bpH-decode-2 chain rc 0
+bpH-decode-2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:04:42   gate start_bpH-decode-2 INFO bpH-decode-2 chain rc 0; 3 client record(s)
+=== 2026-11-10 19:04:42 server g1311101804-bpH-pp16k-2 (P.json)
+server ready (guard pid 2883797, server pid 2883814) load_time_s 15.357414126 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpH-pp16k-2_20261110T190444.log
+engine pid 2883833: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2883814, 2 server pin(s)
+ENV CHECK OK
+engine pid 2883833: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpH-pp16k-2 pass 2 pp16k: 16676 tokens, 3986.5 tok/s engine
+bpH-pp16k-2 chain rc 0
+bpH-pp16k-2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:05:40   gate start_bpH-pp16k-2 INFO bpH-pp16k-2 chain rc 0; 1 client record(s)
+=== 2026-11-10 19:05:40 server g1311101804-bpH-pp64k-2 (P.json)
+server ready (guard pid 2885599, server pid 2885616) load_time_s 15.344476286 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpH-pp64k-2_20261110T190541.log
+engine pid 2885635: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2885616, 2 server pin(s)
+ENV CHECK OK
+engine pid 2885635: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpH-pp64k-2 pass 2 pp64k: 66617 tokens, 4543.4 tok/s engine
+bpH-pp64k-2 chain rc 0
+bpH-pp64k-2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:06:48   gate start_bpH-pp64k-2 INFO bpH-pp64k-2 chain rc 0; 1 client record(s)
+=== 2026-11-10 19:06:49 server g1311101804-bpM-decode-2 (B.json)
+server ready (guard pid 2887570, server pid 2887585) load_time_s 14.322988742 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpM-decode-2_20261110T190650.log
+engine pid 2887590: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2887585, 0 server pin(s)
+ENV CHECK OK
+engine pid 2887590: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpM-decode-2 pass 2 conv: 974 tokens (stop), 152.0 tok/s decode
+g1311101804-bpM-decode-2 pass 2 struct: 7230 tokens (stop), 230.4 tok/s decode
+g1311101804-bpM-decode-2 pass 2 prose: 1200 tokens (length), 144.8 tok/s decode
+bpM-decode-2 chain rc 0
+bpM-decode-2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:08:28   gate start_bpM-decode-2 INFO bpM-decode-2 chain rc 0; 3 client record(s)
+=== 2026-11-10 19:08:28 server g1311101804-bpM-pp16k-2 (B.json)
+server ready (guard pid 2890840, server pid 2890855) load_time_s 14.323061301 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpM-pp16k-2_20261110T190829.log
+engine pid 2890863: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2890855, 0 server pin(s)
+ENV CHECK OK
+engine pid 2890863: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpM-pp16k-2 pass 2 pp16k: 16676 tokens, 3931.1 tok/s engine
+bpM-pp16k-2 chain rc 0
+bpM-pp16k-2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:09:25   gate start_bpM-pp16k-2 INFO bpM-pp16k-2 chain rc 0; 1 client record(s)
+=== 2026-11-10 19:09:25 server g1311101804-bpM-pp64k-2 (B.json)
+server ready (guard pid 2892611, server pid 2892626) load_time_s 14.328005635 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpM-pp64k-2_20261110T190926.log
+engine pid 2892631: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2892626, 0 server pin(s)
+ENV CHECK OK
+engine pid 2892631: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpM-pp64k-2 pass 2 pp64k: 66617 tokens, 4567.8 tok/s engine
+bpM-pp64k-2 chain rc 0
+bpM-pp64k-2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:10:33   gate start_bpM-pp64k-2 INFO bpM-pp64k-2 chain rc 0; 1 client record(s)
+=== 2026-11-10 19:10:33 server g1311101804-bpM-decode-3 (B.json)
+server ready (guard pid 2894563, server pid 2894578) load_time_s 14.331968649 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpM-decode-3_20261110T191034.log
+engine pid 2894583: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2894578, 0 server pin(s)
+ENV CHECK OK
+engine pid 2894583: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpM-decode-3 pass 3 conv: 1056 tokens (stop), 156.7 tok/s decode
+g1311101804-bpM-decode-3 pass 3 struct: 7230 tokens (stop), 239.2 tok/s decode
+g1311101804-bpM-decode-3 pass 3 prose: 1153 tokens (stop), 141.2 tok/s decode
+bpM-decode-3 chain rc 0
+bpM-decode-3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:12:12   gate start_bpM-decode-3 INFO bpM-decode-3 chain rc 0; 3 client record(s)
+=== 2026-11-10 19:12:12 server g1311101804-bpM-pp16k-3 (B.json)
+server ready (guard pid 2897671, server pid 2897686) load_time_s 14.326436781 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpM-pp16k-3_20261110T191213.log
+engine pid 2897691: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2897686, 0 server pin(s)
+ENV CHECK OK
+engine pid 2897691: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpM-pp16k-3 pass 3 pp16k: 16676 tokens, 3995.6 tok/s engine
+bpM-pp16k-3 chain rc 0
+bpM-pp16k-3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:13:10   gate start_bpM-pp16k-3 INFO bpM-pp16k-3 chain rc 0; 1 client record(s)
+=== 2026-11-10 19:13:10 server g1311101804-bpM-pp64k-3 (B.json)
+server ready (guard pid 2899411, server pid 2899426) load_time_s 14.321250082 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpM-pp64k-3_20261110T191311.log
+engine pid 2899431: 29 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2899426, 0 server pin(s)
+ENV CHECK OK
+engine pid 2899431: binary 153ce47d3ef0, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (B): 1 engine, binary 153ce47d3ef0, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpM-pp64k-3 pass 3 pp64k: 66617 tokens, 4566.3 tok/s engine
+bpM-pp64k-3 chain rc 0
+bpM-pp64k-3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:14:18   gate start_bpM-pp64k-3 INFO bpM-pp64k-3 chain rc 0; 1 client record(s)
+=== 2026-11-10 19:14:18 server g1311101804-bpH-decode-3 (P.json)
+server ready (guard pid 2901354, server pid 2901369) load_time_s 15.353192406 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpH-decode-3_20261110T191419.log
+engine pid 2901388: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2901369, 2 server pin(s)
+ENV CHECK OK
+engine pid 2901388: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpH-decode-3 pass 3 conv: 1074 tokens (stop), 160.5 tok/s decode
+g1311101804-bpH-decode-3 pass 3 struct: 7230 tokens (stop), 231.2 tok/s decode
+g1311101804-bpH-decode-3 pass 3 prose: 1200 tokens (length), 143.8 tok/s decode
+bpH-decode-3 chain rc 0
+bpH-decode-3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:15:57   gate start_bpH-decode-3 INFO bpH-decode-3 chain rc 0; 3 client record(s)
+=== 2026-11-10 19:15:58 server g1311101804-bpH-pp16k-3 (P.json)
+server ready (guard pid 2904710, server pid 2904725) load_time_s 15.350389209 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpH-pp16k-3_20261110T191559.log
+engine pid 2904744: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2904725, 2 server pin(s)
+ENV CHECK OK
+engine pid 2904744: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpH-pp16k-3 pass 3 pp16k: 16676 tokens, 3977.0 tok/s engine
+bpH-pp16k-3 chain rc 0
+bpH-pp16k-3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:16:54   gate start_bpH-pp16k-3 INFO bpH-pp16k-3 chain rc 0; 1 client record(s)
+=== 2026-11-10 19:16:54 server g1311101804-bpH-pp64k-3 (P.json)
+server ready (guard pid 2906371, server pid 2906386) load_time_s 14.336545677 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-bpH-pp64k-3_20261110T191656.log
+engine pid 2906405: 48 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 2906386, 2 server pin(s)
+ENV CHECK OK
+engine pid 2906405: binary 639dfb1b7042, fetch keys {'STRATA_ADAPT_FETCH': '2'}; its server: 10 args, fetch keys {'STRATA_ADAPT_FETCH': '2'}
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+g1311101804-bpH-pp64k-3 pass 3 pp64k: 66617 tokens, 4553.1 tok/s engine
+bpH-pp64k-3 chain rc 0
+bpH-pp64k-3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-10 19:18:02   gate start_bpH-pp64k-3 INFO bpH-pp64k-3 chain rc 0; 1 client record(s)
+=== 2026-11-10 19:18:03 6 INFO the single-card fallback: one start of P0213x-single (the RTX 5080 alone), 3 requests of 512 tokens at the standard sampling
+=== 2026-11-10 19:18:03 server g1311101804-SG (SG.json)
+server ready (guard pid 2908485, server pid 2908500) load_time_s 13.313278836 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1311101804-SG_20261110T191804.log
+engine pid 2908519: 46 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 1 GPU(s), --kv-resident 32768; server pid 2908500, 2 server pin(s)
+ENV CHECK OK
+engine pid 2908519: binary 639dfb1b7042, fetch keys none; its server: 10 args, fetch keys none
+ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names the config
+fixture conv: 512 tokens (length), 117.7 tok/s
+fixture struct: 512 tokens (length), 127.5 tok/s
+fixture prose: 512 tokens (length), 111.2 tok/s
+SG chain rc 0
+=== 2026-11-10 19:19:05   gate start_SG INFO SG chain rc 0; 3 client record(s)
+5/5 wanted lines; none of the unwanted lines -> PASS
+#3961's error line in 0 place(s) over 1 server log(s) of the port's arms -> PASS
+the single-card start (P0213x-single, the RTX 5080 alone): 3 of 3 requests answered; decode conv 117.7 tok/s (512 tokens, length), struct 127.5 tok/s (512 tokens, length), prose 111.2 tok/s (512 tokens, length); mean 118.8 tok/s
+=== 2026-11-10 19:19:05 the gap's work took 73 min (deadline 130)
+=== 2026-11-10 19:19:05   gate gapend INFO the gap's steps ended 73 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-10 19:19:05   lock sweep before the end
+=== 2026-11-10 19:19:05 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-10 19:19:11 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-10 19:19:27 port_gap4: WARNING: 86 MB swapped out while P028x started
+2026-11-10 19:19:27 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-10 19:19:27   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-10 19:19:27 8080 was down for about 73 min; kernel check after the gap: ok
+=== 2026-11-10 19:19:27   gate lossless PASS cfg + this gate's P engine-log slices clean
+=== 2026-11-10 19:19:27   gate lossless_SG INFO patchtest lossless: cfg: PASS (tail skip 0, adapt-async 0, CPU share 0.4, 0.2.7 defaults ROUTE_PRIOR=0 PROMPT_ATTN_IMMA=0 GR_V3=1 PREFILL_LAYER_MAJOR=0, PLE 0);
+#3961's error line in 0 place(s) over 12 server log(s) of the port's arms -> PASS
+5/5 wanted lines; none of the unwanted lines -> PASS
+=== 2026-11-10 19:19:28   gate cont_P PASS continuations: 6 hits, 0 misses
+v0.2.13 PORT BASELINE GATE (work/r23/gate-0213/gap-gate0213.sh; rules gate0213_rules.py, frozen 2cc6c39a9323): the pinned-off port (engine-r23p0213 639dfb1b7042) against P028x - CLI forms for exactness / long40, the daily's served form (B) against the port's (P) for the screen and Basalt; measurements only, nothing switches
+AMENDMENT 2026-11-07 (Karl; applies from now on, not to finished gates; recorded before the confirmation gap): per-workload prompt numbers exclude the chat-cache save and are taken on the engine clock; the overall screen rule stays on the client clock minus the save at -1 %; the save is judged as its own line (its two levels taken into account); INFO flag: a workload's outside-engine time worse in every pass
+VERDICT: BASELINE FAIL (speed screen)
+DECODE (Karl 11-10: is the switch gap's -2.5 % real beyond noise?): P -1.69 % vs B (B 172.7, P 169.8 tok/s, geometric means of 3 passes; noise 3.26 % = the larger arm's pass spread; passes B 170.8, 176.4, 170.8 / P 170.7, 170.7, 167.8) -> WITHIN NOISE; the switch gap's one pass: P 166.1 vs B 170.4 tok/s (-2.5 %)
+exact7 vs P028x: 7/7 identical (the v0.2.13 port's CLI form with the pins is P028x bit for bit on exact7)
+speed screen [11-07 amendment]: prompt numbers exclude the chat-cache save (aggregate: client TTFT minus the save; per workload: the engine's prompt ms minus the save)
+speed screen decode: P -1.69 % vs B (B 172.7, P 169.8; noise 3.3 %) -> BORDERLINE
+speed screen prompt: P -0.35 % vs B (B 2,194.6, P 2,186.9; noise 1.1 %) -> PASS
+per-workload no-loss (P vs B) [11-07 amendment: prompt = engine prompt ms minus the chat-cache save] FAILS: R1-verify20k decode -1.7 % (noise 1.3 %); R4-agent33k decode -4.3 % (noise 3.2 %); (info) client clock minus the save, slower beyond its noise: W3-research -0.20 % (noise 0.17 %), R4-agent33k -0.23 % (noise 0.19 %); (info) outside-engine time worse in every pass - for review (INFO): R4-agent33k P +15.7 ms vs B (spread 1.5 ms)
+chat-cache save [11-07 amendment]: P -1.3 % vs B (save index = each save / the stored median of its level, geometric mean per pass then over passes; 3 / 3 passes; noise 2.1 %) -> PASS
+(info) save 132 MiB: stored band 2-4; B 3 ms (mean 3.0), P 4 ms (mean 4.0)
+(info) save 133 MiB: stored band 2-5; B 3/3 ms (mean 3.0), P 3/3 ms (mean 3.0)
+(info) save 151 MiB: stored band 5-8; B -, P 6/5/5 ms (mean 5.3)
+(info) save 152 MiB: stored band 5-8; B 5/5/5 ms (mean 5.0), P -
+(info) save 186 MiB: stored band 9-16; B 10/10/10 ms (mean 10.0), P 10/10/10 ms (mean 10.0)
+(info) save 578 MiB: stored band 45-81; B 50/49/49 ms (mean 49.3), P 48/48/48 ms (mean 48.0)
+(info) save 614 MiB: stored band 50-90; B 55/53/54 ms (mean 54.0), P 54/55/54 ms (mean 54.3)
+(info) save 1238 MiB: stored band 102-113 / 123-137; B 106/107/128 ms (fast 2, slow 1), P 106/127/126 ms (fast 1, slow 2); the level mix is not judged
+Basalt conv decode: P 156.9 vs B 154.9 (+1.2 %; spread 4.4 %) -> PASS
+Basalt struct decode: P 231.0 vs B 233.3 (-1.0 %; spread 3.8 %) -> PASS
+Basalt prose decode: P 144.2 vs B 145.4 (-0.8 %; spread 6.1 %) -> PASS
+Basalt blend: P 204.6 vs B 206.1 (-0.7 %) -> PASS
+Basalt 16K prompt: P 3,983.3 vs B 3,963.3 (+0.5 %) -> PASS
+Basalt 64K prompt: P 4,548.2 vs B 4,567.3 (-0.4 %) -> PASS
+  (info) decode per workload, P vs B: W1-think +2.0 % (noise 16.6 %); W2-code -3.5 % (noise 9.2 %); W3-research -2.2 % (noise 4.5 %); A-edit -6.3 % (noise 13.4 %); B-write +3.4 % (noise 9.1 %); R1-verify20k -1.7 % (noise 1.3 %); R2-report54k -3.6 % (noise 8.7 %); R3-extract5k +1.1 % (noise 6.6 %); R4-agent33k -4.3 % (noise 3.2 %)
+  (info) beyond their own noise: R1-verify20k -1.7 %, R4-agent33k -4.3 %
+BASELINE (the pinned-off v0.2.13 port = P028x): FAIL
+  - speed screen: FAIL
+  (info) gapend: INFO the gap's steps ended 73 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) e7_vs_p0211: INFO exact7 g1311101804-p213a vs g23p-p211a: 7/7, slots MATCHED [NOT like for like: PH has U, the stored g23p-p211a (P0211x-h) ran without it - INFO only]
+  (info) e7_af2_stored: INFO exact7 r23sw11101048-P vs r23aa11091954-S2: 7/7, slots MATCHED [like for like: both stored runs have U and STRATA_ADAPT_FETCH=2]
+  (info) logits_vs_p028x: INFO 0 of 40 first-token logit files differ from gap 16's x28h (it ran without U) [NOT like for like: PH has U, gap 16's x28h ran without it (U was exact there: 0 of 40, 11-09)]
+  (info) logits_vs_p0211: INFO 0 of 40 first-token logit files differ from the v0.2.11 gate's p211 (it ran without U) [NOT like for like: PH has U, the v0.2.11 gate's p211 ran without it]
+  (info) c1_ref: INFO C1 parity / unit tests + the read-back: PASS; C2 served outputs against the daily: EXACT - EXACT: 8 of 8 requests B-reproducible, 0 of them differ on P; B n; C3 the sampled test (X = P vs R1 = B, noise twin R2 = B): PASS - D2(X, R1) 1.328 <= the noise bound 11.345 (ba; C4 web search end to end: PASS - PASS: 3 of 3 requests completed on B and judged on P, 3 pass (CITE_FORM tool-; C5 (information): the lost-answer guard fired 0 time(s) over 64 client requests (70 server runs) in 6 P server
+  (info) swref_speed: INFO INFO screen speed (one pass each, no noise estimate): decode geomean P 166.1 vs B 170.4 tok/s (-2.5 %), prompt geomean P 2,203.1 vs B 2,205.1 tok/s (-0.1 %; the 11-07 amendment's client clock minus the save)
+  (info) THE SINGLE-CARD FALLBACK (configs/P0213x-single.json; INFO, never a verdict): env_SG PASS 1 engine process(es), 46 env keys as configured, server pins checked; fenv_SG PASS ARM ENV OK (P): 1 engine, binary 639dfb1b7042, the fetch / debug keys as configured in the engine and its server, the parent server.py names; lines_SG PASS 5/5 wanted lines; none of the unwanted lines; lossless_SG INFO patchtest lossless: cfg: PASS (tail skip 0, adapt-async 0, CPU share 0.4, 0.2.7 defaults ROUTE_PRIOR=0 PROMPT_ATTN_IMMA=0 GR_V3=1 PREFILL_LA; lost_SG PASS #3961's error line in 0 place(s) over 1 server log(s) of the port's arms; single_SG INFO the single-card start (P0213x-single, the RTX 5080 alone): 3 of 3 requests answered; decode conv 117.7 tok/s (512 tokens, length), struct 12; start_SG INFO SG chain rc 0; 3 client record(s)
+  (info) pcie_B1: B1.englog: 0.40
+  (info) pcie_B2: B2.englog: 0.40
+  (info) pcie_B3: B3.englog: 0.40
+  (info) pcie_P1: P1.englog: 0.40
+  (info) pcie_P2: P2.englog: 0.40
+  (info) pcie_P3: P3.englog: 0.40
+  (info) skip_e7_af2: the INFO pair not run (P0213G_AF2_E7=0, the default: the same pair is stored - e7_af2_stored)
+Taken from the switch gap (switchref), not re-run here: C1 the C++ parity / unit tests, the server test suite, the node tests and the read-back start; C2 the served outputs against the daily (EXACT); C3 the sampled test; C4 web search end to end (3 search prompts); C5 the lost-answer guard's count.
+NOT COVERED by the switch gap nor by this gate: the live tool-call test (B vs P), the picture / vision and the chat-cache served-form checks (port0211 ran them).
+Nothing switches (8080 stays the daily); a PASS makes r23-port0213 the checked base for the Qwen4 port.
+=== 2026-11-10 19:19:31 RESULT: DONE (measurements only, nothing switched; 8080 down 73 min; kernel check after: ok): BASELINE FAIL (speed screen) | DECODE WITHIN NOISE (P -1.69 % vs B, noise 3.26 %)

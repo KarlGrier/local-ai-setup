@@ -1,0 +1,18 @@
+NLL GATE CALIBRATION: CALIBRATED - the positive control passes, the negative control fails
+BAND max(|d_ST| 0.0510, |d_B| 0.0045) = 0.0510 nats/token; minimum detectable excess ~0.0757 (band + 1.645 x sd 0.0150)
+POS PASS: d -0.0138 (90 % -0.0239..-0.0030), band 0.0510, excess -0.0649 (5th pct -0.0895) -> aggregate PASS; documents standing out (tau 0.0646): none | NEG FAIL: d +0.3822 (90 % +0.3673..+0.3979), band 0.0510, excess +0.3312 (5th pct +0.3036) -> aggregate FAIL; documents standing out (tau 0.0646): doc 1 +0.3410 > 2.865 x 0.0652, doc 2 +0.3095 > 2.865 x 0.0654, doc 3 +0.3187 > 2.865 x 0.0683, doc 4 +0.2807 > 2.865 x 0.0731, doc 5 +0.3977 > 2.865 x 0.0651, doc 6 +0.2202 > 2.865 x 0.0684, doc 7 +0.2677 > 2.865 x 0.0680, doc 8 +0.3239 > 2.865 x 0.0652, doc 9 +0.3713 > 2.865 x 0.0660, doc 10 +0.2252 > 2.865 x 0.0679, doc 11 +0.4073 > 2.865 x 0.0653, doc 13 +0.2929 > 2.865 x 0.0667, doc 14 +0.2726 > 2.865 x 0.0662, doc 15 +0.3778 > 2.865 x 0.0668, doc 16 +0.4024 > 2.865 x 0.0658, doc 17 +0.2828 > 2.865 x 0.0682, doc 18 +0.2045 > 2.865 x 0.0682, doc 19 +0.2729 > 2.865 x 0.0668, doc 20 +0.4390 > 2.865 x 0.0699, doc 21 +0.3253 > 2.865 x 0.0663, doc 22 +0.3955 > 2.865 x 0.0671, doc 23 +0.4278 > 2.865 x 0.0655, doc 24 +0.2785 > 2.865 x 0.0694
+INFO leave-one-out: ST against the other alone PASS (d -0.0510, band 0.0045); B against the other alone PASS (d -0.0045, band 0.0510)
+INFO KL (top 64) / top-1: ST KL mean 0.1482 p90 0.1071 >1 395 top-1 changed 0/28776; B KL mean 0.1094 p90 0.1018 >1 267 top-1 changed 0/28776; POS KL mean 0.1173 p90 0.1022 >1 287 top-1 changed 0/28776; NEG KL mean 0.0618 p90 0.1418 >1 115 top-1 changed 0/28776
+NOTHING SWITCHES: every verdict is a proposal to Karl
+
+part cal; rules 6c621d1a0513; verdict CALIBRATED
+d (nats/token, vs REF): ST -0.0510, B -0.0045, POS -0.0138, NEG +0.3822
+per kind ST: agent -0.0622, code -0.0456, prose -0.0600, research -0.0363
+per kind B: agent -0.0168, code +0.0138, prose -0.0253, research +0.0104
+per kind POS: agent -0.0099, code -0.0284, prose -0.0284, research +0.0113
+per kind NEG: agent +0.3512, code +0.3768, prose +0.3855, research +0.4154
+INFO ST: equal-weight -0.0510, without <|im_end|> -0.0510
+INFO B: equal-weight -0.0045, without <|im_end|> -0.0045
+INFO POS: equal-weight -0.0138, without <|im_end|> -0.0138
+INFO NEG: equal-weight +0.3822, without <|im_end|> +0.3822
+REF NLL per document: 1:1.920, 2:1.902, 3:1.904, 4:1.928, 5:1.885, 6:1.972, 7:1.912, 8:1.933, 9:1.920, 10:1.924, 11:1.840, 12:1.987, 13:1.939, 14:1.966, 15:1.916, 16:1.884, 17:1.908, 18:1.918, 19:1.975, 20:1.893, 21:1.871, 22:1.939, 23:1.905, 24:1.958

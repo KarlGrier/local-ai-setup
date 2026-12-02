@@ -44,8 +44,8 @@
         models:
           - id: strata-qwen3.8-flash-next-iq3s
             name: Qwen3.8 Flash (P028x, IQ3_S)
-            contextWindow: 131072
-            maxTokens: 65536
+            contextWindow: 262144
+            maxTokens: 131072
             input: [text, image]                # P028x has the vision helper; pi-ai sends image_url parts
             reasoningEfforts:
               off:

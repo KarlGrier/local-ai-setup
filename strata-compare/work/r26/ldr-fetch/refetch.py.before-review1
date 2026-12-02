@@ -1,0 +1,462 @@
+"""refetch.py ARM SAMPLE OUT_DIR | selftest DIR | dry - 2026-11-30 (Karl 11-30 item 3; his 11-18 backlog N2: "headers, retries,
+archive fallback, text+JSON, measured on test-run links only, report before enabling"). The four LDR fetch changes as SWITCHES
+around LDR's OWN downloaders (imported from LDR's venv, never edited: the installed package is not touched), re-fetching the
+before/after sample of the test runs' URLs (sample.py). Run with LDR's interpreter:
+  ~/ai/deep-research/.venv/bin/python -I -B refetch.py ARM SAMPLE_JSONL OUT_DIR      (under work/r23/nogap-run.sh)
+ARMS: B = LDR as it is; H = headers; RAT = retry + archive + text (each triggers on its own failure class, so each rescue is
+named); ALL = all four. Each URL's result -> OUT_DIR/ARM.jsonl: outcome (success / empty / failed), the junk class of the text
+(the 11-18 heuristic), the text length, the HTTP status chain, the mechanism that rescued it, seconds. NEVER page text.
+THE CHANGES (the draft of an LDR patch; all off in real runs until Karl's OK):
+  headers - the HTML session keeps LDR's Chrome 120 user agent and adds a browser's Accept / Accept-Language /
+            Upgrade-Insecure-Requests / Sec-Fetch-* set; the PDF session swaps LDR's own agent string for the same Chrome one
+            and adds Accept application/pdf + Accept-Language;
+  retry   - HTML: 429, 503, a timeout or a connection error is tried again up to 2 times (Retry-After when <= 30 s, else 5 s
+            then 15 s; a longer Retry-After is not waited for). PDFs keep LDR's own 3 attempts;
+  archive - HTML and PDF: 403 / 404 / 410 -> the Internet Archive's closest snapshot (archive.org/wayback/available, then the
+            raw `id_` copy), read as the page itself; archive.org at most one request every 2 s (all threads);
+  text    - a 200 with text/plain, text/markdown, JSON or XML is read as text (wrapped in <pre> for LDR's extraction).
+POLITENESS AND PRIVACY: a LOCAL per-host limiter (one request per host every 2 s) replaces LDR's AdaptiveRateLimitTracker before
+any downloader exists, so LDR's shared rate-limit table is never opened, read or written; at most 6 hosts at once; LDR's
+SafeSession (its URL safety checks) stays; extraction runs under one lock (lxml in threads: the 10-18 heap corruption);
+the availability lookups are cached in OUT_DIR/archive-avail.json (answers only, no content); nothing is printed but counts.
+"""
+import concurrent.futures as cf
+import html as htmllib
+import json
+import os
+import sys
+import threading
+import time
+from pathlib import Path
+from urllib.parse import quote, urlparse
+
+ARMS = {"B": set(), "H": {"headers"}, "RAT": {"retry", "archive", "text"}, "ALL": {"headers", "retry", "archive", "text"}}
+HOST_GAP_S, ARCH_GAP_S, WORKERS, TIMEOUT_S = 2.0, 2.0, 6, 30
+RETRY_WAITS, RETRY_AFTER_MAX = (5.0, 15.0), 30.0
+ARCHIVE_ON = (403, 404, 410)
+TEXT_TYPES = ("text/plain", "text/markdown", "text/x-markdown", "application/json", "+json", "text/xml", "application/xml",
+              "+xml")
+HTML_HEADERS = {"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+                "Accept-Language": "en-US,en;q=0.9", "Upgrade-Insecure-Requests": "1", "Sec-Fetch-Dest": "document",
+                "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Site": "none", "Sec-Fetch-User": "?1"}
+PDF_HEADERS = {"Accept": "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.9"}
+FA = "/home/USER/ai-speed-testing/strata-compare/work/day-1118/ldr-fetch/fetch_aggregate.py"
+ARCHIVE_API = "https://archive.org/wayback/available?url="     # (the selftest points these at its own 127.0.0.1 server)
+ARCHIVE_RAW = "https://web.archive.org/web/{ts}id_/{url}"
+
+TL = threading.local()
+EXTRACT_LOCK = threading.Lock()
+
+
+class LocalLimiter:
+    """stands in for LDR's AdaptiveRateLimitTracker: one request per host every HOST_GAP_S; records nothing, persists nothing"""
+    _lock = threading.Lock()
+    _next = {}
+
+    def __init__(self, *a, **k):
+        pass
+
+    def apply_rate_limit(self, engine_type):
+        with LocalLimiter._lock:
+            now = time.monotonic()
+            t = max(now, LocalLimiter._next.get(engine_type, 0.0))
+            LocalLimiter._next[engine_type] = t + HOST_GAP_S
+        if t > now:
+            time.sleep(t - now)
+        return max(0.0, t - now)
+
+    def record_outcome(self, **kw):
+        return None
+
+
+_ARCH_LOCK, _ARCH_NEXT = threading.Lock(), [0.0]
+
+
+def arch_wait():
+    with _ARCH_LOCK:
+        now = time.monotonic()
+        t = max(now, _ARCH_NEXT[0])
+        _ARCH_NEXT[0] = t + ARCH_GAP_S
+    if t > now:
+        time.sleep(t - now)
+
+
+def load_ldr():
+    """import LDR's downloaders with the limiter swapped in FIRST (base.py constructs the tracker in BaseDownloader.__init__)"""
+    import local_deep_research.research_library.downloaders.base as base
+    base.AdaptiveRateLimitTracker = LocalLimiter
+    from local_deep_research.research_library.downloaders.html import HTMLDownloader
+    from local_deep_research.research_library.downloaders.direct_pdf import DirectPDFDownloader
+    from local_deep_research.research_library.downloaders.extraction import fetch_guard
+    from local_deep_research.constants import BROWSER_USER_AGENT
+    from local_deep_research.security import SafeSession
+    return base, HTMLDownloader, DirectPDFDownloader, fetch_guard, BROWSER_USER_AGENT, SafeSession
+
+
+def texty(ct):
+    return any(t in ct for t in TEXT_TYPES)
+
+
+def wrap_text(text, ct):
+    if "json" in ct:
+        try:
+            text = json.dumps(json.loads(text), indent=1, ensure_ascii=False)
+        except ValueError:
+            pass
+    return "<html><body><pre>" + htmllib.escape(text) + "</pre></body></html>"
+
+
+class Archive:
+    def __init__(self, cache_path, session_factory):
+        self.path, self.lock, self.mk = cache_path, threading.Lock(), session_factory
+        try:
+            self.avail = json.loads(Path(cache_path).read_text()) if cache_path and Path(cache_path).exists() else {}
+        except ValueError:
+            self.avail = {}
+
+    def lookup(self, url):
+        with self.lock:
+            if url in self.avail:
+                return self.avail[url]
+        arch_wait()
+        ts = None
+        try:
+            with self.mk() as s:
+                r = s.get(ARCHIVE_API + quote(url, safe=""), timeout=TIMEOUT_S)
+                if r.status_code == 200:
+                    c = (r.json().get("archived_snapshots") or {}).get("closest") or {}
+                    if c.get("available") and str(c.get("status")) == "200":
+                        ts = c.get("timestamp")
+                else:
+                    TL.rec["chain"].append(f"api{r.status_code}")
+                    return None          # (an API error is not cached: not an answer)
+        except Exception as e:   # noqa: BLE001
+            TL.rec["chain"].append(f"api:{type(e).__name__}")
+            return None
+        with self.lock:
+            self.avail[url] = ts
+            if self.path:
+                Path(self.path).write_text(json.dumps(self.avail))
+        return ts
+
+    def fetch(self, session, url, fetch_guard, want_pdf=False):
+        ts = self.lookup(url)
+        if not ts:
+            TL.rec["mech"] = TL.rec["mech"] or "archive-none"
+            return None
+        arch_wait()
+        t0 = time.monotonic()
+        r = session.get(ARCHIVE_RAW.format(ts=ts, url=url), timeout=TIMEOUT_S, allow_redirects=True, stream=True)
+        try:
+            TL.rec["chain"].append(f"arch{r.status_code}")
+            if r.status_code != 200:
+                return None
+            r._content = fetch_guard.read_body(r, url, t0)
+            if want_pdf:
+                return r.content if r.content[:5] == b"%PDF-" else None
+            ct = r.headers.get("content-type", "").lower()
+            if "html" in ct or "xhtml" in ct:
+                TL.rec["mech"] = "archive"
+                TL.rec["body"] = True
+                return r.text
+            if texty(ct):
+                TL.rec["mech"] = "archive"
+                TL.rec["body"] = True
+                return wrap_text(r.text, ct)
+            return None
+        finally:
+            r.close()
+
+
+def install(feat, L, archive):
+    """the arm's switches on LDR's classes (this process only)"""
+    base, HTMLDownloader, DirectPDFDownloader, fetch_guard, BROWSER_UA, _SafeSession = L
+    import requests
+    orig_extract = HTMLDownloader._extract_content
+
+    def extract_locked(self, html, url):
+        with EXTRACT_LOCK:
+            return orig_extract(self, html, url)
+    HTMLDownloader._extract_content = extract_locked
+
+    def fetch_html(self, url):
+        """LDR's HTMLDownloader._fetch_html (patch 0006's streamed read and fetch guard kept) + the arm's switches"""
+        rec = TL.rec
+        engine_type = f"html_download_{urlparse(url).netloc}"
+        tries = 1 + (len(RETRY_WAITS) if "retry" in feat else 0)
+        for attempt in range(tries):
+            self.rate_tracker.apply_rate_limit(engine_type)
+            t0 = time.monotonic()
+            try:
+                r = self.session.get(url, timeout=self.timeout, allow_redirects=True, stream=True)
+            except fetch_guard.PageSkipped:
+                raise
+            except (requests.Timeout, requests.ConnectionError) as e:
+                rec["chain"].append(type(e).__name__)
+                if "retry" in feat and attempt < tries - 1:
+                    rec["retried"] += 1
+                    time.sleep(RETRY_WAITS[attempt])
+                    continue
+                return None
+            except Exception as e:   # noqa: BLE001
+                rec["chain"].append(type(e).__name__)
+                return None
+            try:
+                st, ct = r.status_code, r.headers.get("content-type", "").lower()
+                rec["chain"].append(st)
+                if st == 200:
+                    if "text/html" in ct or "application/xhtml" in ct:
+                        r._content = fetch_guard.read_body(r, url, t0)
+                        rec["body"] = True
+                        if attempt:
+                            rec["mech"] = "retry"
+                        return r.text
+                    rec["ctype"] = ct.split(";")[0].strip()
+                    if "text" in feat and texty(ct):
+                        r._content = fetch_guard.read_body(r, url, t0)
+                        rec["body"] = True
+                        rec["mech"] = "text"
+                        return wrap_text(r.text, ct)
+                    return None
+                if st in (429, 503) and "retry" in feat and attempt < tries - 1:
+                    ra = r.headers.get("retry-after", "")
+                    wait = float(ra) if ra.strip().isdigit() else RETRY_WAITS[attempt]
+                    if wait > RETRY_AFTER_MAX:
+                        rec["chain"].append("retry-after-too-long")
+                        return None
+                    rec["retried"] += 1
+                    time.sleep(wait)
+                    continue
+                if st in ARCHIVE_ON and "archive" in feat:
+                    return archive.fetch(self.session, url, fetch_guard)
+                return None
+            finally:
+                r.close()
+        return None
+    HTMLDownloader._fetch_html = fetch_html
+
+    if "archive" in feat:
+        orig_pdf = DirectPDFDownloader._download_pdf
+
+        def download_pdf(self, url, *a, **k):
+            got = orig_pdf(self, url, *a, **k)
+            if got is None and TL.rec["chain"] and TL.rec["chain"][-1] in ARCHIVE_ON:
+                got = archive.fetch(self.session, url, fetch_guard, want_pdf=True)
+                if got:
+                    TL.rec["mech"] = "archive"
+            return got
+        DirectPDFDownloader._download_pdf = download_pdf
+
+    def prep(dl, pdf):
+        if "headers" in feat:
+            if pdf:
+                dl.session.headers.update(dict(PDF_HEADERS, **{"User-Agent": BROWSER_UA}))
+            else:
+                dl.session.headers.update(HTML_HEADERS)
+        dl.session.hooks.setdefault("response", []).append(
+            lambda r, *a, **k: TL.rec["chain"].append(r.status_code) if pdf else None)   # (PDFs: LDR's own loop, statuses seen here)
+        return dl
+    return prep
+
+
+def run(arm, sample, out_dir, L=None, session_factory=None, limit=None):
+    feat = ARMS[arm]
+    L = L or load_ldr()
+    base, HTMLDownloader, DirectPDFDownloader, _fg, _ua, SafeSession = L
+    from local_deep_research.research_library.downloaders.base import ContentType
+    fa_spec = __import__("importlib.util").util.spec_from_file_location("fa", FA)
+    fa = __import__("importlib.util").util.module_from_spec(fa_spec)
+    fa_spec.loader.exec_module(fa)
+    archive = Archive(os.path.join(out_dir, "archive-avail.json"), session_factory or SafeSession)
+    prep = install(feat, L, archive)
+    rows = [json.loads(x) for x in open(sample)]
+    if limit:
+        rows = rows[:limit]
+    os.makedirs(out_dir, exist_ok=True)
+    out = open(os.path.join(out_dir, f"{arm}.jsonl"), "w")
+    olock = threading.Lock()
+    local = threading.local()
+
+    def one(d):
+        TL.rec = rec = {"chain": [], "mech": None, "retried": 0, "ctype": None, "body": False}
+        pdf = d["kind"] == "pdf"
+        if not hasattr(local, "dl"):
+            def make(cls, is_pdf):
+                dl = cls(timeout=TIMEOUT_S)
+                if session_factory:   # (the selftest only: a session that may reach its 127.0.0.1 server; LDR's headers kept)
+                    hs = dict(dl.session.headers)
+                    dl.session = session_factory()
+                    dl.session.headers.update(hs)
+                return prep(dl, is_pdf)
+            local.dl = {False: make(HTMLDownloader, False), True: make(DirectPDFDownloader, True)}
+        t0 = time.monotonic()
+        try:
+            b = local.dl[pdf].download(d["url"], ContentType.TEXT)
+            text = b.decode("utf-8", errors="replace") if b else ""
+        except Exception as e:   # noqa: BLE001 (a guard skip or any error: a failure, named)
+            rec["chain"].append(f"exc:{type(e).__name__}")
+            text = ""
+        n = len(text)
+        # (PDFs: a 200 PDF whose text is too short is "empty" - LDR's own loop, seen by the status hook)
+        body = rec["body"] or (pdf and 200 in rec["chain"])
+        outcome = "success" if n >= 50 else ("empty" if body else "failed")
+        junk = fa.junk_kind(text) if outcome == "success" else None
+        res = {"url": d["url"], "stratum": d["stratum"], "shop": d["shop"], "kind": d["kind"], "arm": arm, "outcome": outcome,
+               "junk": junk, "chars": n, "chain": [str(x) for x in rec["chain"]][:12], "mech": rec["mech"],
+               "retried": rec["retried"], "ctype": rec["ctype"], "s": round(time.monotonic() - t0, 2)}
+        del text
+        with olock:
+            out.write(json.dumps(res) + "\n")
+            out.flush()
+        return outcome
+
+    c = {}
+    with cf.ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        for oc in ex.map(one, rows):
+            c[oc] = c.get(oc, 0) + 1
+    out.close()
+    print(f"{arm}: {len(rows)} URLs: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())))
+    return 0
+
+
+# ------------------------------------------------------------------------------------------------------- selftest (offline)
+def selftest(d):
+    """every arm against a 127.0.0.1 server (no internet): each change does what it says, B does none of them"""
+    import http.server
+    global ARCHIVE_API, ARCHIVE_RAW, RETRY_WAITS, HOST_GAP_S, ARCH_GAP_S
+    d = Path(d)
+    d.mkdir(parents=True, exist_ok=True)
+    hits = {}
+    big = "<html><body><article><h1>Title</h1>" + "<p>" + ("A real paragraph of page text about the subject. " * 40) + "</p></article></body></html>"
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            p = self.path
+            hits[p] = hits.get(p, 0) + 1
+            n = hits[p]
+            if p.startswith("/api?url="):
+                url = p.split("=", 1)[1]
+                ok = "gone" in url
+                body = json.dumps({"archived_snapshots": {"closest": {"available": True, "status": "200", "timestamp": "20250101"}}
+                                   if ok else {}})
+                return self.send(200, "application/json", body)
+            if p.startswith("/raw/"):
+                return self.send(200, "text/html", big)
+            if p == "/html":
+                ua_ok = "Sec-Fetch-Mode" in self.headers and self.headers.get("Accept", "").startswith("text/html")
+                return self.send(200 if ua_ok or "nohdr" not in p else 403, "text/html", big)
+            if p == "/needs-headers":
+                return self.send(200, "text/html", big) if self.headers.get("Sec-Fetch-Mode") == "navigate" else self.send(403, "text/html", "no")
+            if p == "/text":
+                return self.send(200, "text/plain; charset=utf-8", "Plain text line about the subject, long enough to count. " * 40)
+            if p == "/json":
+                return self.send(200, "application/json", json.dumps({"k": "A JSON value about the subject, long enough. " * 40}))
+            if p == "/limited":
+                return self.send(200, "text/html", big) if n >= 2 else self.send(429, "text/html", "slow down", {"Retry-After": "1"})
+            if p == "/limited-long":
+                return self.send(429, "text/html", "slow down", {"Retry-After": "3600"})
+            if p == "/gone":
+                return self.send(404, "text/html", "not here")
+            if p == "/missing":
+                return self.send(404, "text/html", "not here")
+            if p == "/doc.pdf":
+                return self.send(403, "text/html", "no")
+            return self.send(500, "text/plain", "x")
+
+        def send(self, st, ct, body, extra=None):
+            b = body.encode()
+            self.send_response(st)
+            self.send_header("Content-Type", ct)
+            self.send_header("Content-Length", str(len(b)))
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(b)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base_url = f"http://127.0.0.1:{port}"
+    ARCHIVE_API = base_url + "/api?url="
+    ARCHIVE_RAW = base_url + "/raw/{ts}/{url}"
+    RETRY_WAITS, HOST_GAP_S, ARCH_GAP_S = (0.2, 0.2), 0.0, 0.0
+    L = load_ldr()
+    SafeSession = L[5]
+    paths = {"html": "/needs-headers", "text": "/text", "json": "/json", "lim": "/limited", "limlong": "/limited-long",
+             "gone": "/gone", "gonenone": "/missing"}
+    sample = d / "sample.jsonl"
+    with open(sample, "w") as f:
+        for k, p in paths.items():
+            f.write(json.dumps({"url": base_url + p, "stratum": k, "shop": False, "kind": "web"}) + "\n")
+    want = {   # arm -> stratum -> (outcome, mech)
+        "B": {"html": "failed", "text": "failed", "json": "failed", "lim": "failed", "limlong": "failed", "gone": "failed",
+              "gonenone": "failed"},
+        "H": {"html": "success", "text": "failed", "json": "failed", "lim": "failed", "limlong": "failed", "gone": "failed",
+              "gonenone": "failed"},
+        "RAT": {"html": "failed", "text": "success", "json": "success", "lim": "success", "limlong": "failed", "gone": "success",
+                "gonenone": "failed"},
+        "ALL": {"html": "success", "text": "success", "json": "success", "lim": "success", "limlong": "failed", "gone": "success",
+                "gonenone": "failed"},
+    }
+    mech = {"text": "text", "json": "text", "lim": "retry", "gone": "archive", "gonenone": "archive-none"}
+    fails, n = [], 0
+    # (each arm in its own interpreter: the class patches are per process)
+    import subprocess
+    for arm in ARMS:
+        hits.clear()
+        od = d / arm
+        p = subprocess.run([sys.executable, "-I", "-B", __file__, "_selftest_arm", arm, str(sample), str(od), base_url],
+                           capture_output=True, text=True, timeout=300)
+        res = {}
+        for line in (od / f"{arm}.jsonl").read_text().splitlines() if (od / f"{arm}.jsonl").exists() else []:
+            r = json.loads(line)
+            res[r["stratum"]] = r
+        for st, oc in want[arm].items():
+            n += 1
+            got = res.get(st, {})
+            ok = got.get("outcome") == oc and (oc != "success" or got.get("junk") in ("OK", "OK_thin"))
+            if ok and arm in ("RAT", "ALL") and st in mech:
+                ok = got.get("mech") == mech[st] or (st == "lim" and got.get("mech") == "retry")
+            if not ok:
+                fails.append(f"{arm}/{st}: {got.get('outcome')} {got.get('mech')} {got.get('chain')} (want {oc}) {p.stderr[-200:]}")
+        n += 1
+        if not res or any("text" in json.dumps(r) and "chars" not in r for r in res.values()):
+            fails.append(f"{arm}: no results")
+        rows = (od / f"{arm}.jsonl").read_text() if (od / f"{arm}.jsonl").exists() else ""
+        n += 1
+        if "subject" in rows:   # (never page text in the results)
+            fails.append(f"{arm}: page text in the results")
+    srv.shutdown()
+    for f in fails:
+        print("  FAIL " + f)
+    print(f"refetch selftest: {n} checks, {len(fails)} failure(s)")
+    return 0 if not fails else 1
+
+
+def _selftest_arm(arm, sample, out_dir, base_url):
+    global ARCHIVE_API, ARCHIVE_RAW, RETRY_WAITS, HOST_GAP_S, ARCH_GAP_S
+    ARCHIVE_API = base_url + "/api?url="
+    ARCHIVE_RAW = base_url + "/raw/{ts}/{url}"
+    RETRY_WAITS, HOST_GAP_S, ARCH_GAP_S = (0.2, 0.2), 0.0, 0.0
+    L = load_ldr()
+    SafeSession = L[5]
+    return run(arm, sample, out_dir, L, session_factory=lambda: SafeSession(allow_localhost=True))
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[:1] == ["selftest"]:
+        sys.exit(selftest(a[1]))
+    if a[:1] == ["_selftest_arm"]:
+        sys.exit(_selftest_arm(*a[1:5]))
+    if a[:1] == ["dry"]:
+        L = load_ldr()
+        print("dry: LDR's downloaders imported, the tracker is", L[0].AdaptiveRateLimitTracker.__name__, "- nothing fetched")
+        sys.exit(0)
+    if len(a) == 3 and a[0] in ARMS:
+        sys.exit(run(a[0], a[1], a[2]))
+    print(__doc__)
+    sys.exit(2)

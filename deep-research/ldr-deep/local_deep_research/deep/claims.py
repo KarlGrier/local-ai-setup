@@ -67,6 +67,12 @@ def quote_lines(extraction: str) -> list[str]:
     for line in (extraction or "").splitlines():
         q = line.strip().strip("-•*> ").strip()
         q = q[1:-1].strip() if len(q) > 2 and q[0] in "\"“'" and q[-1] in "\"”'" else q
+        # deep-research patch 0007 (2026-11-30, LDR_FETCH_FIXES=1): an archived copy's label line is not a quote from the page
+        if q.startswith("[Archived copy from "):
+            from ..research_library.downloaders.extraction import fetch_fixes as _fetch_fixes
+
+            if _fetch_fixes.ON:
+                continue
         if len(q) >= MIN_QUOTE_CHARS and not q.upper().startswith("NOT RELEVANT"):
             out.append(q)
     return out

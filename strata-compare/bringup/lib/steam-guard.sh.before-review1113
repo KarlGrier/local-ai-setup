@@ -1,0 +1,42 @@
+#!/bin/bash
+# steam-guard.sh - Karl 2026-11-13: "Close Steam first". The NVRM DMA-mapping / VA-space failures on the 4060 Ti (11-08,
+# 11-11) appeared only while Steam ran beside the daily (8080, P028x, two GPUs). Every path that STARTS a model server on
+# the GPUs asks this check first and refuses while Steam runs: strata-ensure.sh (Jan, DS Harness, OpenCode, Codex, dsh,
+# the research runner, the proxy, the bench queue, the replays, a gap's end, boot-resume - everything that calls it),
+# switch-model.sh strata|deepseek, deepseek-session.sh to-deepseek / back-to-qwen / ensure-gate, ds-harness open, and the
+# memory-relief restarts of the research runner and the bench queue. A model that is already running keeps serving;
+# stopping is never blocked (the "Steam (stops model)" icon stops the model, then opens Steam).
+# Read-only: it only looks for processes, by EXACT process name (pgrep -x on the kernel's comm, 15 characters) - never
+# pgrep -f, never a pattern that could match a launcher's own command line ("steam-stop-model.sh" has the comm
+# "steam-stop-mode", not "steam"). The names, from Steam's own files (flatpak com.valvesoftware.Steam) and the journal of
+# its 11-12 session (scope app-gnome-com.valvesoftware.Steam-*.scope):
+#   steam           the flatpak's /app/bin/steam (-> steam-wrapper) and the client itself, Steam/steamrt64/steam
+#                   (steam.sh runs it; journal: "Steam Client launched with: '.../Steam/steamrt64/steam'", _COMM=steam)
+#   steamwebhelper  the client's UI and its Chromium child processes (Steam/steamrt64/steamwebhelper, through
+#                   steamwebhelper.sh's "exec ./steamwebhelper")
+#
+# Source it:  steam_running    0 while Steam runs (the names found on stdout); 1 when not - also when pgrep itself fails
+#                              (fail-open, like strata-ensure's other gates: only a positive finding refuses)
+#             steam_refusal    the one refusal line: "Close Steam first: Steam is running. Close it, then ..."
+#             STEAM_GATE_TITLE / STEAM_GATE_BODY (the desktop notice), STEAM_GATE_RC = 3 (the exit code of a refused start)
+# Run it:     steam-guard.sh check   exit 0 = Steam not running (a start may go on); exit 3 = Steam runs (the line on stdout)
+#             steam-guard.sh names   the process names it looks for
+# Tests: work/r24/steamgate/test_steamgate.sh (a fake pgrep on PATH; nothing is started or stopped).
+STEAM_GUARD_NAMES="steam steamwebhelper"
+STEAM_GATE_TITLE="Close Steam first"
+STEAM_GATE_BODY="Steam is running. Close it, then use Back to Qwen (or retry) - the model is not started while Steam runs."
+STEAM_GATE_RC=3
+steam_running() {
+  local n found=""
+  for n in $STEAM_GUARD_NAMES; do pgrep -x "$n" > /dev/null 2>&1 7>&- 8>&- 9>&- < /dev/null && found="$found $n"; done
+  [ -n "$found" ] || return 1
+  echo "${found# }"
+}
+steam_refusal() { echo "$STEAM_GATE_TITLE: $STEAM_GATE_BODY"; }
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  case ${1:-check} in
+    check) if steam_running > /dev/null; then steam_refusal; exit "$STEAM_GATE_RC"; fi; exit 0 ;;
+    names) echo "$STEAM_GUARD_NAMES" ;;
+    *) echo "usage: steam-guard.sh check | names   (or source it: steam_running, steam_refusal)" >&2; exit 2 ;;
+  esac
+fi

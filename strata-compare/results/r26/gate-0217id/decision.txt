@@ -1,0 +1,19 @@
+v0.2.17 REBASE IDENTITY GATE (work/r26/gate-0217id/gap-gate0217id.sh; rules gate0217id_rules.py, frozen e573920a45d4): P2 (r26-port0217-s2.json on engine-r26p0217s2: v0.2.17 + the same 39 commits, every v0.2.17 default pinned off) - the cheap identity checks; measurements only, nothing switches
+VERDICT: IDENTITY PASS
+EXACT7 (pin 2500): P2OFF = stock v0.2.17 PASS; P2 repeats itself PASS; the repeat is THE REBASED PORT'S EXACT7 REFERENCE (e7ref.json); the patch guards PASS (7 checked, 0 off)
+CARRY-OVER AS MEASURED: exact7 vs 2A's v0.2.16 reference 7/7; long40 0 of 40 logit files differ from 2A's p216
+LONG40 KL (P2H, gap 8's references): kl2 PASS, kl3 PASS
+V2 BITS (prefill_fused_iq_test --v2 --no-timing, part 3, each card alone): 5080 PASS, 4060ti PASS; patch_guard_test PASS
+START LINES (P2's served start sv): PASS - 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork)
+IDENTITY CHECKS: PASS
+  (info) gapend: INFO the gap's steps ended 23 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) e7_vs_2a: INFO exact7 g17id11201025-p217a: 7/7, slots MATCHED [INFO: the carry-over question - 2A's reference ran the same config on v0.2.16]
+  (info) v2line_e7: INFO the v2 kernels' start line in 3 of P2H's 3 exact7 prompt items (x-p2000 / x-32k / x-112k)
+  (info) logits_vs_p216: INFO 0 of 40 first-token logit files differ from p216 (/home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/pfy/p216) - byte-identical [INFO: the carry-over question - 2A's p216, v0.2.16, byte-identical to stock S16E]
+  (info) e7ref: INFO the rebased port's exact7 reference: g17id11201025-p217a (= g17id11201025-p217b, 7/7), slots [(3238, 3300)] -> /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217id/e7ref.json
+  (info) s2aref: INFO 2A's exact7 reference g2a11191353-p216a (results/r25/gate-0216s2a/e7ref.json; engine f2a94d8c83a9): the 7 outputs are stored; 2A's p216: 40 logit files
+  (info) sv_answer: INFO ok True, status 200, finish length, 0 + 1214 chars, usage {'prompt_tokens': 1625, 'completion_tokens': 256, 'total_tokens': 1881, 'prompt_tokens_details': {'cached_tokens': 0}}, 2.51 s
+  (info) pcie_sv: sv.englog: 0.45
+WHAT CARRIES OVER: with IDENTITY PASS, 2A's correctness results carry over as THE PORT = STOCK v0.2.17 + OUR SWITCHES (e7_release) and the KL gates passed again on the rebased P2; byte for byte as measured on v0.2.16 only when the CARRY-OVER line says AS MEASURED (else v0.2.17's own changes moved the bytes - stock and port alike). Speed (2B) and the serve gates (2C) are not identity results: they are re-measured where the switch needs them.
+NOT COVERED here: the sampled-distribution test, the fixtures, the CPU ctest (at the desk: REBASE-0217.md), decode and prompt speed, the serve suite, pictures, the q4 shapes, the pinned defaults (2D).
+NEXT: a proposal: 2D (the pinned defaults) may run on engine-r26p0217s2 on Karl's OK. Nothing switches (8080 stays the daily); every line here is a proposal to Karl.

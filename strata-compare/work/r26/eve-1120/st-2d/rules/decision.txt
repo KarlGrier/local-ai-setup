@@ -1,0 +1,22 @@
+v0.2.17 PORT GATE 2D-v17-1 (work/r26/gate-0217s2d-v6stage/gap-gate0217s2d.sh v1; rules gate0217s2d_rules.py, frozen 68f01b289aed): PL = P2 with STRATA_L2_PF=1 (the only change) vs P2 (r26-port0217-s2.json on engine-r26p0217s2); one arm on its own - nothing switches
+VERDICT: 2D-v17-1 PL: ADOPTABLE - EXACT, FASTER AT EVERY SLOPE (2.3 / 3.03 / 4.2) (a proposal: Karl decides; nothing switches)
+ADOPTABLE: YES (a proposal)
+EXACTNESS EXACT - exact7 7/7 vs the identity gate's reference (7/7 identical, slots MATCHED) | exactness = exact7's seven items at pin 2500 vs the identity gate's reference (bit-exact required, Karl 11-20); no long40
+DECODE (gate 2B's method: the adjusted metric, 4 v 4 on the seeded six, the verdict at slopes 2.3 / 3.03 / 4.2; P2 vs PL; FASTER = beyond noise at every slope): FASTER - judged on the acceptance-adjusted time (both guards ok); BETTER beyond noise at every slope 2.3 / 3.03 / 4.2
+  adjusted (at P2's 3.502 tokens/window): slope 2.30: 166.84 -> 170.25 (+2.04 %, noise 0.41 %) BETTER; slope 3.03: 166.84 -> 170.25 (+2.04 %, noise 0.41 %) BETTER; slope 4.20: 166.84 -> 170.25 (+2.04 %, noise 0.41 %) BETTER; this comparison's own pooled slope 2.99 (a read-out); (info) the looser form (not slower at any slope, BETTER at 3.03) holds
+  raw tok/s 166.84 -> 170.25 (+2.04 %, noise 1.60 %) BETTER; guards: tokens/window 3.502 v 3.502 (+0.00 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.367 v 4.367, at equal acceptance +0.00 % (limit 0.47 %) ok; implied net at PL's own acceptance (slope 3.03) +2.04 %
+  starts: P1 166.78 tok/s, 3.500 tok/window, 20.984 ms/window, width 4.364, P4 167.26 tok/s, 3.520 tok/window, 21.046 ms/window, width 4.382, P5 166.31 tok/s, 3.480 tok/window, 20.924 ms/window, width 4.348, P8 167.02 tok/s, 3.510 tok/window, 21.016 ms/window, width 4.372, L2 170.19 tok/s, 3.500 tok/window, 20.564 ms/window, width 4.364, L3 170.67 tok/s, 3.520 tok/window, 20.625 ms/window, width 4.382, L6 169.70 tok/s, 3.480 tok/window, 20.505 ms/window, width 4.348, L7 170.44 tok/s, 3.510 tok/window, 20.595 ms/window, width 4.372
+FETCH ADMISSIONS (each counted decode start must admit, both arms): PASS - admits: every counted decode start admitted (the fetch tier exercised, both arms); admissions per window P2 0.030 v PL 0.030 (PL / P2 1.00, INFO); P1 12 in 400 windows; P4 12 in 400 windows; P5 12 in 400 windows; P8 12 in 400 windows; L2 12 in 400 windows; L3 12 in 400 windows; L6 12 in 400 windows; L7 12 in 400 windows
+  (info) WORK PER REQUEST (INFO, P2 v PL): no counted decode start's records
+PROMPTS NOT MEASURED: a decode default (Karl 11-20: decode 4 v 4); its prompt side goes to the final served-config comparison
+START LINES AND THE PART'S KEYS ON EVERY COUNTED START: PASS - startlines_all: 8 of 8 counted starts - 5/5 wanted lines, none unwanted, the fork off and v2 on, the part's keys as each arm's (the L2_PF line on every PL start, none on P2's)
+2D-v17-1 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers, the admissions and continuations): PASS
+  (info) acted_e7_info: INFO x
+  (exactness) e7_arm: PASS 7/7 identical, slots MATCHED
+  (exactness) guards: PASS synthetic
+  (exactness) acted_e7: PASS synthetic
+  (decode) cont_P: PASS synthetic
+  (decode) cont_X: PASS synthetic
+FLAG the rule text (or a file it names) differs from the one frozen at the gap's start (rules.txt 68f01b289aed)
+NOT COVERED here: the defaults together (each is judged alone against P2), the other side of each (decode for the share, prompts for the decode defaults), long40 - all go to the final port-vs-daily comparison on exactly the served config (Karl 11-19); KV host DMA / KV prefetch (2D on v0.2.16) and the other pinned defaults.
+NEXT: Karl decides whether to adopt it; then the final port-vs-daily comparison on exactly the served config (Karl 11-19). Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

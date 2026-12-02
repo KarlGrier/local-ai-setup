@@ -1,0 +1,220 @@
+=== 2026-11-19 13:53:35 v0.2.16 GATE 2A (work/r25/gate-0216s2a/gap-gate0216s2a.sh, Claude's stage-2 plan 11-19): P2 (r25-port0216-s2.json on engine-r25p0216s2: PREFILL_V2=1, GR_FORK=0) - the GPU unit tests and v2's bits on each card, exact7 against stock v0.2.16 and itself, long40's KL gate and bytes vs S16E, the sampled test against the daily (153ce47d3ef0) - measurements only, nothing switches
+=== 2026-11-19 13:53:36   the working window: a 120-min run from Thu 13:53 ends 15:53, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Thu 18:00)
+=== 2026-11-19 13:53:36   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-19 13:45)
+=== 2026-11-19 13:53:36   gate build_p2 PASS engine-r25p0216s2 f2a94d8c83a9 = v0.2.16 + 39 commits (branch r25-port0216 981f2ab47c4d8a29945513b1ca5ab0f78b1d716f), tree b8b8ab602437717ed589bbf28d0ca14fab10e4c8, v0.2.16'
+=== 2026-11-19 13:53:36   gate build_st PASS engine-v0216stock 4c7bc18337ae = stock v0.2.16 (64524fb9fc82222ddce554c0643b64f056ec8366, detached worktree strata-v0216stock), none of our commits, tree
+=== 2026-11-19 13:53:36   gate build8 PASS the port (stage 2) and stock v0.2.16: verify windows hold up to 8 rows
+=== 2026-11-19 13:53:36   gate buildopts PASS both builds: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), both SOURCE files say so
+=== 2026-11-19 13:53:36   gate testbins PASS the tests tree's programs are there and newer than HEAD (prefill_fused_iq_test also runs --v2)
+=== 2026-11-19 13:53:36   gate s1ref INFO stage 1's exact7 reference g1511190823-p215a (results/r25/gate-0216s1/e7ref.json; engine 9e4ace6cd6d3): the 7 outputs are stored
+=== 2026-11-19 13:53:36   files, engines (B 153ce47d3ef0, P2 f2a94d8c83a9, stock 4c7bc18337ae, the scorer f4c4f654fb24), the trees and port_gap4.sh checked
+NOT RUNNABLE ON P2: work/r24/gaps/fw_harness.py's forced-path fixtures replay window records (STRATA_WINDOW_RECORD / STRATA_WINDOW_REPLAY, the r24 P1 / P2 lines of branch r24-diag2: c23e7884b + 8dc402a3b), and engine-r25p0216s2/strata carries neither (0 of 2 strings); a record / replay build of the port is needed - Karl's call -> NOT-DECIDED
+=== 2026-11-19 13:53:37   gate0216s2a selftest: 50 checks, 0 failure(s)
+=== 2026-11-19 13:53:37   CONFIG CHECK OK: P2 (r25-port0216-s2.json) = the s1 config + STRATA_PREFILL_V2=1 + STRATA_GR_FORK=0 + undeclared_tool_calls call on engine-r25p0216s2; P2H = P2's test form minus fetch at 131072; P2OFF = P2H minus our five switches and the chat-cache flags (STRATA_PREFILL_V2 kept); ST = P2OFF on stock v0.2.16; both engines = their SHA256 files
+r25-port0216-s2.json: all 27 pins and all 4 keys -> PASS
+P2H.json: all 27 pins and all 4 keys -> PASS
+=== 2026-11-19 13:55:35   sq.py selftest: SELFTEST OK
+=== 2026-11-19 13:55:35   sq_client.py selftest: CLIENT SELFTEST OK
+=== 2026-11-19 13:55:36   sq.py selftest-real: SELFTEST-REAL OK
+=== 2026-11-19 13:55:36   sq.py derive: derive OK: 3 arm configs + the scorer in /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/sampled/cfg; /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/sampled/spec.json (spec sha 2fce2108df4fd31c) 
+=== 2026-11-19 13:55:36   SAMPLED ARMS OK: R1 = R2 = configs/P028x.json's test form (the daily as served) + STRATA_DEBUG=1, X = P2's test form + STRATA_DEBUG=1 (engine-r25p0216s2, the fork off, v2 on)
+=== 2026-11-19 13:55:37   RENDER OK: the plan's prompts through R1's server code (strata-r22p028x) and X's (strata-r25p0216/terminal): {'math': 97, 'code': 111, 'conv': 38, 'prose': 19}; identical ids
+=== 2026-11-19 13:55:37   the sampled rule frozen: sampled/rule.txt sha 9f1353f6e8b3 (before any engine start)
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/rules.txt sha 125df8df3090
+=== 2026-11-19 13:55:37   estimate: ~47 min with 8080 down (open 1, unit tests + v2 on each card 4, exact7 4 sets 14, long40 9, the sampled part 18, the end 1); deadline 80 min for new steps after the gap opens; 8080 down 105 min at most; the pre-gap selftests and CPU ctest ~10 min before it (8080 serving)
+=== 2026-11-19 13:55:37 the CPU ctest before the gap: the tests tree's CPU ctest entries (stage 1's known failures carried over unchanged)
+ctestsplit /home/USER/ai-speed-testing/strata-compare/strata-r25p0216/build-r25-tests: 347 registered entries = 159 without the CUDA runtime (4 interpreted) + 188 with it
+=== 2026-11-19 13:59:17   ctest rc 8: 99% tests passed, 2 tests failed out of 159
+parity cpu: 150 pass / 7 skip / 2 fail / 0 not run of 159; failed: cuda_spill_guard, check_cuda_spills_unit -> FAIL
+cpuknown: cpu: 150 pass / 7 skip / 2 fail / 0 not run of 159; failed: cuda_spill_guard, check_cuda_spills_unit; the known upstream failures as recorded: cuda_spill_guard, check_cuda_spills_unit -> PASS
+=== 2026-11-19 13:59:17 the fixtures are NOT-DECIDED before the gap: gate 2A cannot PASS (Karl decides); the gap opens for the rest
+=== 2026-11-19 13:59:17   the working window: a 105-min run from Thu 13:59 ends 15:44, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Thu 18:00)
+2026-11-19 13:59:17 port_gap4: hold set; waiting for the running research run to finish
+run-strata: not running
+2026-11-19 14:00:03 port_gap4: gap open: test lock held (pid 1639002), 8080 stopped
+=== 2026-11-19 14:00:03 8080 down: engines left: none MemAvailable 88 GB; deadline 15:20 (80 min)
+=== 2026-11-19 14:00:03 2 the GPU unit tests (/home/USER/ai-speed-testing/strata-compare/strata-r25p0216/build-r25-tests, each its own cap): spec_verify_parity spec_proposal_parity patch_guard_test gr_parity prefill_fused_iq_test kv_host_dma_parity with both GPUs; then PREFILL_V2's bits on each card alone (prefill_fused_iq_test --v2 --no-timing: 5080 4060ti)
+=== 2026-11-19 14:00:06   gate ut_spec_verify_parity PASS rc 0 in 3 s: spec_verify_parity: 1296 rows (365 drafts kept, 643 rejected, 288 plain last rows, 479 with a q list): 0 mismatches
+=== 2026-11-19 14:00:06   gate ut_spec_proposal_parity PASS rc 0 in 0 s: spec_proposal_parity: 432 rows, 0 mismatches; accepts=115 rejects=61 NULL==rawD=41; ordinary/fullq/omitted-rescue witnesses=64/14/4
+=== 2026-11-19 14:00:06   gate ut_patch_guard_test PASS rc 0 in 0 s: patch_guard_test: 0 failures
+=== 2026-11-19 14:00:08   gate ut_gr_parity PASS rc 0 in 2 s: gr_parity OK
+=== 2026-11-19 14:01:46   gate ut_prefill_fused_iq_test PASS rc 0 in 98 s: prefill fused MoE (native formats) parity passed
+=== 2026-11-19 14:01:46   gate ut_kv_host_dma_parity PASS rc 0 in 0 s: kv_host_dma_parity: ok (both ways byte-equal)
+5080: rc 0; 7 v2 pair(s), 1 mode-3 line(s): H and the down rows bit for bit in every pair (H codes moved 0, scales 0, down rel RMS 0), modes 2 / 3 too; parity passed -> PASS
+4060ti: rc 0; 7 v2 pair(s), 1 mode-3 line(s): H and the down rows bit for bit in every pair (H codes moved 0, scales 0, down rel RMS 0), modes 2 / 3 too; parity passed -> PASS
+  spec_verify_parity PASS rc=0 3 s (spec_verify_parity , CUDA_VISIBLE_DEVICES=GPU-UUID-RTX5080,GPU-UUID-RTX4060TI)
+  spec_proposal_parity PASS rc=0 0 s (spec_proposal_parity , CUDA_VISIBLE_DEVICES=GPU-UUID-RTX5080,GPU-UUID-RTX4060TI)
+  patch_guard_test PASS rc=0 0 s (patch_guard_test /home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf /home/USER/ai-speed-testing/strata-compare/strata-v0115/mtp/rt, CUDA_VISIBLE_DEVICES=GPU-UUID-RTX5080,GPU-UUID-RTX4060TI)
+  gr_parity PASS rc=0 2 s (gr_parity --selftest, CUDA_VISIBLE_DEVICES=GPU-UUID-RTX5080,GPU-UUID-RTX4060TI)
+  prefill_fused_iq_test PASS rc=0 98 s (prefill_fused_iq_test --edge --no-timing, CUDA_VISIBLE_DEVICES=GPU-UUID-RTX5080,GPU-UUID-RTX4060TI)
+  kv_host_dma_parity PASS rc=0 0 s (kv_host_dma_parity , CUDA_VISIBLE_DEVICES=GPU-UUID-RTX5080,GPU-UUID-RTX4060TI)
+  v2_5080 PASS rc=0 17 s (prefill_fused_iq_test --v2 --no-timing, CUDA_VISIBLE_DEVICES=GPU-UUID-RTX5080)
+  v2_4060ti PASS rc=0 17 s (prefill_fused_iq_test --v2 --no-timing, CUDA_VISIBLE_DEVICES=GPU-UUID-RTX4060TI)
+=== 2026-11-19 14:02:22 3 exact7 at pin 2500 (CLI forms, no STRATA_ADAPT_FETCH, --max-context 131072): stock v0.2.16, P2 with our five switches off = the release FIRST, P2H vs stage 1's reference g1511190823-p215a (INFO), its repeat (the stage-2 reference)
+=== 2026-11-19 14:02:22 exact7 g2a11191353-s216 (ST.json, pin 2500)
+g2a11191353-s216-x-math   out 55441999 (C*13 a46e2e9f) DIFFERENT  ms/round 34.40  prompt ms 526
+g2a11191353-s216-s-math   out d749af8c (C*13 ea6fbe6c) DIFFERENT  ms/round 32.22  prompt ms 458
+g2a11191353-s216-x-code   out a8caba89 (C*13 3748f95d) DIFFERENT  ms/round 21.53  prompt ms 436
+g2a11191353-s216-s-code   out 3ad64b1c (C*13 94953719) DIFFERENT  ms/round 25.30  prompt ms 437
+g2a11191353-s216-x-p2000  out 3e219376 (C*13 3e219376) =  ms/round 41.14  prompt ms 1125
+g2a11191353-s216-x-32k    out 651f56c8 (C*13 651f56c8) =  ms/round 42.14  prompt ms 7271
+g2a11191353-s216-x-112k   out a393ca0a (C*13 a944c147) DIFFERENT  ms/round 33.86  prompt ms 25625
+exact7 g2a11191353-s216: 2/7 identical to C*13
+exact7-slots g2a11191353-s216: 3238+3300 slots (5080 + 4060 Ti); C*13: ? -> DIFFER
+engine pid 1648298: 47 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 47 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-19 14:05:49   exact7 g2a11191353-s216: every item wrote its output
+=== 2026-11-19 14:05:49 exact7 g2a11191353-p216off (P2OFF.json against g2a11191353-s216, pin 2500)
+g2a11191353-p216off-x-math   out 55441999 (g2a11191353-s216 55441999) =  ms/round 34.45  prompt ms 523
+g2a11191353-p216off-s-math   out d749af8c (g2a11191353-s216 d749af8c) =  ms/round 32.31  prompt ms 519
+g2a11191353-p216off-x-code   out a8caba89 (g2a11191353-s216 a8caba89) =  ms/round 21.55  prompt ms 516
+g2a11191353-p216off-s-code   out 3ad64b1c (g2a11191353-s216 3ad64b1c) =  ms/round 25.32  prompt ms 434
+g2a11191353-p216off-x-p2000  out 3e219376 (g2a11191353-s216 3e219376) =  ms/round 41.11  prompt ms 1064
+g2a11191353-p216off-x-32k    out 651f56c8 (g2a11191353-s216 651f56c8) =  ms/round 42.12  prompt ms 7094
+g2a11191353-p216off-x-112k   out a393ca0a (g2a11191353-s216 a393ca0a) =  ms/round 34.05  prompt ms 24800
+exact7 g2a11191353-p216off: 7/7 identical to g2a11191353-s216
+exact7-slots g2a11191353-p216off: 3238+3300 slots (5080 + 4060 Ti); g2a11191353-s216: 3238+3300 -> MATCHED
+engine pid 1654254: 47 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 47 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-19 14:09:12   exact7 g2a11191353-p216off: every item wrote its output
+exact7 g2a11191353-p216off: 7/7, slots MATCHED -> PASS
+=== 2026-11-19 14:09:12 exact7 g2a11191353-p216a (P2H.json against g1511190823-p215a, pin 2500)
+g2a11191353-p216a-x-math   out 4acd5ce3 (g1511190823-p215a c6e6915b) DIFFERENT  ms/round 33.56  prompt ms 519
+g2a11191353-p216a-s-math   out 2b098af9 (g1511190823-p215a 7410b13a) DIFFERENT  ms/round 32.60  prompt ms 439
+g2a11191353-p216a-x-code   out 0df27510 (g1511190823-p215a b24d7621) DIFFERENT  ms/round 23.55  prompt ms 492
+g2a11191353-p216a-s-code   out d8be508a (g1511190823-p215a 05e24ba5) DIFFERENT  ms/round 23.04  prompt ms 443
+g2a11191353-p216a-x-p2000  out 3e219376 (g1511190823-p215a 3e219376) =  ms/round 37.91  prompt ms 1054
+g2a11191353-p216a-x-32k    out 651f56c8 (g1511190823-p215a 0d545d7f) DIFFERENT  ms/round 42.87  prompt ms 7037
+g2a11191353-p216a-x-112k   out a393ca0a (g1511190823-p215a a393ca0a) =  ms/round 33.27  prompt ms 24771
+exact7 g2a11191353-p216a: 2/7 identical to g1511190823-p215a
+exact7-slots g2a11191353-p216a: 3238+3300 slots (5080 + 4060 Ti); g1511190823-p215a: 3238+3300 -> MATCHED
+engine pid 1659936: 52 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 52 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-19 14:12:29   exact7 g2a11191353-p216a: every item wrote its output
+exact7 g2a11191353-p216a: 2/7, slots MATCHED -> INFO
+=== 2026-11-19 14:12:29   gate guards PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+=== 2026-11-19 14:12:29   gate v2line_e7 INFO the v2 kernels' start line in 3 of P2H's 3 exact7 prompt items (x-p2000 / x-32k / x-112k)
+=== 2026-11-19 14:12:29 exact7 g2a11191353-p216b (P2H.json against g2a11191353-p216a, pin 2500)
+g2a11191353-p216b-x-math   out 4acd5ce3 (g2a11191353-p216a 4acd5ce3) =  ms/round 33.49  prompt ms 437
+g2a11191353-p216b-s-math   out 2b098af9 (g2a11191353-p216a 2b098af9) =  ms/round 32.73  prompt ms 437
+g2a11191353-p216b-x-code   out 0df27510 (g2a11191353-p216a 0df27510) =  ms/round 23.55  prompt ms 432
+g2a11191353-p216b-s-code   out d8be508a (g2a11191353-p216a d8be508a) =  ms/round 23.02  prompt ms 482
+g2a11191353-p216b-x-p2000  out 3e219376 (g2a11191353-p216a 3e219376) =  ms/round 37.88  prompt ms 1061
+g2a11191353-p216b-x-32k    out 651f56c8 (g2a11191353-p216a 651f56c8) =  ms/round 43.04  prompt ms 7058
+g2a11191353-p216b-x-112k   out a393ca0a (g2a11191353-p216a a393ca0a) =  ms/round 33.16  prompt ms 24791
+exact7 g2a11191353-p216b: 7/7 identical to g2a11191353-p216a
+exact7-slots g2a11191353-p216b: 3238+3300 slots (5080 + 4060 Ti); g2a11191353-p216a: 3238+3300 -> MATCHED
+engine pid 1665430: 52 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 52 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-19 14:15:47   exact7 g2a11191353-p216b: every item wrote its output
+exact7 g2a11191353-p216b: 7/7, slots MATCHED -> PASS
+the port's stage-2 exact7 reference: g2a11191353-p216a (= g2a11191353-p216b, 7/7), slots [(3238, 3300)] -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/e7ref.json
+=== 2026-11-19 14:15:47 4 KL: pf_yardstick long40 on P2H (v2 on, the fork off); kernel_rule2 + kernel_rule3 against gap 8's references; the 40 logit files vs stock S16E
+pfy p216: 40 prompts, 40 logit rows
+pfy p216:   strata: prompt experts: v2 kernels for IQ3_XXS gate/up (17 of 48 layers), IQ4_NL down (39 of 48 layers) (STRATA_PREFILL_V2=1, adapted from Basalt)
+pfy p216: 2026-11-19T14:24:21 pfyg2a11191353 exit=0 514s min_MemAvailable=39.2GiB@247s min_5080_free=7352MiB@15s max_tree_RSS=48.6GiB max_swap_used=2.44GiB min_4060Ti_free=1179MiB ok
+engine pid 1666809: 53 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 1 --pcie-frac 0 --adapt-every 100000 --suffix-draft 0 --prompt-cache 0 --prefill auto --kv fp16 --kv-resident None -> ENV OK
+ENV CHECK OK: 1 engine start(s) (pfy), 53 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+0 of 40 first-token logit files differ from s16e (/home/USER/ai-speed-testing/strata-compare/results/r25/klstock-1119/pfy/s16e) - byte-identical
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/pfy - bounds: top-1 >= 34 prompts, KL mean <= 0.401361, KL p90 <= 0.365952, rows KL > 1 <= 4
+unfused    top-1 35/40  KL mean 0.161958  p90 0.365952  rows > 1: 3  (max 2.4641, not judged)
+cpushare   top-1 35/40  KL mean 0.364874  p90 0.215046  rows > 1: 3  (max 9.7615, not judged)
+p216       top-1 37/40  KL mean 0.112368  p90 0.280592  rows > 1: 1  (max 1.9281, not judged)  -> PASS
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/pfy (10-26 rule, 40 prompts, NLL on 36) - bounds: KL mean <= 0.401361, KL p90 <= 0.402547, rows KL > 1 <= 4, changed top-1 <= 5.5, NLL above ref's (4.1273) <= 0.0860
+unfused    KL mean 0.161958  p90 0.365952  rows > 1: 3  changed top-1 5/40  NLL 4.2055 (+0.0782)
+cpushare   KL mean 0.364874  p90 0.215046  rows > 1: 3  changed top-1 5/40  NLL 4.0883 (-0.0390)
+p216       KL mean 0.112368  p90 0.280592  rows > 1: 1  changed top-1 3/40  NLL 4.1292 (+0.0019)  -> PASS
+=== 2026-11-19 14:24:27   gate kl2_p216 PASS p216 top-1 37/40 KL mean 0.112368 p90 0.280592 rows > 1: 1 (max 1.9281, not judged) -> PASS
+=== 2026-11-19 14:24:27   gate kl3_p216 PASS p216 KL mean 0.112368 p90 0.280592 rows > 1: 1 changed top-1 3/40 NLL 4.1292 (+0.0019) -> PASS
+=== 2026-11-19 14:24:27 5 THE SAMPLED TEST (spec-s2a.json, its served form): R1 (= the daily, K 8), X (= P2, K 8), R2 (= the daily, K 4); ids; one scorer; sq.py decide
+=== 2026-11-19 14:24:28 server g2a11191353-sqR1 (R1.json)
+server ready (guard pid 1680460, server pid 1680477) load_time_s 15.357726438 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g2a11191353-sqR1_20261119T142429.log
+engine pid 1680482: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 1680477, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1), the parent server.py names the config
+engine pid 1680482: 30 config env keys, --spec 7 --spec-min-p 0.5 (INFO)
+ENV CHECK OK
+done: 32 of 32 requests in 107 s; server.out / engine.out copied
+sqR1 chain rc 0
+sqR1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 14:27:09   gate start_sqR1 INFO sqR1 chain rc 0; 32 client record(s)
+=== 2026-11-19 14:27:09   gate pcie_sqR1 INFO sqR1.englog: 0.40
+=== 2026-11-19 14:27:09   gate envsq_sqR1 PASS ENV CHECK OK
+=== 2026-11-19 14:27:09 server g2a11191353-sqX (X.json)
+server ready (guard pid 1686787, server pid 1686802) load_time_s 15.352830185 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g2a11191353-sqX_20261119T142710.log
+engine pid 1686967: 54 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 1686802, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f2a94d8c83a9, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1), the parent server.py names the config
+engine pid 1686967: 54 config env keys, --spec 7 --spec-min-p 0.5 (INFO)
+ENV CHECK OK
+done: 32 of 32 requests in 114 s; server.out / engine.out copied
+sqX chain rc 0
+sqX.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 14:29:57   gate start_sqX INFO sqX chain rc 0; 32 client record(s)
+=== 2026-11-19 14:29:57   gate pcie_sqX INFO sqX.englog: 0.40
+=== 2026-11-19 14:29:57   gate envsq_sqX PASS ENV CHECK OK
+=== 2026-11-19 14:29:57 server g2a11191353-sqR2 (R2.json)
+server ready (guard pid 1693476, server pid 1693493) load_time_s 15.366499244 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g2a11191353-sqR2_20261119T142958.log
+engine pid 1693498: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 1693493, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1), the parent server.py names the config
+engine pid 1693498: 30 config env keys, --spec 7 --spec-min-p 0.5 (INFO)
+ENV CHECK OK
+done: 16 of 16 requests in 54 s; server.out / engine.out copied
+sqR2 chain rc 0
+sqR2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 14:31:46   gate start_sqR2 INFO sqR2 chain rc 0; 16 client record(s)
+=== 2026-11-19 14:31:46   gate pcie_sqR2 INFO sqR2.englog: 0.40
+=== 2026-11-19 14:31:46   gate envsq_sqR2 PASS ENV CHECK OK
+=== 2026-11-19 14:31:47   gate ids INFO rc 0: ids R2: 16 of 16 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/sampled/R2/score-ids.json
+  ids R1: 32 of 32 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/sampled/R1/score-ids.json
+  ids X: 32 of 32 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/sampled/X/score-ids.json
+  ids R2: 16 of 16 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/sampled/R2/score-ids.json
+=== 2026-11-19 14:31:47   the scorer: one CLI engine (x28h, the decode-path reference) over R1 X R2, --max-min 25
+engine pid 1697627 -> ENV OK
+ENV CHECK OK: 1 scorer engine start(s)
+=== 2026-11-19 14:42:31   gate envwatch_score PASS ENV CHECK OK: 1 scorer engine start(s)
+=== 2026-11-19 14:42:31   gate score INFO rc 0: scored 80 of 80 samples (46260 positions) in 640 s 
+=== 2026-11-19 14:42:32   sq.py decide (exit 0): decision ALL PASS: X PASS
+=== 2026-11-19 14:42:32   gate sampled_decide INFO exit 0: decision ALL PASS: X PASS
+the sampled test (X = P2 vs R1 = the daily): PASS - D2(X, R1) 2.515 <= the noise bound 11.345 (band >= it whatever R2 gives)
+=== 2026-11-19 14:42:32 the gap's work took 42 min (deadline 80)
+=== 2026-11-19 14:42:32   gate gapend INFO the gap's steps ended 42 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-19 14:42:32   lock sweep before the end
+=== 2026-11-19 14:42:32 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-19 14:42:37 port_gap4: memory back: MemAvailable 88 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-19 14:43:05 port_gap4: WARNING: 727 MB swapped out while P028x started
+2026-11-19 14:43:05 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-19 14:43:05   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-19 14:43:05 8080 was down for about 43 min; kernel check after the gap: ok
+=== 2026-11-19 14:43:05   gate lossless PASS cfg + sqX's engine-log slice clean
+#3961's error line in 0 place(s) over 1 server log(s) of the port's arms -> PASS
+5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.16 prints no line for the fork) -> PASS
+v0.2.16 PORT GATE 2A (work/r25/gate-0216s2a/gap-gate0216s2a.sh; rules gate0216s2a_rules.py, frozen 125df8df3090): P2 (r25-port0216-s2.json on engine-r25p0216s2: STRATA_PREFILL_V2=1, STRATA_GR_FORK=0, undeclared_tool_calls call) - correctness on the GPU; measurements only, nothing switches
+VERDICT: 2A NOT DECIDED (fixtures)
+SAMPLED (X = P2 vs R1 = the daily as served, the noise twin R2): PASS - D2(X, R1) 2.515 <= the noise bound 11.345 (band >= it whatever R2 gives)
+V2 BITS (prefill_fused_iq_test --v2 --no-timing, part 3, each card alone): 5080 PASS, 4060ti PASS
+EXACT7 (pin 2500): P2OFF = the release PASS; P2 repeats itself PASS; the repeat is THE PORT'S STAGE-2 REFERENCE (e7ref.json); the patch guards PASS (7 checked, 0 off); vs stage 1's reference (INFO): exact7 g2a11191353-p216a: 2/7, slots MATCHED
+LONG40 KL (P2H): kl2 PASS, kl3 PASS; first-token logits vs stock S16E (INFO): 0 of 40 first-token logit files differ from s16e (/home/USER/ai-speed-testing/strata-compare/results/r25/klstock-1119/pfy/s16e) - byte-identical
+FIXTURES (the speculative-path state fixtures): NOT-DECIDED - NOT RUNNABLE ON P2: work/r24/gaps/fw_harness.py's forced-path fixtures replay window records (STRATA_WINDOW_RECORD / STRATA_WINDOW_REPLAY, the r24 P1 / P2 lines of branch r24-diag2: c23e7884b + 8dc402a3b), and engine-r25p0216s2/strata carries neither (0 of 2 strings); a record / replay build of the 
+START LINES (P2's served start sqX): PASS - 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.16 prints no line for the fork)
+2A CHECKS: INCOMPLETE
+  - not run / not decided / left out: fixtures (NOT-DECIDED: NOT RUNNABLE ON P2: work/r24/gaps/fw_harness.py's forced-path fixtures replay window records (STRATA_WINDOW_RECORD / STRATA_WINDOW_REPLAY, t)
+  (info) gapend: INFO the gap's steps ended 42 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) e7_vs_s1: INFO exact7 g2a11191353-p216a: 2/7, slots MATCHED [INFO: stage 1's reference ran with the fork ON; P2 has it off - a difference is expected]
+  (info) v2line_e7: INFO the v2 kernels' start line in 3 of P2H's 3 exact7 prompt items (x-p2000 / x-32k / x-112k)
+  (info) logits_vs_s16e: INFO 0 of 40 first-token logit files differ from s16e (/home/USER/ai-speed-testing/strata-compare/results/r25/klstock-1119/pfy/s16e) - byte-identical [INFO: expected 0 of 40 - v2 bit-identical and the fork off, as KLSTOCK-RESULT-1119.md's PF0]
+  (info) e7ref: INFO the port's stage-2 exact7 reference: g2a11191353-p216a (= g2a11191353-p216b, 7/7), slots [(3238, 3300)] -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/e7ref.json
+  (info) ctestsplit: PASS ctestsplit /home/USER/ai-speed-testing/strata-compare/strata-r25p0216/build-r25-tests: 347 registered entries = 159 without the CUDA runtime (4 interpreted) + 188 with it
+  (info) ids: INFO rc 0: ids R2: 16 of 16 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/sampled/R2/score-ids.json
+  (info) score: INFO rc 0: scored 80 of 80 samples (46260 positions) in 640 s 
+  (info) sampled_decide: INFO exit 0: decision ALL PASS: X PASS
+  (info) ut_kv_host_dma_parity: PASS rc 0 in 0 s: kv_host_dma_parity: ok (both ways byte-equal) [INFO: KV host DMA stays pinned off until 2D]
+  (info) s1ref: INFO stage 1's exact7 reference g1511190823-p215a (results/r25/gate-0216s1/e7ref.json; engine 9e4ace6cd6d3): the 7 outputs are stored
+  (info) pcie_sqR1: sqR1.englog: 0.40
+  (info) pcie_sqR2: sqR2.englog: 0.40
+  (info) pcie_sqX: sqX.englog: 0.40
+NOT COVERED here (2B / 2C / 2D): decode and prompt speed, the serve suite and fence4, the live tool-call test, the mismatch guard, the server-process pins, keep=1 live, pictures, the q4 shape parity, the pinned defaults.
+NEXT: every other 2A step passed; the fixtures cannot run on P2 - planned as their own gate on a record / replay diagnostic build of the port (dropping them would be Karl's call). Nothing switches (8080 stays the daily); every line here is a proposal to Karl.
+=== 2026-11-19 14:43:06 RESULT: DONE (measurements only, nothing switched; 8080 down 43 min; kernel check after: ok): 2A NOT DECIDED (fixtures) | SAMPLED PASS | LONG40 kl2 PASS, kl3 PASS, 0 of 40 logit files differ from stock S16E | V2 5080 PASS, 4060ti PASS | EXACT7 release PASS, repeat PASS | FIXTURES NOT RUNNABLE ON P2 (no window record / replay in the port's engine)

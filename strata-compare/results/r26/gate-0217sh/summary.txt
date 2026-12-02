@@ -1,0 +1,173 @@
+=== 2026-11-23 12:54:56 v0.2.17 GATE 2C-SHAPES (work/r26/gate-0217sh/gap-shape0217.sh, the Qwen4 shape checks): upstream's geometry parity programs at flash_next / q4_mid / q4_big / q4_deep, the q2n pair on the port and stock v0.2.17, and a load + answer smoke per q4 shape, on r26-port0217 with P3's settings - measurements only, nothing switches
+=== 2026-11-23 12:54:56 steps: parity:flash_next parity:q4_mid smoke:q4_mid parity:q4_big smoke:q4_big smoke:q4_deep parity:q4_deep
+=== 2026-11-23 12:54:56   the working window: a 120-min run from Mon 12:54 ends 14:54, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Mon 18:00)
+=== 2026-11-23 12:54:56   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-23 12:46)
+=== 2026-11-23 12:54:56   shape_rules0217 selftest: 71 checks, 0 failure(s)
+  VERIFY OK: prep record /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/READY.json (sha256)
+=== 2026-11-23 12:55:08   VERIFY OK: prep record /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/READY.json (sha256)
+=== 2026-11-23 12:55:09   build records, ninja and engine copies checked (HEAD 351f41343936; stock v0.2.17 12d491da4a69 at q4_mid / q4_big / q4_deep)
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh/rules.txt sha e79708e6420a
+=== 2026-11-23 12:55:09   estimate: ~67 min with 8080 down (v0.2.16's run: the parity rows 10.2 / 15.6 / 22.2 / ~13, the smokes ~1 each, the q2n pairs ~0.3 each, begin + end ~3.5); each parity row starts only with its own minimum (12 / 19 / 26 / 19 min); deadline 80 min for new steps after the gap opens; 8080 down 115 min at most
+=== 2026-11-23 12:55:09   the working window: a 115-min run from Mon 12:55 ends 14:50, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Mon 18:00)
+2026-11-23 12:55:09 port_gap4: hold set; waiting for the running research run to finish
+run-strata: not running
+2026-11-23 12:55:55 port_gap4: gap open: test lock held (pid 951533), 8080 stopped
+=== 2026-11-23 12:55:55 8080 down: engines left: none MemAvailable 87 GB; deadline 14:15 (80 min)
+=== 2026-11-23 12:55:55 2a flash_next: 93 ctest entries (build build-flash_next, timeout 1500 s for all) + 3 direct programs
+=== 2026-11-23 13:06:05   ctest rc 0: 100% tests passed, 0 tests failed out of 93
+parity flash_next: 94 pass / 2 skip / 0 fail of 96
+=== 2026-11-23 13:06:05   gate parity_flash_next INFO flash_next: 94 pass / 2 skip / 0 fail of 96
+=== 2026-11-23 13:06:05 2a q4_mid: 93 ctest entries (build build-q4_mid, timeout 1500 s for all) + 3 direct programs + the q2n pair (the port, stock v0.2.17)
+=== 2026-11-23 13:21:48   ctest rc 8: 98% tests passed, 2 tests failed out of 93
+parity q4_mid: 92 pass / 2 skip / 2 fail of 96
+  FAIL gguf_geometry_test: Failed 0.00996495 s
+  FAIL prefill_fused_iq_test_q2n: Failed 5.28156 s
+q2n q4_mid: the port's re-run FAIL, stock v0.2.17 FAIL -> UPSTREAM (stock v0.2.17 fails it IDENTICALLY in this gap (11 output lines equal, timings masked): prefill fused MoE (native formats) parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than )
+=== 2026-11-23 13:21:48   gate q2n_q4_mid INFO q2n stock rc 8 (180 s): UPSTREAM - stock v0.2.17 fails it IDENTICALLY in this gap (11 output lines equal, timings masked): prefill fused MoE (native formats) parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than 
+=== 2026-11-23 13:21:48   gate parity_q4_mid INFO q4_mid: 92 pass / 2 skip / 2 fail of 96
+cfg q4_mid -> /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh/smoke/q4_mid/cfg.json: changed _comment, _comment_p3, _comment_r25, _comment_r26, _comment_s2, _comment_undeclared, args, cwd, drafting, env, exe, fallback, log, model_name, model_not_running, mtp, tokenizer, vision; args 41 -> 36
+CFG OK
+=== 2026-11-23 13:21:49 2b q4_mid: CLI probe g7s11231254-q4_mid-probe (p2000, 16 new tokens; cut at 300 s)
+=== 2026-11-23 13:21:55   probe: rc 0, exit 0
+guards q4_mid: expected gr_fork OFF (not built for this shape), prefill_v2 on (kV2Shape True)
+  strata patch guard: spec_exact on - exact speculative sampling (the drafter's q lists over its draft vocabulary)
+  strata patch guard: side_mixer on - GDN gates / QSA indexer chain (and with 2 the gate projection / query chain) on side branches
+  strata patch guard: router_q8k on - A.2: the doorbell writes the pool's Q8_K rows
+  strata patch guard: qsa_split_attn on - B.2: the decode attention through the int8 tensor-core kernel, split
+  strata patch guard: draft_cum on - the cumulative, per-request adaptive draft length (Basalt's table)
+  strata patch guard: gr_fork OFF (STRATA_GR_FORK=0; upstream's path): this build is compiled for n_embd 3072, 4 streams, low rank 384; the fork read is built for Flash-Next's 2560 / 4 / 320 only
+  strata patch guard: prefill_v2 on - v2 fused prompt expert kernels for IQ3_XXS gate/up and IQ4_NL down
+  strata patch guards: 7 checked, 1 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork(off) prefill_v2]; model qwen4exp 3072 x 4 layers (+0 nextn), 256 experts of 1024, vocab 248320, draft vocab -1; experts IQ3_S/IQ4_NL IQ4_XS/IQ4_NL
+GUARDS AS EXPECTED
+=== 2026-11-23 13:21:55   gate fatal_probe_q4_mid PASS no fatal / stall / restart / non-finite line (g7s11231254-q4_mid-probe)
+=== 2026-11-23 13:21:55   served start g7s11231254-q4_mid (cfg.json; cut at 900 s)
+    === 2026-11-23T13:21:55-06:00 g7s11231254-q4_mid start (/home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh/smoke/q4_mid/cfg.json)
+    server ready (guard pid 990497, server pid 990512) load_time_s 4.125925523 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g7s11231254-q4_mid_20261123T132155.log
+    engine pid 990528 pinned/locked: VmLck: 0 kB VmPin: 0 kB VmRSS: 6714568 kB 
+    engine pid 990528: 61 config env keys checked, 2 GPU(s), --native /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_mid-4l.gguf; STRATA_ keys beside the config (INFO): STRATA_MON_GPU
+    ENV CHECK OK
+    chat: finish length, usage {'prompt_tokens': 59, 'completion_tokens': 32, 'total_tokens': 91, 'prompt_tokens_details': {'cached_tokens': 0}}, 0.27 s; CHAT OK
+    === 2026-11-23T13:22:32-06:00 g7s11231254-q4_mid done
+=== 2026-11-23 13:22:37   gate fatal_serve_q4_mid PASS no fatal / stall / restart / non-finite line (g7s11231254-q4_mid)
+manifest manifest.json: stage ready, gdn_tc 0, gdn_convl2 0 (P3 pins 0 / 0), engine native-single-gpu, drafter none-or-lookup, kv int8
+  path dense/hc_q8: selected - STRATA_HC_Q8=1
+  path prefill/experts: gate_up IQ3_S, down IQ4_NL: declined - no MMQ tile for the gate/up format on every visible GPU; the native fused kernels take it (fused-native, 3 layers)
+  path prefill/experts: gate_up IQ4_XS, down IQ4_NL: declined - no MMQ tile for the gate/up format on every visible GPU; the native fused kernels take it (fused-native, 1 layers)
+  path prefill/own-only-build: selected - this engine was built without llama.cpp's MMQ prompt kernels (switches on by default here (a switch you set is kept): STRATA_PF_FUSED_Q50 STRATA_PF_FUSED_Q8D STRATA_PF_FUSED_Q8GU STRATA_PF_FUSED_Q6K STRATA_PF_FUSED_KQ STRATA_PF_FUSED_TQ STRATA_PF_FUSED_SM75 STRATA_PF_FUSED_Q2N)
+MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+=== 2026-11-23 13:22:37   gate smoke_q4_mid PASS started, one chat answered (chat: finish length, usage {'prompt_tokens': 59, 'completion_tokens': 32, 'total_tokens': 91, 'prompt_tokens_details': {'cached_tokens': 0}})
+=== 2026-11-23 13:22:37 2a q4_big: 93 ctest entries (build build-q4_big, timeout 1500 s for all) + 3 direct programs + the q2n pair (the port, stock v0.2.17)
+=== 2026-11-23 13:44:52   ctest rc 8: 98% tests passed, 2 tests failed out of 93
+parity q4_big: 92 pass / 2 skip / 2 fail of 96
+  FAIL gguf_geometry_test: Failed 0.00972747 s
+  FAIL prefill_fused_iq_test_q2n: Failed 7.67437 s
+q2n q4_big: the port's re-run FAIL, stock v0.2.17 FAIL -> UPSTREAM (stock v0.2.17 fails it IDENTICALLY in this gap (11 output lines equal, timings masked): prefill fused MoE (native formats) parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than )
+=== 2026-11-23 13:44:52   gate q2n_q4_big INFO q2n stock rc 8 (180 s): UPSTREAM - stock v0.2.17 fails it IDENTICALLY in this gap (11 output lines equal, timings masked): prefill fused MoE (native formats) parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than 
+=== 2026-11-23 13:44:52   gate parity_q4_big INFO q4_big: 92 pass / 2 skip / 2 fail of 96
+cfg q4_big -> /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh/smoke/q4_big/cfg.json: changed _comment, _comment_p3, _comment_r25, _comment_r26, _comment_s2, _comment_undeclared, args, cwd, drafting, env, exe, fallback, log, model_name, model_not_running, mtp, tokenizer, vision; args 41 -> 36
+CFG OK
+=== 2026-11-23 13:44:52 2b q4_big: CLI probe g7s11231254-q4_big-probe (p2000, 16 new tokens; cut at 300 s)
+=== 2026-11-23 13:45:04   probe: rc 0, exit 0
+guards q4_big: expected gr_fork OFF (not built for this shape), prefill_v2 on (kV2Shape True)
+  strata patch guard: spec_exact on - exact speculative sampling (the drafter's q lists over its draft vocabulary)
+  strata patch guard: side_mixer on - GDN gates / QSA indexer chain (and with 2 the gate projection / query chain) on side branches
+  strata patch guard: router_q8k on - A.2: the doorbell writes the pool's Q8_K rows
+  strata patch guard: qsa_split_attn on - B.2: the decode attention through the int8 tensor-core kernel, split
+  strata patch guard: draft_cum on - the cumulative, per-request adaptive draft length (Basalt's table)
+  strata patch guard: gr_fork OFF (STRATA_GR_FORK=0; upstream's path): this build is compiled for n_embd 4096, 4 streams, low rank 512; the fork read is built for Flash-Next's 2560 / 4 / 320 only
+  strata patch guard: prefill_v2 on - v2 fused prompt expert kernels for IQ3_XXS gate/up and IQ4_NL down
+  strata patch guards: 7 checked, 1 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork(off) prefill_v2]; model qwen4exp 4096 x 4 layers (+0 nextn), 512 experts of 1024, vocab 248320, draft vocab -1; experts IQ3_S/IQ4_NL IQ4_XS/IQ4_NL
+GUARDS AS EXPECTED
+=== 2026-11-23 13:45:04   gate fatal_probe_q4_big PASS no fatal / stall / restart / non-finite line (g7s11231254-q4_big-probe)
+=== 2026-11-23 13:45:04   served start g7s11231254-q4_big (cfg.json; cut at 900 s)
+    === 2026-11-23T13:45:04-06:00 g7s11231254-q4_big start (/home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh/smoke/q4_big/cfg.json)
+    server ready (guard pid 1021720, server pid 1021737) load_time_s 7.189794933 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g7s11231254-q4_big_20261123T134504.log
+    engine pid 1021753 pinned/locked: VmLck: 0 kB VmPin: 0 kB VmRSS: 14949308 kB 
+    engine pid 1021753: 61 config env keys checked, 2 GPU(s), --native /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_big-4l.gguf; STRATA_ keys beside the config (INFO): STRATA_MON_GPU
+    ENV CHECK OK
+    chat: finish length, usage {'prompt_tokens': 59, 'completion_tokens': 32, 'total_tokens': 91, 'prompt_tokens_details': {'cached_tokens': 0}}, 0.33 s; CHAT OK
+    === 2026-11-23T13:45:44-06:00 g7s11231254-q4_big done
+=== 2026-11-23 13:45:46   gate fatal_serve_q4_big PASS no fatal / stall / restart / non-finite line (g7s11231254-q4_big)
+manifest manifest.json: stage ready, gdn_tc 0, gdn_convl2 0 (P3 pins 0 / 0), engine native-single-gpu, drafter none-or-lookup, kv int8
+  path dense/hc_q8: selected - STRATA_HC_Q8=1
+  path prefill/experts: gate_up IQ3_S, down IQ4_NL: declined - no MMQ tile for the gate/up format on every visible GPU; the native fused kernels take it (fused-native, 3 layers)
+  path prefill/experts: gate_up IQ4_XS, down IQ4_NL: declined - no MMQ tile for the gate/up format on every visible GPU; the native fused kernels take it (fused-native, 1 layers)
+  path prefill/own-only-build: selected - this engine was built without llama.cpp's MMQ prompt kernels (switches on by default here (a switch you set is kept): STRATA_PF_FUSED_Q50 STRATA_PF_FUSED_Q8D STRATA_PF_FUSED_Q8GU STRATA_PF_FUSED_Q6K STRATA_PF_FUSED_KQ STRATA_PF_FUSED_TQ STRATA_PF_FUSED_SM75 STRATA_PF_FUSED_Q2N)
+MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+=== 2026-11-23 13:45:46   gate smoke_q4_big PASS started, one chat answered (chat: finish length, usage {'prompt_tokens': 59, 'completion_tokens': 32, 'total_tokens': 91, 'prompt_tokens_details': {'cached_tokens': 0}})
+cfg q4_deep -> /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh/smoke/q4_deep/cfg.json: changed _comment, _comment_p3, _comment_r25, _comment_r26, _comment_s2, _comment_undeclared, args, cwd, drafting, env, exe, fallback, log, model_name, model_not_running, mtp, tokenizer, vision; args 41 -> 36
+CFG OK
+=== 2026-11-23 13:45:46 2b q4_deep: CLI probe g7s11231254-q4_deep-probe (p2000, 16 new tokens; cut at 300 s)
+=== 2026-11-23 13:45:53   probe: rc 0, exit 0
+guards q4_deep: expected gr_fork on, prefill_v2 on (kV2Shape True)
+  strata patch guard: spec_exact on - exact speculative sampling (the drafter's q lists over its draft vocabulary)
+  strata patch guard: side_mixer on - GDN gates / QSA indexer chain (and with 2 the gate projection / query chain) on side branches
+  strata patch guard: router_q8k on - A.2: the doorbell writes the pool's Q8_K rows
+  strata patch guard: qsa_split_attn on - B.2: the decode attention through the int8 tensor-core kernel, split
+  strata patch guard: draft_cum on - the cumulative, per-request adaptive draft length (Basalt's table)
+  strata patch guard: gr_fork on - B.1: fork Eddoursul's hyper-connection read
+  strata patch guard: prefill_v2 on - v2 fused prompt expert kernels for IQ3_XXS gate/up and IQ4_NL down
+  strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]; model qwen4exp 2560 x 4 layers (+0 nextn), 512 experts of 640, vocab 248320, draft vocab -1; experts IQ3_S/IQ4_NL IQ4_XS/IQ4_NL
+GUARDS AS EXPECTED
+=== 2026-11-23 13:45:53   gate fatal_probe_q4_deep PASS no fatal / stall / restart / non-finite line (g7s11231254-q4_deep-probe)
+=== 2026-11-23 13:45:53   served start g7s11231254-q4_deep (cfg.json; cut at 900 s)
+    === 2026-11-23T13:45:53-06:00 g7s11231254-q4_deep start (/home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh/smoke/q4_deep/cfg.json)
+    server ready (guard pid 1023653, server pid 1023669) load_time_s 4.123753042 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g7s11231254-q4_deep_20261123T134553.log
+    engine pid 1023685 pinned/locked: VmLck: 0 kB VmPin: 0 kB VmRSS: 6649864 kB 
+    engine pid 1023685: 61 config env keys checked, 2 GPU(s), --native /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_deep-4l.gguf; STRATA_ keys beside the config (INFO): STRATA_MON_GPU
+    ENV CHECK OK
+    chat: finish length, usage {'prompt_tokens': 59, 'completion_tokens': 32, 'total_tokens': 91, 'prompt_tokens_details': {'cached_tokens': 0}}, 0.24 s; CHAT OK
+    === 2026-11-23T13:46:30-06:00 g7s11231254-q4_deep done
+=== 2026-11-23 13:46:34   gate fatal_serve_q4_deep PASS no fatal / stall / restart / non-finite line (g7s11231254-q4_deep)
+manifest manifest.json: stage ready, gdn_tc 0, gdn_convl2 0 (P3 pins 0 / 0), engine native-single-gpu, drafter none-or-lookup, kv int8
+  path dense/hc_q8: selected - STRATA_HC_Q8=1
+  path prefill/experts: gate_up IQ3_S, down IQ4_NL: declined - no MMQ tile for the gate/up format on every visible GPU; the native fused kernels take it (fused-native, 3 layers)
+  path prefill/experts: gate_up IQ4_XS, down IQ4_NL: declined - no MMQ tile for the gate/up format on every visible GPU; the native fused kernels take it (fused-native, 1 layers)
+  path prefill/own-only-build: selected - this engine was built without llama.cpp's MMQ prompt kernels (switches on by default here (a switch you set is kept): STRATA_PF_FUSED_Q50 STRATA_PF_FUSED_Q8D STRATA_PF_FUSED_Q8GU STRATA_PF_FUSED_Q6K STRATA_PF_FUSED_KQ STRATA_PF_FUSED_TQ STRATA_PF_FUSED_SM75 STRATA_PF_FUSED_Q2N)
+MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+=== 2026-11-23 13:46:34   gate smoke_q4_deep PASS started, one chat answered (chat: finish length, usage {'prompt_tokens': 59, 'completion_tokens': 32, 'total_tokens': 91, 'prompt_tokens_details': {'cached_tokens': 0}})
+=== 2026-11-23 13:46:34 2a q4_deep: 93 ctest entries (build build-q4_deep, timeout 1500 s for all) + 3 direct programs + the q2n pair (the port, stock v0.2.17)
+=== 2026-11-23 13:56:59   ctest rc 8: 99% tests passed, 1 tests failed out of 93
+parity q4_deep: 93 pass / 2 skip / 1 fail of 96
+  FAIL gguf_geometry_test: Failed 0.00950364 s
+q2n q4_deep: the port's re-run PASS, stock v0.2.17 PASS -> OURS (stock v0.2.17 PASSES prefill_fused_iq_test_q2n at this shape in this gap)
+=== 2026-11-23 13:57:00   gate q2n_q4_deep INFO q2n stock rc 0 (180 s): OURS - stock v0.2.17 PASSES prefill_fused_iq_test_q2n at this shape in this gap
+=== 2026-11-23 13:57:00   gate parity_q4_deep INFO q4_deep: 93 pass / 2 skip / 1 fail of 96
+=== 2026-11-23 13:57:00 the gap's work took 61 min (deadline 80)
+=== 2026-11-23 13:57:00   gate gapend INFO the gap's steps ended 61 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-23 13:57:00   lock sweep before the end
+=== 2026-11-23 13:57:00 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-23 13:57:05 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-23 13:57:38 port_gap4: WARNING: 472 MB swapped out while P028x started
+2026-11-23 13:57:38 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-23 13:57:38   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-23 13:57:38 8080 was down for about 61 min; kernel check after the gap: ok
+v0.2.17 PORT GATE 2C-SHAPES (work/r26/gate-0217sh/gap-shape0217.sh; rules shape_rules0217.py, frozen e79708e6420a): upstream's geometry parity programs at flash_next / q4_mid / q4_big / q4_deep and a load + answer smoke per q4 shape, on r26-port0217 with P3's settings (the q2n rule: stock v0.2.17 in the same gap) - a measurement, nothing switches
+VERDICT: 2C-SHAPES PASS: flash_next, q4_mid, q4_big, q4_deep
+
+flash_next (reference): PASS - builds build rc 0, parity programs 94 pass / 2 skip / 0 fail
+q4_mid: PASS - builds full shape build rc 0, 4-layer build rc 0, stock build rc 0, parity programs 92 pass / 2 skip / 2 fail (2 known), loads and answers yes
+q4_big: PASS - builds full shape build rc 0, 4-layer build rc 0, stock build rc 0, parity programs 92 pass / 2 skip / 2 fail (2 known), loads and answers yes
+q4_deep: PASS - builds full shape build rc 0, 4-layer build rc 0, stock build rc 0, parity programs 93 pass / 2 skip / 1 fail (1 known), loads and answers yes
+
+FAILS (each with its program):
+  none
+
+INFO (guards / manifest / env from the smoke records; known failures):
+  q4_mid: gguf_geometry_test fails as known (its fixture is Flash-Next's (embedding_length 2560, ...): at another compiled shape it ref)
+  q4_mid: prefill_fused_iq_test_q2n fails as UPSTREAM'S - stock v0.2.17 fails it IDENTICALLY in this gap (11 output lines equal, timings masked): prefill fused MoE (native formats) parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than the ceiling of its class (no
+  q4_mid guards: GUARDS AS EXPECTED
+  q4_mid manifest: MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+  q4_mid env: ENV CHECK OK
+  q4_big: gguf_geometry_test fails as known (its fixture is Flash-Next's (embedding_length 2560, ...): at another compiled shape it ref)
+  q4_big: prefill_fused_iq_test_q2n fails as UPSTREAM'S - stock v0.2.17 fails it IDENTICALLY in this gap (11 output lines equal, timings masked): prefill fused MoE (native formats) parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than the ceiling of its class (no
+  q4_big guards: GUARDS AS EXPECTED
+  q4_big manifest: MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+  q4_big env: ENV CHECK OK
+  q4_deep: gguf_geometry_test fails as known (its fixture is Flash-Next's (embedding_length 2560, ...): at another compiled shape it ref)
+  q4_deep guards: GUARDS AS EXPECTED
+  q4_deep manifest: MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+  q4_deep env: ENV CHECK OK
+NOTHING SWITCHES: 2C-shapes is a measurement; the port becomes the Qwen4 day-one base only on Karl's word; the daily stays P028x
+=== 2026-11-23 13:57:38 RESULT: DONE (measurements only, nothing switched; 8080 down 61 min; kernel check after: ok): 2C-SHAPES PASS: flash_next, q4_mid, q4_big, q4_deep | flash_next (reference): PASS | q4_mid: PASS | q4_big: PASS | q4_deep: PASS

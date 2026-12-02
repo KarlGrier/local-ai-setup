@@ -1,0 +1,14 @@
+{
+ "guard_http": 400,
+ "guard_body": "{\"error\": {\"type\": \"invalid_request_error\", \"code\": \"model_not_running\", \"message\": \"DeepSeek isn't running - use the 'Switch to DeepSeek' desktop icon\"}}",
+ "chat_http": 200,
+ "chat_usage": {
+  "completion_tokens": 3
+ },
+ "lines": [
+  "guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS",
+  "chat: HTTP 200, 3 tokens, finish stop, answer 'OK': PASS",
+  "SERVED PASS"
+ ],
+ "ok": true
+}

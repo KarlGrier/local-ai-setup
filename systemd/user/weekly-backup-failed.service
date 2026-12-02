@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly backup: the job ended without finishing (OnFailure= of weekly-backup.service) - one non-urgent ntfy
+
+[Service]
+Type=oneshot
+# the driver's --failed-note mode: "Weekly backup failed" / "the backup job ended without finishing; see its log", written
+# to backup/work/pending-ntfy first and taken out once sent (the daily check re-sends it if ntfy-note could not)
+ExecStart=/bin/bash /home/USER/ai-speed-testing/backup/tools/weekly/weekly-backup.sh --failed-note
+# test-only switches must never reach a real run
+UnsetEnvironment=WB_TEST SCAN_TEST SCAN_SECRET_FILES SCAN_HOME NOGAP_LP GITLEAKS_CONFIG EXP_BACKUP EXP_BOUNDARY EXP_CLONE EXP_FR EXP_SCRATCH EXP_TOOLS EXP_WS

@@ -1,0 +1,47 @@
+{
+ "rules_sha": "24b997aa02db",
+ "part": "v2",
+ "gate": "2D-v17-2",
+ "arm": "PQ",
+ "change": {
+  "STRATA_Q80_ROWS1": "1"
+ },
+ "verdict": "2D-v17-2 NOT DECIDED (swap_Q6, decode)",
+ "adoptable": "NOT DECIDED",
+ "checks": "INCOMPLETE",
+ "names": [
+  "swap_Q6"
+ ],
+ "reasons": [],
+ "missing": [
+  "swap_Q6 (left out: VmSwap > 0)"
+ ],
+ "stopped": [],
+ "seen_at_the_stop": [],
+ "exactness": {
+  "verdict": "EXACT",
+  "line": "EXACT - exact7 7/7 vs the identity gate's reference (7/7 identical, slots MATCHED)",
+  "not_exact": [],
+  "not_decided": []
+ },
+ "speed": {
+  "decode": "NOT DECIDED"
+ },
+ "decode": {
+  "verdict": "NOT DECIDED",
+  "n": [
+   4,
+   3
+  ],
+  "left": [
+   "Q6 (swap_Q6 FAIL)"
+  ],
+  "per_slope": []
+ },
+ "startlines": {
+  "verdict": "PASS",
+  "why": "startlines_all: 7 of 7 counted starts - 5/5 wanted lines, none unwanted, the fork off and v2 on, the part's keys as each arm's"
+ },
+ "flags": [],
+ "result_line": "2D-v17-2 NOT DECIDED (swap_Q6, decode) | EXACTNESS EXACT | DECODE NOT DECIDED (no slopes) | WORK PER REQUEST (INFO, P2 v PQ): no counted decode start's records"
+}

@@ -49,6 +49,16 @@
 #               engine's binary and the chat-cache policy, then removes the hold and tmp/ds-session. It does not use the
 #               gap helper. Qwen already serving 8080 with a session left over: only the leftovers are released.
 # check:        every real script and file these two launchers run, with real permissions; both refuse early if one fails.
+# Steam (Karl 11-13, "Close Steam first"; bringup/lib/steam-guard.sh, exact process names): while Steam runs no model is
+#               started - the NVRM DMA-mapping / VA-space failures of 11-08 and 11-11 came only with Steam beside the daily.
+#               to-deepseek and back-to-qwen refuse before touching anything (exit 3, a "Close Steam first" notice, the
+#               window says why; whatever is on 8080 keeps serving, a stopped model stays stopped) and ask again after
+#               their waits. Steam opened later, while the model was already stopped for the switch: nothing is started
+#               and the switch ends in Stop model's state (the queue held, the test lock kept, state stopped): Back to
+#               Qwen once Steam has quit. ensure-gate refuses the Back to Qwen path for Jan / DS Harness (rc 1).
+#               stop-model is never blocked (the "Steam (stops model)" icon runs it before opening Steam). The texts say
+#               "quit Steam (Steam > Exit ...)" (its window only hides it in the tray) and what brings the model back for
+#               that case (review 11-13). The guard file missing: a logged warning, the launchers go on (fail-open).
 # DS Harness is not part of this any more (Karl 11-06): configs/usability/bin/ds-harness runs it as its own service, and a
 # switch never touches it. A window that succeeded closes by itself; one that failed stays open so it can be read.
 # A reboot while DeepSeek is up: the session's files are stale, boot-check + boot-resume clean them and bring P028x back
@@ -79,6 +89,32 @@ info() { printf '      %s\n' "$*" >> "$LOG" 2> /dev/null || true; }
 view() { touch "$LOG"; tail -n 0 --pid=$$ -f "$LOG" 7>&- 8>&- 9>&- 2> /dev/null & sleep 0.1; }
 detached() { setsid --wait "$@" < /dev/null >> "$LOG" 2>&1 7>&- 8>&- 9>&-; }
 notify() { notify-send -a "${3:-DeepSeek session}" -u "${4:-normal}" "$1" "$2" 7>&- 8>&- 9>&- 2> /dev/null || true; }
+# 11-13 (Karl, "Close Steam first"): the shared read-only check (exact process names; the real file even in tests)
+STEAM_GUARD=/home/USER/ai-speed-testing/strata-compare/bringup/lib/steam-guard.sh
+[ -r "$STEAM_GUARD" ] && source "$STEAM_GUARD"
+steam_up() {   # 0 = Steam runs. The guard file missing: a logged warning and go on (fail-open, as strata-ensure; review 11-13)
+  declare -F steam_running > /dev/null || { logline "WARNING: the Steam check ($STEAM_GUARD) is missing - going on without it"; return 1; }
+  steam_running > /dev/null; }
+steam_refuse() {   # $1 = what was (not) done, $2 = what brings the model back. Before anything is touched: the window line,
+  # the notice, exit 3
+  say "Close Steam first: Steam is running ($(steam_running)). $1. $STEAM_QUIT, then $2. No model is started while Steam runs."
+  notify "$STEAM_GATE_TITLE" "$(steam_body "$2")"
+  logline "STEAM GATE: refused ($1)"
+  pause_end; exit "$STEAM_GATE_RC"
+}
+steam_hold_stopped() {   # $1 = which step. Steam opened while the model was already stopped for a switch: nothing is
+  # started; the switch ends in Stop model's state (the queue held, the test lock kept, state stopped). Back to Qwen after Steam
+  REQ=$(mark_get requested); [ -n "$REQ" ] || REQ=$(now)
+  HELD=$(mark_get held_since); [ -n "$HELD" ] || HELD=$(now)
+  STOPPED=$(mark_get stopped_since); [ -n "$STOPPED" ] || STOPPED=$(now)
+  mark_write stopped; hold_set_stop
+  systemctl --user stop ds-hold-alert.timer 2> /dev/null || true
+  arm_reminder
+  echo "* $(date '+%F %H:%M') STEAM GATE: $1 - Steam is running, nothing started; the model stays stopped (Stop model's state: the queue held, the test lock kept) until Back to Qwen after Steam has quit." >> "$NOTES"
+  say "Close Steam first: Steam is running ($(steam_running)). $1. The model stays stopped, as after Stop model (the research queue held, the test lock kept). $STEAM_QUIT, then click Back to Qwen."
+  [ "${STEAM_NOTED:-0}" = 1 ] || notify "$STEAM_GATE_TITLE" "$(steam_body "click Back to Qwen (the model stays stopped until then)")"   # (fail_back sent one)
+  logline "STEAM GATE: $1 - stopped state"
+}
 
 # ---- the session marker ----------------------------------------------------------------------------------------------
 REQ=""; HELD=""; STOPPED=""
@@ -376,6 +412,10 @@ ensure_gate() {   # $1 = the app strata-ensure.sh starts for. 0 go on, 1 refused
   esac
   case $1 in
     Jan|"DS Harness"|"DeepSeek Harness")
+      if steam_up; then   # 11-13 (Karl): not while Steam runs (strata-ensure.sh asks first and sends the notice)
+        logline "ENSURE GATE: $1 opened while the model was stopped and Steam runs - refused, the model stays stopped"
+        echo "$(steam_refusal "click Back to Qwen (or open $1 again)") $1 was not opened"; return 1
+      fi
       logline "ENSURE GATE: $1 opened while the model was stopped - the full Back to Qwen path"
       notify "Starting Qwen…" "The model was stopped: opening $1 brings Qwen back (as Back to Qwen does) and releases the research hold." "Stop model"
       if "$SELF" back-to-qwen --from "$1" < /dev/null > /dev/null 2>&1 7>&- 8>&- 9>&-; then return 10; fi
@@ -508,11 +548,18 @@ back_steps() {   # whatever is on 8080 stopped (nothing, from the stopped state)
   else say "Nothing is running on 8080 (the model was stopped): nothing to stop first."; fi
   say "Waiting for the engines to exit and for memory."
   wait_memory_back
+  # 11-13 (Karl, Close Steam first): Steam opened while it stopped / waited - Qwen is not started, Stop model's state (3)
+  if steam_up; then steam_hold_stopped "Back to Qwen: Steam is running, so Qwen was not started"; return "$STEAM_GATE_RC"; fi
   mark_live && mark_state back   # (strata-ensure's gate lets this start through)
   back_undo() { [ $was_stop = 1 ] && mark_live && mark_state stopped; return 0; }
   release_lock || { back_undo; back_failed "the test lock did not free within 30 s"; return 1; }
   say "Starting Qwen with its normal daily start (strata-ensure.sh), then checking it."
-  start_qwen || { back_undo; back_failed "strata-ensure.sh failed"; return 1; }
+  start_qwen || {
+    if steam_up; then   # (Steam opened in the seconds since the check above: strata-ensure refused; the lock back, stopped)
+      lock_is_ours || take_lock || info "(the test lock could not be taken again: the hold and tmp/ds-session still keep the queue and the gaps waiting)"
+      steam_hold_stopped "Back to Qwen: Steam was opened during the start, so Qwen was not started"; return "$STEAM_GATE_RC"
+    fi
+    back_undo; back_failed "strata-ensure.sh failed"; return 1; }
   h=$(check_qwen) || { back_undo; back_failed "the check failed: $h"; return 1; }
   info "Check $h"
   release_session
@@ -522,8 +569,14 @@ back_steps() {   # whatever is on 8080 stopped (nothing, from the stopped state)
 }
 fail_back() {   # a failed start: say why, go back by itself so the queue is not left held
   say "DeepSeek did not start: $1"
-  say "Going back to Qwen now, so the queue is not left held."
-  notify "DeepSeek did not start" "$1 - going back to Qwen." "Strata" critical
+  if steam_up; then   # (review 11-13) Steam runs: Qwen is not started either - back_steps ends in Stop model's state; one
+    # normal notice naming Steam (not the critical "DeepSeek did not start")
+    say "Steam is running, so Qwen is not started either: the model stays stopped (the queue held) until Back to Qwen after Steam has quit."
+    notify "DeepSeek did not start" "$1. $(steam_body "click Back to Qwen (the model stays stopped until then)")"; STEAM_NOTED=1
+  else
+    say "Going back to Qwen now, so the queue is not left held."
+    notify "DeepSeek did not start" "$1 - going back to Qwen." "Strata" critical
+  fi
   back_steps; pause_end; exit 1
 }
 cancel_wait() {   # the window was closed or Ctrl-C while waiting: nothing has been switched
@@ -547,8 +600,16 @@ ds_bring_up() {   # DeepSeek's start once Qwen is stopped and the lock held: mem
   local elog eoff
   elog=$("$SC/.venv/bin/python" -I -c "import json,sys; print(json.load(open(sys.argv[1])).get('log', ''))" "$DSCFG" 2> /dev/null 7>&-) || elog=""
   eoff=$(stat -c %s "$elog" 2> /dev/null) || eoff=0
+  if steam_up; then   # 11-13 (Karl, Close Steam first): Steam opened while Qwen was being stopped: no start, Stop model's state
+    steam_hold_stopped "Switch to DeepSeek: Steam is running, so DeepSeek was not started"; exec 7>&-; pause_end; exit "$STEAM_GATE_RC"
+  fi
   say "Starting DeepSeek (the daily config) on 8080 (about a minute), then a one-token test."
-  start_ds || fail_back "switch-model.sh deepseek failed (see above)"
+  start_ds || {
+    if steam_up; then   # (review 11-13) switch-model.sh's Steam backstop refused (Steam opened since the check above): Stop model's state
+      steam_hold_stopped "Switch to DeepSeek: Steam was opened during the start (switch-model.sh refused), so DeepSeek was not started"
+      exec 7>&-; pause_end; exit "$STEAM_GATE_RC"
+    fi
+    fail_back "switch-model.sh deepseek failed (see above)"; }
   local h; h=$(health_ds) || fail_back "the health check failed: $h"
   info "Health check $h"
   local pl; pl=$(placement_ds "$elog" "$eoff") || fail_back "the placement check failed: $pl"
@@ -576,6 +637,10 @@ to_deepseek() {
   if [ "$m" = deepseek-v4.1-flash ]; then
     say "DeepSeek is already on 8080 (started by hand, not by this launcher). Use Back to Qwen first, or stop it yourself."
     pause_end; exit 1
+  fi
+  if steam_up; then   # 11-13 (Karl, Close Steam first): before anything is written, held or stopped
+    if mark_live && [ "$(mark_get state)" = stopped ]; then steam_refuse "Switch to DeepSeek: nothing was started - the model stays stopped" "click Switch to DeepSeek again (or Back to Qwen)"
+    else steam_refuse "Switch to DeepSeek: nothing was held, stopped or started$( [ -n "$m" ] && echo " - $m keeps serving 8080")" "click Switch to DeepSeek again"; fi
   fi
   if mark_live && [ "$(mark_get state)" = stopped ]; then   # (Karl 11-09) from Stop model: nothing to wait for or stop
     REQ=$(mark_get requested); HELD=$(mark_get held_since); [ -n "$HELD" ] || HELD=$(now); STOPPED=""
@@ -612,6 +677,10 @@ to_deepseek() {
   done
   # ---- from here the window can close: the switch finishes either way
   trap ':' HUP INT TERM PIPE
+  if steam_up; then   # 11-13: Steam opened while it waited - nothing switched (as a cancel): the hold released, Qwen stays
+    hold_ours && rm -f "$HOLD"; rm -f "$MARK"
+    steam_refuse "Switch to DeepSeek: Steam was opened while it waited - nothing was switched, the hold is released, Qwen keeps serving" "click Switch to DeepSeek again"
+  fi
   HELD=$(now); mark_write holding
   say "Clean boundary reached: the queue is held. Taking the test lock."
   take_lock || fail_back "could not take the test lock"
@@ -652,15 +721,26 @@ back_to_qwen() {
   if ! [ -f "$MARK" ] && [ "$m" != deepseek-v4.1-flash ]; then
     say "No DeepSeek session is active. 8080 serves: ${m:-nothing right now (Qwen starts on demand)}."; done_end; return
   fi
+  # 11-13 (Karl, Close Steam first): before anything is stopped or started (the two cases above start nothing)
+  steam_up && steam_refuse "Back to Qwen: nothing was stopped or started - $( [ -n "$m" ] && echo "$m keeps serving 8080" || echo 'the model stays stopped')" "click Back to Qwen again"
   if ! [ -f "$MARK" ]; then   # DeepSeek started by hand: no session of ours - no hold or lock to release
     wait_chat_done
+    steam_up && steam_refuse "Back to Qwen: Steam was opened while it waited - nothing was stopped or started, DeepSeek keeps serving 8080" "click Back to Qwen again"
     say "DeepSeek was started by hand (no session of this launcher). Stopping it and starting Qwen."
     stop_8080
-    start_qwen || { say "Qwen did not start: see logs/run/strata-ensure.log."; pause_end; exit 1; }
+    start_qwen || {
+      if steam_up; then   # (review 11-13) no session here, so Back to Qwen would start nothing: an app starts Qwen on demand
+        say "Close Steam first: Steam was opened during the switch - DeepSeek was stopped, Qwen was not started. $STEAM_QUIT, then open Jan (or another app): it starts Qwen on demand."
+        notify "$STEAM_GATE_TITLE" "$(steam_body "open Jan (or another app): it starts Qwen on demand. DeepSeek was stopped")"
+        logline "STEAM GATE: Back to Qwen (hand-started DeepSeek) - DeepSeek stopped, Qwen not started"
+        pause_end; exit "$STEAM_GATE_RC"
+      fi
+      say "Qwen did not start: see logs/run/strata-ensure.log."; pause_end; exit 1; }
     say "Qwen is back on 8080: $(model_8080)."; done_end; return
   fi
   wait_chat_done
-  back_steps || { pause_end; exit 1; }
+  steam_up && steam_refuse "Back to Qwen: Steam was opened while it waited - nothing was stopped or started" "click Back to Qwen again"
+  back_steps || { r=$?; pause_end; exit $r; }   # (3 = Steam: the model stays stopped)
   done_end
 }
 
@@ -672,6 +752,7 @@ status() {
   [ -e "$HOLD" ] && echo "hold: $(head -c 150 "$HOLD")" || echo "hold: none"
   gap_open && echo "test lock marker: pid $(cat "$LP")" || echo "test lock marker: none"
   echo "active: $(what_is_active)"; b=$(why_busy); echo "would wait for: ${b:-nothing}"
+  if steam_up; then echo "Steam: running ($(steam_running)) - no model is started while it runs (Close Steam first)"; else echo "Steam: not running"; fi
   if [ -x "$BIN/ds-harness" ]; then "$BIN/ds-harness" status; fi
 }
 
@@ -682,6 +763,7 @@ dry_to() {
   p=$(ss -H -ltnp '( sport = :8080 )' 2> /dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)
   if [ -n "$p" ]; then for e in "$p" $(pgrep -P "$p"); do rss=$(( rss + $(awk '/^VmRSS/ {print int($2 / 1024)}' "/proc/$e/status" 2> /dev/null || echo 0) )); done; fi
   echo; echo "Would do:"
+  if steam_up; then echo "  REFUSE: $(steam_refusal) (nothing would be held, stopped or started)"; return 0; fi
   echo "  1 write tmp/ds-session and tmp/bench2.hold (a gap never opens during a session; the queue waits at its next boundary)"
   b=$(why_busy); echo "  2 wait: ${b:-nothing is running now: one 45-s second look only}"
   echo "  3 take the test lock (unit $LOCK_UNIT), stop P028x"
@@ -696,9 +778,12 @@ dry_back() {
   echo "Now:"; status | sed 's/^/  /'; echo; echo "Would do:"
   if [ -f "$MARK" ] && mark_live; then
     if is_qwen_8080; then echo "  Qwen already serves 8080: release the test lock, the hold and tmp/ds-session only"
+    elif steam_up; then echo "  REFUSE: $(steam_refusal) (nothing would be stopped or started)"
     else b=$(chat_busy && echo "first waits for the chat being answered; "); echo "  ${b}1 stop DeepSeek; 2 engines gone, memory back (70 GiB), test lock released; 3 strata-ensure.sh (the daily start);"
     echo "  4 model id, engine binary and chat-cache policy checked; 5 the hold and tmp/ds-session removed"; fi
-  elif [ "$(model_8080)" = deepseek-v4.1-flash ]; then echo "  stop the hand-started DeepSeek, strata-ensure.sh -> P028x; no hold or lock to release"
+  elif [ "$(model_8080)" = deepseek-v4.1-flash ]; then
+    if steam_up; then echo "  REFUSE: $(steam_refusal) (nothing would be stopped or started)"
+    else echo "  stop the hand-started DeepSeek, strata-ensure.sh -> P028x; no hold or lock to release"; fi
   else echo "  nothing: no DeepSeek session is active"; fi
 }
 

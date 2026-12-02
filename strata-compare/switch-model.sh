@@ -20,6 +20,10 @@
 # configs/Cstar9.json = C*9, or configs/Cstar13-single.json = C*13 on the 5080 alone; configs/Cstar13-262k.json = C*13 at a
 # 262,144-token context). A running Strata is kept as it
 # is whatever STRATA_CONFIG says: stop it first (STRATA_PORT=8080 ./run-strata.sh stop).
+# 11-13 (Karl, "Close Steam first"; bringup/lib/steam-guard.sh, exact process names): while Steam runs, strata and
+# deepseek start nothing - exit 3 before anything is stopped or started (the launchers ask first and send the notice;
+# this is the backstop for every other caller). A model that already serves (the "already serving" case) and status
+# are not affected.
 set -euo pipefail
 
 WS=/home/USER/ai-speed-testing/strata-compare
@@ -105,12 +109,22 @@ do_status() {
   echo "VRAM free (RTX 5080): $(nvidia-smi -i "$GPU_UUID" --query-gpu=memory.free --format=csv,noheader), MemAvailable: $(( $(awk '/MemAvailable/{print $2}' /proc/meminfo) / 1024 )) MiB"
 }
 
+steam_gate() {  # 11-13: returns when Steam is not running (or the check file is missing); else exit 3, nothing touched
+  local g=$WS/bringup/lib/steam-guard.sh n
+  [[ -r $g ]] || return 0
+  source "$g"
+  if n=$(steam_running); then
+    echo "switch-model: $(steam_refusal) (running: $n; nothing was stopped or started)" >&2; exit "$STEAM_GATE_RC"
+  fi
+}
+
 do_switch() {
   local want=$1 pid kind o id
   pid=$(listener_pid $PORT)
   if [[ -n $pid && $(kind_of "$pid") == "$want" && ( $want != strata || $(running_cfg) == "$STRATA_CFG" ) ]]; then
     info "$want is already serving http://127.0.0.1:$PORT/v1"; do_status; return 0
   fi
+  steam_gate
   o=$(other_model_servers)
   [[ -z $o ]] || die "another model server is running (both do not fit in memory); stop it first:
 $o

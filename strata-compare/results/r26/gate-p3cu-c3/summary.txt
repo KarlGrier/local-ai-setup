@@ -1,0 +1,106 @@
+=== 2026-11-24 02:25:45 CATCH-UP STEP 1 GATE CU-c3 (work/r26/gate-p3cu/gap-gatep3cu.sh c3, Karl 11-23: one switch at a time under the 2D rule): PS = P3 with STRATA_DEQUANT_SIDE=1 (the only change) vs P3 (r26-port0217-p3.json on engine-r26p0217s2) - exact7 against P3H's exact7 in this gap (bit-exact required), then ONLY IF EXACT cold 16k 4 v 4 and the short prompts 3 v 3 (FASTER = a row's TTFT and prompt tok/s beyond noise, the other not slower) - results only, nothing adopted, nothing switches
+=== 2026-11-24 02:25:45   the working window: a 74-min run from Tue 02:25 ends 03:39, inside a window Karl opened (ok: work window (Karl 11-23 20:00: open night until 06:30 Tue 11-24 (P3 soak, catch-up step 1 on P3, OWN_CPU_QUANT exactness; no switch toni)
+=== 2026-11-24 02:25:45   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-24 02:16)
+=== 2026-11-24 02:25:45   gate prev_first PASS gate CU-c2 wrote its verdict (CU-c2 PC: EXACT, WITHIN NOISE AT SHORT, COLD 16K (the strict rule wants faster beyond noise))
+=== 2026-11-24 02:25:45   gate build_p3 PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17'
+=== 2026-11-24 02:25:45   gate build8 PASS the rebased port: verify windows hold up to 8 rows
+=== 2026-11-24 02:25:45   gate buildopts PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so
+=== 2026-11-24 02:25:45   files, the engine (f078f2684360), the tree and port_gap4.sh checked
+=== 2026-11-24 02:25:48   gatep3cu selftest: 65 checks, 0 failure(s)
+=== 2026-11-24 02:25:48   CONFIG CHECK OK: part c3: P3's file = make_p3.py's output from P2; P3 = gate 2B's served recipe on it, P3H = the identity gate's CLI recipe on it; PS = P3 and PSH = P3H with only STRATA_DEQUANT_SIDE=1 (the prompt's dense-weight dequant on a side stream, a second scratch); served at 262144 with STRATA_ADAPT_FETCH=2 and INSTR, the CLI forms at 131072; the fork ON and POOL_DEP 1 everywhere; --kv-resi
+r26-port0217-p3.json: all 35 pins and all 4 keys -> PASS
+P3.json: all 35 pins and all 4 keys -> PASS
+P3H.json: all 35 pins and all 4 keys -> PASS
+PS.json: all 36 pins and all 4 keys (STRATA_DEQUANT_SIDE=1: the arm's one change) -> PASS
+PSH.json: all 36 pins and all 4 keys (STRATA_DEQUANT_SIDE=1: the arm's one change) -> PASS
+CLIENT OK: prompt_client.py = gate 2B's reviewed client byte for byte (sha256 0df9e38709ce)
+PROMPT PLAN OK: the 16k cold text is stage 1's (sha256 dc81b583c96f = results/r25/gate-0216s1/coldplan.json); 4 follow-ups (3 counted); 12 short prompts (8 counted), est. 267-902 tokens
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r26/gate-p3cu-c3/rules.txt sha 73666abe912a
+=== 2026-11-24 02:25:49   estimate: ~24 min with 8080 down when EXACT (open 1, exact7 P3H 3.5 + the arm 3.5, 8 cold 16k starts 8.3, 6 short starts 6.6, the end 1); not exact: the control +3.5 and no speed part, ~12.5 min; deadline 49 min for new steps after the gap opens; 8080 down 64 min at most; the pre-gap work ~1 min before it (8080 serving)
+=== 2026-11-24 02:25:49   the working window: a 64-min run from Tue 02:25 ends 03:29, inside a window Karl opened (ok: work window (Karl 11-23 20:00: open night until 06:30 Tue 11-24 (P3 soak, catch-up step 1 on P3, OWN_CPU_QUANT exactness; no switch toni)
+2026-11-24 02:25:49 port_gap4: hold set; waiting for the running research run to finish
+2026-11-24 02:26:34 port_gap4: a chat is being answered on 8080, or a request just finished - the gap waits for it
+2026-11-24 02:27:34 port_gap4: no chat being answered any more - going on
+2026-11-24 02:27:34 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 2964132 (engine 2964146)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-24 02:28:52 port_gap4: gap open: test lock held (pid 2967091), 8080 stopped
+=== 2026-11-24 02:28:52 8080 down: engines left: none MemAvailable 87 GB; deadline 03:17 (49 min)
+=== 2026-11-24 02:28:53 2 exact7 at pin 2500: first P3H (P3's CLI form: the fork on, no STRATA_ADAPT_FETCH, --max-context 131072) - THE REFERENCE, taken in this gap (exact7.sh's own built-in comparison of that run, REF=c13, is not judged); then PS's CLI form (PSH.json: STRATA_DEQUANT_SIDE=1) against it
+=== 2026-11-24 02:28:53 exact7 gcu311240225-p3r (P3H.json against c13, pin 2500)
+gcu311240225-p3r-x-math   out c6e6915b (C*13 a46e2e9f) DIFFERENT  ms/round 32.94  prompt ms 420
+gcu311240225-p3r-s-math   out 7410b13a (C*13 ea6fbe6c) DIFFERENT  ms/round 31.91  prompt ms 422
+gcu311240225-p3r-x-code   out b24d7621 (C*13 3748f95d) DIFFERENT  ms/round 26.28  prompt ms 415
+gcu311240225-p3r-s-code   out 05e24ba5 (C*13 94953719) DIFFERENT  ms/round 23.07  prompt ms 417
+gcu311240225-p3r-x-p2000  out 3e219376 (C*13 3e219376) =  ms/round 37.22  prompt ms 1021
+gcu311240225-p3r-x-32k    out 0d545d7f (C*13 651f56c8) DIFFERENT  ms/round 34.18  prompt ms 7024
+gcu311240225-p3r-x-112k   out a393ca0a (C*13 a944c147) DIFFERENT  ms/round 31.32  prompt ms 24771
+exact7 gcu311240225-p3r: 1/7 identical to C*13
+exact7-slots gcu311240225-p3r: 3238+3300 slots (5080 + 4060 Ti); C*13: ? -> DIFFER
+engine pid 2971710: 59 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 59 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-24 02:32:09   exact7 gcu311240225-p3r: every item wrote its output
+=== 2026-11-24 02:32:09   gate e7_ref PASS P3H's exact7 gcu311240225-p3r ran clean (its env checked, no foreign GPU user, no swap, 7 outputs): the reference
+=== 2026-11-24 02:32:10 exact7 gcu311240225-s3cu (PSH.json against gcu311240225-p3r, pin 2500)
+gcu311240225-s3cu-x-math   out a45b7d3d (gcu311240225-p3r c6e6915b) DIFFERENT  ms/round 33.46  prompt ms 419
+gcu311240225-s3cu-s-math   out f07fa50c (gcu311240225-p3r 7410b13a) DIFFERENT  ms/round 32.49  prompt ms 424
+gcu311240225-s3cu-x-code   out 68565cbb (gcu311240225-p3r b24d7621) DIFFERENT  ms/round 25.57  prompt ms 417
+gcu311240225-s3cu-s-code   out f02935ae (gcu311240225-p3r 05e24ba5) DIFFERENT  ms/round 24.40  prompt ms 416
+gcu311240225-s3cu-x-p2000  out 3e219376 (gcu311240225-p3r 3e219376) =  ms/round 37.58  prompt ms 1056
+gcu311240225-s3cu-x-32k    out 0d545d7f (gcu311240225-p3r 0d545d7f) =  ms/round 34.02  prompt ms 7059
+gcu311240225-s3cu-x-112k   out a393ca0a (gcu311240225-p3r a393ca0a) =  ms/round 31.60  prompt ms 24775
+exact7 gcu311240225-s3cu: 3/7 identical to gcu311240225-p3r
+exact7-slots gcu311240225-s3cu: 3238+3300 slots (5080 + 4060 Ti); gcu311240225-p3r: 3238+3300 -> MATCHED
+engine pid 2977153: 60 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 60 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-24 02:35:27   exact7 gcu311240225-s3cu: every item wrote its output
+exact7 gcu311240225-s3cu: 3/7, slots MATCHED -> FAIL
+=== 2026-11-24 02:35:27   gate guards PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+{'STRATA_DEQUANT_SIDE': '1'} prints no line of its own: the proof is the engine's environment (envcli on every item, armenv on every served start)
+=== 2026-11-24 02:35:27   PS differs from the reference at matched slots (exact7 gcu311240225-s3cu: 3/7, slots MATCHED): the P3 control - P3H again against the same reference in this gap
+=== 2026-11-24 02:35:27 exact7 gcu311240225-p3c (P3H.json against gcu311240225-p3r, pin 2500)
+gcu311240225-p3c-x-math   out c6e6915b (gcu311240225-p3r c6e6915b) =  ms/round 32.87  prompt ms 421
+gcu311240225-p3c-s-math   out 7410b13a (gcu311240225-p3r 7410b13a) =  ms/round 31.83  prompt ms 420
+gcu311240225-p3c-x-code   out b24d7621 (gcu311240225-p3r b24d7621) =  ms/round 26.30  prompt ms 416
+gcu311240225-p3c-s-code   out 05e24ba5 (gcu311240225-p3r 05e24ba5) =  ms/round 23.17  prompt ms 500
+gcu311240225-p3c-x-p2000  out 3e219376 (gcu311240225-p3r 3e219376) =  ms/round 37.46  prompt ms 1027
+gcu311240225-p3c-x-32k    out 0d545d7f (gcu311240225-p3r 0d545d7f) =  ms/round 36.92  prompt ms 7066
+gcu311240225-p3c-x-112k   out a393ca0a (gcu311240225-p3r a393ca0a) =  ms/round 31.47  prompt ms 24770
+exact7 gcu311240225-p3c: 7/7 identical to gcu311240225-p3r
+exact7-slots gcu311240225-p3c: 3238+3300 slots (5080 + 4060 Ti); gcu311240225-p3r: 3238+3300 -> MATCHED
+engine pid 2982468: 59 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 59 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-24 02:38:44   exact7 gcu311240225-p3c: every item wrote its output
+exact7 gcu311240225-p3c: 7/7, slots MATCHED -> PASS
+=== 2026-11-24 02:38:44   gate speed_part INFO skipped: e7_ref PASS / e7_arm FAIL / e7_ctl PASS - not EXACT or not decided: no speed part (Karl 11-23: exact ones get a served A/B; others go through NLL + KL first)
+=== 2026-11-24 02:38:44 3 no speed part: the exactness is not EXACT (FAIL) - the gap ends
+=== 2026-11-24 02:38:44 the gap's work took 9 min (deadline 49)
+=== 2026-11-24 02:38:44   gate gapend INFO the gap's steps ended 9 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-24 02:38:44   lock sweep before the end
+=== 2026-11-24 02:38:44 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-24 02:38:49 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-24 02:39:10 port_gap4: WARNING: 1233 MB swapped out while P028x started
+2026-11-24 02:39:10 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-24 02:39:10   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-24 02:39:10 8080 was down for about 10 min; kernel check after the gap: ok
+=== 2026-11-24 02:39:10   no counted start: no start-line / lossless / lost-answer / continuation check (NOT DECIDED)
+CATCH-UP STEP 1 GATE CU-c3 (work/r26/gate-p3cu/gap-gatep3cu.sh c3; rules gatep3cu_rules.py, frozen 73666abe912a): PS = P3 with STRATA_DEQUANT_SIDE=1 (the only change) vs P3 (r26-port0217-p3.json on engine-r26p0217s2); one arm on its own - results only, nothing adopted, nothing switches
+VERDICT: CU-c3 PS: NOT EXACT - goes through NLL + KL first (no speed part)
+READING: not exact: the NLL + KL rule first
+EXACTNESS NOT EXACT - exact7: exact7 gcu311240225-s3cu: 3/7, slots MATCHED; P3H repeated its own reference 7/7 in this gap (e7_ctl PASS) | exactness = exact7's seven items at pin 2500 vs P3H's exact7 in the same gap (bit-exact required, the 2D rule); no long40
+SPEED PART: skipped: e7_ref PASS / e7_arm FAIL / e7_ctl PASS - not EXACT or not decided: no speed part (Karl 11-23: exact ones get a served A/B; others go through NLL + KL first)
+SPEED NOT MEASURED: the speed part runs only after EXACT (Karl 11-23: exact ones get a served A/B)
+START LINES AND THE PART'S KEYS ON EVERY COUNTED START: NOT MEASURED - the speed part did not run (no served start)
+CU-c3 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers): PASS
+  (info) gapend: INFO the gap's steps ended 9 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) acted_e7_info: INFO {'STRATA_DEQUANT_SIDE': '1'} prints no line of its own: the proof is the engine's environment (envcli on every item, armenv on every served start)
+  (info) speed_part: INFO skipped: e7_ref PASS / e7_arm FAIL / e7_ctl PASS - not EXACT or not decided: no speed part (Karl 11-23: exact ones get a served A/B; others go through NLL + KL first)
+  (exactness) e7_ref: PASS P3H's exact7 gcu311240225-p3r ran clean (its env checked, no foreign GPU user, no swap, 7 outputs): the reference
+  (exactness) e7_arm: FAIL exact7 gcu311240225-s3cu: 3/7, slots MATCHED
+  (exactness) e7_ctl: PASS exact7 gcu311240225-p3c: 7/7, slots MATCHED
+  (exactness) guards: PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+NOT COVERED here: the switches together (each is judged alone against P3), the other side of each (prompts for the decode switches, decode for the prompt ones), long40, the non-exact switches' distribution (the NLL + KL rule, later) - and the switches this gate does not price (RUN-ORDER.txt says why, each).
+NEXT: CU-c4 is next (it runs only after this verdict, inside the window); results only, Karl decides anything further. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.
+=== 2026-11-24 02:39:11 RESULT: DONE (measurements only, nothing switched; 8080 down 10 min; kernel check after: ok): CU-c3 PS: NOT EXACT - goes through NLL + KL first (no speed part) | EXACTNESS NOT EXACT | SPEED NOT MEASURED: the speed part runs only after EXACT (Karl 11-23: exact ones get a served A/B) | (no speed part: skipped: e7_ref PASS / e7_arm FAIL / e7_ctl PASS - not EXACT or not decided: no speed part (Karl 11-23: exact ones get a served A/B; others go through NLL + KL )

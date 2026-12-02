@@ -152,3 +152,25 @@ the three gaps.
       VRAM over time; the decode-timing split on the served form.
     - Re-judge every "already tried on Flash-Next" line for Qwen4 (`already-tried-flashnext.txt`, 81 entries).
     - The format was proven on 11-09 on P028x (`results/qwen4/PROFILE-PACK-flashnext-test.md`; selftest 40 / 40).
+
+## Added 2026-11-10 (Karl)
+
+24. **Measure the two 512-bit CPU-row switches on the new file** (HUNT-1110: upstream turned these CPU paths on by
+    default; on Flash-Next they cost at most ~0.1-0.3 % per decode window, but a UD / IQ4_XS or Q5_0-expert Qwen4 file
+    would send far more CPU experts through them):
+    - `STRATA_NO_IQ4XS512=1` (55dc17697: IQ4_XS CPU rows in 512-bit lanes);
+    - `STRATA_NO_Q50_512=1` (the Q5_0 rows' 512-bit path).
+    - Each against the default, on the day-one screen's decode and prompt, judged by the 11-10 amendment (item 25).
+    - Pin a switch off for the Qwen4 port only if turning it off wins beyond noise; otherwise leave the default.
+25. **The 11-10 decode-rule amendment applies to every day-one gate** (Karl: "when the two arms give identical outputs
+    (exact), judge on seeded requests. When outputs may differ (rounding-level switches), judge on time per decode window
+    at matched work. The overall geomean rule stays."). The text is `AMENDMENT_1110` in `work/r22/g17_rules.py`;
+    `work/qwen4-kit/q4_rules.py` must implement it before the first Qwen4 gate runs.
+26. (engine-speed round 1111, Karl 11-13) GR_R2 and STRATA_HC_PERSIST: time them on the Qwen4 build, where GR_FORK
+    is compiled out at the new shapes (GR_R2 is absent from the v0.2.8-based daily; HC_PERSIST hardcodes Flash-Next
+    geometry - check its start line and the shapes it accepts).
+27. STRATA_PCIE_START only in a cold-start / short-session test (it changes the start share before PcieAuto converges;
+    the port configs pin it "old").
+28. Keep STRATA_ARENA_RAM_FALLBACK=0 as the Qwen4 default (a model that doesn't fit fails loudly). If the chosen Qwen4
+    Flash quant doesn't fit in RAM, test the real file tier as its own measured arm before deciding (explicit
+    --resident-budget-gib, and STRATA_COLD_OVERLAP=1 vs the default mode 4; see results/r24/X4/X4-REPORT.md).

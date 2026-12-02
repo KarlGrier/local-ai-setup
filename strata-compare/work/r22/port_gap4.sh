@@ -10,6 +10,16 @@
 #   end    the test server is stopped (by its PID file), P021 is started on 8080 again and checked (engine SHA-256 and
 #          the parking policy on), the switch-back is logged in deep-research NOTES.md, the lock is released and the
 #          queue resumes.
+#   Steam  (Karl 11-13, "Close Steam first"; review MUST 2) no gap opens while Steam runs: begin waits (no hold set
+#          meanwhile, as for the quiet window) and looks again right before it takes the lock and stops 8080 (Steam opened
+#          while it waited for the running question: its hold lifted, it waits again). end: while Steam runs strata-ensure
+#          refuses (exit 3) - the hold is kept, ONE notice ("Close Steam first"), a NOTES line, and end waits until Steam
+#          has exited, then starts P028x and finishes as usual. bringup/lib/steam-guard.sh (exact process names);
+#          PG_STEAM_POLL_S (default 30) is the poll, for tests. Backup: port_gap4.sh.before-review1113.
+#   PG_MAY_START  (11-13, the r24 verify MUST: Karl's working window) an optional command run beside the Steam re-check,
+#          right before begin takes the lock and stops 8080; unset = exactly the behavior before. It failing (any non-zero
+#          exit): this gap's hold lifted, no lock, 8080 untouched, exit 75 (busy: the caller decides; nothing measured).
+#          Backup: port_gap4.sh.before-r24window.
 set -euo pipefail
 SC=/home/USER/ai-speed-testing/strata-compare
 DR=/home/USER/ai/deep-research
@@ -20,9 +30,17 @@ P021_SHA=f4c4f654fb24                          # engine-r22p028x/strata (P028x, 
 PORT_PIDFILE=$SC/tmp/port-test-server.pid      # written by whatever starts a test server
 # 11-09 (Karl: ADAPT_FETCH=2 daily): end wants the engine configs/P028x.json names (what strata-ensure starts), and that
 # engine must be a known served build: P028x's engine-r22p028x, or the fetch build engine-r23afetch (r23-adaptfetch f381bfdf5)
-SERVED_KNOWN="f4c4f654fb24 153ce47d3ef0"
+# 11-23 (Karl approved P3 as the daily; the switch by work/r26/switch-p3/served-p3.sh): + P3's engine-r26p0217s2 f078f2684360
+# (r26-port0217 = v0.2.17 + 39); the two above stay accepted for the rollback (served-p3.sh p028x)
+SERVED_KNOWN="f4c4f654fb24 153ce47d3ef0 f078f2684360"
 served_want() { local exe; exe=$(python3 -I -c "import json, sys; print(json.load(open(sys.argv[1]))['exe'])" "$SC/configs/P028x.json" 2> /dev/null) || return 0; [ -x "$exe" ] || return 0; sha256sum "$exe" | cut -c1-12; }   # (always 0: set -e)
 say() { echo "$(date '+%F %T') port_gap4: $*"; }
+# 11-13 (review MUST 2): the shared read-only Steam check - the real file, also from a sandbox copy of this script
+STEAM_GUARD=/home/USER/ai-speed-testing/strata-compare/bringup/lib/steam-guard.sh
+STEAM_POLL_S=${PG_STEAM_POLL_S:-30}
+steam_up() {   # 0 = Steam runs (the guard's exit 3). The guard missing or failing: a warning, go on (fail-open)
+  [ -r "$STEAM_GUARD" ] || { say "WARNING: the Steam check ($STEAM_GUARD) is missing - going on without it"; return 1; }
+  local r=0; bash "$STEAM_GUARD" check > /dev/null 2>&1 < /dev/null 8>&- 9>&- || r=$?; [ "$r" = 3 ]; }
 
 engine_sha() {   # the 8080 engine's binary, first 12 hex of its SHA-256 ("" if none)
   local pid lp
@@ -50,6 +68,8 @@ begin)
   # configs/usability/bin/deepseek-session.sh): it waits as for the quiet window, and leaves the session's hold alone
   ds_session() { grep -qsF "boot $(cat /proc/sys/kernel/random/boot_id)" "$SC/tmp/ds-session"; }
   while :; do
+    if steam_up; then say "Steam is running - the gap waits until Steam exits (no hold set meanwhile; Karl: quit Steam with Steam > Exit)"
+      while steam_up; do sleep "$STEAM_POLL_S"; done; say "Steam has exited - going on"; continue; fi
     if ds_session; then say "a DeepSeek session holds the GPUs - the gap waits for Back to Qwen"
       while ds_session; do sleep 30; done; say "the DeepSeek session is over - going on"; fi
     if in_quiet; then say "quiet window ($(cat "$QW")): no gap may open until it ends (or end before it starts) - the research queue is NOT held meanwhile"
@@ -88,6 +108,21 @@ begin)
       rm -f "$SC/tmp/gap-waiting-jan"; say "no chat being answered any more - going on"
       continue
     fi
+    # 11-13 (review MUST 2): right before the lock and the stop - Steam opened while the gap waited: lift this gap's hold
+    # (the queue goes on) and wait for Steam at the top
+    if steam_up; then
+      grep -qF "phase 4 gap: $what" "$HOLD" 2> /dev/null && rm -f "$HOLD"
+      say "Steam was opened meanwhile - the hold lifted (the queue goes on); the gap waits until Steam exits"; continue
+    fi
+    # 11-13 (the r24 verify MUST): the caller's may-start check, at the same place (the waits above can be long)
+    if [ -n "${PG_MAY_START:-}" ]; then
+      mr=0; mo=$(bash -c "$PG_MAY_START" < /dev/null 2>&1 8>&- 9>&-) || mr=$?
+      if [ "$mr" != 0 ]; then
+        grep -qF "phase 4 gap: $what" "$HOLD" 2> /dev/null && rm -f "$HOLD"
+        say "PG_MAY_START said no right before the lock ($(echo "$mo" | tail -1 | cut -c1-200)) - the hold lifted (the queue goes on), no lock taken, 8080 untouched: not opened"
+        exit 75
+      fi
+    fi
     break
   done
   mkdir -p "$SC/tmp"
@@ -124,9 +159,24 @@ end)
   if [ -s "$LOCKPID" ]; then kill "$(cat "$LOCKPID")" 2> /dev/null || true; rm -f "$LOCKPID"; fi
   # 10-21 11:09: strata-ensure ran before the killed lock holder had exited ("a measurement holds tmp/gpu-test.lock")
   for _ in $(seq 30); do flock -n -x "$SC/tmp/gpu-test.lock" true 2> /dev/null && break; sleep 1; done
-  so0=$(awk '/^pswpout/ {print $2}' /proc/vmstat)
   say "memory back: MemAvailable $(memav) GB, no engine left; starting P028x"
-  env -u HTTP_PROXY -u HTTPS_PROXY "$SC/configs/usability/bin/strata-ensure.sh" "phase 4 gap end" || { say "P021 did not start"; exit 1; }
+  # 11-13 (Karl, Close Steam first; review MUST 2): strata-ensure refuses while Steam runs (exit 3) - keep the hold, ONE
+  # notice and a NOTES line, wait until Steam has exited, then start P028x and finish as usual
+  steam_noted=0
+  while :; do
+    so0=$(awk '/^pswpout/ {print $2}' /proc/vmstat)
+    erc=0; env -u HTTP_PROXY -u HTTPS_PROXY "$SC/configs/usability/bin/strata-ensure.sh" "phase 4 gap end" || erc=$?
+    [ "$erc" = 0 ] && break
+    [ "$erc" = 3 ] || { say "P021 did not start"; exit 1; }
+    if [ $steam_noted = 0 ]; then
+      steam_noted=1
+      say "Steam is running: the daily is not started while it runs - the research-queue hold is kept, the gap's end waits until Steam has exited"
+      notify-send -a "Strata gaps" -u normal "Close Steam first" "Steam is running. Quit it (Steam > Exit; it stays in the tray when its window closes) - the gap's end waits and brings the daily back once Steam has exited." 2> /dev/null || true
+      printf '* %s phase 4 gap END waits: Steam is running - the daily comes back once Steam has exited (the research-queue hold kept).\n' "$(date '+%F %H:%M')" >> "$NOTES"
+    fi
+    while :; do sleep "$STEAM_POLL_S"; steam_up || break; done
+    say "Steam has exited - starting P028x"
+  done
   so1=$(awk '/^pswpout/ {print $2}' /proc/vmstat)
   [ "$so1" -gt "$so0" ] && say "WARNING: $(( (so1 - so0) * 4 / 1024 )) MB swapped out while P028x started" || say "no swap-out while P028x started"
   sha=$(engine_sha)

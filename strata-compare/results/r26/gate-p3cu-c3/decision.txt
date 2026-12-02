@@ -1,0 +1,17 @@
+CATCH-UP STEP 1 GATE CU-c3 (work/r26/gate-p3cu/gap-gatep3cu.sh c3; rules gatep3cu_rules.py, frozen 73666abe912a): PS = P3 with STRATA_DEQUANT_SIDE=1 (the only change) vs P3 (r26-port0217-p3.json on engine-r26p0217s2); one arm on its own - results only, nothing adopted, nothing switches
+VERDICT: CU-c3 PS: NOT EXACT - goes through NLL + KL first (no speed part)
+READING: not exact: the NLL + KL rule first
+EXACTNESS NOT EXACT - exact7: exact7 gcu311240225-s3cu: 3/7, slots MATCHED; P3H repeated its own reference 7/7 in this gap (e7_ctl PASS) | exactness = exact7's seven items at pin 2500 vs P3H's exact7 in the same gap (bit-exact required, the 2D rule); no long40
+SPEED PART: skipped: e7_ref PASS / e7_arm FAIL / e7_ctl PASS - not EXACT or not decided: no speed part (Karl 11-23: exact ones get a served A/B; others go through NLL + KL first)
+SPEED NOT MEASURED: the speed part runs only after EXACT (Karl 11-23: exact ones get a served A/B)
+START LINES AND THE PART'S KEYS ON EVERY COUNTED START: NOT MEASURED - the speed part did not run (no served start)
+CU-c3 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers): PASS
+  (info) gapend: INFO the gap's steps ended 9 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) acted_e7_info: INFO {'STRATA_DEQUANT_SIDE': '1'} prints no line of its own: the proof is the engine's environment (envcli on every item, armenv on every served start)
+  (info) speed_part: INFO skipped: e7_ref PASS / e7_arm FAIL / e7_ctl PASS - not EXACT or not decided: no speed part (Karl 11-23: exact ones get a served A/B; others go through NLL + KL first)
+  (exactness) e7_ref: PASS P3H's exact7 gcu311240225-p3r ran clean (its env checked, no foreign GPU user, no swap, 7 outputs): the reference
+  (exactness) e7_arm: FAIL exact7 gcu311240225-s3cu: 3/7, slots MATCHED
+  (exactness) e7_ctl: PASS exact7 gcu311240225-p3c: 7/7, slots MATCHED
+  (exactness) guards: PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+NOT COVERED here: the switches together (each is judged alone against P3), the other side of each (prompts for the decode switches, decode for the prompt ones), long40, the non-exact switches' distribution (the NLL + KL rule, later) - and the switches this gate does not price (RUN-ORDER.txt says why, each).
+NEXT: CU-c4 is next (it runs only after this verdict, inside the window); results only, Karl decides anything further. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

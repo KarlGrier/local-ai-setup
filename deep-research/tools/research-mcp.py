@@ -402,7 +402,13 @@ def t_quick(args: dict) -> str:
         job = {"id": rc.new_job_id(q), "question": q, "files": [], "budget_minutes": 15, "mode": "quick",
                "created": time.time(), "state": "queued", "note": "queued", "history": [], "runs": []}
         rc.save_job(job)
-    deadline = time.time() + max(0.0, s["quick_wait_seconds"])
+    # Karl 12-01: Open WebUI's copy (configs/usability/open-webui/mcp-http-bridge.py) sets RESEARCH_MCP_QUICK_WAIT_S=0:
+    # there a long tool returns its job id at once. Jan sets nothing and keeps research.conf's wait.
+    try:
+        wait = float(os.environ["RESEARCH_MCP_QUICK_WAIT_S"])
+    except (KeyError, ValueError):
+        wait = s["quick_wait_seconds"]
+    deadline = time.time() + max(0.0, wait)
     while time.time() < deadline:
         j = rc.load_job(job["id"]) or job
         if j.get("state") in rc.FINAL:

@@ -68,3 +68,6 @@ acting - the per-request `route tail skip: N` line is the evidence; P021m's own 
   tests (work/r16/s1_tflong2.sh), with a known rounding-level switch as its control.
 * `STRATA_PREFILL_TIMING=1` (+ `STRATA_SPLIT_TIMING=1`) splits a prompt read by phase and stage; check
   `bringup/out/tmp/NEW-RELEASE-*` at every phase boundary.
+* Qwen4 day-one port list (Karl's additions, 11-05 to 11-19): results/PORT-V0210-PLAN.md "Next port's list" sections. For
+  any 1M-context preset: its "1M-context kit" section (buffers sized by --max-context, the prompt chunk, the elastic
+  K/V staging / indexer / host K/V / RoPE ideas, static YaRN quality, the pinned-K/V RAM cost, needle + growth recall).

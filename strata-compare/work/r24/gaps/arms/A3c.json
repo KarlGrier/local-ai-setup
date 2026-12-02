@@ -1,0 +1,348 @@
+{
+ "gap": "A3c",
+ "title": "A3 confirmation (Karl 11-16): PCIE_MIN1 free and PCIE_BALANCE free, 4 v 4 starts, each start's settled PCIe share read out",
+ "plan_ref": "Karl 11-16 decision 4 (after A3 11-16 02:04: MIN1 free +2.70 %, BALANCE free +2.53 %, 2 v 2, noise 0.85 %); A3's arm file, free-running part only",
+ "kind": "free",
+ "schedule_min": "35-45",
+ "estimate_min": 36,
+ "max_min": 40,
+ "worst_over": 13,
+ "engine": "r24diag2",
+ "units": [
+  "build-r24diag2"
+ ],
+ "set": "fallback",
+ "lookup": "off",
+ "arms": {
+  "B": {
+   "desc": "the served switches (the baseline)",
+   "env": {}
+  },
+  "M": {
+   "desc": "STRATA_PCIE_MIN1=1 (the PCIe share takes 1 expert in layer-windows with exactly 2 qualifying misses; with fetch on also an admission candidate, A0 Q3)",
+   "env": {
+    "STRATA_PCIE_MIN1": "1"
+   },
+   "lines": {
+    "require_p1": [
+     "min1"
+    ]
+   }
+  },
+  "MV": {
+   "desc": "MIN1 + the admission read-back (STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1; a check start, never timed)",
+   "env": {
+    "STRATA_PCIE_MIN1": "1",
+    "STRATA_ADAPT_FETCH_VERIFY": "1",
+    "STRATA_ADAPT_CHECKRES": "1"
+   }
+  },
+  "L": {
+   "desc": "STRATA_PCIE_BALANCE=1 (every layer's PCIe count from fitted CPU / GPU costs, exploring every 64th layer; needs no --pcie-frac: free-running only, A0 Q3)",
+   "env": {
+    "STRATA_PCIE_BALANCE": "1"
+   },
+   "lines": {
+    "require_p1": [
+     "balance"
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "tag": "REC",
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "AVM",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "MV",
+   "placement": "adaptive",
+   "groups": [],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "FB1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FM1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "M",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "when": "p1:min1"
+  },
+  {
+   "tag": "FL1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "L",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "when": "p1:balance"
+  },
+  {
+   "tag": "FB2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FM2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "M",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "when": "p1:min1"
+  },
+  {
+   "tag": "FL2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "L",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "when": "p1:balance"
+  },
+  {
+   "tag": "FB3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FM3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "M",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "when": "p1:min1"
+  },
+  {
+   "tag": "FL3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "L",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "when": "p1:balance"
+  },
+  {
+   "tag": "FB4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FM4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "M",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "when": "p1:min1"
+  },
+  {
+   "tag": "FL4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "L",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "H"
+   ],
+   "min": 2.3,
+   "limit": 5,
+   "when": "p1:balance"
+  }
+ ],
+ "decide": {
+  "min_starts": 4,
+  "compare": [
+   {
+    "name": "PCIE_MIN1 free",
+    "metric": "tok_s",
+    "base_tags": [
+     "FB1",
+     "FB2",
+     "FB3",
+     "FB4"
+    ],
+    "arm_tags": [
+     "FM1",
+     "FM2",
+     "FM3",
+     "FM4"
+    ],
+    "contract": "policy",
+    "verify_tag": "AVM"
+   },
+   {
+    "name": "PCIE_BALANCE free",
+    "metric": "tok_s",
+    "base_tags": [
+     "FB1",
+     "FB2",
+     "FB3",
+     "FB4"
+    ],
+    "arm_tags": [
+     "FL1",
+     "FL2",
+     "FL3",
+     "FL4"
+    ],
+    "contract": "none",
+    "note": "free-running only (timing-fed counts and exploration: run-dependent placement); it does not model the helper; upstream saw no gain on a 16-worker 9950X3D (gen:4232-4235); its engagement line comes from P1 (H) - without it the comparison is NOT DECIDED",
+    "contract_text": "no correctness check in this gap (a CPU / GPU tier split changes rounding by design, as the served share does)"
+   }
+  ],
+  "checks": [
+   {
+    "name": "ADMISSION READ-BACK under MIN1 (AVM)",
+    "tag": "AVM"
+   }
+  ],
+  "readouts": {
+   "tags": [
+    "FM1",
+    "FL1"
+   ],
+   "record": "REC"
+  },
+  "limits": "Free-running only: the PCIe share settles per start (the engine's 'PCIe share: ... -> pcie_frac' line; in A3 B and MIN1 settled at 0.40, BALANCE at 0.35 with the CPU pool at 39 us instead of 45). Each start's settled share is read out from its engine log after the gap (desk) and shown beside its tok/s; a difference between arms that follows the share, not the switch, is reported as such.",
+  "text": "Karl 11-16: confirm A3's two free-running KEEP CANDIDATEs with at least 4 v 4 starts, interleaved B / MIN1 / BALANCE x 4, logging each start's settled PCIe share (the per-start difference alone can move decode by a couple of percent). KEEP CANDIDATE as in A3 (better beyond noise, the engagement line, MIN1's admission read-back clean); nothing switches."
+ }
+}

@@ -1896,3 +1896,485 @@ POST-REBOOT STEPS: (a) new boot's kernel log: no MCE / Xid / oops / WARN splat, 
 
 * 2026-11-10 11:01 phase 4 gap BEGIN (v0.2.13 switch checks: the v0.2.13 port against the daily (Karl 11-10; measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
 * 2026-11-10 11:47 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-10 18:05 phase 4 gap BEGIN (v0.2.13 baseline gate: the v0.2.13 port against P028x (Karl 11-10; measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-10 19:19 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-10 21:42 phase 4 gap BEGIN (v0.2.13 decode confirmation gap: seeded B / P / P-x starts for the v0.2.13 decode verdict (Karl 11-10; measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-10 22:09 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+* 2026-11-11 06:49 REBOOT - BOOT CHECK FAILED (kernel log; staging/post7d/boot-resume.sh, Karl 11-05): the previous boot's kernel log has error lines after kwatch's start: 1794316468.066308 HOSTNAME kernel: MCE: In-kernel MCE decoding enabled.|. NOTHING resumed (no chain / series / retry / watcher restart) and the research queue is HELD (tmp/bench2.hold). What the journal shows: last boot's last entry 2026-11-10 22:23:56; shutdown target: reached; panic/oops/MCE/Xid lines: 0. After your check, ONE command resumes: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+    previous boot 9f47fb66529a41b7a1fbabb9774d797b: last journal entry 2026-11-10 22:23:56
+    shutdown target reached: Reached target poweroff.target - System Power Off.
+    kernel panic / oops / MCE / Xid lines (journalctl -k -b -1): 0
+    its last 15 journal lines:
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: Stopped systemd-remount-fs.service - Remount Root and Kernel File Systems.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: Reached target shutdown.target - System Shutdown.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: Reached target final.target - Late Shutdown Services.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: systemd-poweroff.service: Deactivated successfully.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: Finished systemd-poweroff.service - System Power Off.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: Reached target poweroff.target - System Power Off.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd[1]: Shutting down.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd-shutdown[1]: Syncing filesystems and block devices.
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd-journald[537]: Received SIGTERM from PID 1 (systemd-shutdow).
+    2026-11-10T22:23:56-06:00 HOSTNAME systemd-journald[537]: Journal stopped
+* 2026-11-11 06:49 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-11 06:49:41). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-10 22:23:56). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-11 06:49 REBOOT (staging/post7d/boot-resume.sh): outcome - NOT resumed: boot check FAILED (kernel log: the previous boot's kernel log has error lines after kwatch's start: 1794316468.066308 HOSTNAME kernel: MCE: In-kernel MCE decoding enabled.|) - nothing resumed; the research queue is held (tmp/bench2.hold); journal: last boot's last entry 2026-11-10 22:23:56; shutdown target: reached; panic/oops/MCE/Xid lines: 0; after Karl's check: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+* 2026-11-11 08:02 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-11 06:49:41). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-10 22:23:56). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-11 08:03 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: kernel check ok (resume by hand after Karl's check); 8080 up: engine 153ce47d3ef0 (P028x), policy on
+
+* 2026-11-11 11:28 phase 4 gap BEGIN (repro gap (Design B): seeded fresh starts of the daily's engine, stepwise (Karl 11-11; measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-11 11:44 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-11 12:19 phase 4 gap BEGIN (PR gap (ADAPT_FETCH beside helper): force_check, GPU tests and exact7 on the PR build (Karl 11-11; measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-11 12:34 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-11 13:05 phase 4 gap BEGIN (PR gap (ADAPT_FETCH beside helper): force_check, GPU tests and exact7 on the PR build (Karl 11-11; measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-11 13:33 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+* 2026-11-11 19:11 STOP MODEL (the launcher): the queue held, the test lock taken, nothing on 8080 to stop.
+* 2026-11-11 19:11 STOP MODEL: stopped (VRAM and RAM freed, 85.3 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-11 22:42 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-11 22:42:33). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 1397862, 8080 down; hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-11 19:10:36): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; was active: ds-session-lock; the previous boot shut down cleanly (last journal entry 2026-11-11 22:10:33). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-11 22:42 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: boot check passed (boot-check.service: 2026-11-11 22:42:41: kcheck ok, previous boot's kernel log clean after kwatch's start, clean shutdown); removed the stale tmp/port-gap.lockpid (pid 1397862, written before the boot); removed the stale tmp/ds-session; 8080 up: engine 153ce47d3ef0 (P028x), policy on; removed the stale tmp/bench2.hold - the queue goes on (an interrupted question reruns from the start); ds-session-lock: a DeepSeek session or Stop model ended at the reboot (by design: P028x is back; not restarted)
+* kwatch fired (KERNEL ERROR, 2026-11-11 22:47): 2026-11-11T22:47:03-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from poolAllocate((POOLALLOC *)pCtx, &pPage[i]) @ pool_alloc.c:317 -- It stopped the Strata engines and server wrappers; the kernel-log tail is in strata-compare logs/r19/kwatch.log. To clear it after your check: rm ~/ai-speed-testing/strata-compare/tmp/r19/KERNEL_ERROR; systemctl --user restart kwatch; then ~/ai-speed-testing/strata-compare/bringup/lib/kcheck.sh must exit 0 (a taint bit W/D/M/B/L in /proc/sys/kernel/tainted, now 4096, clears only with a reboot).
+* 2026-11-12 07:22 REBOOT - BOOT CHECK FAILED (kernel check; staging/post7d/boot-resume.sh, Karl 11-05): kernel check failed: 2026-11-12T07:22:22-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-11T22:47:03-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] . NOTHING resumed (no chain / series / retry / watcher restart) and the research queue is HELD (tmp/bench2.hold). What the journal shows: last boot's last entry 2026-11-11 23:00:32; shutdown target: reached; panic/oops/MCE/Xid lines: 0. After your check, ONE command resumes: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+    previous boot ace8cb972c954f1d9172e533a5fec332: last journal entry 2026-11-11 23:00:32
+    shutdown target reached: Reached target poweroff.target - System Power Off.
+    kernel panic / oops / MCE / Xid lines (journalctl -k -b -1): 0
+    its last 15 journal lines:
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: Stopped systemd-remount-fs.service - Remount Root and Kernel File Systems.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: Reached target shutdown.target - System Shutdown.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: Reached target final.target - Late Shutdown Services.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: systemd-poweroff.service: Deactivated successfully.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: Finished systemd-poweroff.service - System Power Off.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: Reached target poweroff.target - System Power Off.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd[1]: Shutting down.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd-shutdown[1]: Syncing filesystems and block devices.
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd-journald[527]: Received SIGTERM from PID 1 (systemd-shutdow).
+    2026-11-11T23:00:32-06:00 HOSTNAME systemd-journald[527]: Journal stopped
+* 2026-11-12 07:22 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-12 07:22:14). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-11 23:00:32). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-12 07:22 REBOOT (staging/post7d/boot-resume.sh): outcome - NOT resumed: boot check FAILED (kernel check: kernel check failed: 2026-11-12T07:22:22-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-11T22:47:03-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] ) - nothing resumed; the research queue is held (tmp/bench2.hold); journal: last boot's last entry 2026-11-11 23:00:32; shutdown target: reached; panic/oops/MCE/Xid lines: 0; after Karl's check: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+* 2026-11-13 07:17 REBOOT - BOOT CHECK FAILED (kernel check; staging/post7d/boot-resume.sh, Karl 11-05): kernel check failed: 2026-11-13T07:17:56-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-11T22:47:03-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] . NOTHING resumed (no chain / series / retry / watcher restart) and the research queue is HELD (tmp/bench2.hold). What the journal shows: last boot's last entry 2026-11-12 23:32:15; shutdown target: reached; panic/oops/MCE/Xid lines: 0. After your check, ONE command resumes: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+    previous boot 94659a02bc4444dfb2819da7f3cce668: last journal entry 2026-11-12 23:32:15
+    shutdown target reached: Reached target poweroff.target - System Power Off.
+    kernel panic / oops / MCE / Xid lines (journalctl -k -b -1): 0
+    its last 15 journal lines:
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: Stopped systemd-remount-fs.service - Remount Root and Kernel File Systems.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: Reached target shutdown.target - System Shutdown.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: Reached target final.target - Late Shutdown Services.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: systemd-poweroff.service: Deactivated successfully.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: Finished systemd-poweroff.service - System Power Off.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: Reached target poweroff.target - System Power Off.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd[1]: Shutting down.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd-shutdown[1]: Syncing filesystems and block devices.
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd-journald[526]: Received SIGTERM from PID 1 (systemd-shutdow).
+    2026-11-12T23:32:15-06:00 HOSTNAME systemd-journald[526]: Journal stopped
+* 2026-11-13 07:17 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-13 07:17:48). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was waiting in port_gap4 begin (hold: boot check FAILED (kernel check) - the research queue is held until Karl checks. Resume with: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume (why:); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-12 23:32:15). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-13 07:17 REBOOT (staging/post7d/boot-resume.sh): outcome - NOT resumed: boot check FAILED (kernel check: kernel check failed: 2026-11-13T07:17:56-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-11T22:47:03-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] ) - nothing resumed; the research queue is held (tmp/bench2.hold); journal: last boot's last entry 2026-11-12 23:32:15; shutdown target: reached; panic/oops/MCE/Xid lines: 0; after Karl's check: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+* 2026-11-13 12:59 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-13 07:17:48). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-12 23:32:15). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-13 12:59 REBOOT (staging/post7d/boot-resume.sh): outcome - NOT resumed: tmp/bench2.hold is not a gap's hold from before the boot () - left alone, nothing resumed | done: kernel check ok (resume by hand after Karl's check)
+* 2026-11-13 13:00 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-13 07:17:48). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-12 23:32:15). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-13 13:00 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: kernel check ok (resume by hand after Karl's check); 8080 up: engine 153ce47d3ef0 (P028x), policy on
+* 2026-11-13 18:19 STOP MODEL (the launcher): the queue held, the test lock taken, nothing on 8080 to stop.
+* 2026-11-13 18:19 STOP MODEL: stopped (VRAM and RAM freed, 86.9 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-13 22:25 STOP MODEL ended: P028x back on 8080, the test lock and the queue released.
+* 2026-11-14 01:50 STOP MODEL (the launcher): the queue held, the test lock taken, strata-qwen3.8-flash-next-iq3s on 8080 to stop.
+* 2026-11-14 01:50 STOP MODEL: stopped (VRAM and RAM freed, 87.0 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-14 13:01 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-14 13:01:09). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 2590242, 8080 down; hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-14 01:49:18): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; was active: ds-session-lock; the previous boot shut down cleanly (last journal entry 2026-11-14 01:51:06). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-14 13:01 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: boot check passed (boot-check.service: 2026-11-14 13:01:17: kcheck ok, previous boot's kernel log clean after kwatch's start, clean shutdown); removed the stale tmp/port-gap.lockpid (pid 2590242, written before the boot); removed the stale tmp/ds-session; 8080 up: engine 153ce47d3ef0 (P028x), policy on; removed the stale tmp/bench2.hold - the queue goes on (an interrupted question reruns from the start); ds-session-lock: a DeepSeek session or Stop model ended at the reboot (by design: P028x is back; not restarted)
+
+* 2026-11-14 14:06 phase 4 gap BEGIN (r24 gap C256: the daily at --max-context 262144 vs 131072 (memory, normal lengths interleaved, one ~200K needle haystack) (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-14 14:14 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+* kwatch fired (KERNEL ERROR, 2026-11-14 16:56): 2026-11-14T16:56:51-06:00 HOSTNAME kernel: Buffer I/O error on dev sda3, logical block 6848512, lost sync page write -- It stopped the Strata engines and server wrappers; the kernel-log tail is in strata-compare logs/r19/kwatch.log. To clear it after your check: rm ~/ai-speed-testing/strata-compare/tmp/r19/KERNEL_ERROR; systemctl --user restart kwatch; then ~/ai-speed-testing/strata-compare/bringup/lib/kcheck.sh must exit 0 (a taint bit W/D/M/B/L in /proc/sys/kernel/tainted, now 4096, clears only with a reboot).
+* kwatch fired (KERNEL ERROR, 2026-11-14 17:22): 2026-11-14T17:22:07-06:00 HOSTNAME kernel: I/O error, dev sda, sector 4096 op 0x0:(READ) flags 0x880700 phys_seg 1 prio class 2 -- It stopped the Strata engines and server wrappers; the kernel-log tail is in strata-compare logs/r19/kwatch.log. To clear it after your check: rm ~/ai-speed-testing/strata-compare/tmp/r19/KERNEL_ERROR; systemctl --user restart kwatch; then ~/ai-speed-testing/strata-compare/bringup/lib/kcheck.sh must exit 0 (a taint bit W/D/M/B/L in /proc/sys/kernel/tainted, now 4096, clears only with a reboot).
+
+11-15 12:01 Strata v0.2.14 (found by the tag watch) changes our Qwen build's path: 1637 files since v0.2.9 (CMakeLists.txt (build: +14: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_geometry.cmake)   # -DSTRATA_GE; +17: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_ggml.cmake)          # which gg; +18: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/backends/cpu.cmake)         # strata_k ...); cmake/backends/cpu.cmake (engine set unknown: no build folder for /home/USER/ai-speed-testing/strata-compare/en; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.14.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.14.
+
+11-15 14:01 Strata v0.2.14.1 (found by the tag watch) changes our Qwen build's path: 1637 files since v0.2.9 (CMakeLists.txt (build: +14: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_geometry.cmake)   # -DSTRATA_GE; +17: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_ggml.cmake)          # which gg; +18: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/backends/cpu.cmake)         # strata_k ...); cmake/backends/cpu.cmake (engine set unknown: no build folder for /home/USER/ai-speed-testing/strata-compare/en; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.14.1.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.14.1.
+* 2026-11-15 16:36 STOP MODEL (the launcher): the queue held, the test lock taken, nothing on 8080 to stop.
+* 2026-11-15 16:36 STOP MODEL: stopped (VRAM and RAM freed, 86.7 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-15 23:23 STOP MODEL ended: P028x back on 8080, the test lock and the queue released.
+
+* 2026-11-15 23:53 phase 4 gap BEGIN (r24 gap A1: baseline diagnostic (P1 instrumentation, fixed work + free-running, the forced-path fixtures) (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 00:27 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-16 00:30 phase 4 gap BEGIN (r24 gap A2: QIL + HC_PERSIST, each alone against the baseline (+ X8's test binary) (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 01:28 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-16 01:32 phase 4 gap BEGIN (r24 gap A3: PCIE_MIN1 (fixed + free), PCIE_BALANCE (free-running only), the PLE row cache 1M -> 4M -> 8M (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 02:04 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-16 02:08 phase 4 gap BEGIN (r24 gap A4: pool screen (+ X5): workers 15 / 12 / 8 with the core and CCD mapping, a CCD-placement arm, --aux-cpus auto (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 02:29 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+11-16 03:01 Strata v0.2.15 (found by the tag watch) changes our Qwen build's path: 1637 files since v0.2.9 (CMakeLists.txt (build: +14: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_geometry.cmake)   # -DSTRATA_GE; +17: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_ggml.cmake)          # which gg; +18: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/backends/cpu.cmake)         # strata_k ...); cmake/backends/cpu.cmake (engine set unknown: no build folder for /home/USER/ai-speed-testing/strata-compare/en; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.15.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.15.
+
+* 2026-11-16 07:36 phase 4 gap BEGIN (r24 gap B1: routing-trace capture over the full private corpus (DS Harness + Jan) + the 6 seeded requests + R2-report54k, and the trace's overhead on a slice (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 08:40 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-16 08:46 phase 4 gap BEGIN (r24 gap X9: deadline map: B1's fixed slice (SLOFF's first requests = the seeded six) with F (PCIe stamps) + I (clock pairs) + the v2 trace's per-layer host stamps (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 08:53 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-16 08:56 phase 4 gap BEGIN (r24 gap X14ref: X14 reference run here: the i7 kernel bench's AVX2 binary once, 8080 stopped, nice 19, the worker layout recorded (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 08:58 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-16 09:02 phase 4 gap BEGIN (r24 gap A5: draft policy: STRATA_SPEC_COST=1 alone (COST_GATE and DRAFT_CUM unset) against the served policy (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 09:15 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-16 09:41 phase 4 gap BEGIN (r24 gap A3c: A3 confirmation (Karl 11-16): PCIE_MIN1 free and PCIE_BALANCE free, 4 v 4 starts, each start's settled PCIe share read out (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 10:10 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-16 12:57 phase 4 gap BEGIN (r24 gap A3p: PCIe share pinned at 0.40 (Karl 11-16): PCIE_MIN1 at a matched share, and what pinning the share costs, 4 v 4 v 4 free-running (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 13:26 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-16 13:30 phase 4 gap BEGIN (r24 gap GBAL: PCIE_BALANCE through the gates (Karl 11-16): its speed as served (share free, 4 v 4) + MIN1 stacked on it (4 v 4) + exact7 (E7DIV) + long40 + the sampled-distribution test (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-16 14:36 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+* 2026-11-16 19:23 STOP MODEL (the launcher): the queue held, the test lock taken, nothing on 8080 to stop.
+* 2026-11-16 19:23 STOP MODEL: stopped (VRAM and RAM freed, 88.2 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-17 07:20 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-17 07:20:26). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 275980, 8080 down; hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-16 19:23:08): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; was active: ds-session-lock; the previous boot shut down cleanly (last journal entry 2026-11-16 20:12:36). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-17 07:20 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: boot check passed (boot-check.service: 2026-11-17 07:20:35: kcheck ok, previous boot's kernel log clean after kwatch's start, clean shutdown); removed the stale tmp/port-gap.lockpid (pid 275980, written before the boot); removed the stale tmp/ds-session; 8080 up: engine 153ce47d3ef0 (P028x), policy on; removed the stale tmp/bench2.hold - the queue goes on (an interrupted question reruns from the start); ds-session-lock: a DeepSeek session or Stop model ended at the reboot (by design: P028x is back; not restarted)
+* 2026-11-17 22:22 STOP MODEL (the launcher): the queue held, the test lock taken, strata-qwen3.8-flash-next-iq3s on 8080 to stop.
+* 2026-11-17 22:22 STOP MODEL: stopped (VRAM and RAM freed, 87.1 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-17 22:25 STOP MODEL ended (opening Jan): P028x back on 8080, the test lock and the queue released.
+
+* 2026-11-17 22:31 phase 4 gap BEGIN (r24 gap BV: block-verification sizing capture (logging only): the drafter's exact q lists + the target's top-64 head logits at every verify row of sampled MTP windows, 3 record starts of the seeded six (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-17 22:38 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-17 22:41 phase 4 gap BEGIN (r24 gap X11S: X11 stage 1 (Karl 11-17): the staging look-ahead's real costs in SHADOW mode - the GPU router pass, the look-ahead thread, the copies - at fixed work (the seeded six recorded once, replayed in two rounds, the second reversed) (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-17 23:00 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-17 23:45 phase 4 gap BEGIN (r24 gap FE: Astra #01 screen (Karl 11-17 night): the PCIe share's copy started right after the plan - variant 1 (branch stream, three grids) - free running with the share free on the adjusted metric (4 v 4), its byte contract and OFF = UNCHANGED, the fixed-work timeline, and Astra #05's qsa_rows_bench (r24, measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* kwatch fired (KERNEL ERROR, 2026-11-18 00:45): 2026-11-18T00:45:10-06:00 HOSTNAME kernel: NVRM: Xid (PCI:0000:01:00): 31, pid=1752913, name=qsa_rows_bench, intr 00000000. MMU Fault: ENGINE GRAPHICS GPC6 GPCCLIENT_T1_5 faulted @ 0x220_cddf1000. Fault is of type FAULT_PDE ACCESS_TYPE_VIRT_READ -- It stopped the Strata engines and server wrappers; the kernel-log tail is in strata-compare logs/r19/kwatch.log. To clear it after your check: rm ~/ai-speed-testing/strata-compare/tmp/r19/KERNEL_ERROR; systemctl --user restart kwatch; then ~/ai-speed-testing/strata-compare/bringup/lib/kcheck.sh must exit 0 (a taint bit W/D/M/B/L in /proc/sys/kernel/tainted, now 4096, clears only with a reboot).
+* 2026-11-18 00:45 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+11-18 16:20 Strata v0.2.16 (found by the tag watch) changes our Qwen build's path: 574 files since v0.2.9 (CMakeLists.txt (build: -10: cmake_minimum_required(VERSION 3.24); -14: option(STRATA_ENABLE_SYCL "EXPERIMENTAL: build the Intel Arc (SYCL) engine from ; -23: add_compile_definitions(STRATA_VERSION="${PROJECT_VERSION}") ...); cmake/ggml_tq_overlay_test.cmake (engine set unknown: no build folder for /home/USER/ai-speed-testing/strata-compare/engine-r22p021/strata-vision); cmake/hip_backend.cmake (en; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.16.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.16.
+* 2026-11-18 19:15 STOP MODEL (the launcher): the queue held, the test lock taken, strata-qwen3.8-flash-next-iq3s on 8080 to stop.
+* 2026-11-18 19:15 STOP MODEL: stopped (VRAM and RAM freed, 87.7 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-19 08:02 STOP MODEL ended: P028x back on 8080, the test lock and the queue released.
+
+* 2026-11-19 08:54 phase 4 gap BEGIN (v0.2.16 stage-1 gate: the v0.2.16 port's stage 1 against stock v0.2.16 and P028x (Karl 11-18; measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-19 10:02 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-19 10:36 phase 4 gap BEGIN (klstock (Karl 11-19): stock prompt paths on long40, measurements only): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-19 11:03 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-19 11:13 phase 4 gap BEGIN (kldiag (11-19): the port's engine with our switches off on long40, measurements only): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-19 11:39 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-19 14:00 phase 4 gap BEGIN (v0.2.16 gate 2A: the v0.2.16 port's stage-2 config P2 - correctness on the GPU against stock v0.2.16 and the daily (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-19 14:43 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+* 2026-11-19 19:15 STOP MODEL (the launcher): the queue held, the test lock taken, strata-qwen3.8-flash-next-iq3s on 8080 to stop.
+* 2026-11-19 19:16 STOP MODEL: stopped (VRAM and RAM freed, 87.8 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-19 22:36 DEEPSEEK SESSION: Back to Qwen FAILED (strata-ensure.sh failed) - the queue stays held (configs/usability/bin/deepseek-session.sh).
+
+* 2026-11-19 23:21 phase 4 gap BEGIN (v0.2.16 gate 2B: the v0.2.16 port's stage-2 config P2 - speed against the daily (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 00:10 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 00:24 phase 4 gap BEGIN (kldiag2 (11-20 night, the fork hunt): the fork on with v2 on / off on long40, measurements only): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 00:42 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 01:53 phase 4 gap BEGIN (v0.2.16 fixtures gate: the port's rollback on the diagnostic engine engine-r25p0216rr (record / replay fixtures, rule (c); nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 01:54 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 02:06 phase 4 gap BEGIN (v0.2.16 fixtures gate: the port's rollback on the diagnostic engine engine-r25p0216rr (record / replay fixtures, rule (c); nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+
+11-20 02:21 Strata v0.2.17 (found by the tag watch) changes our Qwen build's path: 574 files since v0.2.9 (CMakeLists.txt (build: -10: cmake_minimum_required(VERSION 3.24); -14: option(STRATA_ENABLE_SYCL "EXPERIMENTAL: build the Intel Arc (SYCL) engine from ; -23: add_compile_definitions(STRATA_VERSION="${PROJECT_VERSION}") ...); cmake/ggml_tq_overlay_test.cmake (engine set unknown: no build folder for /home/USER/ai-speed-testing/strata-compare/engine-r22p021/strata-vision); cmake/hip_backend.cmake (en; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.17.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.17.
+* 2026-11-20 02:26 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 04:14 phase 4 gap BEGIN (v0.2.16 gate 2C-serve: the v0.2.16 port's stage-2 config P2 - the serve gates, the mismatch guard, keep=1 and the pictures (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 04:28 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 04:32 phase 4 gap BEGIN (v0.2.16 gate 2C-shapes: our port's parity programs and a smoke start at q4_mid / q4_big / q4_deep with P2's settings (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 05:32 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 07:21 phase 4 gap BEGIN (v0.2.16 gate 2C-serve: the v0.2.16 port's stage-2 config P2 - the serve gates, the mismatch guard, keep=1 and the pictures (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 07:36 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 07:39 phase 4 gap BEGIN (v0.2.16 gate 2D-1: the v0.2.16 port's PD (STRATA_KV_HOST_DMA=1) against P2 - exactness and cold prompt speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 08:17 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 08:20 phase 4 gap BEGIN (v0.2.16 gate 2D-2: the v0.2.16 port's PK (STRATA_KV_PREFETCH=1) against P2 - exactness and cold prompt speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 08:57 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 10:00 phase 4 gap BEGIN (gate0216fk (11-20, the fork hunt + the q2n check): the fork's diagnostic shadow on long40, stock q4_mid q2n; measurements only): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 10:09 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 10:27 phase 4 gap BEGIN (v0.2.17 identity gate: the v0.2.17 rebase's P2 - the identity checks against stock v0.2.17 and itself (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 10:51 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 11:48 phase 4 gap BEGIN (v0.2.16 coupling gap: where the v0.2.16 window couples its rows, on the diagnostic engine engine-r25p0216rr (stored replays, one switch at a time; nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 12:12 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 13:15 phase 4 gap BEGIN (v0.2.17 gate 2C-serve: the v0.2.17 port's stage-2 config P2 - the serve gates, the mismatch guard, keep=1 and the pictures (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 13:33 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 13:42 phase 4 gap BEGIN (v0.2.17 gate 2D-v17-1: the v0.2.17 port's PL (STRATA_L2_PF=1) against P2 - exactness and decode speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 14:03 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 14:11 phase 4 gap BEGIN (v0.2.17 fixtures gate: the port's rollback on the diagnostic engine engine-r26p0217rr (record / replay fixtures, rule (c); nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 14:31 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 14:35 phase 4 gap BEGIN (v0.2.17 gate 2D-v17-2: the v0.2.17 port's PQ (STRATA_Q80_ROWS1=1) against P2 - exactness and decode speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 14:56 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 15:00 phase 4 gap BEGIN (v0.2.17 gate 2D-v17-3: the v0.2.17 port's PE (STRATA_EXP_MODE=8) against P2 - exactness and decode speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 15:24 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 15:27 phase 4 gap BEGIN (v0.2.17 gate 2D-v17-4: the v0.2.17 port's PD (STRATA_POOL_DEP=1) against P2 - exactness and decode speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 15:48 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 15:57 phase 4 gap BEGIN (r26 helper gate: the daily with its helper full (H), half (HH) and off (H0) - decode 4 v 4 v 4 and the cache hit split (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 16:27 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 16:30 phase 4 gap BEGIN (v0.2.17 gate 2D-v17-5: the v0.2.17 port's PS (no STRATA_PREFILL_CPU_SHARE / _MAX / _AUTO (the link-aware CPU prompt share)) against P2 - exactness and prompt speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 16:52 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 18:40 phase 4 gap BEGIN (the NLL gate (cal): the long-text NLL gate, arms REF ST B POS NEG (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 20:06 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 20:33 phase 4 gap BEGIN (v0.2.17 gate 2D-v17-6: the v0.2.17 port's PR (--short-read 16 (v0.2.17's sm_120 default; P2 pins 64)) against P2 - exactness and follow-up speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 21:05 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 21:10 phase 4 gap BEGIN (v0.2.17 gate picture A/B: the v0.2.17 port's P2 - the CPU picture readers at 1,000 / 2,000 picture tokens (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 21:24 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-20 21:27 phase 4 gap BEGIN (the NLL gate (cand): the long-text NLL gate, arms ANCHOR CAND P2 (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-20 22:07 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+11-21 11:21 Strata v0.2.18 (found by the tag watch) changes our Qwen build's path: 574 files since v0.2.9 (CMakeLists.txt (build: -10: cmake_minimum_required(VERSION 3.24); -14: option(STRATA_ENABLE_SYCL "EXPERIMENTAL: build the Intel Arc (SYCL) engine from ; -23: add_compile_definitions(STRATA_VERSION="${PROJECT_VERSION}") ...); cmake/ggml_tq_overlay_test.cmake (engine set unknown: no build folder for /home/USER/ai-speed-testing/strata-compare/engine-r22p021/strata-vision); cmake/hip_backend.cmake (en; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.18.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.18.
+* 2026-11-21 22:04 STOP MODEL (the launcher): the queue held, the test lock taken, nothing on 8080 to stop.
+* 2026-11-21 22:04 STOP MODEL: stopped (VRAM and RAM freed, 86.6 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-22 14:20 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-22 14:19:55). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 1222774, 8080 down; hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-21 22:03:35): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; was active: ds-session-lock; the previous boot shut down cleanly (last journal entry 2026-11-22 02:48:35). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-22 14:20 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: boot check passed (boot-check.service: 2026-11-22 14:20:04: kcheck ok, previous boot's kernel log clean after kwatch's start, clean shutdown); removed the stale tmp/port-gap.lockpid (pid 1222774, written before the boot); removed the stale tmp/ds-session; 8080 up: engine 153ce47d3ef0 (P028x), policy on; removed the stale tmp/bench2.hold - the queue goes on (an interrupted question reruns from the start); ds-session-lock: a DeepSeek session or Stop model ended at the reboot (by design: P028x is back; not restarted)
+
+11-22 14:20 Strata v0.2.19 (found by the queue) changes our Qwen build's path: 574 files since v0.2.9 (CMakeLists.txt (build: -10: cmake_minimum_required(VERSION 3.24); -14: option(STRATA_ENABLE_SYCL "EXPERIMENTAL: build the Intel Arc (SYCL) engine from ; -23: add_compile_definitions(STRATA_VERSION="${PROJECT_VERSION}") ...); cmake/ggml_tq_overlay_test.cmake (engine set unknown: no build folder for /home/USER/ai-speed-testing/strata-compare/engine-r22p021/strata-vision); cmake/hip_backend.cmake (en; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.19.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.19.
+* 2026-11-22 14:27 STOP MODEL (the launcher): the queue held, the test lock taken, strata-qwen3.8-flash-next-iq3s on 8080 to stop.
+* 2026-11-22 14:27 STOP MODEL: stopped (VRAM and RAM freed, 87.4 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+
+11-22 17:20 Strata v0.2.20 (found by the tag watch) changes our Qwen build's path: 574 files since v0.2.9 (CMakeLists.txt (build: -10: cmake_minimum_required(VERSION 3.24); -14: option(STRATA_ENABLE_SYCL "EXPERIMENTAL: build the Intel Arc (SYCL) engine from ; -23: add_compile_definitions(STRATA_VERSION="${PROJECT_VERSION}") ...); cmake/ggml_tq_overlay_test.cmake (engine set unknown: no build folder for /home/USER/ai-speed-testing/strata-compare/engine-r22p021/strata-vision); cmake/hip_backend.cmake (en; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.20.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.20.
+* 2026-11-23 07:58 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-23 07:58:27). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 23819, 8080 down; hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-22 14:26:23): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; was active: ds-session-lock; the previous boot shut down cleanly (last journal entry 2026-11-22 23:51:40). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-23 07:58 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: boot check passed (boot-check.service: 2026-11-23 07:58:36: kcheck ok, previous boot's kernel log clean after kwatch's start, clean shutdown); removed the stale tmp/port-gap.lockpid (pid 23819, written before the boot); removed the stale tmp/ds-session; 8080 up: engine 153ce47d3ef0 (P028x), policy on; removed the stale tmp/bench2.hold - the queue goes on (an interrupted question reruns from the start); ds-session-lock: a DeepSeek session or Stop model ended at the reboot (by design: P028x is back; not restarted)
+
+* 2026-11-23 08:30 phase 4 gap BEGIN (the NLL gate (mt): the long-text NLL gate, arms ANCHOR MT (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-23 08:51 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-23 09:33 phase 4 gap BEGIN (v0.2.17 P3 gate 2C-serve: the v0.2.17 port's served config P3 - the serve gates, the mismatch guard, keep=1 and the pictures (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-23 10:08 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-23 10:12 phase 4 gap BEGIN (v0.2.17 P3 sampled gate: the port's served config P3 - the sampled-distribution test against the daily (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-23 10:30 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-23 10:34 phase 4 gap BEGIN (v0.2.17 P3 tool-call gate: the v0.2.17 port's served config P3 - the more tool-call requests, combined with p3c's run (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-23 11:09 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-23 12:55 phase 4 gap BEGIN (v0.2.17 gate 2C-shapes: our port's parity programs, the q2n pair on stock v0.2.17 and a smoke start at q4_mid / q4_big / q4_deep with P3's settings (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-23 13:57 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-23 14:20 phase 4 gap BEGIN (v0.2.17 P3 speed gate: the port's served config P3 - the final speed comparison against the daily (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-23 15:15 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-23 20:41 phase 4 gap BEGIN (v0.2.17 P3 soak: P3 as served (+ STRATA_DEBUG=1) under ~4.5 h of replayed real traffic on 8081 (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-24 01:12 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-24 01:35 phase 4 gap BEGIN (catch-up gate CU-c1: P3's PF (STRATA_LFUSE=1) against P3 - exactness and decode speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-24 01:59 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-24 02:03 phase 4 gap BEGIN (catch-up gate CU-c2: P3's PC (STRATA_PLE_COMPACT=1 + STRATA_PLE_COPY_STREAM=1) against P3 - exactness and prompt speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-24 02:25 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-24 02:28 phase 4 gap BEGIN (catch-up gate CU-c3: P3's PS (STRATA_DEQUANT_SIDE=1) against P3 - exactness and prompt speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-24 02:39 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-24 02:42 phase 4 gap BEGIN (catch-up gate CU-c4: P3's PQ (STRATA_Q80_ROWS1=1) against P3 - exactness and decode speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-24 03:07 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-24 03:10 phase 4 gap BEGIN (catch-up gate CU-c5: P3's PU (STRATA_QFUSE=1) against P3 - exactness and decode speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-24 03:34 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-24 03:38 phase 4 gap BEGIN (catch-up gate CU-c6: P3's PK (no STRATA_NO_KQ512 (the AVX-512 VNNI rows)) against P3 - exactness and prompt speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+
+11-24 03:58 Strata v0.2.21 (found by the tag watch) changes our Qwen build's path: 574 files since v0.2.9 (CMakeLists.txt (build: -10: cmake_minimum_required(VERSION 3.24); -14: option(STRATA_ENABLE_SYCL "EXPERIMENTAL: build the Intel Arc (SYCL) engine from ; -23: add_compile_definitions(STRATA_VERSION="${PROJECT_VERSION}") ...); cmake/ggml_tq_overlay_test.cmake (engine set unknown: no build folder for /home/USER/ai-speed-testing/strata-compare/engine-r22p021/strata-vision); cmake/hip_backend.cmake (en; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.21.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.21.
+* 2026-11-24 04:00 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-24 04:03 phase 4 gap BEGIN (catch-up gate CU-c7: P3's PT (no STRATA_SPLIT_CPU_SHARE) against P3 - exactness and prompt speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-24 04:25 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-24 04:29 phase 4 gap BEGIN (catch-up gate CU-c8: P3's PJ (STRATA_PF_FUSED_KQ=1) against P3 - exactness and prompt speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-24 04:51 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-24 04:55 phase 4 gap BEGIN (catch-up gate CU-c9: P3's PL (STRATA_L2_PF=1) against P3 - exactness and decode speed (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-24 05:18 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha 153ce47d3ef0), chat-cache parking policy on; queue resumes.
+
+* 2026-11-24 07:01 phase 4 gap BEGIN (8080 switch to 'p3' (work/r26/switch-p3/served-p3.sh, Karl's command)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-24 07:02 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha f078f2684360), chat-cache parking policy on; queue resumes.
+
+11-24 12:58 Strata v0.2.21.1 (found by the tag watch) changes our Qwen build's path: 577 files since v0.2.9 (engine/CMakeLists.txt (build: +12: cmake_minimum_required(VERSION 3.24); +14: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_geometry.cmake)   # -DSTRATA_GE; +17: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_ggml.cmake)          # which gg ...); engine/cmake/backends/cpu.cmake (build: +7: macro(strata_cpu_kernels); +20: add_library(strata_spec STATIC src/spec/suffix_drafter.cpp src/spec/cont; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.21.1.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.21.1.
+* 2026-11-24 22:16 STOP MODEL (the launcher): the queue held, the test lock taken, nothing on 8080 to stop.
+* 2026-11-24 22:16 STOP MODEL: stopped (VRAM and RAM freed, 86.6 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-25 17:04 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-25 17:03:52). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 3614001, 8080 down; hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-24 22:16:08): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; was active: ds-session-lock; the previous boot shut down cleanly (last journal entry 2026-11-24 22:41:15). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-25 17:04 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: boot check passed (boot-check.service: 2026-11-25 17:04:02: kcheck ok, previous boot's kernel log clean after kwatch's start, clean shutdown); removed the stale tmp/port-gap.lockpid (pid 3614001, written before the boot); removed the stale tmp/ds-session; 8080 up: engine f078f2684360 (P028x), policy on; removed the stale tmp/bench2.hold - the queue goes on (an interrupted question reruns from the start); ds-session-lock: a DeepSeek session or Stop model ended at the reboot (by design: P028x is back; not restarted)
+
+11-25 17:04 Strata v0.2.22 (found by the queue) changes our Qwen build's path: 577 files since v0.2.9 (engine/CMakeLists.txt (build: +12: cmake_minimum_required(VERSION 3.24); +14: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_geometry.cmake)   # -DSTRATA_GE; +17: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_ggml.cmake)          # which gg ...); engine/cmake/backends/cpu.cmake (build: +7: macro(strata_cpu_kernels); +20: add_library(strata_spec STATIC src/spec/suffix_drafter.cpp src/spec/cont; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.22.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.22.
+* 2026-11-25 17:14 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-25 17:14:10). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-24 22:41:15). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-25 17:14 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: boot check passed (boot-check.service: 2026-11-25 17:14:17: kcheck ok, previous boot's kernel log clean after kwatch's start, clean shutdown); 8080 up: engine f078f2684360 (P028x), policy on
+* kwatch fired (KERNEL ERROR, 2026-11-25 21:57): 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] (0x00000051) returned from pmaAllocatePages(pMemReserveInfo->pPma, pageSize / PMA_CHUNK_SIZE_64K, PMA_CHUNK_SIZE_64K, &allocOptions, &pageBegin) @ pool_alloc.c:270 -- It stopped the Strata engines and server wrappers; the kernel-log tail is in strata-compare logs/r19/kwatch.log. To clear it after your check: rm ~/ai-speed-testing/strata-compare/tmp/r19/KERNEL_ERROR; systemctl --user restart kwatch; then ~/ai-speed-testing/strata-compare/bringup/lib/kcheck.sh must exit 0 (a taint bit W/D/M/B/L in /proc/sys/kernel/tainted, now 4096, clears only with a reboot).
+* 2026-11-25 21:59 STOP MODEL (the launcher): the queue held, the test lock taken, nothing on 8080 to stop.
+* 2026-11-25 21:59 STOP MODEL: stopped (VRAM and RAM freed, 85.4 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-25 23:24 STOP MODEL ended: P028x back on 8080, the test lock and the queue released.
+* 2026-11-25 23:38 STOP MODEL (the launcher): the queue held, the test lock taken, strata-qwen3.8-flash-next-iq3s on 8080 to stop.
+* 2026-11-25 23:39 STOP MODEL: stopped (the freed check did NOT pass, see logs/run/deepseek-session.log, 85.2 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-26 11:10 REBOOT - BOOT CHECK FAILED (kernel check; staging/post7d/boot-resume.sh, Karl 11-05): kernel check failed: 2026-11-26T11:10:31-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] . NOTHING resumed (no chain / series / retry / watcher restart) and the research queue is HELD (tmp/bench2.hold). What the journal shows: last boot's last entry 2026-11-25 23:39:55; shutdown target: reached; panic/oops/MCE/Xid lines: 0. After your check, ONE command resumes: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+    previous boot 949a1d13fdb346cb987e45a45be391da: last journal entry 2026-11-25 23:39:55
+    shutdown target reached: Reached target poweroff.target - System Power Off.
+    kernel panic / oops / MCE / Xid lines (journalctl -k -b -1): 0
+    its last 15 journal lines:
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: Stopped systemd-remount-fs.service - Remount Root and Kernel File Systems.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: Reached target shutdown.target - System Shutdown.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: Reached target final.target - Late Shutdown Services.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: systemd-poweroff.service: Deactivated successfully.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: Finished systemd-poweroff.service - System Power Off.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: Reached target poweroff.target - System Power Off.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd[1]: Shutting down.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd-shutdown[1]: Syncing filesystems and block devices.
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd-journald[535]: Received SIGTERM from PID 1 (systemd-shutdow).
+    2026-11-25T23:39:55-06:00 HOSTNAME systemd-journald[535]: Journal stopped
+* 2026-11-26 11:10 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-26 11:10:22). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 77167, 8080 down; hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-25 23:36:34): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; was active: ds-session-lock; the previous boot shut down cleanly (last journal entry 2026-11-25 23:39:55). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-26 11:10 REBOOT (staging/post7d/boot-resume.sh): outcome - NOT resumed: boot check FAILED (kernel check: kernel check failed: 2026-11-26T11:10:31-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] ) - nothing resumed; the research queue is held (tmp/bench2.hold); journal: last boot's last entry 2026-11-25 23:39:55; shutdown target: reached; panic/oops/MCE/Xid lines: 0; after Karl's check: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+* 2026-11-26 11:31 STOP MODEL (the launcher): the queue held, the test lock taken, nothing on 8080 to stop.
+* 2026-11-26 11:31 STOP MODEL: stopped (VRAM and RAM freed, 87.4 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-11-27 05:17 REBOOT - BOOT CHECK FAILED (kernel check; staging/post7d/boot-resume.sh, Karl 11-05): kernel check failed: 2026-11-27T05:17:06-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] . NOTHING resumed (no chain / series / retry / watcher restart) and the research queue is HELD (tmp/bench2.hold). What the journal shows: last boot's last entry 2026-11-27 03:04:34; shutdown target: NOT reached; panic/oops/MCE/Xid lines: 0. After your check, ONE command resumes: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+    previous boot 46ce39f504ac4a61b7205dfcf43a3162: last journal entry 2026-11-27 03:04:34
+    shutdown target reached: NO (no reboot / power-off / halt target in its last 500 journal lines)
+    kernel panic / oops / MCE / Xid lines (journalctl -k -b -1): 0
+    its last 15 journal lines:
+    2026-11-27T03:04:24-06:00 HOSTNAME dbus-daemon[995]: [system] Successfully activated service 'net.reactivated.Fprint'
+    2026-11-27T03:04:26-06:00 HOSTNAME kernel: Lockdown: systemd-logind: hibernation is restricted; see man kernel_lockdown.7
+    2026-11-27T03:04:27-06:00 HOSTNAME systemd[1]: NetworkManager-dispatcher.service: Deactivated successfully.
+    2026-11-27T03:04:30-06:00 HOSTNAME gnome-shell[2445]: Unhandled promise rejection. To suppress this warning, add an error handler to your promise chain with .catch() or a try-catch block around your await expression. Stack trace of the failed promise:
+                                                            @resource:///org/gnome/gjs/modules/core/overrides/Gio.js:192:20
+                                                            suspend@resource:///org/gnome/shell/misc/loginManager.js:199:21
+                                                            activateSuspend@resource:///org/gnome/shell/misc/systemActions.js:498:28
+                                                            _init/<@resource:///org/gnome/shell/ui/status/system.js:179:33
+                                                            addAction/<@resource:///org/gnome/shell/ui/popupMenu.js:616:21
+                                                            activate@resource:///org/gnome/shell/ui/popupMenu.js:195:14
+                                                            _init/<@resource:///org/gnome/shell/ui/popupMenu.js:112:24
+                                                            @resource:///org/gnome/shell/ui/init.js:21:20
+    2026-11-27T03:04:31-06:00 HOSTNAME kernel: Lockdown: systemd-logind: hibernation is restricted; see man kernel_lockdown.7
+    2026-11-27T03:04:32-06:00 HOSTNAME com.discordapp.Discord.desktop[13119]: 03:04:32.373 › [GatewaySocket] Setting connection state to WILL_RECONNECT
+    2026-11-27T03:04:32-06:00 HOSTNAME com.discordapp.Discord.desktop[13119]: 03:04:32.373 › [GatewaySocket] [ACK TIMEOUT] reconnecting in 2.51 seconds.
+    2026-11-27T03:04:32-06:00 HOSTNAME com.discordapp.Discord.desktop[13119]: 03:04:32.373 › [RTCControlSocket(default)] [HEARTBEAT ACK TIMEOUT] reconnecting in 2.06 seconds.
+    2026-11-27T03:04:34-06:00 HOSTNAME com.discordapp.Discord.desktop[13119]: 03:04:34.434 › [RTCControlSocket(default)] [RECONNECT] wasClean=false code=4800 reason=Heartbeat timeout.
+    2026-11-27T03:04:34-06:00 HOSTNAME com.discordapp.Discord.desktop[13119]: 03:04:34.434 › [RTCControlSocket(default)] [CONNECT] wss://c-dfw15-90be4794.discord.media:2096/
+    2026-11-27T03:04:34-06:00 HOSTNAME com.discordapp.Discord.desktop[13119]: 03:04:34.436 › [RTCControlSocket(default)] [WS CLOSED] (clean: false, code: 0, reason: An error with the websocket occurred) retrying in 4.80 seconds.
+    2026-11-27T03:04:34-06:00 HOSTNAME com.discordapp.Discord.desktop[13119]: 03:04:34.882 › [GatewaySocket] Setting connection state to CONNECTING
+    2026-11-27T03:04:34-06:00 HOSTNAME com.discordapp.Discord.desktop[13119]: 03:04:34.882 › [GatewaySocket] [CONNECT] wss://gateway-us-east1-d.discord.gg, encoding: etf, version: 9, compression: zstd-stream
+    2026-11-27T03:04:34-06:00 HOSTNAME com.discordapp.Discord.desktop[13119]: 03:04:34.883 › [GatewaySocket] Setting connection state to WILL_RECONNECT
+    2026-11-27T03:04:34-06:00 HOSTNAME com.discordapp.Discord.desktop[13119]: 03:04:34.884 › [GatewaySocket] [WS CLOSED] (false, 0, An error with the websocket occurred) retrying in 4.69 seconds.
+* 2026-11-27 05:17 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-27 05:16:57). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 13824, 8080 down; hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-26 11:30:54): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; was active: ds-session-lock; no clean shutdown in the previous boot's journal (power loss, crash or reset?) (last entry 2026-11-27 03:04:34). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-27 05:17 REBOOT (staging/post7d/boot-resume.sh): outcome - NOT resumed: boot check FAILED (kernel check: kernel check failed: 2026-11-27T05:17:06-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] ) - nothing resumed; the research queue is held (tmp/bench2.hold); journal: last boot's last entry 2026-11-27 03:04:34; shutdown target: NOT reached; panic/oops/MCE/Xid lines: 0; after Karl's check: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+* 2026-11-27 13:30 REBOOT - BOOT CHECK FAILED (kernel check; staging/post7d/boot-resume.sh, Karl 11-05): kernel check failed: 2026-11-27T13:30:36-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] . NOTHING resumed (no chain / series / retry / watcher restart) and the research queue is HELD (tmp/bench2.hold). What the journal shows: last boot's last entry 2026-11-27 05:56:54; shutdown target: reached; panic/oops/MCE/Xid lines: 0. After your check, ONE command resumes: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+    previous boot 4d4b9796d02f4f2bbaa1f0f14fe3dc33: last journal entry 2026-11-27 05:56:54
+    shutdown target reached: Reached target poweroff.target - System Power Off.
+    kernel panic / oops / MCE / Xid lines (journalctl -k -b -1): 0
+    its last 15 journal lines:
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: Stopped systemd-remount-fs.service - Remount Root and Kernel File Systems.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: Reached target shutdown.target - System Shutdown.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: Reached target final.target - Late Shutdown Services.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: systemd-poweroff.service: Deactivated successfully.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: Finished systemd-poweroff.service - System Power Off.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: Reached target poweroff.target - System Power Off.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd[1]: Shutting down.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd-shutdown[1]: Syncing filesystems and block devices.
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd-journald[557]: Received SIGTERM from PID 1 (systemd-shutdow).
+    2026-11-27T05:56:54-06:00 HOSTNAME systemd-journald[557]: Journal stopped
+* 2026-11-27 13:30 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-27 13:30:26). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 13824, 8080 down; hold: boot check FAILED (kernel check) - the research queue is held until Karl checks. Resume with: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume (why:); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-27 05:56:54). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-27 13:30 REBOOT (staging/post7d/boot-resume.sh): outcome - NOT resumed: boot check FAILED (kernel check: kernel check failed: 2026-11-27T13:30:36-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] ) - nothing resumed; the research queue is held (tmp/bench2.hold); journal: last boot's last entry 2026-11-27 05:56:54; shutdown target: reached; panic/oops/MCE/Xid lines: 0; after Karl's check: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+
+11-27 14:30 Strata v0.2.23 (found by the tag watch) changes our Qwen build's path: 577 files since v0.2.9 (engine/CMakeLists.txt (build: +12: cmake_minimum_required(VERSION 3.24); +14: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_geometry.cmake)   # -DSTRATA_GE; +17: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_ggml.cmake)          # which gg ...); engine/cmake/backends/cpu.cmake (build: +7: macro(strata_cpu_kernels); +20: add_library(strata_spec STATIC src/spec/suffix_drafter.cpp src/spec/cont; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.23.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.23.
+* 2026-11-28 14:17 REBOOT - BOOT CHECK FAILED (kernel check; staging/post7d/boot-resume.sh, Karl 11-05): kernel check failed: 2026-11-28T14:17:56-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] . NOTHING resumed (no chain / series / retry / watcher restart) and the research queue is HELD (tmp/bench2.hold). What the journal shows: last boot's last entry 2026-11-27 14:38:04; shutdown target: reached; panic/oops/MCE/Xid lines: 0. After your check, ONE command resumes: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+    previous boot dcaa7576d64647cdb829717681065f94: last journal entry 2026-11-27 14:38:04
+    shutdown target reached: Reached target poweroff.target - System Power Off.
+    kernel panic / oops / MCE / Xid lines (journalctl -k -b -1): 0
+    its last 15 journal lines:
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: Stopped systemd-remount-fs.service - Remount Root and Kernel File Systems.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: Reached target shutdown.target - System Shutdown.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: Reached target final.target - Late Shutdown Services.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: systemd-poweroff.service: Deactivated successfully.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: Finished systemd-poweroff.service - System Power Off.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: Reached target poweroff.target - System Power Off.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd[1]: Shutting down.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd-shutdown[1]: Syncing filesystems and block devices.
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd-journald[528]: Received SIGTERM from PID 1 (systemd-shutdow).
+    2026-11-27T14:38:04-06:00 HOSTNAME systemd-journald[528]: Journal stopped
+* 2026-11-28 14:17 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-28 14:17:42). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 13824, 8080 down; hold: boot check FAILED (kernel check) - the research queue is held until Karl checks. Resume with: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume (why:); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-27 14:38:04). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-28 14:17 REBOOT (staging/post7d/boot-resume.sh): outcome - NOT resumed: boot check FAILED (kernel check: kernel check failed: 2026-11-28T14:17:56-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] ) - nothing resumed; the research queue is held (tmp/bench2.hold); journal: last boot's last entry 2026-11-27 14:38:04; shutdown target: reached; panic/oops/MCE/Xid lines: 0; after Karl's check: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+* 2026-11-29 15:33 REBOOT - BOOT CHECK FAILED (kernel check; staging/post7d/boot-resume.sh, Karl 11-05): kernel check failed: 2026-11-29T15:33:06-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] . NOTHING resumed (no chain / series / retry / watcher restart) and the research queue is HELD (tmp/bench2.hold). What the journal shows: last boot's last entry 2026-11-29 14:11:58; shutdown target: reached; panic/oops/MCE/Xid lines: 0. After your check, ONE command resumes: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+    previous boot 16e941252f8f4cc9a98fe7e2a58374e4: last journal entry 2026-11-29 14:11:58
+    shutdown target reached: Reached target reboot.target - System Reboot.
+    kernel panic / oops / MCE / Xid lines (journalctl -k -b -1): 0
+    its last 15 journal lines:
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: Stopped systemd-remount-fs.service - Remount Root and Kernel File Systems.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev.service: Deactivated successfully.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: systemd-tmpfiles-setup-dev-early.service: Deactivated successfully.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: Stopped systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: Reached target shutdown.target - System Shutdown.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: Reached target final.target - Late Shutdown Services.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: systemd-reboot.service: Deactivated successfully.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: Finished systemd-reboot.service - System Reboot.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: Reached target reboot.target - System Reboot.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd[1]: Shutting down.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd-shutdown[1]: Syncing filesystems and block devices.
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd-journald[537]: Received SIGTERM from PID 1 (systemd-shutdow).
+    2026-11-29T14:11:58-06:00 HOSTNAME systemd-journald[537]: Journal stopped
+* 2026-11-29 15:33 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-29 15:32:57). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 13824, 8080 down; hold: boot check FAILED (kernel check) - the research queue is held until Karl checks. Resume with: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume (why:); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-29 14:11:58). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-29 15:33 REBOOT (staging/post7d/boot-resume.sh): outcome - NOT resumed: boot check FAILED (kernel check: kernel check failed: 2026-11-29T15:33:06-06:00 KCHECK FAIL boot-resume: kernel error seen: 2026-11-25T21:57:57-06:00 HOSTNAME kernel: NVRM: GPU1 nvAssertOkFailedNoLog: Assertion failed: Out of memory [NV_ERR_NO_MEMORY] ) - nothing resumed; the research queue is held (tmp/bench2.hold); journal: last boot's last entry 2026-11-29 14:11:58; shutdown target: reached; panic/oops/MCE/Xid lines: 0; after Karl's check: bash ~/ai/deep-research/staging/post7d/boot-resume.sh resume
+* 2026-11-30 07:32 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-29 21:32:57). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was waiting in port_gap4 begin (hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-26 11:30:54): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-29 14:11:58). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-30 08:21 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-29 21:32:57). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was waiting in port_gap4 begin (hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-26 11:30:54): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-29 14:11:58). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-30 08:26 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: kernel check ok (resume by hand after Karl's check); 8080 up: engine f078f2684360 (P028x), policy on; removed the stale tmp/bench2.hold - the queue goes on (an interrupted question reruns from the start)
+
+* 2026-11-30 08:38 phase 4 gap BEGIN (OCQ exactness gate: the CPU pool built OWN_CPU_QUANT=OFF and ON on the record / replay diag engines (exactness; nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-30 08:55 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha f078f2684360), chat-cache parking policy on; queue resumes.
+
+* 2026-11-30 09:07 phase 4 gap BEGIN (OCQ exactness gate: the CPU pool built OWN_CPU_QUANT=OFF and ON on the record / replay diag engines (exactness; nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-30 09:23 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha f078f2684360), chat-cache parking policy on; queue resumes.
+
+* 2026-11-30 10:43 phase 4 gap BEGIN (OCQ speed gate: the port's served config P3 - the final speed comparison against the daily (measurements only, nothing switches)): queue held after its run, test lock taken, P021 on 8080 stopped.
+* 2026-11-30 11:37 phase 4 gap END: the served build (configs default, P028x since 10-30) back on 8080 (engine sha f078f2684360), chat-cache parking policy on; queue resumes.
+* 2026-11-30 19:54 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-11-30 19:54:01). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); bench unit on queue-plan-p5-holdout.json; the previous boot shut down cleanly (last journal entry 2026-11-30 19:54:08). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-11-30 19:54 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: boot check passed (boot-check.service: 2026-11-30 19:54:10: kcheck ok, previous boot's kernel log clean after kwatch's start, clean shutdown); 8080 up: engine f078f2684360 (P028x), policy on
+* 2026-12-01 23:44 STOP MODEL (the launcher): the queue held, the test lock taken, nothing on 8080 to stop.
+* 2026-12-01 23:44 STOP MODEL: stopped (VRAM and RAM freed, 86.7 GiB RAM available); nothing restarts until Back to Qwen, Jan or DS Harness.
+* 2026-12-02 07:11 REBOOT (staging/post7d/boot-resume.sh): the PC rebooted (boot 2026-12-02 07:11:14). Interrupted: question: none running (the last one, p5-o01 / deep / p5final / o01: running, ended); a gap was OPEN (port-gap.lockpid 250804, 8080 down; hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-12-01 23:43:41): nothing starts a model until Back to Qwen); bench unit on queue-plan-p5-holdout.json; was active: ds-session-lock; the previous boot shut down cleanly (last journal entry 2026-12-01 23:47:01). Resuming at the next clean boundary after the kernel check (Karl 11-05).
+* 2026-12-02 07:11 REBOOT (staging/post7d/boot-resume.sh): outcome - resumed: boot check passed (boot-check.service: 2026-12-02 07:11:24: kcheck ok, previous boot's kernel log clean after kwatch's start, clean shutdown); removed the stale tmp/port-gap.lockpid (pid 250804, written before the boot); removed the stale tmp/ds-session; 8080 up: engine f078f2684360 (P028x), policy on; removed the stale tmp/bench2.hold - the queue goes on (an interrupted question reruns from the start); ds-session-lock: a DeepSeek session or Stop model ended at the reboot (by design: P028x is back; not restarted)
+
+12-02 07:12 Strata v0.2.24 (found by the queue) changes our Qwen build's path: 577 files since v0.2.9 (engine/CMakeLists.txt (build: +12: cmake_minimum_required(VERSION 3.24); +14: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_geometry.cmake)   # -DSTRATA_GE; +17: include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/strata_ggml.cmake)          # which gg ...); engine/cmake/backends/cpu.cmake (build: +7: macro(strata_cpu_kernels); +20: add_library(strata_spec STATIC src/spec/suffix_drafter.cpp src/spec/cont; /home/USER/ai-speed-testing/strata-compare/logs/r21/tagcheck-v0.2.9-v0.2.24.json). FLAGGED for Karl's decision; measurements carry on on the served build (Karl 10-31: only installing or switching engines waits for him). Review read-only; after his decision: work/r22/tagcheck.sh --accept v0.2.24.

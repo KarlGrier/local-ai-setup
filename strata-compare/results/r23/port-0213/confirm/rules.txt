@@ -1,0 +1,219 @@
+confirm0213_rules.py - r23 (written 2026-11-10 at the desk, NOT RUN on gap data; only its selftest ran, on stored and
+synthetic data): THE v0.2.13 PORT'S DECODE CONFIRMATION GAP. Karl 11-10, verbatim: "Run the ~20-min confirmation gap now:
+seeded long-context requests on both builds with decode timing on, plus the port arm with STRATA_NO_IQ4XS512 and the
+dispatch counters off. Record the decode verdict from that gap, not from the desk evidence alone." His rule for judging
+(dated amendment 2026-11-10, future gates): "when the two arms give identical outputs (exact), judge on seeded requests.
+When outputs may differ (rounding-level switches), judge on time per decode window at matched work. The overall geomean
+rule stays."
+The design: results/r23/port-0213/HUNT-1110.txt section 5 (the desk hunt). The driver: work/r23/confirm-0213/
+gap-confirm0213.sh (started by confirm-start.sh); the configs: make_configs_confirm.py; the client: confirm_client.py.
+Written down BEFORE any run; the driver freezes this text (and the sha256 of every file the gap runs or reads) into the
+gap's rules.txt before the gap opens; `decide` flags a file that changed after the freeze. NOTHING SWITCHES: 8080 stays the
+daily; the verdict is a report to Karl.
+
+THE BUILDS (as the baseline gate measured them, results/r23/port-0213/gate, 11-10 18:05-19:19): B = the daily's engine
+engine-r23afetch (153ce47d3ef0), P = the port engine-r23p0213 (639dfb1b7042, r23-port0213 6dd81ecd1), and for the
+fallback only P028x's CLI reference engine-r22p028x (f4c4f654fb24). The gate must stand (`gateref`, before the gap): its
+result.txt starts DONE, its verdict has the DECODE line, its decision / summary name these engines and the port's tree
+head of now, engine-r23p0213 is that sha now, and make_configs0213.py's own check passes on the gate's configs folder
+(every config = its recipe recomputed now, the source configs unchanged since the gate, the engine shas): the gate's
+B.json / P.json / X28U.json / PH.json are what the gate ran. The switch gap the gate stood on still stands
+(gate0213_rules.py switchref, as the gate checked it).
+
+THE ARMS (make_configs_confirm.py, written at run time into OUTDIR/configs; each = a config the gate ran + exactly the keys
+named, its own engine log logs/r23/confirm0213/engine-c0213-ARM.log):
+  B   the gate's B.json   + STRATA_DECODE_TIMING=1 + STRATA_DEBUG=1     (the daily as served: fetch=2, engine-r23afetch)
+  P   the gate's P.json   + the same two                                (the port as served: fetch=2, engine-r23p0213)
+  PX  the gate's P.json   + the same two + STRATA_NO_IQ4XS512=1 + STRATA_DISPATCH_STATS=0
+  FX  the gate's X28U.json + the same two  (fallback only: x28h + U, fetch off, engine-r22p028x, served)
+  FP  the gate's PH.json   + the same two  (fallback only: the port's CLI form, fetch off, served)
+  STRATA_DEBUG=1 is added to every arm (a change from the hunt's arm list, forced by the files): server.py prints a
+  request's generated ids ("[strata] raw ids: [...]") only with it (strata-r22p028x serve/server.py:5803,
+  strata-r23p0213 serve/server.py:6692; after the request's "done" line), and no engine binary reads it (none of the three
+  has the string; switch_rules.py's cfg_problems checks the same) - C2's arms carried it the same way.
+  STRATA_DECODE_TIMING=1 (desk-checked 11-10 in the three engines' sources at their build commits): one getenv, used only
+  in two `if (dec_timing ...)` blocks that print to stderr after the request's decode (strata-r23p0213 generate.cpp
+  18628 / 19293 / 19979, strata-r23afetch 16265 / 16924 / 17429, strata-r22p028x at 8f7a48aab 16216 / 16874 / 17339); the
+  window timers it prints (tw0..tw3, the verifier's counters) run with or without it: it cannot change an output or the
+  decode loop. STRATA_NO_IQ4XS512=1 (strata-r23p0213 src/kernels/cpu/native_expert.cpp:518) keeps ggml's IQ4_XS dot (the
+  512-bit rows are ggml's bit for bit, checked once at first use); STRATA_DISPATCH_STATS=0 (include/strata/core/
+  dispatch_stats.hpp:116) turns the host dispatch counters off. Both are output-neutral by construction; only the port's
+  binary reads them.
+
+THE REQUESTS (plan.json, made before the gap; it holds each body's sha256, not its text). Each body = exactly what the
+screen's client (basalt-ab scripts/abrun.py, run by work/r22/abarm.sh) or C2's client (work/r23/switch-gap/c2_client.py)
+sends, built by their own code - minus abrun's nonce, plus a fixed seed. The client rebuilds the bodies the same way at
+every start and sends a request only when its sha256 is the plan's (so every arm gets byte-identical prompts):
+  on every main start (B, P, PX), in this order:
+    think-s1  C2's think-s1 (W1-think's prompt, thinking on, max_tokens 1536, seed 7100001, presence 0 / frequency 0 /
+              repetition 1; the answer_room continuation) - first on the fresh server, as in C2
+    code-s1   C2's code-s1 (W2-code's prompt, thinking off, 512, seed 7100001)
+    W3-s1     the screen's W3-research (~27K-token prompt, thinking, effort medium, 2048), seed 7400001
+    R1-s1     the screen's R1-verify20k (~24K, thinking, effort xhigh, 4096, with its continuation), seed 7400001
+    R4-s1     the screen's R4-agent33k (~33K, the two LDR tools, effort medium, 2048), seed 7400001
+    R4-s2     the same, seed 7400002 (its prompt comes from the chat cache R4-s1 left - on every start alike)
+  on the fallback starts (FX, FP): R1-s1, R4-s1, R4-s2.
+  Sampling T 1.0 / top_p 0.95 / top_k 20 / min_p 0.05 in every body; no nonce; stream with usage. Per request the client
+  records the generated ids (the raw-ids line), the finish, the continuation, and the request's engine-log byte range (it
+  waits until the request's engine stats are written: one "strata serve: prompt ..." line per engine run).
+
+THE STARTS (each a fresh test server through bringup/lib/with_server.sh, 127.0.0.1:8081, PAID_SEARCH_KIND=test):
+  B1 P2 P3 B4 B5 P6 (the hunt's order: "the main six"); then ONLY if B does not reproduce itself at long context ((a),
+  checked after the main six by `bself`) the fallback FX1 FP2 FX3 FP4; then PX7 P8 PX9.
+  - PX7 P8 PX9 instead of the hunt's "P-x P-x": each P-x start sits between two P starts (P6 PX7 P8 PX9), so (c)
+    compares alternating starts (a linear drift biases it by one start's worth, not three), for one start more (~2 min).
+  - the fallback before P-x: (a) needs it; P-x is information.
+  - FX1 FP2 FX3 FP4: alternating, and still decidable when the deadline cuts the fourth start.
+  EVERY START'S GATES (TAG = the start): env_TAG (port0211_rules.py envcheck --ngpu 2 --pins: the engine's env = the
+  config's exactly, no pin behind it, 2 GPUs, its parent the config's server.py), fenv_TAG (B / P / PX / FP:
+  switch_rules.py armenv --arm B|P - one engine of the arm's binary sha, the fetch / debug keys as configured in the engine
+  and in its server.py, the parent names the config; FX: the same check with x28h's sha f4c4f654fb24 - `armenvx`),
+  line_TAG (B / P / PX: switch_rules.py startline, the "STRATA_ADAPT_FETCH=2" start line and no "is off"; FX / FP: no
+  "STRATA_ADAPT_FETCH=2" line - `fetchoff`), fatal_TAG (a fatal GPU error / stall / engine restart / non-finite line),
+  foreign_TAG (another GPU user before or during the start), void_TAG (the run left its server or an engine behind),
+  swap_TAG (THE SWAP RULE: an engine of this gap with VmSwap > 0), rc_TAG (the client chain did not end rc 0: a request
+  failed, had no ids or no engine lines, or a body was refused), timeout_TAG (past the start's time limit). A FAIL of any of
+  them LEAVES THE START OUT (not "clean"), named in the decision; env / fenv / line / fatal FAILs are also FLAGs.
+  A request on a clean start is USABLE when it answered (finish stop / length / tool_calls, no error) with its ids, and
+  its engine slice has >= 1 engine run and one "strata decode timing:" line per engine run that has windows.
+
+(a) IDENTITY. For a request q: its ids = (prompt tokens, the generated ids); its work = per engine run of q, in order,
+  (generated tokens, windows, drafts offered, drafts accepted).
+  B REPRODUCES ITSELF on q: >= 2 clean B starts of the main six have q usable and their ids are all equal; NOT
+    REPRODUCIBLE: two of them differ; UNKNOWN: fewer than 2.
+  P = B on q: B reproduces itself and every clean P start of the main six with q usable (>= 1) has B's ids; P DIFFERS:
+    B reproduces itself and one P start differs (the first differing position named); UNKNOWN otherwise.
+  WORK IDENTICAL on q: the work is equal on every one of those B and P starts.
+  PX = P on q (information): every clean PX start's ids = the ids of every clean P start (P2 P3 P6 P8); else DIFFERS
+    (a FLAG: a switch that should be output-neutral changed an output) or UNKNOWN.
+  LONG = R1-s1, R4-s1, R4-s2 (the gate's flagged workloads: R1-verify20k, R4-agent33k). THE IDENTITY LINE:
+    ACCEPTANCE IDENTICAL AT LONG CONTEXT  B reproduces itself, P = B and the work is identical on all of LONG: on these
+      three seeded long-context requests the two builds give the same tokens with the same drafts, accepts and windows,
+      so the gate's R1 / R4 per-workload decode gaps are what acceptance sampling gives, not a build difference in
+      acceptance (checked on these three requests, not assumed; it is not a statement about every long prompt)
+    OUTPUTS IDENTICAL AT LONG CONTEXT, WORK NOT  P = B on all of LONG, but the work differs on one (named)
+    P DIFFERS FROM B AT LONG CONTEXT  B reproduces itself on all of LONG and P differs on one (named) - a FLAG: the
+      gate's flags are not shown to be sampling alone
+    B NOT REPRODUCIBLE AT LONG CONTEXT  two clean B starts differ on one of LONG: the fallback (d) runs and completes the line
+    NOT DECIDED  otherwise (named)
+  Information: the same per request for W3-s1, think-s1 and code-s1; the anchors: this gap's think-s1 / code-s1 ids
+  against the stored C2 (results/r23/port-0213/switch-gap/c2, its B1 and P records).
+
+(b) DECODE - THE RECORDED VERDICT (Karl's amendment of 2026-11-10). The main six only: B = B1 B4 B5, P = P2 P3 P6.
+  For each request q one of two statistics per clean start s with q usable:
+    EXACT (q's ids are identical on every clean B and P start of the main six with q usable, >= 2 of each): v(q, s) = the
+      request's generated tokens / its engine decode time (the sum of "generated in X ms" over its engine runs: the
+      engine clock) - the same tokens timed on both arms ("judge on seeded requests").
+    MATCHED (otherwise: outputs differ somewhere): m(q, s) = the hunt's matched-work index = the sum over q's engine runs
+      with >= 30 windows of (predicted ms per window x windows) / the sum of their measured ms ("time per decode window at
+      matched work"); the prediction is a least-squares fit of ms per window on B's runs only - this gap's clean B
+      starts plus the baseline gate's 33 stored B runs (results/r23/port-0213/gate/speed/B[123][nar]) - with a fixed effect
+      per (source, workload) and slopes on the columns per window (1 + drafts per window), the CPU misses per window
+      ((lookups - hits) / windows / 100), the CUDA1 expert entries per window (/ 100) and the context ((prompt + generated
+      / 2) / 10,000). 1.0 = B's per-window behaviour. (HUNT-1110 section 1's fit, with per-workload effects and a context
+      slope in place of its per-(workload, part) effects, so a leg that one arm lacks can still be priced.)
+  Per arm A: V_A(q) = the geometric mean over A's clean starts with q usable; d(q) = V_P(q) / V_B(q) - 1 (negative = P
+  slower); noise(q) = the larger arm's spread over its starts (max / min - 1). THE OVERALL: per complete start (all 6
+  requests usable) G(s) = the geometric mean of its 6 statistics; d_all = (the geometric mean of G over P's complete
+  starts) / (the same over B's) - 1; noise_all = the larger arm's spread of G. MINIMUM STARTS (the gate's rule: fewer
+  than 3 complete passes = NOT DECIDED): a request needs 3 usable starts on each arm (all of B1 B4 B5 and of P2 P3 P6),
+  the overall needs 3 complete starts on each arm; below it the request / the overall is NOT DECIDED, the short arm named
+  ("P 2 of 3 starts"). So one left-out main start leaves (b) NOT DECIDED (this gap runs no replacement start).
+  HOW TO READ A REAL LOSS: (b) makes 7 comparisons (6 requests + the overall). With no real change the rule names a REAL
+  LOSS on at least one of them in about 12-15 % of gaps at 3 v 3 (the 11-10 review's simulation, start-to-start noise
+  0.05-0.10 % and request noise 0.05-0.10 %; one comparison alone ~2.4 %), and a true -0.15 % on every request is named
+  about 2 times in 3. The DECODE line and the decision state the starts each arm used, the 7 comparisons and this rate, so
+  a small REAL LOSS is read with its size.
+    REAL LOSS     d_all < -noise_all, or d(q) < -noise(q) for any decided request (each named with its size and mode)
+    WITHIN NOISE  otherwise, when every request and the overall are decided
+    NOT DECIDED   otherwise (what is missing named); ALWAYS when a kernel error stopped the gap (the numbers then INFO)
+  This is the per-workload no-loss rule under the amendment (the 6 requests stand for W1-think, W2-code, W3-research,
+  R1-verify20k and R4-agent33k) plus an overall line of the same form over the seeded requests. The overall geomean rule
+  of the screen stays as the gate ran it: its "speed screen decode" line is quoted, not re-judged.
+
+(c) P-x vs P (INFORMATION for the Qwen4 pin note; it never changes (b)). P = the clean P starts among P6 P8, PX = PX7 PX9
+  (alternating starts). Per request the statistic as in (b) (EXACT when q's ids are identical on those starts, >= 2 of
+  each, else MATCHED); d_x(q) = V_PX(q) / V_P(q) - 1 (positive = P-x faster); noise_x(q) = the larger arm's spread; the
+  overall the same way over the complete starts. MINIMUM STARTS: 2 on each side (information only), else NOT DECIDED.
+    FASTER beyond noise  d_x_all > noise_x_all: "P-x +X % vs P beyond a 2-v-2 noise of Y % (weak evidence: at 2 v 2 the
+      rule says this in ~11 % of gaps with no change) - a candidate switch arm (STRATA_NO_IQ4XS512=1 / STRATA_DISPATCH_STATS=0)
+      for Qwen4's day one (HUNT-1110 section 6); Karl decides"
+    SLOWER beyond noise  d_x_all < -noise_x_all: "P-x -X % vs P beyond a 2-v-2 noise of Y % (weak evidence); no pin"
+    WITHIN NOISE         otherwise: "P-x X % vs P within a 2-v-2 noise of Y %; no pin follows"; NOT DECIDED with fewer than
+                         2 complete starts on either side
+  No causal claim either way (two starts a side). Information with it: P-x against B (the main six's B starts), and the
+  timing split P-x - P.
+
+(d) THE FALLBACK (only when (a) says B NOT REPRODUCIBLE AT LONG CONTEXT after the main six): FX1 FP2 FX3 FP4, the requests
+  R1-s1, R4-s1, R4-s2. FX REPRODUCES ITSELF on q: >= 2 clean FX starts with equal ids; FP = FX: every clean FP start has
+  FX's ids; the work as in (a). The identity line then reads:
+    "B NOT REPRODUCIBLE AT LONG CONTEXT IN THE SERVED FORM; ACCEPTANCE IDENTICAL ON THE FETCH-OFF FORMS": FX reproduces
+      itself, FP = FX and the work is identical on all of LONG - with the fetch / PCIe-share timing out of the way the
+      port's outputs and acceptance on these three requests equal P028x's (the reference here is P028x's CLI reference
+      engine-r22p028x with x28h + U, not the daily's engine-r23afetch); the served form's B-to-B differences are
+      consistent with that timing, and the gate's R1 / R4 gaps with sampling noise
+    "...; FP DIFFERS FROM FX ON THE FETCH-OFF FORMS" (a FLAG) / "...; FX NOT REPRODUCIBLE EITHER" / "...; THE FALLBACK
+      NOT DECIDED" (named)
+  The fallback's timing is INFO only (another pair of binaries and forms). (b) then judges the requests whose outputs
+  differ between the B starts as MATCHED - the amendment's second clause.
+
+THE DECODE TIMING SPLIT (INFO): STRATA_DECODE_TIMING's line per engine run gives ms per window = adapt wait + verify
+(GPU-reach wait + per-layer host [plan, actq, jobs, CPU] + stage) + commit/emit + draft + adapt join + other. Per EXACT
+request and pooled (window-weighted over the arm's clean starts): P - B per part, in ms per window. The hunt's expectation
+(section 3): P's CPU part ~0.05 ms longer, its GPU-reach wait ~0.05 ms shorter. The same for P-x - P.
+
+THE OUTPUT (verdict.txt):
+  line 1  DECODE (confirmation, 2026-11-10): REAL LOSS | WITHIN NOISE | NOT DECIDED - ...  = the recorded decode verdict
+          for the v0.2.13 port
+  line 2  IDENTITY (confirmation, 2026-11-10): ...
+  line 3  P-x (confirmation, 2026-11-10, INFO): ...
+  decision.txt / .json add the per-request tables, the INFO lines (the anchors, the timing split, the settled PCIe share
+  per start, the gate's flags read under the amendment) and the flags. NOTHING SWITCHES.
+STOPS: a kernel error (kfail / kstop in gates.txt, or kcheck_after FAIL: the kernel check after the daily came back) ->
+DECODE NOT DECIDED (stopped), the rest on what ran as INFO; the priority rule -> decided on what ran, the stop named. (Every
+"<" / ">" against a noise term above is taken with a 1e-9 float tolerance: a geometric mean of equal values is not always
+bit-equal to them.)
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  gateref GATEDIR --sha S --head H [--no-sha] [--gate --gates]   the baseline gate stands for this build
+  plan OUT                         the request plan (body sha256s; the bodies built by abrun.py / c2_client.py's code)
+  armenvx EXE CONFIG [--mock-env F] [--gate --gates]             FX's arm check (switch_rules.py's, with x28h's sha)
+  fetchoff ENGLOG [--gate --gates]                               no "STRATA_ADAPT_FETCH=2" start line
+  bself OUTDIR                     after the main six: exit 0 B reproduces itself on LONG, 10 it does not, 11 unknown
+  rules OUT                        the frozen rules (this text + the files' sha256)
+  decide OUTDIR [--quiet]          verdict.txt, decision.txt / .json, result-line.txt
+  synth OUTDIR --tag T --set S     (tests only: the mock's stub client) a synthetic start's records and engine log
+  selftest SCRATCH                 stored data + synthetic gaps (no GPU, no engine, no port)
+
+The files this gap runs, imports or reads (sha256, first 16 hex, at the freeze; this file's own sha covers its code, not only this text):
+  work/r23/confirm-0213/gap-confirm0213.sh cf26216f91949a88
+  work/r23/confirm-0213/confirm0213_rules.py d256719406fa9da5
+  work/r23/confirm-0213/confirm_client.py ed7535323dbe7c7a
+  work/r23/confirm-0213/make_configs_confirm.py 19c017947a9bfe85
+  work/r23/confirm-0213/confirm-start.sh e5e71d0dc23ab8d0
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/switch-gap/c2_client.py d846c1338b8efaa9
+  work/r23/gate-0213/gate0213_rules.py 590e071e6ee5ddbf
+  work/r23/gate-0213/make_configs0213.py 92d3a920401f3736
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/sampled-qwen/sq.py a067902a3ca291d8
+  /home/USER/ai-speed-testing/basalt-ab/scripts/abrun.py 7a5ccdf93354a9d0
+  /home/USER/ai-speed-testing/basalt-ab/scripts/workloads.json 1ed78f12bbf90516
+  prompts/agentturn.json 45e38c8475956582
+  results/r23/port-0213/switch-gap/c2/plan.json 26cbcf5beee555c2
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 894c59c59b686d3f
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/lib/env.sh a55824969c30ee84
+  bringup/lib/guard.py 77992eb71027afb5
+  work/r22/port_gap4.sh 29fe14581a129621
+  scripts/stopmon.sh 0e84054a8a9c33c1
+  scripts/monitor.py a520623bcfe46833
+  scripts/evict.py 27414c243c9c2316
+  results/r23/port-0213/gate/configs/B.json b909e86e77c88985
+  results/r23/port-0213/gate/configs/P.json dfc6d9b4429eba60
+  results/r23/port-0213/gate/configs/X28U.json d0ca84c2b3163091
+  results/r23/port-0213/gate/configs/PH.json e6df07e5c1dbde0e
+  results/r23/port-0213/gate/configs/manifest.json b1d47a941f11b14c

@@ -1,0 +1,45 @@
+soak_rules.py - the rules of THE P3 SOAK (work/r26/gate-p3soak/gap-soak.sh; Karl 11-23 20:00, verbatim: "P3 soak ... ~5-6 h of
+replayed real traffic, with P3 exactly as it will be served. Mix agent/OpenCode-shaped requests with tool calls and pictures,
+prompts up to 200K, follow-ups, and research-shaped requests. Watch for errors, non-finite logits, crashes, RAM/VRAM growth,
+cache aging (decode early vs late in the run), and the kernel check. Stop at the first failure and report it; it would hold the
+switch."). Written 2026-11-23 at the desk by work/r26/gate-p3soak/scratch/make_soak.py; NOT RUN on gate data (its selftest
+and the mock only). gate 2B's window block (with KARL_NIGHT_1123) and the P3 speed gate's armenv are copied VERBATIM.
+
+THE ARM: P3's served file (configs/P028x.json.p3-1123 = results/r26/port0217/r26-port0217-p3.json 70b7a1133538) with exactly
+two changes, both read only by the server: its own engine log in the private folder, and STRATA_DEBUG=1 (THE ONE NAMED
+DEVIATION, the coordinator 11-23: r24's reviewed corpus replayer needs the server's raw-ids line). One long test server on
+8081 (with_server.sh), one gap with 8080 down. The traffic and the watch: soak_client.py (its header).
+THE VERDICT (decide; verdict.txt line 1):
+  SOAK FAIL (the first failure)   soak_client's failure.json (crash / log / step / swap / mem / driver / growth), or a FAIL of
+             the start's gates (env_ / fenv_ / line_ / fatal_ / nf_ / foreign_ / swap_ / mem_ / timeout_ / void_ / rc_),
+             a kernel error (kfail / kstop), the kernel check after (kcheck_after), or CACHE AGING: the corpus requests of the
+             last full cycle against the same requests (same body, same seed) of the first: the median decode ratio < 0.92 or
+             the median acceptance ratio < 0.95 -> FAIL
+  SOAK NOT DECIDED   no failure, but under 90 % of the planned traffic minutes ran (the deadline, the priority rule, a stop),
+             or fewer than 2 full corpus cycles (no aging pair), or fewer than 20 aging pairs
+  SOAK PASS          none of the above
+INFO: decode tok/s and acceptance, the first traffic hour v the last, like for like by cells (generated length x prompt size x
+acceptance); RSS / VRAM / MemAvailable min / max; cycles, requests, steps. Results hold aggregates only (numbers); the private
+folder holds every raw output.
+
+  soak_rules.py armenv EXE CONFIG --sha S [--dump F] [--mock-env F] [--gate G --gates F]   (the P3 speed gate's, verbatim)
+  soak_rules.py window MINUTES [--gate G --gates F]                                       (gate 2B's, verbatim)
+  soak_rules.py cfgcheck CONFIG --served P3 --priv DIR [--gate G --gates F]   the arm = the served file + its log (in DIR) + STRATA_DEBUG=1 only
+  soak_rules.py decide OUTDIR --priv DIR [--quiet]
+  soak_rules.py logscan [--kinds fatal|nonfinite|all] FILE[:OFFSET]...   the status lines (names + offsets only)
+  soak_rules.py rules OUT          the frozen rule text (this file's and the clients' sha256)
+  soak_rules.py selftest DIR
+
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-p3soak/gap-soak.sh: 0f609e7912fb
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-p3soak/soak_rules.py: 20127895498f
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-p3soak/soak_client.py: b27468a8bcc5
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-p3soak/make_configs_soak.py: cd6d9f17d681
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-p3soak/gate-start.sh: b15c6ec99852
+/home/USER/ai-speed-testing/strata-compare/work/r24/gaps/corpus_client.py: 71f665665ec9
+/home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213/confirm_client.py: ed7535323dbe
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217p3f/prompt_client.py: bdcc39d6ab6b
+/home/USER/ai-speed-testing/strata-compare/work/r22/toolrecovery/toolrecovery_live.py: 5605c490bba0
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217p3c/pic_client.py: e2add73e6d62
+/home/USER/ai-speed-testing/strata-compare/work/r22/port_gap4.sh: 6a7dfd269dc7
+/home/USER/ai-speed-testing/strata-compare/configs/P028x.json.p3-1123: 70b7a1133538
+/home/USER/ai-speed-testing/strata-compare/work/r24/schedule/workwin.py: 7f40ad3a8049

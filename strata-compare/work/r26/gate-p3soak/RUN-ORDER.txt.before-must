@@ -1,0 +1,87 @@
+THE P3 SOAK - run order (written 2026-11-23 20:25 at the desk; option B + (a), the coordinator 11-23; nothing has run but the
+selftests, the mock and --dry-run, each under work/r23/nogap-run.sh). NO .ready YET (written after the review). NOTHING SWITCHES.
+
+FILES (sha256, first 12):
+  gap-soak.sh            50de721dfabf  the driver (by scratch/make_soak.py 4f5f955369a5 from the P3 speed gate's driver 79ec92423c11:
+                                       its machinery COPIED VERBATIM by line range - lines 111-123 the pid file, 202-536 the
+                                       functions (say .. srvrun: the watch, the swap rule, the floors, foreign GPU, the kernel poll,
+                                       test_cleanup, lock_sweep, preflight, runwatch), 559-567 nfchk, 570-629 refuse / hold /
+                                       on_signal / finish / d8080, 663-697 end_gap / ww_check, 810-824 the right-before-the-gap
+                                       checks, 826-859 the gap's opening and the watchdog, 891-914 the end - renames only, 7
+                                       counted edits: srvrun's private server log + no picture-reader gate, its with_server lines
+                                       into the private summary, the begin text, the SOAK FAIL alert; its own pre-gap section, the
+                                       soak step, after_gap)
+  soak_rules.py          b88e8260a9ce  the rules (scratch/rules_template.py 9de688965b09 + VERBATIM: the speed gate's gate,
+                                       read_gates, proc_env, armenv_problems, cmd_armenv; gate 2B's window block 46d57e0338cb with
+                                       KARL_NIGHT_1123)
+  soak_client.py         43b5cfe34a1b  the traffic + the minute watcher (by hand)
+  make_configs_soak.py   cd6d9f17d681  the arm (by hand)
+  gate-start.sh          b15c6ec99852  the starter (the speed gate's 27946b39e283, its loop kept; its keys; THE LATEST START)
+  gap-mock-test.sh       b8058eceebd7  the mock (25 checks)
+  The reused reviewed clients, unchanged: work/r24/gaps/corpus_client.py 71f665665ec9 (confirm_client.py ed7535323dbe run()),
+  confirm0213_rules.py d256719406fa (the seeded six's plan), r24_rules.py fd0e6ef0b75b (the corpus plan, r24's B1 arm "full"),
+  work/r26/gate-0217p3f/prompt_client.py bdcc39d6ab6b, work/r22/toolrecovery/toolrecovery_live.py 5605c490bba0,
+  work/r26/gate-0217p3c/pic_client.py e2add73e6d62; P3 = configs/P028x.json.p3-1123 70b7a1133538.
+
+THE ARM: P3's served file + STRATA_DEBUG=1 (THE ONE NAMED DEVIATION; read by the server only: the corpus replayer's raw-ids
+line) + its own engine log under the private folder (soak_rules.py cfgcheck: nothing else differs). One long test server on
+8081 (with_server.sh, SRV_LOG_DIR private), envcheck --pins + armenv (binary f078f2684360, the fork / v2 / POOL_DEP / v0.2.17
+pins / fetch keys as configured in engine and server, STRATA_DEBUG as configured, no other instrumentation key).
+
+THE TRAFFIC (soak_client.py, cycles for 270 min): 1 the corpus replayer (the 6 seeded requests - R1-verify20k the long research
+one -, R2-report54k, the 265 B1 corpus requests: a DS Harness agent session with tool calls + Jan runs; recorded model time 50
+min + the seeded / R2); 2 three pictures (P1 describe / transcribe, P2 describe: the generated set); 3 one cold prompt (16K /
+128K / 200K by cycle) + its warm follow-ups; 4 the tool-call prompts (Jan, OpenCode, DS Harness shapes, 1 rep). ~70 min a cycle:
+~3-4 cycles. PRIVATE: every raw output (engine log, server log, with_server output, every client's records) under
+tmp/r24-b1-private/soak-1123/ (umask 077, mode 700); results/r26/gate-p3soak/ holds gates, summary, numbers (samples / steps)
+and the decision only.
+
+THE WATCH (every 60 s; THE FIRST FAILURE STOPS THE SOAK - the running step killed, failure.json, then the gap ends, the daily
+back, SOAK FAIL, a critical alert):
+  crash     the engine process gone or exited (a zombie counts)
+  log       #879 / non-finite / fatal GPU error / "no progress for N s during a request" / "the engine had stopped" in the new
+            engine-log or server-log bytes
+  step      a client failed: the corpus or prompt client exit != 0 (the replayer's own per-request time limit is NOT a failure),
+            a picture request that raised or came back empty, a tool prompt with verdict ERROR
+  swap      the engine's VmSwap > 0 (also the driver's standing swap rule incl. the 4-MB streaks, via its watch files)
+  mem       MemAvailable < 12 GB on 2 polls in a row (also the driver's floor watch)
+  driver    the driver's watch files: a foreign GPU user, swap, the floor, the time limit
+  growth    after the first 60 min, the maxima of 30-min windows: the last four strictly increasing AND their rise >= 1.5 GiB of
+            engine VmRSS or >= 384 MiB of either card's memory.used (~1 GiB/h or ~0.26 GiB/h sustained over 1.5 h; the caches -
+            the 12 GiB chat cache - fill early and then stop)
+  kernel    kwatch's marker (the driver's 2-s kernel poll kills the run at once; exit 3) and the kernel check after
+CACHE AGING (after the gap): the corpus requests of the last full cycle v the same requests (same body, same seed) of cycle 1:
+median decode ratio < 0.92 or median acceptance ratio < 0.95 -> SOAK FAIL; INFO: the first traffic hour v the last, like for
+like by cells (generated x prompt x acceptance).
+VERDICT: SOAK FAIL (the first failure / a start gate's FAIL / a kernel error / aging) | SOAK NOT DECIDED (no failure but under
+90 % of the 270 traffic minutes, or < 2 full corpus cycles, or < 20 aging pairs) | SOAK PASS; the deviation named in the verdict.
+
+MINUTES: open ~2; the soak 270 (a step still running at its end is cut, not failed); the end ~2 -> ~4.7 h with 8080 down. Deadline MAXM 285 (one step,
+it starts at once); the run's limit 290; WORST CASE 330 min with 8080 down (MAXM + WORST_OVER 45). The window (gate 2B's rule:
+Karl's open night until 06:30 Tue) wants 335 min at the first check (PRE_MIN 5 + 330) and 330 right before begin: the gap opens
+only if it can end by 06:30. LATEST START 00:45 (gate-start.sh: after 00:45 no try starts; a busy retry that would land after
+00:45 ends the starter with an alert). Started at 21:00 -> ends ~01:45; at 00:45 -> ends ~05:30 (worst 06:15).
+
+AFTER THE REVIEW: Claude writes work/r26/gate-p3soak/gap-soak.sh.ready naming: sha256 (driver), rules, mkcfg, soak, corpus,
+dclient, cr, r24, client, tools, pic, p3, starter (gate-start.sh's header lists the files). Then one unit:
+  systemd-run --user --unit=gate-p3soak --description="v0.2.17 P3 soak" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-p3soak/gate-start.sh
+Results: results/r26/gate-p3soak/{result.txt, verdict.txt, decision.txt, summary.txt, soak/}; NOTES.md line; ntfy note;
+results/r26/gate-p3soak-starter.log.
+
+TESTS RUN AT THE DESK (each under work/r23/nogap-run.sh, no gap open):
+  soak_client.py selftest 7/0 (growth: flat, caches filling then flat, 0.7 GiB/h and a slow climb pass; 1.2 GiB/h and a card's
+  450 MiB climb FAIL; the failure-line pattern).
+  soak_rules.py selftest 12/0 (the arm's check: the served file + STRATA_DEBUG=1 + a private log only - another instrumentation
+  key, another arg, the served log, no STRATA_DEBUG, a log outside the private folder refused; decide: clean PASS with the
+  deviation named; a crash; aging on decode -12 % and on acceptance -10 %; 150 of 270 min NOT DECIDED; one cycle NOT DECIDED; a
+  swap gate FAIL; a kernel error; no content line in the decision; a timing line with text after it not parsed).
+  gap-mock-test.sh 25/25: A (a clean shortened soak: PASS, the deviation named, cfg / armenv / envcheck / the fetch line, >= 2
+  cycles with the aging pair, all four step kinds, NO corpus text under results, the private folder 700, the selftest and the
+  frozen rules before the gap), NIGHT (23:00 inside KARL_NIGHT_1123: runs), LATE (06:25: busy, no begin), CRASH, N879, STEP,
+  TOOLERR, SWAP (the driver's watch), MEM, KERR (exit 3, the daily back), AGING (6 % slower a cycle), ND (one cycle), PICEMPTY,
+  U (bad argument; no cd; alerts critical; fd rule), starter S1-S6 (no .ready; a full .ready; past 00:45; busy then done; busy
+  at 00:40 with the next try past 00:45; a .ready without the corpus replayer).
+  gap-soak.sh --dry-run: rc 0, 0 refusals: the window (a 335-min run from 20:22 ends 01:57 inside Karl's night), the priority
+  rule clear, the files and engines (153ce47d3ef0, f078f2684360), P3's file, the selftest, the arm (CONFIG OK), the seeded-six
+  plan (PLAN OK), the corpus plan (CORPUS PLAN OK full: 265 + 6 + R2-s1, recorded model time 50.0 min), the rules frozen.
+NOT TESTED against a real server: the real clients run only in the gap (the mock used stubs for the four traffic clients).

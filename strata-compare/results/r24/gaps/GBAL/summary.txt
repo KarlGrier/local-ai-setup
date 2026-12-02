@@ -1,0 +1,270 @@
+=== 2026-11-16 13:26:58 r24 GAP GBAL: PCIE_BALANCE through the gates (Karl 11-16): its speed as served (share free, 4 v 4) + MIN1 stacked on it (4 v 4) + exact7 (E7DIV) + long40 + the sampled-distribution test (work/r24/gaps/gap-r24.sh, arm file arm-GBAL-1116-132658.json c8495cfb7aaf) - measurements only, nothing switches
+=== 2026-11-16 13:26:59   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 13:26:59   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-16 13:15)
+=== 2026-11-16 13:27:01   r24 selftest: 128 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-16 13:27:01   CONFIGS OK: 19 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-GBAL-1116-132658.json, engine r24diag2
+=== 2026-11-16 13:27:01   PLAN OK: gap GBAL (PCIE_BALANCE through the gates (Karl 11-16): its speed as served (share free, 4 v 4) + MIN1 stacked on it (4 v 4) + exact7 (E7DIV) + long40 + the sampled-distribution test), 26 steps (FB1, FL1, FLM1, FB2, FL2, FLM2, FB3, FL3, FLM3, FB4, FL4, FLM4, LMV, SQR1, SQX1, SQR2, SQIDS, SQSC, SQDEC, E7B, E7S, E7L, E7L2, L40B, L40L, KL), minimums 90 min, estimate 87 min (schedule 85-100), 
+=== 2026-11-16 13:27:01   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+=== 2026-11-16 13:27:02   gate sqderive PASS derive OK: 3 arm configs + the scorer in /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/GBAL/sq/cfg; /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/GBAL/sq/spec.json (spec sha 8b6e504dc4097a5e) 
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/GBAL/rules.txt (42 files sha-recorded)
+=== 2026-11-16 13:27:02   estimate: 87 min with 8080 down (the arm file); deadline 100 min for new steps after the open; 8080 down ~116 min at most
+=== 2026-11-16 13:27:03   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 13:27:03   the working window (116 min worst case): ok: work window (weekday hours 07:00-18:00), until Mon 18:00
+2026-11-16 13:27:03 port_gap4: hold set; waiting for the running research run to finish
+2026-11-16 13:27:48 port_gap4: a chat is being answered on 8080, or a request just finished - the gap waits for it
+2026-11-16 13:28:48 port_gap4: no chat being answered any more - going on
+2026-11-16 13:28:48 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 40457 (engine 40471)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-16 13:30:07 port_gap4: gap open: test lock held (pid 47997), 8080 stopped
+=== 2026-11-16 13:30:07 8080 down: engines left: none MemAvailable 86 GB; deadline 15:10 (100 min)
+=== 2026-11-16 13:30:07 2 the steps of GBAL: FB1 FL1 FLM1 FB2 FL2 FLM2 FB3 FL3 FLM3 FB4 FL4 FLM4 LMV SQR1 SQX1 SQR2 SQIDS SQSC SQDEC E7B E7S E7L E7L2 L40B L40L KL 
+=== 2026-11-16 13:30:07 start FB1: r24gbal11161326-FB1 (FB1.json, set main)
+server ready (guard pid 48455, server pid 48472) load_time_s 14.359507935 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FB1_20261116T133008.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 48477: binary 01afd7048267, 31 STRATA_* keys, 37 args
+ENGINE OK (FB1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FB1 chain rc 0
+FB1: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:32:13   gate start_FB1 INFO FB1 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:32:13 start FL1: r24gbal11161326-FL1 (FL1.json, set main)
+server ready (guard pid 52640, server pid 52655) load_time_s 14.363169477 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FL1_20261116T133214.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 52660: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FL1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FL1 chain rc 0
+FL1: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:34:19   gate start_FL1 INFO FL1 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:34:19 start FLM1: r24gbal11161326-FLM1 (FLM1.json, set main)
+server ready (guard pid 56826, server pid 56841) load_time_s 14.362408317 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FLM1_20261116T133420.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 56846: binary 01afd7048267, 33 STRATA_* keys, 37 args
+ENGINE OK (FLM1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FLM1 chain rc 0
+FLM1: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:36:25   gate start_FLM1 INFO FLM1 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:36:26 start FB2: r24gbal11161326-FB2 (FB2.json, set main)
+server ready (guard pid 61020, server pid 61035) load_time_s 14.351276304 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FB2_20261116T133626.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 61040: binary 01afd7048267, 31 STRATA_* keys, 37 args
+ENGINE OK (FB2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FB2 chain rc 0
+FB2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:38:31   gate start_FB2 INFO FB2 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:38:32 start FL2: r24gbal11161326-FL2 (FL2.json, set main)
+server ready (guard pid 65094, server pid 65109) load_time_s 14.358247880 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FL2_20261116T133832.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 65114: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FL2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FL2 chain rc 0
+FL2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:40:38   gate start_FL2 INFO FL2 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:40:38 start FLM2: r24gbal11161326-FLM2 (FLM2.json, set main)
+server ready (guard pid 69339, server pid 69354) load_time_s 14.355611739 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FLM2_20261116T134039.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 69359: binary 01afd7048267, 33 STRATA_* keys, 37 args
+ENGINE OK (FLM2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FLM2 chain rc 0
+FLM2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:42:44   gate start_FLM2 INFO FLM2 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:42:44 start FB3: r24gbal11161326-FB3 (FB3.json, set main)
+server ready (guard pid 73505, server pid 73520) load_time_s 14.362270871 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FB3_20261116T134245.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 73525: binary 01afd7048267, 31 STRATA_* keys, 37 args
+ENGINE OK (FB3): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FB3 chain rc 0
+FB3: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:44:49   gate start_FB3 INFO FB3 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:44:49 start FL3: r24gbal11161326-FL3 (FL3.json, set main)
+server ready (guard pid 77582, server pid 77597) load_time_s 14.357717338 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FL3_20261116T134450.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 77602: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FL3): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FL3 chain rc 0
+FL3: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:46:55   gate start_FL3 INFO FL3 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:46:55 start FLM3: r24gbal11161326-FLM3 (FLM3.json, set main)
+server ready (guard pid 81786, server pid 81801) load_time_s 14.353732844 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FLM3_20261116T134656.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 81806: binary 01afd7048267, 33 STRATA_* keys, 37 args
+ENGINE OK (FLM3): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FLM3 chain rc 0
+FLM3: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:49:00   gate start_FLM3 INFO FLM3 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:49:00 start FB4: r24gbal11161326-FB4 (FB4.json, set main)
+server ready (guard pid 85933, server pid 85948) load_time_s 14.352365027 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FB4_20261116T134901.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 85953: binary 01afd7048267, 31 STRATA_* keys, 37 args
+ENGINE OK (FB4): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FB4 chain rc 0
+FB4: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:51:06   gate start_FB4 INFO FB4 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:51:06 start FL4: r24gbal11161326-FL4 (FL4.json, set main)
+server ready (guard pid 90013, server pid 90028) load_time_s 14.364851023 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FL4_20261116T135107.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 90033: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (FL4): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FL4 chain rc 0
+FL4: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:53:12   gate start_FL4 INFO FL4 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:53:12 start FLM4: r24gbal11161326-FLM4 (FLM4.json, set main)
+server ready (guard pid 94308, server pid 94323) load_time_s 14.357388037 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-FLM4_20261116T135313.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 94328: binary 01afd7048267, 33 STRATA_* keys, 37 args
+ENGINE OK (FLM4): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+FLM4 chain rc 0
+FLM4: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:55:17   gate start_FLM4 INFO FLM4 chain rc 0; 6 client record(s)
+=== 2026-11-16 13:55:17 start LMV: r24gbal11161326-LMV (LMV.json, set main)
+server ready (guard pid 98469, server pid 98484) load_time_s 14.361118978 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24gbal11161326-LMV_20261116T135518.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 98489: binary 01afd7048267, 33 STRATA_* keys, 37 args
+ENGINE OK (LMV): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+LMV chain rc 0
+LMV: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 13:58:05   gate start_LMV INFO LMV chain rc 0; 6 client record(s)
+=== 2026-11-16 13:58:06 sampled start SQR1: arm R1 (r24gbal11161326-SQR1)
+ENV CHECK OK
+ENV CHECK OK
+done: 32 of 32 requests in 107 s; server.out / engine.out copied
+SQR1 chain rc 0
+=== 2026-11-16T14:00:42-06:00 r24gbal11161326-SQR1 done
+=== 2026-11-16 14:00:44   gate start_SQR1 INFO SQR1 chain rc 0; 0 client record(s)
+=== 2026-11-16 14:00:45 sampled start SQX1: arm X1 (r24gbal11161326-SQX1)
+ENV CHECK OK
+ENV CHECK OK
+done: 32 of 32 requests in 108 s; server.out / engine.out copied
+SQX1 chain rc 0
+=== 2026-11-16T14:03:21-06:00 r24gbal11161326-SQX1 done
+=== 2026-11-16 14:03:23   gate start_SQX1 INFO SQX1 chain rc 0; 0 client record(s)
+=== 2026-11-16 14:03:24 sampled start SQR2: arm R2 (r24gbal11161326-SQR2)
+ENV CHECK OK
+ENV CHECK OK
+done: 16 of 16 requests in 55 s; server.out / engine.out copied
+SQR2 chain rc 0
+=== 2026-11-16T14:05:07-06:00 r24gbal11161326-SQR2 done
+=== 2026-11-16 14:05:09   gate start_SQR2 INFO SQR2 chain rc 0; 0 client record(s)
+=== 2026-11-16 14:05:09 cpu SQIDS: sqids -
+=== 2026-11-16 14:05:15   gate sqids_SQIDS PASS sq.py ids: ids R2: 16 of 16 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/GBAL/sq/R2/score-ids.json
+=== 2026-11-16 14:05:15 the sampled test's scorer SQSC: R1 X1 R2 (max 16 min)
+=== 2026-11-16 14:05:20   gate sqsc_SQSC FAIL sq.py score rc 1, envwatch rc 1: 2026-11-16T14:05:15 r24gbal11161326-SQSC exit=1 0s min_MemAvailable=86.6GiB@0s min_5080_free=15918MiB@0s max_tree_RSS=0.0GiB max_swap_used=1.61GiB min_4060Ti_fr
+=== 2026-11-16 14:05:20 skipped SQDEC (gate sqsc_SQSC is FAIL (gate:sqsc_SQSC=PASS))
+=== 2026-11-16 14:05:20   gate skip_SQDEC INFO when: gate sqsc_SQSC is FAIL (gate:sqsc_SQSC=PASS)
+=== 2026-11-16 14:05:20 exact7 E7B: r24gbal11161326-E7B (E7B.json) against the stored run g1311101804-x28h
+engine pid 125117: 29 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 29 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+r24gbal11161326-E7B-x-math   out 6b251415 (g1311101804-x28h 6b251415) =  ms/round 33.01  prompt ms 529
+r24gbal11161326-E7B-s-math   out 8c25c022 (g1311101804-x28h 8c25c022) =  ms/round 32.28  prompt ms 446
+r24gbal11161326-E7B-x-code   out 3585ad6f (g1311101804-x28h 3585ad6f) =  ms/round 24.84  prompt ms 447
+r24gbal11161326-E7B-s-code   out 2fe9fd9e (g1311101804-x28h 2fe9fd9e) =  ms/round 23.52  prompt ms 510
+r24gbal11161326-E7B-x-p2000  out 3e219376 (g1311101804-x28h 3e219376) =  ms/round 37.48  prompt ms 1058
+r24gbal11161326-E7B-x-32k    out 651f56c8 (g1311101804-x28h 651f56c8) =  ms/round 38.88  prompt ms 7228
+r24gbal11161326-E7B-x-112k   out a393ca0a (g1311101804-x28h a393ca0a) =  ms/round 32.01  prompt ms 24624
+exact7 r24gbal11161326-E7B: 7/7 identical to g1311101804-x28h
+exact7-slots r24gbal11161326-E7B: 3238+3300 slots (5080 + 4060 Ti); g1311101804-x28h: 3238+3300 -> MATCHED
+exact7 r24gbal11161326-E7B: 7/7 identical to g1311101804-x28h, slots MATCHED
+=== 2026-11-16 14:08:33 exact7 E7S: r24gbal11161326-E7S (E7S.json) against r24gbal11161326-E7B (this gap's E7B)
+engine pid 130473: 29 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 29 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+r24gbal11161326-E7S-x-math   out c2534e9d (r24gbal11161326-E7B 6b251415) DIFFERENT  ms/round 32.10  prompt ms 561
+r24gbal11161326-E7S-s-math   out 8371118c (r24gbal11161326-E7B 8c25c022) DIFFERENT  ms/round 30.84  prompt ms 455
+r24gbal11161326-E7S-x-code   out 39c898c5 (r24gbal11161326-E7B 3585ad6f) DIFFERENT  ms/round 22.51  prompt ms 447
+r24gbal11161326-E7S-s-code   out 4b3a663b (r24gbal11161326-E7B 2fe9fd9e) DIFFERENT  ms/round 22.48  prompt ms 450
+r24gbal11161326-E7S-x-p2000  out 3e219376 (r24gbal11161326-E7B 3e219376) =  ms/round 33.13  prompt ms 1059
+r24gbal11161326-E7S-x-32k    out 0d545d7f (r24gbal11161326-E7B 651f56c8) DIFFERENT  ms/round 34.09  prompt ms 7249
+r24gbal11161326-E7S-x-112k   out a393ca0a (r24gbal11161326-E7B a393ca0a) =  ms/round 31.86  prompt ms 24607
+exact7 r24gbal11161326-E7S: 2/7 identical to r24gbal11161326-E7B
+exact7-slots r24gbal11161326-E7S: 3238+3300 slots (5080 + 4060 Ti); r24gbal11161326-E7B: 3238+3300 -> MATCHED
+exact7 r24gbal11161326-E7S: 2/7 identical to r24gbal11161326-E7B, slots MATCHED
+=== 2026-11-16 14:11:47 exact7 E7L: r24gbal11161326-E7L (E7L.json) against r24gbal11161326-E7B (this gap's E7B)
+engine pid 135932: 30 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 30 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+r24gbal11161326-E7L-x-math   out 61477da4 (r24gbal11161326-E7B 6b251415) DIFFERENT  ms/round 31.76  prompt ms 445
+r24gbal11161326-E7L-s-math   out d0adf815 (r24gbal11161326-E7B 8c25c022) DIFFERENT  ms/round 30.75  prompt ms 445
+r24gbal11161326-E7L-x-code   out 38b2b85f (r24gbal11161326-E7B 3585ad6f) DIFFERENT  ms/round 22.26  prompt ms 506
+r24gbal11161326-E7L-s-code   out 172ecfcf (r24gbal11161326-E7B 2fe9fd9e) DIFFERENT  ms/round 23.66  prompt ms 448
+r24gbal11161326-E7L-x-p2000  out 3e219376 (r24gbal11161326-E7B 3e219376) =  ms/round 36.56  prompt ms 1067
+r24gbal11161326-E7L-x-32k    out 651f56c8 (r24gbal11161326-E7B 651f56c8) =  ms/round 41.48  prompt ms 7264
+r24gbal11161326-E7L-x-112k   out a393ca0a (r24gbal11161326-E7B a393ca0a) =  ms/round 31.96  prompt ms 24556
+exact7 r24gbal11161326-E7L: 3/7 identical to r24gbal11161326-E7B
+exact7-slots r24gbal11161326-E7L: 3238+3300 slots (5080 + 4060 Ti); r24gbal11161326-E7B: 3238+3300 -> MATCHED
+exact7 r24gbal11161326-E7L: 3/7 identical to r24gbal11161326-E7B, slots MATCHED
+=== 2026-11-16 14:15:00 exact7 E7L2: r24gbal11161326-E7L2 (E7L2.json) against r24gbal11161326-E7L (this gap's E7L)
+engine pid 141381: 30 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 30 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+r24gbal11161326-E7L2-x-math   out 16aae13e (r24gbal11161326-E7L 61477da4) DIFFERENT  ms/round 30.94  prompt ms 450
+r24gbal11161326-E7L2-s-math   out fd3f0749 (r24gbal11161326-E7L d0adf815) DIFFERENT  ms/round 30.01  prompt ms 502
+r24gbal11161326-E7L2-x-code   out 68464ac2 (r24gbal11161326-E7L 38b2b85f) DIFFERENT  ms/round 22.02  prompt ms 492
+r24gbal11161326-E7L2-s-code   out 19cf13b7 (r24gbal11161326-E7L 172ecfcf) DIFFERENT  ms/round 21.47  prompt ms 452
+r24gbal11161326-E7L2-x-p2000  out 3e219376 (r24gbal11161326-E7L 3e219376) =  ms/round 35.72  prompt ms 1068
+r24gbal11161326-E7L2-x-32k    out 651f56c8 (r24gbal11161326-E7L 651f56c8) =  ms/round 40.18  prompt ms 7205
+r24gbal11161326-E7L2-x-112k   out a393ca0a (r24gbal11161326-E7L a393ca0a) =  ms/round 32.09  prompt ms 24538
+exact7 r24gbal11161326-E7L2: 3/7 identical to r24gbal11161326-E7L
+exact7-slots r24gbal11161326-E7L2: 3238+3300 slots (5080 + 4060 Ti); r24gbal11161326-E7L: 3238+3300 -> MATCHED
+exact7 r24gbal11161326-E7L2: 3/7 identical to r24gbal11161326-E7L, slots MATCHED
+=== 2026-11-16 14:18:14 long40 L40B: pf_yardstick run L40B.json -> /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/GBAL/pfy40/L40B
+engine pid 142528: 30 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 1 --pcie-frac 0 --adapt-every 100000 --suffix-draft 0 --prompt-cache 0 --prefill auto --kv fp16 --kv-resident None -> ENV OK
+ENV CHECK OK: 1 engine start(s) (pfy), 30 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-16 14:26:51   gate l40_L40B PASS 40 prompts, 40 logit rows
+=== 2026-11-16 14:26:51 long40 L40L: pf_yardstick run L40L.json -> /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/GBAL/pfy40/L40L
+engine pid 156294: 31 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 1 --pcie-frac 0 --adapt-every 100000 --suffix-draft 0 --prompt-cache 0 --prefill auto --kv fp16 --kv-resident None -> ENV OK
+ENV CHECK OK: 1 engine start(s) (pfy), 31 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-16 14:35:29   gate l40_L40L PASS 40 prompts, 40 logit rows
+=== 2026-11-16 14:35:29 cpu KL: kl L40B:B,L40L:L
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/GBAL/pfy40 (long40) - bounds: top-1 >= 34 prompts, KL mean <= 0.401361, KL p90 <= 0.365952, rows KL > 1 <= 4
+unfused    top-1 35/40  KL mean 0.161958  p90 0.365952  rows > 1: 3  (max 2.4641, not judged)
+cpushare   top-1 35/40  KL mean 0.364874  p90 0.215046  rows > 1: 3  (max 9.7615, not judged)
+L40B       top-1 35/40  KL mean 0.085689  p90 0.193319  rows > 1: 0  (max 0.9993, not judged)  -> PASS
+L40L       top-1 35/40  KL mean 0.085689  p90 0.193319  rows > 1: 0  (max 0.9993, not judged)  -> PASS
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/GBAL/pfy40 (10-26 rule, 40 prompts, NLL on 36) - bounds: KL mean <= 0.401361, KL p90 <= 0.402547, rows KL > 1 <= 4, changed top-1 <= 5.5, NLL above ref's (4.1273) <= 0.0860
+unfused    KL mean 0.161958  p90 0.365952  rows > 1: 3  changed top-1 5/40  NLL 4.2055 (+0.0782)
+cpushare   KL mean 0.364874  p90 0.215046  rows > 1: 3  changed top-1 5/40  NLL 4.0883 (-0.0390)
+L40B       KL mean 0.085689  p90 0.193319  rows > 1: 0  changed top-1 5/40  NLL 4.1034 (-0.0239)  -> PASS
+L40L       KL mean 0.085689  p90 0.193319  rows > 1: 0  changed top-1 5/40  NLL 4.1034 (-0.0239)  -> PASS
+=== 2026-11-16 14:35:35 the gap's work took 65 min (deadline 100)
+=== 2026-11-16 14:35:35   gate gapend INFO the gap's steps ended 65 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-16 14:35:35   lock sweep before the end
+=== 2026-11-16 14:35:35 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-16 14:35:40 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-16 14:36:13 port_gap4: WARNING: 618 MB swapped out while P028x started
+2026-11-16 14:36:13 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-16 14:36:14   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-16 14:36:14   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-16 14:36:14   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-16 14:36:14 8080 was down for about 66 min; kernel check after the gap: ok
+PCIE_BALANCE (as served, share free) (GBAL, free-running, decode tok/s): DROP - tok/s 170.113 -> 167.194 (-1.72 %, noise 1.90 %, 4 v 4 starts); contract (spread): the sampled-distribution test not run - until it PASSes the speed result does not count (E7DIV PASS: the arm 3/7 identical to the base, median matching prefix over the decode items 63 tokens; the rounding reference 2/7, 63 tokens (needs: items differing <= the reference's + 1 = 6, median prefix >= 32); long40 KL (no-regression): the arm PASS, the base PASS; the sampled test not run; the arm's CLI repeat by E7DIV against the same reference, slots MATCHED: E7DIV PASS: the repeat E7L2 3/7 identical to E7L, median matching prefix over the decode items 94 tokens; the rounding reference 2/7, 63 tokens (needs: items differing <= the reference's + 1 = 6, median prefix >= 32)); BALANCE's per-request 'pcie model (STRATA_PCIE_BALANCE)' line in every counted start (P1 H); in the CLI its 'pcie model' line in every exact7 decode item (the contract); in the sampled test its start line and a fitted model (the spec's exercise check); a timing-fed CPU / GPU tier split: byte identity with the base is impossible by design (it moves expert work between the CPU and the GPU, as the served share does), so exact7 is judged by gap 9's reference-spread rule (E7DIV, the rounding reference = the base pinned at 0.40, the served settled share) and BALANCE's own CLI repeat by the same E7DIV rule (no record / replay of its placement exists); long40 is a no-regression check only - the yardstick forces --pcie-frac 0, which unhooks BALANCE, and reads prompt-path logits BALANCE never touches, so the L40L rows are expected to equal L40B's; the sampled test runs whatever the speed (Karl 11-16)
+PCIE_MIN1 stacked on PCIE_BALANCE (share free) (GBAL, free-running, decode tok/s): DROP - tok/s 167.194 -> 166.298 (-0.54 %, noise 1.35 %, 4 v 4 starts); contract (policy): the read-back (LMV): 243261923 admitted slots read back, 0 differ, 0 residency mismatches; engaged in every counted start (its start lines present); BALANCE + MIN1 against BALANCE alone, interleaved FB / FL / FLM x 4 (FL is the base here); MIN1's admission read-back from LMV, a free-running start with BALANCE hooked - it covers MIN1 under BALANCE (A3 / A3c / A3p's AVM is a replay at a pinned share, where BALANCE is off, so it would not); no rounding / distribution gate for the stack in this gap (a stacked adoption would need its own)
+READ-OUT (GBAL): the P1 lines parsed per start (values in decision.json): bytes in FB1, FL1, FLM1; depth_lookup in FB1, FL1, FLM1; intervals in FB1, FL1, FLM1; min1 in FLM1; model in FL1, FLM1; ple in FB1, FL1, FLM1; windows in FB1, FL1, FLM1
+SHARES (GBAL): FB1 settled 0.40 (1 line(s)); FB2 settled 0.40 (1 line(s)); FB3 settled 0.40 (1 line(s)); FB4 settled 0.40 (1 line(s)); FL1 settled 0.40 (1 line(s)); FL2 settled 0.40 (3 line(s): 0.40 -> 0.35 -> 0.40); FL3 settled 0.40 (1 line(s)); FL4 settled 0.35 (2 line(s): 0.40 -> 0.35); FLM1 settled 0.40 (1 line(s)); FLM2 settled 0.40 (1 line(s)); FLM3 settled 0.40 (1 line(s)); FLM4 settled 0.40 (1 line(s))
+REPEAT (GBAL, base (as served)): 0/6 seeded requests gave the same output in all 4 counted starts (FB1, FB2, FB3, FB4); pairs of starts identical 12/36; where they differ, the first difference at generated token 2-1733 (median 9) [R1-s1 3 output(s), R4-s1 3 output(s), R4-s2 3 output(s), W3-s1 2 output(s), code-s1 2 output(s), think-s1 2 output(s)]
+REPEAT (GBAL, BALANCE): 0/6 seeded requests gave the same output in all 4 counted starts (FL1, FL2, FL3, FL4); pairs of starts identical 0/36; where they differ, the first difference at generated token 2-112 (median 10) [R1-s1 4 output(s), R4-s1 4 output(s), R4-s2 4 output(s), W3-s1 4 output(s), code-s1 4 output(s), think-s1 4 output(s)]
+REPEAT (GBAL, BALANCE + MIN1): 0/6 seeded requests gave the same output in all 4 counted starts (FLM1, FLM2, FLM3, FLM4); pairs of starts identical 0/36; where they differ, the first difference at generated token 4-80 (median 18) [R1-s1 4 output(s), R4-s1 4 output(s), R4-s2 4 output(s), W3-s1 4 output(s), code-s1 4 output(s), think-s1 4 output(s)]
+ADMISSION READ-BACK under BALANCE + MIN1 (LMV, share free) (GBAL): HOLDS - the read-back (LMV): 243261923 admitted slots read back, 0 differ, 0 residency mismatches
+OFF = UNCHANGED (exact7 of r24diag2, every switch unset, against P028x's stored g1311101804-x28h, pin 2500, --max-context 131072) (GBAL): PASS - exact7 r24gbal11161326-E7B: 7/7 identical to g1311101804-x28h, slots MATCHED [r24 11-16 14:08]
+THE ROUNDING REFERENCE (exact7 E7S: the base at --pcie-frac 0.40 against E7B; differences expected) (GBAL): FAIL - exact7 r24gbal11161326-E7S: 2/7 identical to r24gbal11161326-E7B, slots MATCHED [r24 11-16 14:11]
+BALANCE IN THE CLI FORM (exact7 E7L against E7B; differences expected by design, judged by E7DIV in the contract) (GBAL): FAIL - exact7 r24gbal11161326-E7L: 3/7 identical to r24gbal11161326-E7B, slots MATCHED [r24 11-16 14:15]
+BALANCE'S CLI REPEAT (exact7 E7L2 against E7L: judged by E7DIV in the contract, not 7/7 - no record / replay of BALANCE's placement exists) (GBAL): FAIL - exact7 r24gbal11161326-E7L2: 3/7 identical to r24gbal11161326-E7L, slots MATCHED [r24 11-16 14:18]
+long40 B (the base, the prompt path) (GBAL): PASS - 40 prompts, 40 logit rows [r24 11-16 14:26]
+long40 L (BALANCE set; the yardstick's --pcie-frac 0 unhooks it) (GBAL): PASS - 40 prompts, 40 logit rows [r24 11-16 14:35]
+KL rule long40 B (kl2 / kl3) (GBAL): PASS - [old form] L40B KL mean 0.085689 p90 0.193319 rows > 1: 0 changed top-1 5/40 NLL 4.1034 (-0.0239) -> PASS
+KL rule long40 L (kl2 / kl3) (GBAL): PASS - [old form] L40L KL mean 0.085689 p90 0.193319 rows > 1: 0 changed top-1 5/40 NLL 4.1034 (-0.0239) -> PASS
+THE SAMPLED-DISTRIBUTION TEST (sq.py's frozen rule, X1 = BALANCE vs R1 + R2) (GBAL): not run - 
+LIMITS (GBAL): Gate forms (11-16): exact7 cannot hold byte-identical for a timing-fed tier split, so the established equivalent is used - gap 9's E7DIV against a same-gap rounding reference (the pcie-frac adoption, 10-23, used the slot pin 2400 vs 2500 as its reference; here (Karl 11-16) the base pinned at 0.40, the served daily's settled share, which needs no driver change); long40 cannot see BALANCE (pf_yardstick / quant_quality force --pcie-frac 0 and read the prompt path only) and stays a no-regression check; the decode-side logit test that would see it (a replay with logits, A2's HCMP form) cannot run with BALANCE, since every replay pins the share. BALANCE's own CLI repeat is judged by E7DIV against the same reference, not 7/7 (Karl 11-16): the existing record / replay switches cannot replay its decisions - STRATA_WINDOW_RECORD / _REPLAY hold and force rows, acceptance and the bonus token only (FORMATS.md sections 2-3; routing and every per-layer PCIe count recomputed live), every replay form pins --pcie-frac (FORMATS.md: 'PcieAuto and BALANCE then stay off'), and exact7 is the CLI form while record / replay are serve-only; a repeat beyond the reference = BROKEN. The sampled spec (specs/sq-GBAL.json) is A5's with BALANCE as the candidate: a new spec, Karl's OK per sq.py. Speed: A3c's configs (groups A B C + H), free-running decode tok/s, 4 v 4; a screen by THE SPEED RULE. The MIN1-on-BALANCE stack is a speed comparison with MIN1's admission read-back only (LMV); it has no rounding or distribution gate here.
+DECISION TEXT: Karl 11-16: PCIE_BALANCE (an existing switch) as it would be adopted - the served config with STRATA_PCIE_BALANCE=1, share free - through the usual gates, plus MIN1 stacked on it. BALANCE: KEEP CANDIDATE (adoptable on its own, no +3 % bar) = faster beyond noise in 4 v 4 interleaved free-running starts with BALANCE's line in every counted start, AND the spread contract holds: comparable exact7 runs (slots MATCHED, BALANCE's 'pcie model' line in each exact7 decode item, the reference showing its pinned share 102/256), E7DIV PASS (gap 9's rule: E7L against E7B next to the rounding reference E7S = the base at --pcie-frac 0.40 against E7B), BALANCE's own CLI repeat E7L2 against E7L PASSing the same E7DIV rule (not byte 7/7: its placement cannot be recorded and replayed), the long40 KL rule without regression, and the sampled-distribution test PASS. A failed E7DIV (either pair), KL regression or sampled test = DROP (CORRECTNESS); runs that are not comparable or anything not run = NOT DECIDED. MIN1 on BALANCE: KEEP CANDIDATE = faster than BALANCE alone beyond noise (4 v 4), both lines in every counted start, and the admission read-back under BALANCE + MIN1 clean (LMV: 0 differing slots, 0 residency mismatches); a speed screen only. Nothing switches.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-16 14:36:14 RESULT: DONE (measurements only, nothing switched; 8080 down 66 min; the daily back: PASS; kernel check after: ok): GBAL: PCIE_BALANCE (as served, share free) DROP; PCIE_MIN1 stacked on PCIE_BALANCE (share free) DROP

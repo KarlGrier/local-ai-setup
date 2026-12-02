@@ -1,0 +1,504 @@
+180c180
+< @@ -0,0 +1,2173 @@
+---
+> @@ -0,0 +1,2575 @@
+916a917,1022
+> +# 11-10 (Phase 5 step 7, fixes/fix1c-holdout/SUMMARY.md: every mark on the holdout o04 / o05 false, 6 of o01's 8 names
+> +# false or missed): names that are no setting of any program, and names the report itself says the program lacks, are
+> +# not sent to the model and never marked; they are listed in the results with the reason
+> +# - a quantization type is a model file's format, not a flag, variable, build option or config key (o05: IQ3_S, 8 marks
+> +#   from a check that had no code; o04: Q4_K_M, KTransformers' runs). Whether a program runs a format is not a version
+> +#   question of its settings.
+> +QUANT_RE = re.compile(r"(?:UD-)?(?:I?Q|TQ)\d(?:_[0-9A-Z]{1,4}){1,3}|MXFP4(?:_MOE)?")
+> +# - the stem of a file the report cites (SECOND_GPU of SECOND_GPU.md, DISJOINT_EXPERT_CACHE of docs/...md - o01): a name
+> +#   is skipped only when every place it occurs is such a file name
+> +FILE_TAIL_RE = re.compile(r"\.(?:md|markdown|rst|txt|adoc|json|jsonl|ya?ml|toml|ini|cfg|conf|py|sh|c|cc|cpp|h|hpp|cu|"
+> +                          r"cuh|js|mjs|ts|html?|log|csv)(?![A-Za-z0-9_])", re.I)
+> +
+> +
+> +# - (11-10, second live check: o05 got 10 false marks, "model_type" x8 and "architectures" x2, from a sentence quoting the
+> +#   checkpoint's own `config.json`: `"model_type": "qwen4_exp"` and `"architectures": [...]`). A key of a model
+> +#   checkpoint's config.json (the Hugging Face model-config fields) is the model file's metadata, not a setting of the
+> +#   program the report is about, so it is not sent and never marked - the same as a quantization type. Only the quoted
+> +#   config-key form (from a code span) is matched; flags, variables and -D options are never filtered by this list.
+> +MODEL_CONFIG_KEYS = frozenset("""
+> +    model_type architectures transformers_version torch_dtype dtype auto_map _name_or_path
+> +    hidden_size intermediate_size num_hidden_layers num_attention_heads num_key_value_heads head_dim vocab_size
+> +    max_position_embeddings rope_theta rope_scaling rope_parameters partial_rotary_factor rms_norm_eps layer_norm_eps
+> +    hidden_act initializer_range tie_word_embeddings bos_token_id eos_token_id pad_token_id attention_bias
+> +    attention_dropout use_cache sliding_window use_sliding_window max_window_layers layer_types full_attention_interval
+> +    num_experts num_local_experts num_experts_per_tok n_routed_experts n_shared_experts moe_intermediate_size
+> +    shared_expert_intermediate_size decoder_sparse_step norm_topk_prob router_aux_loss_coef output_router_logits
+> +    first_k_dense_replace moe_layer_freq topk_group n_group routed_scaling_factor scoring_func topk_method
+> +    kv_lora_rank q_lora_rank qk_nope_head_dim qk_rope_head_dim v_head_dim
+> +    linear_conv_kernel_dim linear_key_head_dim linear_value_head_dim linear_num_key_heads linear_num_value_heads
+> +    num_nextn_predict_layers mtp_num_hidden_layers quantization_config text_config vision_config
+> +""".split())
+> +
+> +
+> +def _model_config_key(name: str) -> bool:
+> +    """True for the quoted config-key form of a model checkpoint's config.json field ('"model_type"')."""
+> +    return len(name) > 2 and name[0] == name[-1] == '"' and name[1:-1] in MODEL_CONFIG_KEYS
+> +
+> +
+> +def non_settings(body: str, names: list[str]) -> dict[str, str]:
+> +    """name -> why it is no setting (a model checkpoint's config.json key; a quantization type; a file name's stem in
+> +    every place), for the names of setting_names that are."""
+> +    t = strip_marks(body)
+> +    out: dict[str, str] = {}
+> +    for n in names:
+> +        if _model_config_key(n):
+> +            out[n] = ("a key of a model checkpoint's config.json (the model file's metadata), not a setting of the "
+> +                      "program")
+> +            continue
+> +        if not ENV_RE.fullmatch(n):
+> +            continue
+> +        if QUANT_RE.fullmatch(n):
+> +            out[n] = "a quantization type (a model file's format), not a flag, variable, build option or config key"
+> +            continue
+> +        occ = list(_whole(n).finditer(t))
+> +        if occ and all(FILE_TAIL_RE.match(t, m.end()) for m in occ):
+> +            out[n] = (f"only the name of a file the report cites ({n}{FILE_TAIL_RE.match(t, occ[0].end()).group(0)}), "
+> +                      "not a setting")
+> +    return out
+> +
+> +
+> +# - a name the report says the program lacks, in every place it names it: "No `--mtp-device`, `--draft-device`, or
+> +#   `--head-device` flag appears in the v0.2.6 flag list" (o01: three false marks; the checker's own note said "report
+> +#   says absent"). Only denials of the name itself count, not of its use ("do not set X", "X is not needed" are marked
+> +#   as before when X is not the program's).
+> +_TOK = r"(?:--[a-z][\w-]*|-D[A-Z]\w*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)(?:=\S+)?"
+> +_LIST_SEP = r"(?:\s*,\s*(?:or\s+|and\s+|nor\s+)?|\s+(?:or|and|nor)\s+|\s*/\s*)"
+> +_NAME_LIST_RE = re.compile(rf"(?<![\w-]){_TOK}(?:{_LIST_SEP}{_TOK})*")
+> +_NOUN = (r"(?:flags?|options?|switch(?:es)?|(?:environment\s+)?variables?|env\s+vars?|settings?|knobs?|parameters?|"
+> +         r"keys?|arguments?)")
+> +_ART = r"(?:\s+(?:such|a|an|the|any|separate|dedicated|equivalent|matching|per-\w+))*\s+"
+> +_DENY_STRONG = re.compile(rf"(?:\bthere\s+(?:is|are|was|were)\s+no|\b(?:has|have|had)\s+no|\blacks?|\blacking|"
+> +                          rf"\bno\s+such){_ART}?$", re.I)          # not "without any X override": that denies a use
+> +_DENY_WEAK = re.compile(rf"(?:^|[\s(;:,-])(?:no|neither|not\s+even){_ART}?$", re.I)
+> +_EXIST_AFTER = re.compile(r"^\s*(?:" + _NOUN + r"\s*)?(?:\w+\s+){0,2}?(?:appears?|exists?|is\s+(?:listed|present|"
+> +                          r"available|defined|documented|parsed|found)|are\s+(?:listed|present|available|defined|"
+> +                          r"documented|parsed|found)|(?:in|at|among)\s+(?:the\s+|its\s+|this\s+)?(?:\S+\s+){0,2}?"
+> +                          r"(?:flag\s+list|code(?:base)?|source(?:\s+tree)?|tree|docs?|documentation|help|CLI|parser|"
+> +                          r"option\s+list|README)\b)", re.I)
+> +_DENY_AFTER = re.compile(r"^\s*(?:" + _NOUN + r"\s*)?(?:(?:(?:does|do|did)\s+not|doesn't|don't|didn't)\s+(?:exist|"
+> +                         r"appear)|(?:is|are|was|were)\s+(?:absent|missing|not\s+(?:present|listed|available|defined|"
+> +                         r"documented|parsed|in\b|an?\s+(?:option|flag|setting|variable)|part\b)))", re.I)
+> +
+> +
+> +def _denied_in_text(name: str, body: str) -> bool:
+> +    """True when every place the report names `name` (sentences; a table cell) says it does not exist - the report
+> +    does not present it as anything's option, so it is never marked. Flags, variables and -D options only."""
+> +    if not (FLAG_RE.fullmatch(name) or ENV_RE.fullmatch(name) or CMAKE_RE.fullmatch(name)):
+> +        return False
+> +    whole = _whole(name)
+> +    occ = 0
+> +    for line in strip_marks(body).split("\n"):
+> +        if name not in line or line.lstrip().startswith("#"):
+> +            continue
+> +        for s in re.split(r"(?<=[.!?])\s+|\s+\|\s+", line):
+> +            p = re.sub(r"[`*]", "", s)
+> +            for m in whole.finditer(p):
+> +                occ += 1
+> +                lm = next((x for x in _NAME_LIST_RE.finditer(p) if x.start() <= m.start() < x.end()), None)
+> +                a, b = (lm.start(), lm.end()) if lm else m.span()
+> +                before, after = p[:a], p[b:]
+> +                if not (_DENY_STRONG.search(before) or (_DENY_WEAK.search(before) and _EXIST_AFTER.match(after))
+> +                        or _DENY_AFTER.match(after)):
+> +                    return False
+> +    return occ > 0
+> +
+> +
+1597c1703
+< +    return {**e, "dirs": mine, "shared": shared, "disputed": [], "other_engines": other,
+---
+> +    return {**e, "dirs": mine, "shared": shared, "disputed": [], "other_engines": other, "task_engine": task_eng,
+1758,1760c1864,1867
+< +    name). One or more model calls (about 40 names each)."""
+< +    names = setting_names(body)[:max_names]
+< +    if not names:
+---
+> +    name). One or more model calls (about 40 names each); the answers are then settled in code (version_settle, which
+> +    takes no model call - tools can replay it on a run's saved answers)."""
+> +    every = setting_names(body)[:max_names]
+> +    if not every:
+1761a1869,1874
+> +    # 11-10: quantization types, file names and names the report says the program lacks are not sent (non_settings,
+> +    # _denied_in_text); they are listed in the results, never marked
+> +    skipped = non_settings(body, every)
+> +    skipped.update({n: "the report itself says there is no such setting, wherever it names it" for n in every
+> +                    if n not in skipped and _denied_in_text(n, body)})
+> +    names = [n for n in every if n not in skipped]
+1765,1770c1878,1884
+< +    for repo in code or []:
+< +        try:
+< +            eng[repo.name] = _map_dirs(repo, task, pins, _settle_dirs(engine_dirs(llm, task, repo),
+< +                                                                    engine_dirs(llm, task, repo)))
+< +        except Exception as e:  # noqa: BLE001
+< +            eng[repo.name] = {"dirs": [], "error": str(e)[:200]}
+---
+> +    if names:
+> +        for repo in code or []:
+> +            try:
+> +                eng[repo.name] = _map_dirs(repo, task, pins, _settle_dirs(engine_dirs(llm, task, repo),
+> +                                                                        engine_dirs(llm, task, repo)))
+> +            except Exception as e:  # noqa: BLE001
+> +                eng[repo.name] = {"dirs": [], "error": str(e)[:200]}
+1772c1886
+< +    items, unsettled = ev["items"], {_bare(n) for n in ev["unsettled"]}
+---
+> +    items = ev["items"]
+1789a1904,1914
+> +    out = version_settle(results, body, store, code, pins, eng, ev, skipped)
+> +    out.update({"names": every, "raw": raw or None})
+> +    return out
+> +
+> +
+> +def version_settle(results: list[dict], body: str, store: Any, code: Any, pins: dict | None, eng: dict, ev: dict,
+> +                   skipped: dict | None = None) -> dict:
+> +    """The model's answers -> the check's results, in code only (no model call): the rules below, then the constants
+> +    and the skipped names listed. results are changed in place (the model's own word kept as "was" / "use_was")."""
+> +    code = list(code or [])
+> +    unsettled = {_bare(n) for n in ev.get("unsettled") or ()}
+1794a1920,1924
+> +    # 11-10 (fix1c-holdout pattern 2: o04's --load-mode, given to llama.cpp PR #29191 and the Unsloth guide, became two
+> +    # marks; b-f1b-p4s6o01's --prefetch, BigMoeOnEdge's, the same way): a table row's first cell and bold / code marks no
+> +    # longer hide the owner, and "another engine" is turned only for a name the project's own code has - not one found
+> +    # only in its docs, tests or bench notes (a llama.cpp run's README, a Metal test comment), where other programs'
+> +    # flags are written down too
+1797c1927,1928
+< +                and not _attributed_in_text(str(r["name"]), body, pins):
+---
+> +                and not _attributed_in_text(str(r["name"]), body, pins) \
+> +                and (r.get("kind") == "other-version" or _project_code_has(code, longs_of(ev, r))):
+1802c1933,1934
+< +    if not any(e.get("dirs") for e in eng.values()):
+---
+> +    no_code = not any(e.get("dirs") for e in eng.values())
+> +    if no_code:
+1807a1940,1963
+> +            elif r.get("kind") in BAD_KINDS:
+> +                # 11-10 (fix1c-holdout pattern 3: o05's check had no code at all): what is still marked says so
+> +                r["nocode"] = True
+> +    longs = ev.get("long") or {}
+> +    if code and not no_code:
+> +        for r in results:
+> +            n = _bare(str(r.get("name") or ""))
+> +            if _use(r) not in ("recommended", "described"):
+> +                continue
+> +            # 11-10 (fix1c-holdout pattern 6: STRATA_ADAPT_HELPER / _COST_GATE / _WARM, the user's own fork knobs, were
+> +            # "another version"): no hit at the user's version and only the user's own files name it -> said as such
+> +            if r.get("kind") in ("other-version", "not-found") and ENV_RE.fullmatch(n) \
+> +                    and _own_files_only(n, store) and not _code_has(code, longs.get(n) or n):
+> +                r["kind"], r["was"] = "own-build", r.get("kind")
+> +            # 11-10 (fix1c-holdout pattern 7: STRATA_DISJOINT_ADAPT set "in the active DeepSeek-V4.1-Flash config", read
+> +            # only by the Qwen engine): "this version" means some engine of the project reads it; one the report sets for
+> +            # another engine of the project, whose code (and the shared code) never has it, is marked there
+> +            elif r.get("kind") == "this-version":
+> +                sp = _engine_split(n, body, code, pins, longs)
+> +                if sp:
+> +                    r["kind"], r["was"] = "wrong-engine", r.get("kind")
+> +                    r["note"] = (f"only the {sp['reader']}'s code reads it at {sp['ver']} ({sp['at']}); the report sets it "
+> +                                 f"for the {sp['other']}")
+> +                    r["where"], r["engine"] = sp["where"], sp["other"]
+1811,1813c1967,2181
+< +                for n, w in ev["constants"].items()]
+< +    return {"names": names, "results": results, "raw": raw or None, "engine_dirs": eng,
+< +            "long_forms": ev["long"] or None}
+---
+> +                for n, w in (ev.get("constants") or {}).items()]
+> +    # 11-10: a file name's stem is no setting - unless it is the doc of another engine of the project than the one the
+> +    # task is about (b-f1-full's MULTI_GPU.md, the Qwen engine's split doc, offered for the DeepSeek engine: judged a
+> +    # right mark); o01's SECOND_GPU.md / DISJOINT_EXPERT_CACHE.md (a whole-project task) stay unmarked
+> +    skipped = dict(skipped or {})
+> +    for n, why in list(skipped.items()):
+> +        if why.startswith("only the name of a file"):
+> +            d = _doc_scope(n, code, pins, eng)
+> +            if d:
+> +                skipped.pop(n)
+> +                results.append({"name": n, "kind": "other-engine-doc", "use": "described", "note": d["note"],
+> +                                "engine": d["task"]})
+> +    # 11-10: the names not sent (no setting; denied by the report itself) are listed, never flagged
+> +    results += [{"name": n, "kind": "denied" if why.startswith("the report itself") else "not-a-setting",
+> +                 "use": "described", "note": why} for n, why in (skipped or {}).items()]
+> +    return {"results": results, "engine_dirs": eng, "long_forms": longs or None, "skipped": skipped or None}
+> +
+> +
+> +def longs_of(ev: dict, r: dict) -> str:
+> +    """The name a result is judged by: its long form (SLOT_KEEP -> STRATA_DS4_SLOT_KEEP) when version_evidence found one."""
+> +    n = _bare(str(r.get("name") or ""))
+> +    return (ev.get("long") or {}).get(n) or n
+> +
+> +
+> +def _own_files_only(name: str, store: Any) -> bool:
+> +    """Every research source that has `name` is one of the user's own files (attached to the task)."""
+> +    if store is None:
+> +        return False
+> +    found = False
+> +    for s in store.all_sources():
+> +        txt = (s.page_text or "") + "\n" + "\n".join(s.snippets[:3])
+> +        if name in txt or name in (s.title or ""):
+> +            if "(your file" not in (s.title or "") and not str(s.url or "").startswith("file:"):
+> +                return False
+> +            found = True
+> +    return found
+> +
+> +
+> +def _whole_hits(repo: Any, q: str, path: str = ".") -> list[dict] | None:
+> +    """The hits of q as a whole name (not a piece of a longer one) in one clone; None when they cannot all be seen."""
+> +    try:
+> +        g = repo.grep(q, path, fixed=True, max_hits=400)
+> +    except Exception:  # noqa: BLE001
+> +        return None
+> +    w = [h for h in g["hits"] if _whole(q).search(h["text"])]
+> +    if g["more"]:
+> +        try:
+> +            ere = re.sub(r"([.\[\]()*+?{}|^$\\])", r"\\\1", q)      # an ERE literal (grep -E)
+> +            g2 = repo.grep(r"(^|[^A-Za-z0-9_-])" + ere + r"([^A-Za-z0-9_-]|$)", path, max_hits=400)
+> +        except Exception:  # noqa: BLE001
+> +            return None
+> +        if g2["more"]:
+> +            return None
+> +        w = g2["hits"]
+> +    return w
+> +
+> +
+> +def _project_code_has(code: Any, q: str) -> bool:
+> +    """Some pinned clone's own code has q as a whole name: a code file that is no test and not in docs/ or a content
+> +    folder of the engine map (bench/results/<run>/); an unreadable search counts as a hit."""
+> +    try:
+> +        from . import enginescope as es
+> +    except Exception:  # noqa: BLE001
+> +        es = None
+> +    for repo in code or []:
+> +        w = _whole_hits(repo, _search_name(q))
+> +        if w is None:
+> +            return True
+> +        for h in w:
+> +            f = h["file"]
+> +            if f.endswith(CODE_EXT) and not TEST_PATH_RE.search(f) and not f.startswith("docs/") \
+> +                    and not (es is not None and es.content_dir(None, f)):
+> +                return True
+> +    return False
+> +
+> +
+> +def _code_has(code: Any, q: str) -> bool:
+> +    """Some pinned clone has q as a whole name anywhere (code, docs, scripts); an unreadable search counts as a hit."""
+> +    for repo in code or []:
+> +        w = _whole_hits(repo, _search_name(q))
+> +        if w is None or w:
+> +            return True
+> +    return False
+> +
+> +
+> +SET_CUE_RE = re.compile(r"\b(?:set|sets|setting|enable[sd]?|enabling|add|adds|use|try|export|pass|turn(?:ed)? on|"
+> +                        r"switch(?:ed)? on|configs?|run with)\b|[A-Za-z0-9_]=\s*\S", re.I)
+> +_CLAUSE_RE = re.compile(r"[;:()\[\]]|\s[-–—]\s|,\s+(?:then|but|while|whereas)\b")
+> +
+> +
+> +def _engines_named(es: Any, key: str, s: str, n: str) -> set[str]:
+> +    """The project's engines a sentence gives `n` to: those its markers name in the clause holding the name, else in
+> +    the whole sentence."""
+> +    i = s.find(n)
+> +    if i >= 0:
+> +        cuts = [m.end() for m in _CLAUSE_RE.finditer(s, 0, i)]
+> +        a = cuts[-1] if cuts else 0
+> +        m2 = _CLAUSE_RE.search(s, i + len(n))
+> +        clause = s[a:m2.start() if m2 else len(s)]
+> +        named = {e for e, k in es.counts(clause, key).items() if k}
+> +        if named:
+> +            return named
+> +    return {e for e, k in es.counts(s, key).items() if k}
+> +
+> +
+> +def _engine_split(n: str, body: str, code: Any, pins: dict | None, longs: dict) -> dict | None:
+> +    """For a name the model rated this-version: when exactly one engine of a mapped project reads it at the user's
+> +    version (its code files, by the engine map; no hit in the shared or unmapped code, nor of the name's tail in the
+> +    other engines' code), and sentences of the report set it for another engine of the project and not for that one ->
+> +    {"reader", "other", "ver", "at", "where": [those sentences]}; else None."""
+> +    try:
+> +        from . import enginescope as es
+> +        tab = es.table()
+> +    except Exception:  # noqa: BLE001
+> +        return None
+> +    q = _search_name(longs.get(n) or n)
+> +    if not (FLAG_RE.fullmatch(q) or ENV_RE.fullmatch(q)):
+> +        return None                       # config keys and -D options: applied by the launcher / CMake, not by an engine
+> +    lower_pins = {str(k).lower().split("/")[-1]: v for k, v in (pins or {}).items()}
+> +    for repo in code or []:
+> +        rn = str(getattr(repo, "name", "") or "").lower()
+> +        key = next((k for k, p in tab.items() if rn in [x.lower() for x in [k, *p.get("repo_names", []),
+> +                                                                             *p.get("repos", [])]]), None)
+> +        if key is None:
+> +            continue
+> +        p = tab[key]
+> +        ver = es.project_version(key, lower_pins) or getattr(repo, "ref", None)
+> +
+> +        def code_hits(pat: str) -> list[dict] | None:
+> +            w = _whole_hits(repo, pat)
+> +            if w is None:
+> +                return None
+> +            return [h for h in w if h["file"].endswith(CODE_EXT) and not TEST_PATH_RE.search(h["file"])
+> +                    and not es.content_dir(key, h["file"])]
+> +
+> +        hits = code_hits(q)
+> +        if hits is None:
+> +            return None
+> +        if not hits:
+> +            continue
+> +        places: dict[str, list[dict]] = {}
+> +        for h in hits:
+> +            places.setdefault(es.path_engine(key, h["file"], ver) or "shared", []).append(h)
+> +        if len(places) != 1 or next(iter(places)) not in p["engines"]:
+> +            return None                   # several engines, or shared / unmapped code: the launcher may pass it on
+> +        reader = next(iter(places))
+> +        if ENV_RE.fullmatch(q) and q.count("_") >= 2:
+> +            tail = q.split("_", 1)[1]     # STRATA_X_Y -> X_Y: a prefix put together at run time
+> +            th = code_hits(tail)
+> +            if th is None or any(es.path_engine(key, h["file"], ver) != reader for h in th):
+> +                return None
+> +        where = []
+> +        for line in strip_marks(body).split("\n"):
+> +            if n not in line or line.lstrip().startswith("#"):
+> +                continue
+> +            for s in re.split(r"(?<=[.!?])\s+", line):
+> +                if n not in s:
+> +                    continue
+> +                named = _engines_named(es, key, s, n)
+> +                if named and reader not in named and SET_CUE_RE.search(s):
+> +                    where.append(s)
+> +        if not where:
+> +            return None
+> +        others = {e for s in where for e in _engines_named(es, key, s, n)}
+> +        lab = lambda e: p["engines"][e].get("label", e)          # noqa: E731
+> +        quoted = re.compile(r"""["']""" + re.escape(q) + r"""["']""")
+> +        h0 = min(places[reader], key=lambda h: (h["file"].startswith(("sycl/", "metal/")), not quoted.search(h["text"]),
+> +                                                h["file"], h["line"]))
+> +        return {"reader": lab(reader), "other": " / ".join(sorted(lab(e) for e in others)), "ver": ver,
+> +                "at": f"{h0['file']}:{h0['line']}", "where": list(dict.fromkeys(where))}
+> +    return None
+> +
+> +
+> +def _doc_scope(n: str, code: Any, pins: dict | None, eng: dict) -> dict | None:
+> +    """For a name that is only a file's stem (MULTI_GPU of MULTI_GPU.md): when the task is about one engine of a mapped
+> +    project and the project's doc of that name at the user's version is another engine's (the engine map's doc list,
+> +    else its text names only that engine, 3+ times) -> {"task": the task's engine, "note"}; else None."""
+> +    try:
+> +        from . import enginescope as es
+> +        tab = es.table()
+> +    except Exception:  # noqa: BLE001
+> +        return None
+> +    lower_pins = {str(k).lower().split("/")[-1]: v for k, v in (pins or {}).items()}
+> +    for repo in code or []:
+> +        rn = str(getattr(repo, "name", "") or "").lower()
+> +        key = next((k for k, p in tab.items() if rn in [x.lower() for x in [k, *p.get("repo_names", []),
+> +                                                                             *p.get("repos", [])]]), None)
+> +        if key is None:
+> +            continue
+> +        p, e = tab[key], eng.get(getattr(repo, "name", "")) or {}
+> +        ver = es.project_version(key, lower_pins) or getattr(repo, "ref", None)
+> +        placed = {es.path_engine(key, d.rstrip("/") + "/x", ver) for d in e.get("dirs") or []}
+> +        task = e.get("task_engine") or (placed.pop() if len(placed) == 1 else None)
+> +        if task not in p["engines"]:
+> +            continue                      # a whole-project task (or no engine map): a doc is no other engine's
+> +        try:
+> +            files = [f for f in repo.files(f"{n}.*")["files"] if f.lower().endswith(es.DOC_EXT)]
+> +        except Exception:  # noqa: BLE001
+> +            continue
+> +        lab = lambda x: p["engines"][x].get("label", x)          # noqa: E731
+> +        for f in files:
+> +            owner, why = es.path_engine(key, f, ver), "the engine map"
+> +            if owner not in p["engines"]:
+> +                try:
+> +                    with open(os.path.join(str(repo.root), f), encoding="utf-8", errors="replace") as fh:
+> +                        c = es.counts(fh.read(), key)
+> +                except Exception:  # noqa: BLE001
+> +                    continue
+> +                named = [x for x, k in c.items() if k >= 3]
+> +                owner = named[0] if len(named) == 1 and all(k == 0 for x, k in c.items() if x != named[0]) else None
+> +                why = ", ".join(f"{lab(x)} {k}" for x, k in c.items()) + " marker hits"
+> +            if owner in p["engines"] and owner != task:
+> +                return {"task": lab(task), "note": f"{f} at {ver} is the {lab(owner)}'s doc ({why}), not the "
+> +                                                   f"{lab(task)}'s"}
+> +    return None
+1818c2186,2189
+< +             "launcher-only": "accepted by the shared launcher, but not read by this engine's code"}
+---
+> +             "launcher-only": "accepted by the shared launcher, but not read by this engine's code",
+> +             "own-build": "not in the code at your version; only your own files name it (your own build's setting?)",
+> +             "wrong-engine": "a setting of another engine of the same project",
+> +             "other-engine-doc": "a doc of another engine of the same project"}
+1836a2208,2222
+> +def _owner_units(name: str, body: str) -> list[str]:
+> +    """The sentences that name `name`; in a table row, its cell together with the row's first cell (the row's subject:
+> +    o04's "| **llama.cpp** (>= b11870) | ... | `--load-mode mmap` ... |"). Bold and code marks taken out (PR **#29191**)."""
+> +    units = []
+> +    for line in strip_marks(body).split("\n"):
+> +        if name not in line or line.lstrip().startswith("#"):
+> +            continue
+> +        if line.lstrip().startswith("|"):
+> +            cells = line.strip().strip("|").split("|")
+> +            units += [c if k == 0 else cells[0] + " | " + c for k, c in enumerate(cells) if name in c]
+> +        else:
+> +            units += [s for s in re.split(r"(?<=[.!?])\s+", line) if name in s]
+> +    return [re.sub(r"[`*]", "", u) for u in units]
+> +
+> +
+1839c2225,2226
+< +    other than the user's); a name the report never mentions keeps the model's word."""
+---
+> +    other than the user's); a name the report never mentions keeps the model's word. 11-10: a table cell counts with
+> +    its row's first cell, and bold / code marks are taken out first (_owner_units)."""
+1841,1845c2228,2229
+< +    sents = []
+< +    for line in strip_marks(body).split("\n"):
+< +        if name in line and not line.lstrip().startswith("#"):
+< +            sents += [s for s in re.split(r"(?<=[.!?])\s+|\s+\|\s+", line) if name in s]
+< +    if not sents:
+---
+> +    units = _owner_units(name, body)
+> +    if not units:
+1847c2231
+< +    for s in sents:
+---
+> +    for s in units:
+1860a2245,2255
+> +def _mark_tail(r: dict, versions: str) -> str:
+> +    v = versions or "your version"
+> +    if r.get("nocode"):
+> +        return f"unverified for {v}: its code was not read"
+> +    if r.get("kind") == "other-engine-doc":
+> +        return f"not about the {r.get('engine') or 'engine the task is about'} at {v} as far as its text shows"
+> +    if r.get("kind") == "wrong-engine":
+> +        return f"not read by the {r.get('engine') or 'engine it is set for'} at {v} as far as the code shows"
+> +    return f"unverified for {v}" if _use(r) == "recommended" else f"not an option of {v} as far as the code shows"
+> +
+> +
+1862c2257,2258
+< +    """The first recommending sentence per section for each flagged name."""
+---
+> +    """The first recommending sentence per section for each flagged name (11-10: a name set for the wrong engine, at
+> +    the sentences that set it for that engine)."""
+1867,1868c2263,2264
+< +               + (f"unverified for {versions or 'your version'}" if _use(r) == "recommended"
+< +                  else f"not an option of {versions or 'your version'} as far as the code shows"))
+---
+> +               + _mark_tail(r, versions))
+> +        targets = set(r.get("where") or ())
+1875,1876c2271,2276
+< +                sent = next((s for s in re.split(r"(?<=[.!?])\s+", line) if n in s), line)
+< +                items.append((sent, mark("Version check", txt)))
+---
+> +                sents = [s for s in re.split(r"(?<=[.!?])\s+", line) if n in s]
+> +                if targets:                   # a name set for the wrong engine: only where it is set for that engine
+> +                    sents = [s for s in sents if s in targets]
+> +                    if not sents:
+> +                        continue
+> +                items.append((sents[0] if sents else line, mark("Version check", txt)))
+1888a2289
+> +    nocode = any(r.get("nocode") for r in bad)
+1892c2293,2294
+< +             "code and the sources show (marked where they first appear in each section above):", ""]
+---
+> +             + ("sources show - its code was not read, so treat these as unverified" if nocode else
+> +                "code and the sources show") + " (marked where they first appear in each section above):", ""]

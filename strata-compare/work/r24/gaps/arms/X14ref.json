@@ -1,0 +1,22 @@
+{
+ "gap": "X14ref",
+ "title": "X14 reference run here: the i7 kernel bench's AVX2 binary once, 8080 stopped, nice 19, the worker layout recorded",
+ "plan_ref": "GAP-SCHEDULE-1113.md row X14 ref; PLAN-EXPERIMENTAL X14 (the second PC's kill test); P5 (the folder work/r24/x14-i7bench)",
+ "kind": "CPU",
+ "schedule_min": "10-15",
+ "estimate_min": 12,
+ "max_min": 10,
+ "worst_over": 12,
+ "engine": "none",
+ "units": ["build-x14"],
+ "arms": {},
+ "steps": [
+  {"tag": "X14", "kind": "x14", "pin": "x14", "min": 5, "limit": 12}
+ ],
+ "decide": {
+  "compare": [],
+  "gate_lines": {"X14 REFERENCE RUN (its exit, its output file, the layout sampled)": "x14_X14"},
+  "limits": "a HARNESS CHECK only: the AVX2 binary on this 9950X3D is not the AVX-512 daily baseline, so no decode gain is predicted from the ratio; the GPU is not used (no model server runs during the step); MemAvailable's 12 GB floor and the time limit apply as in every gap.",
+  "text": "X14ref runs the X14 folder's command once with 8080 stopped (a CPU-only gap) and records the worker layout it used and the output file (build and fixture hashes, ISA path, correctness, p50 / p99 per job type and config). It shows the harness works on a known machine; the pass rule (median single-expert job <= ~102 us) is judged on the i7 only, by Karl's run there."
+ }
+}

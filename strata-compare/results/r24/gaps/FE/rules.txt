@@ -1,0 +1,1017 @@
+r24_rules.py - THE RULES AND TOOLS of the r24 gap driver (work/r24/gaps/gap-r24.sh), engine-speed round 1111. Written
+2026-11-13 at the desk; NOT RUN on a gap: only `selftest`, the driver's --dry-run and its --mock test ran. One driver, one
+ARM FILE per gap (work/r24/gaps/arms/<GAP>.json: its arms, steps, minutes and decision text); this file checks an arm
+file, writes the per-step configs, plans the steps, checks every engine as it serves, reads the logs and writes the
+decision. Inputs (binding): results/r24/PLAN-MAIN-1113.md (testing rules), PLAN-EXPERIMENTAL-1113.md (ground rules, X5 X6
+X7 X9 X14), GAP-SCHEDULE-1113.md (P2, P3, the gap table, Karl's answers of 11-13), A0/DESK-A0.md (switches, pool layout).
+MEASUREMENTS ONLY: 8080 stays the daily (configs/P028x.json, engine-r23afetch 153ce47d3ef0), nothing switches, nothing is
+built, no served config changes. A verdict here is a proposal to Karl, never an adoption.
+
+THE CONFIGS (written at run time into the gap's configs/, one per step): configs/P028x.json's TEST FORM (the picture reader
+and its keys stripped, as switch_rules / sq.py strip it), the exe = the gap's engine (ENGINES, by sha256), its own engine
+log, STRATA_DEBUG=1 (server.py's raw-ids line for the client; the engine binary must not read it), then the step's FORM:
+  free     as served (adaptive tier, --pcie-frac auto, the lookup drafter at its default): FREE-RUNNING
+           (11-16, gap A3p: a free step's "pin_share": "0.40" adds --pcie-frac 0.40 and nothing else - the share held, the
+           rest as served; its starts must show no PCIe probe / share line. Not with STRATA_PCIE_BALANCE in the arm: a given
+           --pcie-frac unhooks BALANCE in the engine, gen:3588 pcie_given / gen:4277-4279 pcie_balance())
+  record   --pcie-frac 0.40 (pinned) + the lookup choice (arm file "lookup": off = --spec 8 --mtp-max-t 7 --suffix-draft 0:
+           verifier and drafter max_t 8, S_mtp 7, 6 drafts = the served sizes (FORMATS.md 13:36, checked against the code);
+           served = unchanged) + STRATA_WINDOW_RECORD=<rec/TAG.wrec>; a fresh start, the plan's fixed order
+  replay   the record form's flags + STRATA_WINDOW_REPLAY=<the record or a fixture> + STRATA_WINDOW_RECORD=<its own>
+           (+ STRATA_WINDOW_REPLAY_DRAFT=1 where the arm file says the drafter's time belongs in the window)
+  placement "held" (KERNEL arms): --adapt-swaps 0 + --expert-cache 2500 (exact7's pin, slots compared between starts);
+           "adaptive" (CACHE-POLICY arms): the tier on - the same token rows, routing recomputed live, each policy decides
+then the arm's own env (None removes a key), args and P1 instrumentation groups (P1_IFACE; a group whose switch name is
+not known yet refuses the step). Every config is rebuilt and compared by `configs --check` before the gap opens.
+EVERY START (one fresh test server, bringup/lib/with_server.sh, 127.0.0.1:8081, PAID_SEARCH_KIND=test, the standard
+sampling T 1.0 / top-p 0.95 / top-k 20 / min-p 0.05 in every request body, checked by the client): `envchk` as it serves
+(exactly one engine of the gap's binary = its sha256; the config's env exactly and no other STRATA_* key; 2 GPUs;
+argv = [exe, --serve, *the config's args]; the parent server.py names this config); `lines` on its engine-log slice
+(exactly one "engine started" line = the config's command line; the EXACT-sampling line; no fatal line; the form's lines:
+pinned share = no PCIe probe / share line; held placement = "STRATA_ADAPT_FETCH is off (the adaptive tier is off)";
+adaptive = the fetch=2 start line; lookup off = no lookup windows; the arm's require / forbid lines; the slot counts);
+the driver's watch (a foreign GPU user, VmSwap > 0 of this gap's engine, MemAvailable < 12 GB on 2 polls in a row, the
+time limit, the client's rc, a leftover after the run, a kernel check). Any FAIL leaves THE START out (named).
+FIXED WORK = a replay start whose client ids equal its record's start's (`samework`), whose own record equals the
+replayed one (fw_harness.py fidelity) and whose logs hold no "MISMATCH - not a faithful replay" / "ERR replay" / STOPPED
+line (the engine's own check against the E line: windows, handed-out tokens, finish); kernel arms also need MATCHED slot
+counts with their base. Its speed number = ms per decode window (the decode-timing line where both sides have it, else generated ms /
+windows from the stats line - the same source on both sides). FREE-RUNNING speed = decode tok/s (generated / generated
+ms, summed over the requests); acceptance and adaptation included.
+THE SPEED RULE (each comparison, interleaved starts): change = mean(arm) / mean(base) - 1 (ms: lower is better; tok/s:
+higher); noise = the larger of the two arms' half-ranges relative to the base mean; BETTER beyond noise / WORSE beyond
+noise / WITHIN NOISE; fewer than the arm file's min_starts complete starts on a side = NOT DECIDED (the short side named).
+With 2-3 starts a side this is a screen (a no-change false alarm of ~10-15 % at 3 v 3, the 11-10 simulation), not proof.
+THE ACCEPTANCE-ADJUSTED METRIC (11-17, Karl: "use acceptance-adjusted time for switches that don't change drafting, with
+two guards"; results/r24/BASE-DRIFT-1117.md): a comparison with metric "adj_tok_s" (free-running starts, P1 group A on)
+judges decode time at equal acceptance. Per start: tokens per window t = generated / windows and ms per window m =
+generated ms / windows (the stats line). Each start's adjusted time = m - 3.03 * (t - the base's mean t), the slope of the
+11-17 fit (17 base starts in 5 gaps, residual 0.29 %; a 4-start fit is too unstable: 2.3-4.2 on 11-16's gaps), with the
+comparison's own pooled fit printed beside it; adjusted tok/s = 1000 * the base's mean t / adjusted time. The speed rule
+above applies to the adjusted times, its noise at least 2 standard errors of the difference (the per-start sd: this
+comparison's own pooled sd, at least the fit's 0.29 % residual) and at least 0.3 %. Beside it: the implied net at the
+arm's own acceptance (the adjusted change + 0.495 x the tokens-per-window change), a FLAG when the adjusted verdict is
+BETTER and the net is not positive. The priors hold where they came from: arm_problems allows adj_tok_s only on engine
+r24diag2 (11-17 night, Karl's pre-approved rule: also an engine of ADJ["off_unchanged"] when the comparison names its OFF = UNCHANGED
+exact7 step - the base arm, none of the engine's new switches set, against P028x's stored run - and that step PASSES; not PASS
+= NOT DECIDED), the main request set, free serve steps with the share free and P1 group A. THE TWO GUARDS, checked in every such comparison:
+(1) acceptance - the arm's mean tokens per window against the base's; (2) the window-width mix - the mean window width
+over every window of the start (its "strata serve: windows (src):" lines, which must cover all of its windows), at equal
+acceptance (width - 0.832 * (t - the base's mean t): width follows acceptance, corr 0.988 over the 17 starts). "Beyond
+noise" for a guard = more than 2 standard errors of the difference, from the per-start sd: this comparison's own pooled
+sd, at least the 11-17 sd (tokens per window 3.15 %, width at equal acceptance 0.33 %) - the sampled text's luck, which
+a few starts with repeated outputs understate. A guard beyond noise, or not checkable, means the switch touches
+drafting. The window-width guard tripped or not checkable: the comparison is JUDGED ON RAW tok/s (the speed rule with a
+1.6 % noise floor; the 4 v 4 raw method resolves about 3.7 %). The acceptance guard tripped: NOT DECIDED (review 11-17) -
+the trip picks out starts whose acceptance luck differs, and raw tok/s from the same starts carries that luck (a no-effect
+switch would read BETTER half the time after such a trip), so the next step is a raw-time comparison with more and
+longer requests per start, as a drafting switch. Raw tok/s is reported beside the adjusted figure either way.
+THE CONTRACTS (a comparison counts only when its contract holds):
+  byte       exact7 (bringup/lib/exact7.sh, pin 2500) of the arm against the base in this gap: 7/7 identical with slots
+             MATCHED = BYTE-IDENTICAL; fewer = DIFFERS (drop, correctness); slots DIFFER = NOT DECIDED (the slot-pin rule)
+  rounding   THE DECODE-PATH CHECK (review 11-13): the arm and the base replayed in the same windows with the top-8 logits,
+             plus a base repeat (fw_harness.py kernelcmp): per position the greedy picks and the top-1 logits, the arm's
+             difference from the base over the larger of the repeat's and A1's width-to-width difference by THE X2 RULE
+             (the whole 95 % interval <= 1.0 = PASS, wholly > 1.0 = FAIL, whatever its width; straddling 1.0 decides
+             only with a half-width <= 0.10, by its point; else NOT DECIDED) = ROUNDING-LEVEL ON THE DECODE PATH; not run = NOT DECIDED. The yardstick KL rule on pf_yardstick
+             long40 (THE PROMPT PATH, experts on the CPU) is a no-regression check only: its FAIL breaks the contract
+  placement  the arm changes only where threads / caches run: outputs unchanged BY DESIGN, NOT TESTED here (said so)
+  byte + also_policy  (11-17 night, gap FE review) a byte contract whose arm also writes admitted cache slots that exact7
+             cannot see (exact7.sh runs --adapt-swaps 0: the tier off): the byte contract AND the policy read-back of the
+             named check start must both HOLD; either BROKEN = BROKEN; anything else NOT DECIDED
+  policy     a cache-policy arm: the admission read-back (STRATA_ADAPT_FETCH_VERIFY + STRATA_ADAPT_CHECKRES) must report
+             0 differing slots and 0 mismatched windows; outputs differ by tier rounding by design (not judged here)
+  distribution  the Qwen sampled-distribution test (work/r23/sampled-qwen/sq.py, its frozen rule) PASS before the speed
+             result counts (A5, Karl 11-13)
+  spread     (11-16, gap GBAL: a timing-fed CPU / GPU tier split, adopted as served) all of: E7DIV - the arm's exact7
+             against the base's next to a rounding reference's (gap 9's rule, gap9_verdicts.py e7div: items differing <=
+             the reference's + 1, median matching prefix over the 4 decode items >= half the reference's); the arm's
+             engagement line in each of its exact7 decode items; the long40 KL rule (no regression, as `rounding`); the
+             sampled-distribution test PASS; and the arm's own exact7 repeat judged by E7DIV against the same reference
+             (Karl 11-16: the window record / replay replays rows, not per-layer PCIe counts, and every replay pins the
+             share, which unhooks BALANCE - so no record-once / replay-the-rest 7/7 exists for it; a repeat FAIL = BROKEN)
+READ-OUTS (11-16): "repeat" = per group of starts, how often each seeded request gave the same generated ids in every
+counted start (and pairwise, with the median first differing position) - the client's rec.jsonl ids, nothing new recorded.
+X8 (P4's binary): its own last line decides EQUALITY (bit equality: EQUALITY PASS / KILL THIS ROUND (correctness) / NOT
+DECIDED, with its exit code, the step's watch FAILs honored); the X8 GRADE (Karl 11-13) is the full read's packed / served time ratio on the width mix
+(A1's width histogram when A1's record exists - the weighted means of the per-width bounds, conservative both ways - else
+the binary's equal-weight line; the decision says which): 95 % upper bound <= 1.01 = SCREEN PASS ("not slower": the freed
+VRAM is worth ~150-190 more expert-cache slots - the next step is a whole-window test with them added, which decides the
+win); 95 % lower bound > 1.01 = KILL THIS ROUND (slower); anything else = NOT DECIDED (resolution too poor).
+OTHER TEST BINARIES (11-17 night, gap FE): a pin with "judge": "lastline" - PASS = exit 0 and its pass line; FAIL = exit 1 or
+its fail line; anything else NOT DECIDED (also: the step's watch FAILed, or the binary's sha256 is not the pin's). The gate is
+the driver's x8_TAG; the decision reports it through gate_lines. Its timings are desk read-outs.
+PRIVATE GAPS (Karl 11-13: B1, X9): every raw corpus-bearing output (records, traces, request records, engine / server
+logs, configs) lives under tmp/r24-b1-private/ (umask 077: 700 dirs, 600 files); only the decision / summary / gates /
+rules / result text is copied to results/r24/gaps/GAP/. Every gap first runs work/r24/pregap-nvrm-check.sh (0 PASS, 2
+not yet = busy, else refused).
+VERDICT WORDS: comparisons - KEEP CANDIDATE (better beyond noise AND the contract holds: a proposal to Karl, nothing
+switches) / DROP (within noise or worse) / DROP (CORRECTNESS) / NOT DECIDED; experimental items - SCREEN PASS / KILL THIS
+ROUND (the reason) / NOT DECIDED; diagnostics - a READ-OUT or a documented LIMIT. Never "adopted", never "proven".
+Wording per gap is the arm file's "decide" text, frozen into rules.txt with this docstring before the gap opens.
+THE FORCED-PATH FIXTURES and the width-to-width rule: fw_harness.py (its docstring). Until FORMATS.md is adapted, every
+step that records or replays is refused (the gap does not open); A5 and X14ref need no record.
+
+
+THE ARM FILE (frozen):
+{
+ "gap": "FE",
+ "title": "Astra #01 screen (Karl 11-17 night): the PCIe share's copy started right after the plan - variant 1 (branch stream, three grids) - free running with the share free on the adjusted metric (4 v 4), its byte contract and OFF = UNCHANGED, the fixed-work timeline, and Astra #05's qsa_rows_bench",
+ "plan_ref": "Karl 11-17 (#01 in steps; tonight: 'run the FE screen gap with both variants and the QSA_ROWS bench (adjusted metric, 4 v 4, auto share free; the metric rule is pre-approved)' - if X11S's contention is above ~10 %, the second-stream variant alone); results/r24/FE/PLAN.md, ASTRA62-DESK-1117.md item 2",
+ "kind": "free + fixed + gates",
+ "schedule_min": "75-90",
+ "estimate_min": 81,
+ "max_min": 97,
+ "worst_over": 16,
+ "engine": "r24fe",
+ "units": [
+  "build-r24fe"
+ ],
+ "set": "main",
+ "lookup": "off",
+ "arms": {
+  "B": {
+   "desc": "the served switches on engine-r24fe with every new switch off (STRATA_FETCH_EARLY, STRATA_X11, the q-list record unset): the serial copy after the VRAM groups, as served",
+   "env": {}
+  },
+  "F": {
+   "desc": "+ STRATA_FETCH_EARLY=1: the PCIe share's copy (fetch_blobs + rebase_ptrs) on a branch stream forked right after the layer's plan, beside the VRAM groups, joined before the PCIe groups; the default grid (384 blocks)",
+   "env": {
+    "STRATA_FETCH_EARLY": "1"
+   },
+   "lines": {
+    "require": [
+     "^strata verify: STRATA_FETCH_EARLY=1: the PCIe share's copy \\(--pcie-mode 2 only\\) starts on a branch stream .*\\(copy grid 384 blocks;"
+    ]
+   }
+  },
+  "F168": {
+   "desc": "+ STRATA_FETCH_EARLY=1 with a 168-block copy grid (fewer SMs taken from the VRAM groups, the copy itself slower)",
+   "env": {
+    "STRATA_FETCH_EARLY": "1",
+    "STRATA_FETCH_EARLY_BLOCKS": "168"
+   },
+   "lines": {
+    "require": [
+     "^strata verify: STRATA_FETCH_EARLY=1: the PCIe share's copy \\(--pcie-mode 2 only\\) starts on a branch stream .*\\(copy grid 168 blocks;"
+    ]
+   }
+  },
+  "F84": {
+   "desc": "+ STRATA_FETCH_EARLY=1 with an 84-block copy grid (the smallest screened)",
+   "env": {
+    "STRATA_FETCH_EARLY": "1",
+    "STRATA_FETCH_EARLY_BLOCKS": "84"
+   },
+   "lines": {
+    "require": [
+     "^strata verify: STRATA_FETCH_EARLY=1: the PCIe share's copy \\(--pcie-mode 2 only\\) starts on a branch stream .*\\(copy grid 84 blocks;"
+    ]
+   }
+  },
+  "FV": {
+   "desc": "F + the admission read-back (STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1): a check start, never timed - the slots FE's early copy admits are read back against the source (review 11-17 night: exact7 runs the tier off and cannot see them)",
+   "env": {
+    "STRATA_FETCH_EARLY": "1",
+    "STRATA_ADAPT_FETCH_VERIFY": "1",
+    "STRATA_ADAPT_CHECKRES": "1"
+   },
+   "lines": {
+    "require": [
+     "^strata verify: STRATA_FETCH_EARLY=1: the PCIe share's copy \\(--pcie-mode 2 only\\) starts on a branch stream .*\\(copy grid 384 blocks;"
+    ]
+   }
+  },
+  "GV": {
+   "desc": "F84 + the admission read-back (as FV, at the 84-block grid)",
+   "env": {
+    "STRATA_FETCH_EARLY": "1",
+    "STRATA_FETCH_EARLY_BLOCKS": "84",
+    "STRATA_ADAPT_FETCH_VERIFY": "1",
+    "STRATA_ADAPT_CHECKRES": "1"
+   },
+   "lines": {
+    "require": [
+     "^strata verify: STRATA_FETCH_EARLY=1: the PCIe share's copy \\(--pcie-mode 2 only\\) starts on a branch stream .*\\(copy grid 84 blocks;"
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "tag": "E7B",
+   "kind": "exact7",
+   "arm": "B",
+   "ref": "label:g1311101804-x28h",
+   "min": 4,
+   "limit": 8,
+   "args_set": {
+    "--max-context": "131072"
+   },
+   "note": "OFF = UNCHANGED (Karl 11-17 night: the adjusted metric's priors carry over to engine-r24fe only through this): engine-r24fe with every new switch off against P028x's stored run, at its --max-context 131072 (as A2 / GBAL's E7B)"
+  },
+  {
+   "tag": "E7F",
+   "kind": "exact7",
+   "arm": "F",
+   "ref": "E7B",
+   "min": 4,
+   "limit": 8,
+   "args_set": {
+    "--max-context": "131072"
+   },
+   "note": "THE BYTE CONTRACT of FE (default grid): exact7 runs the adaptive tier off (exact7.sh --adapt-swaps 0), so it proves the early copy into staging and the PCIe groups' reads; the admission writes into VRAM slots are checked live by AVF's read-back (review 11-17 night) - 7/7 identical expected"
+  },
+  {
+   "tag": "E7G",
+   "kind": "exact7",
+   "arm": "F84",
+   "ref": "E7B",
+   "min": 4,
+   "limit": 8,
+   "args_set": {
+    "--max-context": "131072"
+   },
+   "note": "THE BYTE CONTRACT of FE at the smallest grid (the launch geometry differs; the bytes must not): exact7 runs the adaptive tier off (exact7.sh --adapt-swaps 0), so it proves the early copy into staging and the PCIe groups' reads; the admission writes into VRAM slots are checked live by AVG's read-back (review 11-17 night) - 7/7 identical expected"
+  },
+  {
+   "tag": "FT",
+   "kind": "testbin",
+   "pin": "fetest",
+   "min": 0.5,
+   "limit": 3,
+   "note": "tests/cuda/fetch_early_test: grids and the fork / join pattern on plain streams",
+   "when": "pinned:fetest"
+  },
+  {
+   "tag": "REC",
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "groups": [],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "X0a",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XFa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XMa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F168",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XSa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F84",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XSb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F84",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XMb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F168",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XFb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "X0b",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "AVF",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "FV",
+   "placement": "adaptive",
+   "groups": [],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "AVG",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "GV",
+   "placement": "adaptive",
+   "groups": [],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "FB1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FF1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FG1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F84",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FG2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F84",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FF2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FB2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FB3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FF3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FG3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F84",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FG4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F84",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FF4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FB4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "Q16",
+   "kind": "testbin",
+   "pin": "qsa16k",
+   "min": 1,
+   "limit": 4,
+   "note": "Astra #05: qsa_rows_bench --rows at a 16k context (the rows kernel against today's multi kernel: bit parity + time per row)",
+   "when": "pinned:qsa16k"
+  },
+  {
+   "tag": "Q64",
+   "kind": "testbin",
+   "pin": "qsa64k",
+   "min": 1,
+   "limit": 4,
+   "note": "Astra #05: qsa_rows_bench --rows at a 64k context (the rows kernel against today's multi kernel: bit parity + time per row)",
+   "when": "pinned:qsa64k"
+  },
+  {
+   "tag": "Q131",
+   "kind": "testbin",
+   "pin": "qsa131k",
+   "min": 1,
+   "limit": 4,
+   "note": "Astra #05: qsa_rows_bench --rows at a 131k context (the rows kernel against today's multi kernel: bit parity + time per row)",
+   "when": "pinned:qsa131k"
+  },
+  {
+   "tag": "Q200",
+   "kind": "testbin",
+   "pin": "qsa200k",
+   "min": 1,
+   "limit": 4,
+   "note": "Astra #05: qsa_rows_bench --rows at a 200k context (the rows kernel against today's multi kernel: bit parity + time per row)",
+   "when": "pinned:qsa200k"
+  }
+ ],
+ "decide": {
+  "min_starts": 3,
+  "compare": [
+   {
+    "name": "FE (default grid, free, share free, adjusted)",
+    "metric": "adj_tok_s",
+    "base_tags": [
+     "FB1",
+     "FB2",
+     "FB3",
+     "FB4"
+    ],
+    "arm_tags": [
+     "FF1",
+     "FF2",
+     "FF3",
+     "FF4"
+    ],
+    "contract": "byte",
+    "e7": "E7F",
+    "off_unchanged": "E7B",
+    "experimental": true,
+    "note": "Astra #01 variant 1: the gain needs PcieAuto to move misses from the CPU to PCIe once the copy hides behind the VRAM groups, so free running with the share free is the test (the desk model: +5.3 % with no contention, +3.3 % at 10 % / 10 %, +1.1 % at 25 % / 10 %)",
+    "also_policy": "AVF"
+   },
+   {
+    "name": "FE (84-block grid, free, share free, adjusted)",
+    "metric": "adj_tok_s",
+    "base_tags": [
+     "FB1",
+     "FB2",
+     "FB3",
+     "FB4"
+    ],
+    "arm_tags": [
+     "FG1",
+     "FG2",
+     "FG3",
+     "FG4"
+    ],
+    "contract": "byte",
+    "e7": "E7G",
+    "off_unchanged": "E7B",
+    "experimental": true,
+    "note": "the smaller grid: less SM contention with the VRAM groups, a slower copy",
+    "also_policy": "AVG"
+   },
+   {
+    "name": "FE at fixed work, share 0.40 (XF vs X0)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "X0a",
+     "X0b"
+    ],
+    "arm_tags": [
+     "XFa",
+     "XFb"
+    ],
+    "contract": "none"
+   },
+   {
+    "name": "FE grid 168 at fixed work (XM vs X0)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "X0a",
+     "X0b"
+    ],
+    "arm_tags": [
+     "XMa",
+     "XMb"
+    ],
+    "contract": "none"
+   },
+   {
+    "name": "FE grid 84 at fixed work (XS vs X0)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "X0a",
+     "X0b"
+    ],
+    "arm_tags": [
+     "XSa",
+     "XSb"
+    ],
+    "contract": "none"
+   }
+  ],
+  "readouts": {
+   "tags": [
+    "X0a",
+    "XFa",
+    "XMa",
+    "XSa",
+    "XSb",
+    "XMb",
+    "XFb",
+    "X0b"
+   ],
+   "shares": [
+    "FB1",
+    "FB2",
+    "FB3",
+    "FB4",
+    "FF1",
+    "FF2",
+    "FF3",
+    "FF4",
+    "FG1",
+    "FG2",
+    "FG3",
+    "FG4"
+   ],
+   "repeat": {
+    "base": [
+     "FB1",
+     "FB2",
+     "FB3",
+     "FB4"
+    ],
+    "FE": [
+     "FF1",
+     "FF2",
+     "FF3",
+     "FF4"
+    ],
+    "FE grid 84": [
+     "FG1",
+     "FG2",
+     "FG3",
+     "FG4"
+    ]
+   },
+   "note": "fixed work: per start the pcie stamps (word 7 = the copy's start in both orders: plan w0, copy start w7, last byte w3, PCIe groups done w2, CPU rows w5 - the timeline read at the desk from the trace), the decode bytes and intervals; free: the share each start settled at (PcieAuto's re-balancing is the mechanism)"
+  },
+  "gate_lines": {
+   "OFF = UNCHANGED (E7B: engine-r24fe, every new switch off, vs P028x's stored run)": "e7_E7B",
+   "RECORD (REC: the fixed work, lookup off)": "rec_REC",
+   "FIDELITY (X0a: the replay commits the recorded rows)": "fid_X0a",
+   "FIDELITY (XFa: the replay commits the recorded rows)": "fid_XFa",
+   "FIDELITY (XMa: the replay commits the recorded rows)": "fid_XMa",
+   "FIDELITY (XSa: the replay commits the recorded rows)": "fid_XSa",
+   "FIDELITY (XSb: the replay commits the recorded rows)": "fid_XSb",
+   "FIDELITY (XMb: the replay commits the recorded rows)": "fid_XMb",
+   "FIDELITY (XFb: the replay commits the recorded rows)": "fid_XFb",
+   "FIDELITY (X0b: the replay commits the recorded rows)": "fid_X0b",
+   "fetch_early_test (FT)": "x8_FT",
+   "qsa_rows_bench --rows 16K context (Q16)": "x8_Q16",
+   "qsa_rows_bench --rows 64K context (Q64)": "x8_Q64",
+   "qsa_rows_bench --rows 131K context (Q131)": "x8_Q131",
+   "qsa_rows_bench --rows 200K context (Q200)": "x8_Q200"
+  },
+  "limits": "Variant 1 alone (Karl 11-17 night: 'If contention is higher, run the screen with the second-stream variant alone'): X11S's copies arm cut the CPU pool's rate from 54.3 to 47.8 GB/s (about 12 %, above his ~10 % line), so the copy-engine variant (2) is not built or screened here. A SCREEN (4 v 4 free starts a comparison, the seeded six; the adjusted metric resolves about 0.6-0.8 %): SCREEN PASS is a proposal for the next step, never an adoption. Before any adoption: GBAL's correctness gate (E7DIV against the rounding reference, the long40 KL rule, the sampled-distribution test; the byte contract where it holds) in a later gap with Karl's OK. The fixed-work replays pin the share at 0.40, which hides the re-balancing: they read the copy's overlap and its contention with the VRAM groups, not the gain. Stamps (group F) add one launch to the serial arm only: the fixed-work ms per window is a diagnostic, the free starts run without stamps. The branch stream's priority is the default unless STRATA_GRAPH_PRIO=1 (not screened here). Astra #05's qsa_rows_bench timings are desk read-outs, weighted afterwards by B1's width histogram. The byte contract here = exact7 7/7 (the tier off) AND the live admission read-back of AVF / AVG (the slots the early copy admits; review 11-17 night). fetch_early_test (FT) and qsa_rows_bench are reported as gate lines and do not gate the FE verdicts. Two adjusted comparisons share one base (FB1-4): two chances at a false SCREEN PASS, so a pass of only one of them is read with that in mind.",
+  "text": "FE screens Astra #01 variant 1 (the PCIe share's copy on a branch stream right after the plan). Each FE comparison is SCREEN PASS (better beyond noise on the adjusted metric with the byte contract holding and OFF = UNCHANGED passing), KILL THIS ROUND (below threshold or worse), DROP (CORRECTNESS) if exact7 differs, or NOT DECIDED. The +3 % bar for building further is judged at the desk from the adjusted change and its noise; the fixed-work replays and the stamps say where the time went. qsa_rows_bench (Astra #05): bit parity gates as lines; its timings are read-outs.",
+  "checks": [
+   {
+    "name": "ADMISSION READ-BACK under FE (AVF, default grid, share 0.40)",
+    "tag": "AVF"
+   },
+   {
+    "name": "ADMISSION READ-BACK under FE (AVG, 84-block grid, share 0.40)",
+    "tag": "AVG"
+   }
+  ]
+ }
+}
+
+P1_IFACE:
+{
+ "formats_sha": "515ed90b34661a5902a12a11c7689c4a9f85a4b1f707b47d7bd2a89804b162ef",
+ "record_env": "STRATA_WINDOW_RECORD",
+ "replay_env": "STRATA_WINDOW_REPLAY",
+ "replay_draft_env": "STRATA_WINDOW_REPLAY_DRAFT",
+ "logits_env": "STRATA_WINDOW_RECORD_LOGITS",
+ "groups": {
+  "A": {
+   "env": {
+    "STRATA_SPEC_DEPTH": "1"
+   },
+   "args": []
+  },
+  "B": {
+   "env": {
+    "STRATA_DECODE_TIMING": "1"
+   },
+   "args": []
+  },
+  "C": {
+   "env": {
+    "STRATA_DECODE_TIMING": "1"
+   },
+   "args": []
+  },
+  "E": {
+   "env": {
+    "STRATA_DECODE_TIMING": "1"
+   },
+   "args": []
+  },
+  "D": {
+   "env": {
+    "STRATA_POOL_WAKE": "1"
+   },
+   "args": []
+  },
+  "F": {
+   "env": {
+    "STRATA_PCIE_STAMPS": "1"
+   },
+   "args": []
+  },
+  "G": {
+   "env": {},
+   "args": [
+    "--dump-routing-v2",
+    "{trace}"
+   ]
+  },
+  "GX6": {
+   "env": {
+    "STRATA_ROUTE_TRACE_CAND": "32",
+    "STRATA_ROUTE_TRACE_NEXT": "4"
+   },
+   "args": []
+  },
+  "H": {
+   "env": {},
+   "args": []
+  },
+  "I": {
+   "env": {
+    "STRATA_CLOCK_PAIR": "1"
+   },
+   "args": []
+  },
+  "VT": null,
+  "X7": null,
+  "LOOKUP_FIXED": null
+ },
+ "lines": {
+  "balance": "pcie model \\(STRATA_PCIE_BALANCE\\):",
+  "min1": "PCIE_MIN1: \\d+ of this request's \\d+ decode layer-steps",
+  "pcie_mode": null,
+  "replay_on": "replayed recorded request \\d+: \\d+ windows",
+  "record_on": null
+ },
+ "replay_bad": "ERR replay|MISMATCH - not a faithful replay|STOPPED after \\d+ of its \\d+ recorded windows|the decode left the recorded history|committed rows differ from the record",
+ "parse": {
+  "depth_lookup": "spec depth \\(lookup windows\\): accepted/tested(?P<pairs>(?: \\d+/\\d+)+)",
+  "windows": "strata serve: windows \\((?P<src>[a-z]+)\\): (?P<rest>.+)",
+  "bytes": "strata decode bytes: CPU experts (?P<cpu_gb>[\\d.]+) GB \\((?P<cpu_gbs_pool>[\\d.]+) GB/s over (?P<pool_ms>[\\d.]+) ms, (?P<cpu_gbs_decode>[\\d.]+) GB/s over (?P<decode_ms>[\\d.]+) ms\\)(?P<rest>.*)",
+  "intervals": "strata decode intervals per layer-step: (?P<rest>.+)",
+  "wake": "pool wake \\(STRATA_POOL_WAKE\\): (?P<rest>.+)",
+  "ple": "strata decode PLE: the rows' gather (?P<gather_ms>[\\d.]+) ms/window(?P<rest>.*)",
+  "stamps": "pcie stamps \\(STRATA_PCIE_STAMPS=\\d+\\): (?P<w>\\d+) windows read, (?P<s>\\d+) layer-steps \\((?P<p>\\d+) with PCIe blobs, (?P<u>\\d+) unstamped\\)(?P<rest>.*)",
+  "model": "pcie model \\(STRATA_PCIE_BALANCE\\): (?P<rest>.+)",
+  "min1": "PCIE_MIN1: (?P<raised>\\d+) of this request's (?P<steps>\\d+) decode layer-steps",
+  "x11": "strata serve: x11 \\(STRATA_X11=(?P<mode>\\d), b=(?P<b>\\d+), shadow\\): (?P<layers>\\d+) layer-steps predicted, (?P<picks>\\d+) picks \\((?P<nocand>\\d+) layer-steps without a candidate\\), (?P<copies>\\d+) copies \\((?P<mb>[\\d.]+) MB\\), layers in time (?P<intime>\\d+) / late (?P<late>\\d+), windows left early (?P<left>\\d+); dispatch misses (?P<misses>\\d+) \\((?P<misses_pcie>\\d+) PCIe-share\\), staged hits (?P<hits>\\d+) \\((?P<hits_pcie>\\d+) of PCIe-share misses",
+  "clock": "clock pair \\(STRATA_CLOCK_PAIR\\): (?P<n>\\d+) windows this request \\((?P<total>\\d+) since the start\\); host steady_clock - GPU globaltimer in \\[(?P<lo>-?\\d+), (?P<hi>-?\\d+)\\] ns \\(width (?P<width>-?\\d+) ns\\)(?P<rest>.*)"
+ }
+}
+PINS:
+{
+ "x8": {
+  "bin": "/home/USER/ai-speed-testing/strata-compare/work/r24/x8/bin/x8_gputest",
+  "sha12": "e2166854f436",
+  "args": [
+   "--manifest",
+   "/home/USER/ai-speed-testing/strata-compare/work/r24/x8/pack/x8_manifest.tsv",
+   "--out",
+   "{out}/x8-result.txt"
+  ]
+ },
+ "x14": {
+  "folder": "/home/USER/ai-speed-testing/strata-compare/work/r24/x14-i7bench",
+  "cmd": "echo 'da9e962cfd78397024223de701a1f8c7574a8491cb2744c80d3376f65fc4a193  ./x14bench' | sha256sum -c --quiet - && ./x14bench --dir . --mem-floor-gib 12 --out ../../../results/r24/gaps/X14ref/x14-result.txt",
+  "bin_sha12": "da9e962cfd78",
+  "out": "../../../results/r24/gaps/X14ref/x14-result.txt"
+ },
+ "fetest": {
+  "bin": "/home/USER/ai-speed-testing/strata-compare/work/r24/fe/bin/fetch_early_test",
+  "sha12": "57557c1585c9",
+  "args": [],
+  "judge": "lastline",
+  "pass_re": "^fetch_early_test: 0 failure\\(s\\)$",
+  "fail_re": "^fetch_early_test: [1-9]\\d* failure\\(s\\)$"
+ },
+ "qsa16k": {
+  "bin": "/home/USER/ai-speed-testing/strata-compare/work/r24/fe/bin/qsa_rows_bench",
+  "sha12": "756d40404727",
+  "args": [
+   "--rows",
+   "--iters",
+   "100",
+   "--ctx",
+   "16384",
+   "--max-context",
+   "262144"
+  ],
+  "judge": "lastline",
+  "pass_re": "^qsa_rows_bench: done$",
+  "fail_re": "^qsa_rows_bench: FAIL$|^  parity: .* -> FAIL$"
+ },
+ "qsa64k": {
+  "bin": "/home/USER/ai-speed-testing/strata-compare/work/r24/fe/bin/qsa_rows_bench",
+  "sha12": "756d40404727",
+  "args": [
+   "--rows",
+   "--iters",
+   "100",
+   "--ctx",
+   "65536",
+   "--max-context",
+   "262144"
+  ],
+  "judge": "lastline",
+  "pass_re": "^qsa_rows_bench: done$",
+  "fail_re": "^qsa_rows_bench: FAIL$|^  parity: .* -> FAIL$"
+ },
+ "qsa131k": {
+  "bin": "/home/USER/ai-speed-testing/strata-compare/work/r24/fe/bin/qsa_rows_bench",
+  "sha12": "756d40404727",
+  "args": [
+   "--rows",
+   "--iters",
+   "100",
+   "--ctx",
+   "131072",
+   "--max-context",
+   "262144"
+  ],
+  "judge": "lastline",
+  "pass_re": "^qsa_rows_bench: done$",
+  "fail_re": "^qsa_rows_bench: FAIL$|^  parity: .* -> FAIL$"
+ },
+ "qsa200k": {
+  "bin": "/home/USER/ai-speed-testing/strata-compare/work/r24/fe/bin/qsa_rows_bench",
+  "sha12": "756d40404727",
+  "args": [
+   "--rows",
+   "--iters",
+   "100",
+   "--ctx",
+   "204800",
+   "--max-context",
+   "262144"
+  ],
+  "judge": "lastline",
+  "pass_re": "^qsa_rows_bench: done$",
+  "fail_re": "^qsa_rows_bench: FAIL$|^  parity: .* -> FAIL$"
+ },
+ "b1corpus": {
+  "file": "/home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/corpus/b1-corpus-1113.jsonl",
+  "sha256": "28adb640cb481507ea0d41c5b8cd1dbcbfdb9ef25b1519e95297fe914abeb804",
+  "requests": 265
+ }
+}
+
+FILES (sha256 first 12):
+  ffa5e5a210b1  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/gap-r24.sh
+  fd0e6ef0b75b  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24_rules.py
+  4322800c3fda  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/fw_harness.py
+  945a86fb5f84  /home/USER/ai-speed-testing/strata-compare/results/r24/run-copies/arm-FE-1117-234412.json
+  a42a8408d4dd  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24-start.sh
+  355cac03de46  /home/USER/ai-speed-testing/strata-compare/work/r23/afetch-gap/afetch_rules.py
+  7769d16ac1f8  /home/USER/ai-speed-testing/strata-compare/work/r24/pregap-nvrm-check.sh
+  7f40ad3a8049  /home/USER/ai-speed-testing/strata-compare/work/r24/schedule/workwin.py
+  18456d4f1599  /home/USER/ai-speed-testing/strata-compare/work/r22/port_gap4.sh
+  97a4dd325fd3  /home/USER/ai-speed-testing/strata-compare/bringup/lib/srv.sh
+  ed7535323dbe  /home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213/confirm_client.py
+  d256719406fa  /home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213/confirm0213_rules.py
+  d846c1338b8e  /home/USER/ai-speed-testing/strata-compare/work/r23/switch-gap/c2_client.py
+  57e084be7983  /home/USER/ai-speed-testing/strata-compare/work/r23/basalt_fix_rules.py
+  5fb44880d107  /home/USER/ai-speed-testing/strata-compare/work/r23/basalt_rules.py
+  9b7b4c46ca45  /home/USER/ai-speed-testing/strata-compare/bringup/lib/with_server.sh
+  97a4dd325fd3  /home/USER/ai-speed-testing/strata-compare/bringup/lib/srv.sh
+  77992eb71027  /home/USER/ai-speed-testing/strata-compare/bringup/lib/guard.py
+  ce802952abb9  /home/USER/ai-speed-testing/strata-compare/bringup/lib/kcheck.sh
+  a55824969c30  /home/USER/ai-speed-testing/strata-compare/bringup/lib/env.sh
+  f00520ecd4cf  /home/USER/ai-speed-testing/strata-compare/bringup/lib/exact7.sh
+  310c36dcd1ef  /home/USER/ai-speed-testing/strata-compare/bringup/lib/run.sh
+  88895e273abb  /home/USER/ai-speed-testing/strata-compare/bringup/lib/p0_table.py
+  020bf3c3231b  /home/USER/ai-speed-testing/strata-compare/bringup/lib/research_wait.sh
+  18456d4f1599  /home/USER/ai-speed-testing/strata-compare/work/r22/port_gap4.sh
+  0e84054a8a9c  /home/USER/ai-speed-testing/strata-compare/scripts/stopmon.sh
+  a520623bcfe4  /home/USER/ai-speed-testing/strata-compare/scripts/monitor.py
+  27414c243c9c  /home/USER/ai-speed-testing/strata-compare/scripts/evict.py
+  2cff17137bcb  /home/USER/ai-speed-testing/strata-compare/work/r22/pf_yardstick.py
+  9bac97c44a74  /home/USER/ai-speed-testing/strata-compare/work/r22/kernel_rule2.py
+  02fd08dbe12c  /home/USER/ai-speed-testing/strata-compare/work/r22/kernel_rule3.py
+  6edec1519b3d  /home/USER/ai-speed-testing/strata-compare/strata-r22p022n/tools/quant_quality.py
+  88e6f86797e2  /home/USER/ai-speed-testing/strata-compare/configs/P028x.json
+  a18a17b75776  /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh
+  7a5ccdf93354  /home/USER/ai-speed-testing/basalt-ab/scripts/abrun.py
+  1ed78f12bbf9  /home/USER/ai-speed-testing/basalt-ab/scripts/workloads.json
+  e0a11399a3c3  /home/USER/ai-speed-testing/strata-compare/strata-r22p028x/serve/server.py
+  a5a18a2e0b9f  /home/USER/ai-speed-testing/strata-compare/engine-r24fe/strata

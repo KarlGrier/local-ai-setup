@@ -1,0 +1,29 @@
+OCQ EXACTNESS GATE - run order (written 2026-11-30 by Claude at the desk; NOTHING here has run for real - only the rules'
+selftest and the --mock test). Karl 11-30 item 2: "OWN_CPU_QUANT=ON (exactness, then speed) ... Report OWN_CPU_QUANT before
+starting the rest." His rule, 11-23: "It must be bit-exact against the current pool (fixtures + twin replay), and our CPU-pool
+patches must carry over. If it isn't exact, it goes under the NLL + KL rule." The plan: results/r26/OCQ-PLAN-1130.md.
+NOTHING SWITCHES: 8080 stays P3.
+
+Files (work/r26/gate-ocq/), ALL WRITTEN BY scratch/make_gateocq.py from the reviewed fixtures gate work/r26/gate-0217fx/ (every
+change a counted replacement or an anchored block there, the rename counts frozen; run it again after any change to it, never edit
+the outputs; `make_gateocq.py --check` compares):
+  gap-gateocq.sh     the driver (the fixtures gate's machinery; two engines OFF / ON, each checked, each arm's engine check pinned
+                     to its own engine's sha; the daily = P3 f078f2684360; exit codes as before)
+  gateocq_rules.py   the rules (docstring = the frozen rule text): the arms, the pairs, recipe / configs / envchk per arm, the
+                     verdict (OCQ EXACT / NOT EXACT / NOT DECIDED / NOT AVAILABLE), selftest; gate 2B's window block verbatim
+  fwfx.py            the fixtures harness, a byte-for-byte copy (the selftest checks)
+  gate-start.sh      the starter (a user unit): checks the .ready, waits for the build units (build-r26p0217ocq first) and any
+                     open gap, runs a snapshot of the driver, retries a busy refusal every 15 min for up to 6 h
+  gap-mock-test.sh   the driver and the starter against stubs (scratch/mock only)
+
+0. Before: both builds done by the unit build-r26p0217ocq (results/r26/port/build-r26p0217ocq.sh all, then
+   build-r26p0217rrocq.sh engine + wrtest; the scripts' review CLEAN WITH LOWS): engine-r26p0217rr-ocq = its SHA256 file =
+   strata-r26p0217rr/build-rr-ocq/strata, SOURCE says STRATA_OWN_CPU_QUANT=ON; its window tests pass. Karl's 11-26 "Model
+   stopped" hold lifted by Back to Qwen (the driver refuses a foreign research-queue hold).
+1. Review (one reviewer) -> fixes through the generator -> selftest + mock again -> gap-gateocq.sh.ready naming the sha256 (first
+   12) of: sha256 (the driver), rules, fwfx, fwh, r24, s2b, mkid, g17id, switch, cr, dclient, s2a, s2, build
+   (results/r26/port/build-r26p0217rrocq.sh), starter.
+2. Start (a weekday, in the window; the starter waits for the build unit and any open gap):
+     systemd-run --user --unit=gateocq --description="OCQ exactness gate" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-ocq/gate-start.sh
+3. After: results/r26/gate-ocq/verdict.txt (line 1 the verdict), decision.txt; kcheck; report to Karl BEFORE the speed gap and
+   before the switch-acted traces / DEQUANT_SIDE.

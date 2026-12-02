@@ -1,0 +1,131 @@
+v0.2.16 PORT STAGE-1 GATE - run order (written 11-18 by a helper, revised 11-18 after the one review (NOT CLEAN, no MUST);
+Claude runs these; nothing here has run for real - only gate0216s1_rules.py's selftest, cold_client.py's selftest / plan,
+make_configs0216s1.py into scratch, the driver's --dry-run and the --mock test ran). Karl 11-18 (results/PORT-V0215-DESK-
+1118.md, "Karl 11-18 decisions" / "The plan as it stands"): stage 1 = the port with every commit but PREFILL_V2, v0.2.16's
+default no-MMQ build with -DSTRATA_OWN_CPU_QUANT=OFF, STRATA_KV_HOST_DMA=0, STRATA_MTP_BATCH_F16=0 and STRATA_WINDOW_WARM=0;
+kill: decode slower beyond noise -> STOP AND REPORT; PREFILL_V2 dropped if upstream's prompt kernels pass KL and are at
+least as fast at 16K / 128K / 200K. STAGE 1 IS NOT A CORRECTNESS PASS: the sampled-distribution test (sq.py) and the
+speculative-path fixtures are stage 2, before any switch (Karl's plan). NOTHING SWITCHES: 8080 stays the daily. Every
+verdict is a proposal to Karl.
+
+Files (work/r25/gate-0216s1/):
+  gap-gate0216s1.sh     the driver (exit 0 done, 1 busy - incl. outside the working window, 2 a bad argument, 3 a kernel
+                        error, 4 port_gap4 end failed, 5 engines still there after 8080 stopped, 6 hard refusal, 7 signal,
+                        8 the priority rule, 9 another instance). gate-0213's machinery kept (refusals before opening,
+                        port_gap4.sh begin / end, the test lock, the kernel-error stop, 8>&- 9>&-, the priority rule, the
+                        watchdog, the deadline, the per-run limits, the lock sweep, test_cleanup, the pid file, the signal
+                        trap, --dry-run, --mock); added: the working window (weekday 07:00-18:00 for the whole gap AND
+                        Karl's workwin.py, also inside begin as PG_MAY_START), a MemAvailable watch, THE STANDING SWAP RULE
+                        (engine VmSwap > 0, or swap-ins / swap-outs in 5 samples in a row adding up to >= 4 MB, swap-outs
+                        only after the step's first episode, which is logged only - work/ds41/tune/tunearm.sh's counts)
+  gate0216s1_rules.py   the rules (docstring = the frozen rule text) and tools: pins, armenv, servetests, namedtests,
+                        startlines, e7outs, e7ref, window, decode, cold, readback, rules, decide, selftest. IMPORTS
+                        r24_rules.py (ADJ, guard, beyond, own_slope, start_stats), port0211_rules.py (e7gate, e7cmp,
+                        BASE_PRESENT / ABSENT, KNOWN_SERVE_FAILS), switch_rules.py (port_pins, test_form)
+  make_configs0216s1.py the arm configs B, P, PH, OFF, ST, PV (written at run time into the gate's configs/)
+  cold_client.py        the cold-prompt client (synthetic haystacks from C256's generator: no private data)
+  gate-start.sh         the starter (a user unit): checks the .ready, waits for the two build units and any open gap, runs
+                        a snapshot of the driver, retries a busy refusal every 15 min for up to 6 h
+  gap-mock-test.sh      the driver and the starter against stubs (scratch/mock only)
+  results/r25/port/build-v0216stock.sh   the stock v0.2.16 recipe (worktree | engine | all) - written, NOT run; the same
+                        flags as build-r25p0216.sh (default no-MMQ, -DSTRATA_OWN_CPU_QUANT=OFF), both named in SOURCE
+No existing file was changed by this helper (Claude changed r25-port0216-s1.json and build-r25p0216.sh itself on 11-18).
+
+0. Before (Claude; the driver refuses busy / hard otherwise):
+   a. The stage-1 config results/r25/port0216/r25-port0216-s1.json carries every pin since 11-18 10:16 (Claude): PINS15 =
+      the v0.2.13 port's 19 (switch_rules.py port_pins) + STRATA_KV_HOST_DMA=0 + STRATA_MTP_BATCH_F16=0 +
+      STRATA_WINDOW_WARM=0 = 22 env pins (the gate derives the count from the list), and the keys "drafting": "mtp" /
+      "user_args": ["--kv-resident", "32768"]. The old draft is kept as r25-port0216-s1.json.before-pins: the selftest's
+      and the mock's FAIL case (a hard refusal before the gap).
+   b. The builds (after the Thursday 11-19 night usage reset; each under nogap-run.sh, as the user units the gate waits on):
+        systemd-run --user --unit=build-r25p0216 --description="r25 port build" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r25/port0216/logs/build-r25p0216.nogap.log /bin/bash /home/USER/ai-speed-testing/strata-compare/results/r25/port/build-r25p0216.sh all
+        systemd-run --user --unit=build-v0216stock --description="stock v0.2.16 build" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r25/port0216/logs/build-v0216stock.nogap.log /bin/bash /home/USER/ai-speed-testing/strata-compare/results/r25/port/build-v0216stock.sh all
+      (one after the other: BUILD_JOBS 2 each beside a serving 8080). Then check: engine-r25p0216/{strata,SOURCE,SHA256}
+      ("v0.2.16 + 34 commits (branch r25-port0216 <HEAD>) ... STRATA_OWN_CPU_QUANT=OFF ..."), strata-r25p0216/build-r25-tests
+      has spec_verify_parity, spec_proposal_parity, patch_guard_test, gr_parity, prefill_fused_iq_test (kv_host_dma_parity:
+      INFO); engine-v0216stock/{strata,SOURCE,SHA256} ("stock v0.2.16 (64524fb9f996..., ... STRATA_OWN_CPU_QUANT=OFF ...");
+      both configure logs in results/r25/port0216/logs/ say "windows hold up to 8 rows"; BOTH build trees' CMakeCache.txt say
+      no STRATA_MMQ line (v0.2.16 removed the option) AND STRATA_OWN_CPU_QUANT:BOOL=OFF (the gate's buildopts: refused otherwise).
+   c. 8080 serves the daily (engine-r23afetch 153ce47d3ef0, configs/P028x.json); no kernel-error marker
+      (tmp/r19/KERNEL_ERROR: FE's 11-17 night stop may have left one - Karl clears kwatch).
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/):
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s1/scratch/selftest.log /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s1/gate0216s1_rules.py selftest /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s1/scratch/selftest
+        -> "gate0216s1 selftest: 67 checks, 0 failure(s)" (11-18 10:27; stored r24 starts: the width source on 75 starts,
+           the adjusted comparison = r24's compare_adjusted on GBAL; synthetic decode / cold / decide cases incl. the new
+           verdict wording, r24's net FLAG, the read-back (HOLDS / BROKEN / NOT DECIDED), the admissions; the pins on the
+           real config (PASS, 22 + 2) and on .before-pins (FAIL); configs incl. PV; armenv; the serve-suite baseline by exact
+           test id; the -v reading on the switch gap's stored real suite output (1524 tests, every result read); start
+           lines; exact7 on the stored g1311101804-p213a / p213b; e7ref; the working window)
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s1/scratch/dryrun.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s1/gap-gate0216s1.sh --dry-run
+        -> "DRY RUN done: N refusal(s) would stop the real run now" (11-18 10:32: 7 - the two engines not built, the stock
+           worktree not made, so no configure logs / CMakeCache (buildopts) / test programs, and the configs' sha check;
+           the pins PASS now). Writes only scratch/gate-dry, scratch/gate-dry-logs, scratch/selftest-dry, scratch/rb-cache;
+           no CPU test suite, no lock, no GPU query, no kernel check, no request to any port; the research-queue hold file
+           is never read.
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s1/scratch/mock.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s1/gap-mock-test.sh
+        -> "gap-mock-test: 60 checks, ALL CHECKS PASSED" (11-18 10:42; ~10 min; writes only scratch/mock; its fake engines are
+           copies of sleep named g15mock-eng, never strata*, stopped by the test)
+
+2. Review, then write the .ready the starter requires (the sha256, first 12 hex, of every file it names):
+     D=/home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s1; W=/home/USER/ai-speed-testing/strata-compare
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; sha256 $(s $D/gap-gate0216s1.sh), rules $(s $D/gate0216s1_rules.py), mkcfg $(s $D/make_configs0216s1.py), cold $(s $D/cold_client.py), r24 $(s $W/work/r24/gaps/r24_rules.py), cr $(s $W/work/r23/confirm-0213/confirm0213_rules.py), client $(s $W/work/r23/confirm-0213/confirm_client.py), switch $(s $W/work/r23/switch-gap/switch_rules.py), ru $(s $W/work/r23/port0211_rules.py), g17 $(s $W/work/r22/g17_rules.py), s1 $(s $W/results/r25/port0216/r25-port0216-s1.json), starter $(s $D/gate-start.sh)" > $D/gap-gate0216s1.sh.ready
+   (The other files the gap runs - build-r25p0216.sh and build-v0216stock.sh among them - are sha-recorded in rules.txt at
+   the freeze and flagged by decide if they change.)
+
+3. Start the starter as a user unit (no argument), on a weekday, early enough (the driver's first window check wants the
+   pre-gap estimate + the worst case, 40 + 130 min, before 18:00: start by ~15:10; begin itself by 15:50):
+     systemd-run --user --unit=gate0216s1 --description="v0.2.16 stage-1 gate" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s1/gate-start.sh
+   Then confirm it runs: systemctl --user status gate0216s1 (active, its pid) and the first line of
+   results/r25/gate-0216s1-starter.log ("start (pid N): ... waiting for the build units ... and for no gap being open").
+   The pre-gap part (8080 serving) takes ~25-30 min: the selftest, the configs, the pins, fence4, the two plans, then the
+   CPU tests (the tests tree's CPU ctest entries; the serve suite of stock v0.2.16, then of the port - each ~10 min). A
+   busy refusal (incl. outside the window) is retried every 15 min for up to 6 h; exits 3, 4, 5, 6, 8 and 9 are final. To
+   stop it before the gap opens: systemctl --user stop gate0216s1 (nothing changed).
+
+4. The gap (deadline G15_MAX_MIN = 105 min for new steps; GAP_MAX_MIN 130 for port_gap4.sh; a critical alert if the gap is
+   still open 20 min past the deadline). EXPECTED ~72 min with 8080 down; WORST CASE 130 min:
+     step                                   expected   per-run limit (worst)         minimum to start
+     open (begin, engines gone)             ~2         120 s wait                    -
+     2 GPU unit tests (6 programs)          ~5         caps 6/6/3/6/10/5 min         8 (+ the decode's 24)
+     3 exact7 x 4 (ST, OFF, PH, PH)         ~13        8 each                        5 (+ 24)
+     4 long40 + kernel_rule2 / 3            ~9         18                            10 (+ 24)
+     5 cold prompts, 18 fresh servers       ~20        16K 4 / 128K 5 / 200K 6 each  2 / 2 / 3 (+ 24)
+     5b the read-back start PV (uncounted)  ~2.5       5                             3 (+ 24)
+     6 decode, 8 fresh servers              ~17        5 each                        3
+     7 the lock sweep, port_gap4.sh end     ~3         -                             -
+   Every step before the decode, the read-back start included, leaves the decode's 8 x 3 min free (the fitsr reserve: the
+   kill question is never cut by an overrun before it). Worst case = the deadline 105 + the longest overrun of a step
+   started inside its minimum (long40 18 - 10 = 8; the read-back start 5 - 3 = 2) + the end ~8 + the open's wait ~2 + slack
+   = 130 min; begun by 15:50 it ends by 18:00.
+   KEPT AS THEY WERE after the review (said so here, as asked): the slope range is sampled at three points (2.3, 3.03,
+   4.2) - the adjusted change is linear in the slope, so the decision class at the two ends and the middle bounds it
+   over 2.3-4.2 except where the noise itself moves with the slope; and the fitsr reserve above (8 x DEC_MIN = 24 min).
+   A KERNEL ERROR (kwatch's marker or a failing kernel check) stops it at once: the daily back, a critical alert, exit 3,
+   kwatch NOT cleared; gates from the stop on are "seen at the stop" (NOT DECIDED, stopped), never FAIL.
+
+5. Outputs (results/r25/gate-0216s1/): verdict.txt, four lines:
+     1  STAGE 1 DONE - decode at least as fast | STOP AND REPORT (decode slower) | STAGE 1 FAIL (named) [- and STOP AND
+        REPORT (decode slower)] | STAGE 1 NOT DECIDED (named)   - never "PASS": stage 1 is not a correctness pass
+     2  DECODE P AT LEAST AS FAST / STOP AND REPORT (decode slower) / NOT DECIDED
+     3  PREFILL_V2 DROP / PORT IT IN STAGE 2 / NOT DECIDED
+     4  NOT A CORRECTNESS PASS: the sampled-distribution test (sq.py) and the speculative-path fixtures are stage 2, before
+        any switch
+   decision.txt / .json (the decode at slopes 2.3 / 3.03 / 4.2 with raw tok/s, both guards and r24's net FLAG; the three
+   prompt lines with TTFT and prompt tok/s; ADAPT_FETCH BESIDE THE HELPER: the read-back start PV - HOLDS / BROKEN (= STAGE
+   1 FAIL, correctness) / NOT DECIDED; FETCH ADMISSIONS: each counted P decode start must admit, the B / P ratio INFO; WORK
+   PER REQUEST (INFO): B's and P's tokens, engine passes, continuations, thinking limits per seeded request; exact7, KL, the
+   CPU / GPU tests, INFO lines, NEXT), e7ref.json (the port's new exact7 reference, only when the repeat passed), result.txt,
+   result-line.txt, summary.txt, gates.txt, rules.txt, configs/, englog/, req/ (decode starts and PV), cold/ (cold starts),
+   ut/ (unit tests), cpu/ (ctest, serve suites), pfy/, kl-p215.txt, kl3-p215.txt, lossless.txt, cont-P.txt. The ntfy note
+   leads with the DECODE line (ntfy cuts at 160 characters). The starter's log: results/r25/gate-0216s1-starter.log.
+
+6. The priority-rule override (only on Karl's word): a dated reason line in
+     /home/USER/ai-speed-testing/strata-compare/tmp/gate0216s1-priority-done
+
+7. After: tell Karl the verdict lines (verdict.txt, decision.txt). STOP AND REPORT (decode slower) -> the staging stops
+   (Karl 11-18 item 5: bisect v0.2.8 -> v0.2.16 or wait for upstream). PREFILL_V2 DROP / PORT -> Karl's call for stage 2.
+   STAGE 2, BEFORE ANY SWITCH: the sampled-distribution test (sq.py) and the speculative-path fixtures. Stage 2 or Karl's
+   call: the served-output comparison, the live tool-call test, warm prompts, pictures, the mismatch guard, the q4 shape
+   parity programs. NOTHING SWITCHES.

@@ -1,0 +1,132 @@
+=== 2026-11-14 14:05:24 r24 GAP C256: the daily at --max-context 262144 vs 131072 (memory, normal lengths interleaved, one ~200K needle haystack) (work/r24/gaps/gap-r24.sh, arm file arm-C256-1114-140524.json 6125f98661b9) - measurements only, nothing switches
+=== 2026-11-14 14:05:25   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-14 14:05:25   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-14 14:00)
+=== 2026-11-14 14:05:27   r24 selftest: 86 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-14 14:05:27   CONFIGS OK: 7 step config(s) = configs/P028x.json's test form (35c96d263486) + the forms and arms of arm-C256-1114-140524.json, engine daily
+=== 2026-11-14 14:05:27   PLAN OK: gap C256 (the daily at --max-context 262144 vs 131072 (memory, normal lengths interleaved, one ~200K needle haystack)), 7 steps (L262, N131a, N262a, N131b, N262b, N131c, N262c), minimums 20 min, estimate 24 min (schedule under 60 (Karl 11-14)), deadline 30 min
+=== 2026-11-14 14:05:27   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/C256/rules.txt (37 files sha-recorded)
+=== 2026-11-14 14:05:27   estimate: 24 min with 8080 down (the arm file); deadline 30 min for new steps after the open; 8080 down ~40 min at most
+=== 2026-11-14 14:05:28   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-14 14:05:28   the working window (40 min worst case): ok: work window (Karl 11-14: resume until 6 PM, 256K item only), until Sat 18:00
+2026-11-14 14:05:28 port_gap4: hold set; waiting for the running research run to finish
+run-strata: not running
+2026-11-14 14:06:14 port_gap4: gap open: test lock held (pid 296282), 8080 stopped
+=== 2026-11-14 14:06:14 8080 down: engines left: none MemAvailable 86 GB; deadline 14:36 (30 min)
+=== 2026-11-14 14:06:14 2 the steps of C256: L262 N131a N262a N131b N262b N131c N262c 
+=== 2026-11-14 14:06:15 start L262: r24c25611141405-L262 (L262.json, the C256 client, long)
+server ready (guard pid 296465, server pid 296487) load_time_s 15.367188686 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24c25611141405-L262_20261114T140616.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 296505: binary 153ce47d3ef0, 29 STRATA_* keys, 37 args
+ENGINE OK (L262): 1 engine, binary 153ce47d3ef0, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+  warm: 201853 prompt / 2 generated, finish stop, stats: 0 reused + 201853 read in 50724 ms, 2 in 56 ms
+  q1: 201891 prompt / 9 generated, finish stop, stats: 201854 reused + 37 read in 188 ms, 9 in 137 ms, answer right
+  q2: 201936 prompt / 9 generated, finish stop, stats: 201899 reused + 37 read in 166 ms, 9 in 114 ms, answer right
+  q3: 201980 prompt / 9 generated, finish stop, stats: 201944 reused + 36 read in 165 ms, 9 in 89 ms, answer right
+  q4: 202024 prompt / 9 generated, finish stop, stats: 201988 reused + 36 read in 162 ms, 9 in 82 ms, answer right
+  q5: 202069 prompt / 9 generated, finish stop, stats: 202032 reused + 37 read in 161 ms, 9 in 68 ms, answer right
+  dec: 202114 prompt / 400 generated, finish length, stats: 202077 reused + 37 read in 182 ms, 400 in 3107 ms
+c256 client (long): 7 requests, failed: 0 (none)
+L262 chain rc 0
+L262: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-14 14:08:03   gate start_L262 INFO L262 chain rc 0; 7 client record(s)
+=== 2026-11-14 14:08:03 start N131a: r24c25611141405-N131a (N131a.json, the C256 client, normal)
+server ready (guard pid 299609, server pid 299629) load_time_s 14.358725922 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24c25611141405-N131a_20261114T140804.log
+vram after load: 0, 15409 MiB, 525 MiB 1, 6601 MiB, 1289 MiB 
+engine pid 299634: binary 153ce47d3ef0, 29 STRATA_* keys, 37 args
+ENGINE OK (N131a): 1 engine, binary 153ce47d3ef0, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+  short1: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 312 ms, 768 in 4948 ms
+  p4k1: 4070 prompt / 9 generated, finish stop, stats: 0 reused + 4070 read in 1706 ms, 9 in 97 ms, answer right
+  short2: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 179 ms, 768 in 4909 ms
+  p4k2: 4085 prompt / 9 generated, finish stop, stats: 0 reused + 4085 read in 1011 ms, 9 in 98 ms, answer right
+c256 client (normal): 4 requests, failed: 0 (none)
+N131a chain rc 0
+N131a: the start lines as configured (slots (4585, 3300)) -> PASS
+=== 2026-11-14 14:09:06   gate start_N131a INFO N131a chain rc 0; 4 client record(s)
+=== 2026-11-14 14:09:07 start N262a: r24c25611141405-N262a (N262a.json, the C256 client, normal)
+server ready (guard pid 301651, server pid 301666) load_time_s 14.344237128 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24c25611141405-N262a_20261114T140908.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 301671: binary 153ce47d3ef0, 29 STRATA_* keys, 37 args
+ENGINE OK (N262a): 1 engine, binary 153ce47d3ef0, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+  short1: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 310 ms, 768 in 5102 ms
+  p4k1: 4070 prompt / 9 generated, finish stop, stats: 0 reused + 4070 read in 1187 ms, 9 in 99 ms, answer right
+  short2: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 178 ms, 768 in 4817 ms
+  p4k2: 4085 prompt / 9 generated, finish stop, stats: 0 reused + 4085 read in 1015 ms, 9 in 97 ms, answer right
+c256 client (normal): 4 requests, failed: 0 (none)
+N262a chain rc 0
+N262a: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-14 14:10:09   gate start_N262a INFO N262a chain rc 0; 4 client record(s)
+=== 2026-11-14 14:10:09 start N131b: r24c25611141405-N131b (N131b.json, the C256 client, normal)
+server ready (guard pid 303690, server pid 303712) load_time_s 14.344201490 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24c25611141405-N131b_20261114T141010.log
+vram after load: 0, 15409 MiB, 525 MiB 1, 6601 MiB, 1289 MiB 
+engine pid 303717: binary 153ce47d3ef0, 29 STRATA_* keys, 37 args
+ENGINE OK (N131b): 1 engine, binary 153ce47d3ef0, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+  short1: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 312 ms, 768 in 4949 ms
+  p4k1: 4070 prompt / 9 generated, finish stop, stats: 0 reused + 4070 read in 1181 ms, 9 in 97 ms, answer right
+  short2: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 178 ms, 768 in 4913 ms
+  p4k2: 4085 prompt / 9 generated, finish stop, stats: 0 reused + 4085 read in 1012 ms, 9 in 98 ms, answer right
+c256 client (normal): 4 requests, failed: 0 (none)
+N131b chain rc 0
+N131b: the start lines as configured (slots (4585, 3300)) -> PASS
+=== 2026-11-14 14:11:12   gate start_N131b INFO N131b chain rc 0; 4 client record(s)
+=== 2026-11-14 14:11:12 start N262b: r24c25611141405-N262b (N262b.json, the C256 client, normal)
+server ready (guard pid 305742, server pid 305757) load_time_s 14.352775832 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24c25611141405-N262b_20261114T141113.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 305762: binary 153ce47d3ef0, 29 STRATA_* keys, 37 args
+ENGINE OK (N262b): 1 engine, binary 153ce47d3ef0, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+  short1: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 311 ms, 768 in 5098 ms
+  p4k1: 4070 prompt / 9 generated, finish stop, stats: 0 reused + 4070 read in 1189 ms, 9 in 99 ms, answer right
+  short2: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 178 ms, 768 in 4827 ms
+  p4k2: 4085 prompt / 9 generated, finish stop, stats: 0 reused + 4085 read in 1016 ms, 9 in 96 ms, answer right
+c256 client (normal): 4 requests, failed: 0 (none)
+N262b chain rc 0
+N262b: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-14 14:12:15   gate start_N262b INFO N262b chain rc 0; 4 client record(s)
+=== 2026-11-14 14:12:15 start N131c: r24c25611141405-N131c (N131c.json, the C256 client, normal)
+server ready (guard pid 307807, server pid 307822) load_time_s 14.350980954 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24c25611141405-N131c_20261114T141216.log
+vram after load: 0, 15409 MiB, 525 MiB 1, 6601 MiB, 1289 MiB 
+engine pid 307827: binary 153ce47d3ef0, 29 STRATA_* keys, 37 args
+ENGINE OK (N131c): 1 engine, binary 153ce47d3ef0, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+  short1: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 312 ms, 768 in 4930 ms
+  p4k1: 4070 prompt / 9 generated, finish stop, stats: 0 reused + 4070 read in 1187 ms, 9 in 97 ms, answer right
+  short2: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 177 ms, 768 in 4893 ms
+  p4k2: 4085 prompt / 9 generated, finish stop, stats: 0 reused + 4085 read in 1011 ms, 9 in 97 ms, answer right
+c256 client (normal): 4 requests, failed: 0 (none)
+N131c chain rc 0
+N131c: the start lines as configured (slots (4585, 3300)) -> PASS
+=== 2026-11-14 14:13:17   gate start_N131c INFO N131c chain rc 0; 4 client record(s)
+=== 2026-11-14 14:13:18 start N262c: r24c25611141405-N262c (N262c.json, the C256 client, normal)
+server ready (guard pid 309838, server pid 309853) load_time_s 14.351893477 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24c25611141405-N262c_20261114T141319.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 309858: binary 153ce47d3ef0, 29 STRATA_* keys, 37 args
+ENGINE OK (N262c): 1 engine, binary 153ce47d3ef0, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+  short1: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 310 ms, 768 in 5087 ms
+  p4k1: 4070 prompt / 9 generated, finish stop, stats: 0 reused + 4070 read in 1184 ms, 9 in 99 ms, answer right
+  short2: 37 prompt / 768 generated, finish length, stats: 0 reused + 37 read in 177 ms, 768 in 4799 ms
+  p4k2: 4085 prompt / 9 generated, finish stop, stats: 0 reused + 4085 read in 1016 ms, 9 in 97 ms, answer right
+c256 client (normal): 4 requests, failed: 0 (none)
+N262c chain rc 0
+N262c: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-14 14:14:20   gate start_N262c INFO N262c chain rc 0; 4 client record(s)
+=== 2026-11-14 14:14:20 the gap's work took 8 min (deadline 30)
+=== 2026-11-14 14:14:20   gate gapend INFO the gap's steps ended 8 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-14 14:14:20   lock sweep before the end
+=== 2026-11-14 14:14:20 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-14 14:14:25 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-14 14:14:38 port_gap4: no swap-out while P028x started
+2026-11-14 14:14:39 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-14 14:14:39   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-14 14:14:39   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-14 14:14:39   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-14 14:14:39 8080 was down for about 8 min; kernel check after the gap: ok
+SHORT DECODE (262K vs 131K) (C256, free-running, decode tok/s): READ-OUT (worse) - tok/s 155.982 -> 154.995 (-0.63 %, noise 0.20 %, 3 v 3 starts); contract (none): a capacity check (the same requests at two context sizes): no contract; engaged in every counted start (its start lines present); decode tok/s of the two short-prompt requests (768 tokens max, thinking off) per start, the engine's stats lines
+4K PROMPT READ (262K vs 131K) (C256, free-running, decode tok/s): READ-OUT (within noise) - prompt tok/s 3476.771 -> 3702.894 (+6.50 %, noise 10.31 %, 3 v 3 starts); contract (none): a capacity check (the same requests at two context sizes): no contract; engaged in every counted start (its start lines present); prompt read tok/s of the two fresh ~4K-token prompts per start (each its own text: nothing reused), the engine's stats lines
+MEMORY (C256): WITHIN THE FLOORS - S131: pinned K/V 1.55-1.55 GiB for 131072-131072 cells (32768-32768 in VRAM), MemAvailable after the load 36433-36462 MB, VRAM free 5080 525-525 / 4060 Ti 1289-1289 MiB; S262: pinned K/V 3.09-3.09 GiB for 262144-262144 cells (32768-32768 in VRAM), MemAvailable after the load 34669-34719 MB, VRAM free 5080 523-523 / 4060 Ti 1285-1285 MiB (floors: MemAvailable 12288 MB, 5080 free 300 MiB)
+NORMAL LENGTHS (C256, 262K vs 131K, interleaved free-running starts): A COST AT NORMAL LENGTHS - SHORT DECODE (262K vs 131K): READ-OUT (worse); 4K PROMPT READ (262K vs 131K): READ-OUT (within noise)
+LONG CONTEXT (C256, the 262K config): PASS - the 201853-token haystack read once in 50724 ms (3979 prompt tok/s); needles: 10% right (reused 201854, read 37); 30% right (reused 201899, read 37); 50% right (reused 201944, read 36); 70% right (reused 201988, read 36); 90% right (reused 202032, read 37); every answer right: yes; the context reused by every follow-up: yes; decode at depth 202114: 400 tokens at 128.7 tok/s
+PROPOSAL (C256): 262K WORKS BUT IS NOT FREE AT NORMAL LENGTHS (or not decided): the proposal is a 'Qwen long (256K)' icon, Back to Qwen returning to 131,072 - Karl decides; nothing switched
+LIMITS (C256): Free-running served form (adaptation on, the share auto, the lookup drafter as served), 3 v 3 interleaved starts: a screen (~10-15 % no-change false alarms at 3 v 3), the noise stated. The test form leaves out the picture reader (--vision) for both sizes; its memory is the same at both. The haystack is synthetic (numbered filler lines from a fixed word list, needles = access codes at 10/30/50/70/90 %), no private data; thinking off for the needle answers; the long start runs only at 262K (131K cannot hold it). MemAvailable is the client's first look after the load; the 12 GB floor is also watched during every start (mem_TAG). YaRN is not used (only past 262K: backlog).
+DECISION TEXT: C256 decides nothing by itself: it measures the daily (P028x's served form on its own engine) at --max-context 262144 against 131072 with everything else identical. NO COST AT NORMAL LENGTHS only if 262K is within noise of (or better than) 131K on BOTH the short-prompt decode and the 4K prompt read; LONG CONTEXT = PASS only if every needle answer is right AND every follow-up reused the cached context (the 200K prompt read once: the stats lines' reused tokens); MEMORY within the floors (MemAvailable >= 12 GB, the 5080 >= 300 MiB free after the load, no mem_ FAIL) at both sizes. All three -> the proposal 262,144 as the daily (Karl's rule 11-14, no button); long PASS but a cost at normal lengths -> a 'Qwen long (256K)' icon with Back to Qwen at 131,072. Nothing switches in the gap; Karl decides.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-14 14:14:39 RESULT: DONE (measurements only, nothing switched; 8080 down 8 min; the daily back: PASS; kernel check after: ok): C256: SHORT DECODE (262K vs 131K) READ-OUT (worse); 4K PROMPT READ (262K vs 131K) READ-OUT (within noise)

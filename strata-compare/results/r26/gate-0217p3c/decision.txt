@@ -1,0 +1,67 @@
+v0.2.17 PORT GATE 2C-SERVE (work/r26/gate-0217p3c/gap-gate0217p3c.sh; rules gate0217p3c_rules.py, frozen 7399c22b9c33): the serve suite and fence4, the live tool-call test, the mismatch guard, the server-process pins, keep=1's engine half and the pictures, on P3 (r26-port0217-p3.json on engine-r26p0217s2: the fork ON, STRATA_POOL_DEP=1, its own picture reader at 2,000) beside the daily (P028x); a measurement - nothing switches
+VERDICT: 2C-SERVE PASS IN EVERY PART
+SERVE SUITE + FENCE4 PASS
+TOOL CALLS PASS
+MISMATCH GUARD PASS
+SERVER PINS PASS
+KEEP=1 PASS
+PICTURES PASS
+BUILD / CONFIG / START CHECKS PASS
+  servesuite: PASS the port's serve suite: 2144 tests, 0 failed or erred, 26 skipped (stage 1: 1,950 / 0; the desk 11-19: 1,997 / 0)
+  keep_live: PASS test_keep_live: 6 tests, 0 skipped, none failed
+  thinking_hold: PASS test_thinking_hold: 18 tests, 0 skipped, none failed
+  undecl_tests: PASS test_undeclared_calls: 49 tests, 0 skipped, none failed
+  fence4: PASS four-backtick fence with a three-backtick example and </think>: reasoning until the outer fence closed, at widths 1 / 2 / 7 / all
+  toolcalls: PASS TOOL-CALL RULE (LOST: Karl 11-20; spurious: Karl 11-21 - this run only, paired per request, no pooling across builds): LOST replayed with each arm's own parser - the port: none | the daily: opencode/o-write-template-test r1 (seed 3116017) LOST NO CALL; spurious over 150 pairs by (prompt, rep, seed) (54 base + 96 more: 16 must-not x 6, reps 2-7): the port only 7, the daily only 5, both 6, neither 132 (of the discordant on the unfenced-markup prompts: the port only 1, the daily only 4); one-sided exact sign test (McNemar exact, H1 the port worse) p = P(X >= 7 | n = 12, 1/2) = 0.3872 at alpha 0.05 -> not worse; power for a doubled port rate at the planned 150 pairs: 51 % at the 11-20 daily's 6.2 % per response, 66 % at its per-kind rates (must-not 9.4 %, must-call 1.5 %), the base 54 alone 18 % (the arms independent given the request) - under 80 %: the most requests a week
+  undecl_TP: PASS undeclared: 5 of 6 out as calls (name as written, the argument right), 0 strict-form call(s) on a stop turn back as text, 1 no call, 0 bad args, 0 wrong tool; declared: 4 of 4 calls, 0 lost; 0 errors; strata:tool_calls_undeclared_total +5.0; server log: 5 went out
+  undrep_TP: PASS #6120's repeat: 6 of 6 refused-then-asked-again lookup_order calls out as calls (name as written, the argument right), 0 back as text, 0 no call, 0 bad args, 0 wrong tool; 0 errors; strata:tool_calls_undeclared_total +6 (counted as undeclared: the refused name not declared again); server log: 6 went out
+  undrep_case: PASS strata-r26p0217/terminal/serve/server_parts/http_api.py's own with_history_tools: lookup_order NOT declared in any of the 6 repeat requests (the client's 'Error: unknown tool lookup_order' is a refusal: #6120), declared when the same call has a result (the history rule is live) - the probe is #6120's case on this tree
+  guard_TP: PASS guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS / chat: HTTP 200, 29 tokens, finish stop, answer 'OK': PASS / SERVED PASS
+  guard_SP: PASS guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS / chat: HTTP 200, 29 tokens, finish stop, answer 'OK': PASS / SERVED PASS
+  srvpins_TP: PASS the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1)
+  srvpins_SP: PASS the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1)
+  launcher: PASS LAUNCHER PATH OK: strata-ensure.sh -> phase_end.sh ondemand keep -> switch-model.sh strata -> run-strata.sh start (mapfile of the config's env -> setsid nohup env "${envs[@]}" server.py); P3's config gives STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1; the port's server.py reads both; (info) the 8080 config at a start: switch-model.sh's default $WS/configs/P028x.json (a switch replaces it or sets STRATA_CONFIG); port_gap4.sh end brings 8080 back through strata-ensure.sh (the same path); the config's fallback Cstar18-single.json (run-strata.sh starts it when the 4060 Ti is short of memory) carries 0 of the 2 pins (missing: STRATA_STREAM_WRITE_TIMEOUT_S, STRATA_BLOCKING_CONSOLE; i
+  keep_SP: PASS K1 continued: 165 tokens = 146 reused + 19 read; K2 not continued: 1 pass, 8 generated, finish length; K3 dropped it: the engine's line 'the kept one-shot session (keep=1) was not continued: dropped' once before K3
+  cont_SP: PASS continuations: 4 hits, 0 misses [g3c 11-23 10:08]
+  main_SP: PASS the seeded six: 6 of 6 answered (3 length, 1 stop, 2 tool_calls), 2 continued; 6 without ids (INFO: P3 runs without STRATA_DEBUG, no raw-ids line - not needed here); the client's rc 1
+  reader_src: PASS engine-r25p0216vision/strata-vision (5f99ff778671) is v0.2.17's own reader: built from r25-port0216 981f2ab47c4d (its SOURCE), and every input of it (terminal/tools/vision engine/third_party/stb engine/include/strata/core/kpack_path.hpp) is byte-identical at r26-port0217 HEAD 351f41343936 (git diff empty) [g3c 11-23 09:16]
+  pic_cpu: PASS both readers read both pictures | screenshot-text-3840x2160.png: mtmd 1947 tokens 59x33 22721.0 ms first / 21117.5 ms repeat; own 1947 tokens 59x33 5197.0 ms first / 5179.0 ms repeat; cosine global 0.999819, per-token min 0.982755 / mean 0.999914 | serving-110-stages.png: mtmd 1938 tokens 57x34 20735.0 ms first / 20273.0 ms repeat; own 1938 tokens 57x34 5111.0 ms first / 5030.0 ms repeat; cosine global 0.999949, per-token min 0.981747 / mean 0.999958 | peak RSS: mtmd 5087 MiB, own 1312 MiB
+  pic_answers: PASS both right (the table exact on both transcriptions, every description answered): P3's served pictures right (the transcriptions differ - SP reads no less than SV: expected at 2,000) | own at 2,000 (SP, P3 as written): 13/13 rows, 65/65 fields, 5/6 log lines; 13/13 rows, 65/65 fields, 5/6 log lines, first word cold 7.82 s / repeat 1.51 s, terminal screenshot 7.75 s, 1983 prompt tokens | mtmd at 1,000 (SV, the daily's reader): 13/13 rows, 65/65 fields, 4/6 log lines; 13/13 rows, 65/65 fields, 4/6 log lines, first word cold 8.84 s / repeat 2.57 s, terminal screenshot 9.19 s, 1002 prompt tokens
+  pic_budget: PASS prompt tokens SP P1 [1983, 2031], P2 [1974]; SV P1 [1002, 1050], P2 [996]: every SP answer in 1600-2150 (P3's own reader, vision.max_tokens 2000), every SV answer in 700-1150 (the mtmd reader, 1000), SP above SV by >= 500 on both pictures: the 2,000 budget is in force
+  build_p2: PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17' [g3c 11-23 09:16]
+  build8: PASS the port (stage 2): verify windows hold up to 8 rows [g3c 11-23 09:16]
+  buildopts: PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so [g3c 11-23 09:16]
+  cfg: PASS CONFIG CHECK OK: TB = the daily's test form + its guard key; TP = P3's test form + its guard key; SP = P3 as written (its own reader at 2,000); SV = SP with the daily's picture reader (P2's vision section: the mtmd reader at 1,000); P3 = make_p3.py's output from P2 (its check and its build), P2 = its recipe from 2A's P2; every arm undeclared_tool_calls call and the guard key; P3's arms tool_markup
+  pins: PASS r26-port0217-p3.json: all 35 pins and all 4 keys
+  pins_tp: PASS TP.json: all 35 pins and all 4 keys
+  pins_sp: PASS SP.json: all 35 pins and all 4 keys
+  lossless: PASS cfg + this gate's counted P2 engine-log slices clean [g3c 11-23 10:08]
+  lost_answers: PASS #3961's error line in 0 place(s) over 3 server log(s) of the port's arms
+  startlines_P3: PASS startlines_P3: 3 of 3 counted P3 starts (TP, SP, SV): 5/5 wanted lines, the fork ON and v2 on
+  gapend: INFO the gap's steps ended 34 min after the open (the gates after this line are the end's and the CPU checks') [g3c 11-23 10:08]
+  reqplan: PASS PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  node: INFO node --check app.js rc 0; 98 web / node test(s) ok in the port's suite [g3c 11-23 09:29]
+  undecl_TB: PASS undeclared: 5 of 6 out as calls (name as written, the argument right), 0 strict-form call(s) on a stop turn back as text, 1 no call, 0 bad args, 0 wrong tool; declared: 4 of 4 calls, 0 lost; 0 errors; strata:tool_calls_undeclared_total +5.0; server log: 5 went out
+  undrep_TB: PASS #6120's repeat: 6 of 6 refused-then-asked-again lookup_order calls out as calls (name as written, the argument right), 0 back as text, 0 no call, 0 bad args, 0 wrong tool; 0 errors; strata:tool_calls_undeclared_total +6 (counted as undeclared: the refused name not declared again); server log: 6 went out
+  undrep_case_TB: NOT-DECIDED /home/USER/ai-speed-testing/strata-compare/strata-r22p028x/serve/server_parts/http_api.py does not exist: no with_history_tools in this tree (nothing is declared from a history)
+  guard_TB: PASS guard: a request naming deepseek-v4.1-flash -> HTTP 400 with the guard text: PASS / chat: HTTP 200, 29 tokens, finish stop, answer 'OK': PASS / SERVED PASS
+  srvpins_SV: PASS the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1)
+  pins_sv: PASS SV.json: all 35 pins and all 4 keys
+  picset: INFO PICTURE SET OK: screenshot-text-3840x2160.png 6dfa28009dfc, truth.json 513de180e564, serving-110-stages.png ec12e73b566a [g3c 11-23 09:16]
+  toolcalls_repeat: INFO the LOST-case repeat (INFO only, not the verdict; TRB = TB.json, TRP = TP.json): 1 case(s); LOST / LOST? in the repeats: TB 0 of 4, TP 0 of 4 | o-write-template-test r1 (seed 3116017; TB LOST): TB BAD ARGS 1, OK 1, WRONG TOOL 2; TP BAD ARGS 2, WRONG TOOL 2
+  tcplan: PASS TOOL-CALL PLAN (Karl 11-21): 54 base requests a side (27 prompts x 2) + 96 more (16 must-not prompts x 6, reps 2-7, --seed-base 2810002; the unfenced ones kept: j-explain-unfenced, o-test-unfenced) = 150 pairs; power for a doubled port rate at the planned 150 pairs: 51 % at the 11-20 daily's 6.2 % per response, 66 % at its per-kind rates (must-not 9.4 %, must-call 1.5 %), the base 54 alone 18 % (the arms independent given the request) - under 80 %: the most requests a weekday gap fits (Karl 11-21: add requests)
+  (info) info_swap_TB: 09:33:53 the step's first swap-out episode (a one-off push-out: logged only) [g3c 11-23 09:47]
+  (info) pcie_SP: SP.englog: 0.40 [g3c 11-23 10:04]
+  (info) pcie_SV: SV.englog: 0.40 [g3c 11-23 10:06]
+  (info) pcie_TB: TB.englog: 0.45 [g3c 11-23 09:47]
+  (info) pcie_TP: TP.englog: 0.40 [g3c 11-23 10:00]
+  (info) pcie_TRB: TRB.englog: 0.40 [g3c 11-23 10:07]
+  (info) pcie_TRP: TRP.englog: 0.45 [g3c 11-23 10:08]
+  (info) start_SP: SP chain rc 0; 6 client record(s) [g3c 11-23 10:04]
+  (info) start_SV: SV chain rc 0; 5 client record(s) [g3c 11-23 10:06]
+  (info) start_TB: TB chain rc 0; 150 client record(s) [g3c 11-23 09:47]
+  (info) start_TP: TP chain rc 0; 150 client record(s) [g3c 11-23 10:00]
+  (info) start_TRB: TRB chain rc 0; 4 client record(s) [g3c 11-23 10:07]
+  (info) start_TRP: TRP chain rc 0; 4 client record(s) [g3c 11-23 10:08]
+NOT COVERED here: the Qwen4 shape parity (2C-shapes, its own gate), the pinned defaults (2D), the fixtures, the fork's fix; stock v0.2.17's looser #4622 'call' (by design not live here); the sampled-distribution test and the final served-config speed comparison (their own gates on v0.2.17).
+NEXT: Karl decides; nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

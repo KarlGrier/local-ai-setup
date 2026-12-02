@@ -1,0 +1,524 @@
+=== 2026-11-19 08:23:52 v0.2.16 STAGE-1 GATE (work/r25/gate-0216s1/gap-gate0216s1.sh, Karl 11-18): the stage-1 port (engine-r25p0216, upstream's own no-MMQ prompt kernels, KV host DMA / MTP batch F16 pinned off) - CPU / GPU unit tests, exact7 against stock v0.2.16 and itself, long40's KL gate, cold prompts 16K / 128K / 200K and decode 4 v 4 (adjusted, slopes 2.3-4.2) against the daily (153ce47d3ef0) - measurements only, nothing switches
+=== 2026-11-19 08:23:52   the working window: a 170-min run from Thu 08:23 ends 11:13, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Thu 18:00)
+=== 2026-11-19 08:23:52   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-19 08:15)
+=== 2026-11-19 08:23:53   gate build_p PASS engine-r25p0216 9e4ace6cd6d3 = v0.2.16 + 34 commits (branch r25-port0216 0e7b1dcd135e91d80ff1a7ef4b0eb4e12c9d6680), tree 17df1cf2f1f4fd240b3c862a21d1da7ac04f4d8f, v0.2.16'
+=== 2026-11-19 08:23:53   gate build_st PASS engine-v0216stock 4c7bc18337ae = stock v0.2.16 (64524fb9fc82222ddce554c0643b64f056ec8366, detached worktree strata-v0216stock), none of our commits, tree
+=== 2026-11-19 08:23:53   gate build8 PASS the port and stock v0.2.16: verify windows hold up to 8 rows
+=== 2026-11-19 08:23:53   gate buildopts PASS both builds: no STRATA_MMQ line (v0.2.16 has no MMQ path: upstream's own prompt kernels) and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), both SOURCE files say so
+=== 2026-11-19 08:23:53   gate testbins PASS the tests tree's programs are there and newer than HEAD
+=== 2026-11-19 08:23:53   files, engines (B 153ce47d3ef0, P 9e4ace6cd6d3, stock 4c7bc18337ae), the trees and port_gap4.sh checked
+=== 2026-11-19 08:23:56   gate0216s1 selftest: 67 checks, 0 failure(s)
+=== 2026-11-19 08:23:56   CONFIG CHECK OK: B = P028x's test form + INSTR (the daily); P = the stage-1 config's test form + INSTR = B apart from the paths, the port's keys, undeclared_tool_calls, no PREFILL_V2 and pins only; PH = P minus fetch and INSTR at 131072; OFF = PH minus our five switches and the chat-cache flags; ST = OFF on stock v0.2.16; PV = P + the two read-back switches; both new engines = their SHA256 files
+r25-port0216-s1.json: all 25 pins and all 3 keys -> PASS
+PH.json: all 25 pins and all 3 keys -> PASS
+four-backtick fence with a three-backtick example and </think>: reasoning until the outer fence closed, at widths 1 / 2 / 7 / all -> PASS
+=== 2026-11-19 08:23:57   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+=== 2026-11-19 08:23:57   cold plan: COLD PLAN OK: 16k 515 lines, est. 15984 tokens, text dc81b583c96f; 128k 4122 lines, est. 127833 tokens, text 17c9f82947c8; 200k 6441 lines, est. 199804 tokens, text a7765c87b465
+=== 2026-11-19 08:23:57   gate coldplan INFO COLD PLAN OK: 16k 515 lines, est. 15984 tokens, text dc81b583c96f; 128k 4122 lines, est. 127833 tokens, text 17c9f82947c8; 200k 6441 lines, est. 199804 tokens, text a7765c87b465
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s1/rules.txt sha 365bd7cae9ba
+=== 2026-11-19 08:23:57   estimate: ~72 min with 8080 down (open 2, unit tests 5, exact7 4 sets 13, long40 9, cold 18 starts 20, the read-back start 2.5, decode 8 starts 17, the end 3); deadline 105 min for new steps after the gap opens; 8080 down 130 min at most; the pre-gap CPU tests ~25 min before it (8080 serving)
+=== 2026-11-19 08:23:57 the CPU tests before the gap: the tests tree's CPU ctest entries, the serve suites (stock v0.2.16 as the baseline, then the port), node --check
+ctestsplit /home/USER/ai-speed-testing/strata-compare/strata-r25p0216/build-r25-tests: 346 registered entries = 159 without the CUDA runtime (4 interpreted) + 187 with it
+=== 2026-11-19 08:27:36   ctest rc 8: 99% tests passed, 2 tests failed out of 159
+parity cpu: 150 pass / 7 skip / 2 fail / 0 not run of 159; failed: cuda_spill_guard, check_cuda_spills_unit -> FAIL
+=== 2026-11-19 08:39:51   stock v0.2.16's serve suite: Ran 1936 tests in 733.405s  OK (skipped=26) 
+=== 2026-11-19 08:53:35   the port's serve suite: Ran 1950 tests in 823.311s  OK (skipped=26) 
+servetests: the port: 1950 tests, 0 failed or erred, 26 skipped; stock v0.2.16: 1936 tests, 0 failed or erred -> PASS
+test_keep_live: 6 tests, 0 skipped, none failed -> PASS
+test_thinking_hold: 18 tests, 0 skipped, none failed -> PASS
+=== 2026-11-19 08:53:35   gate node INFO node --check app.js rc 0; 98 web / node test(s) ok in the port's suite
+=== 2026-11-19 08:53:35 the CPU tests did not all pass (cpu_tests FAIL;): STAGE 1 cannot PASS; the gap opens for the rest (the switch gap's rule, 11-10)
+=== 2026-11-19 08:53:35   the working window: a 130-min run from Thu 08:53 ends 11:03, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Thu 18:00)
+2026-11-19 08:53:35 port_gap4: hold set; waiting for the running research run to finish
+run-strata: not running
+2026-11-19 08:54:22 port_gap4: gap open: test lock held (pid 229874), 8080 stopped
+=== 2026-11-19 08:54:22 8080 down: engines left: none MemAvailable 88 GB; deadline 10:39 (105 min)
+=== 2026-11-19 08:54:22 2 the GPU unit tests (/home/USER/ai-speed-testing/strata-compare/strata-r25p0216/build-r25-tests, both GPUs, each its own cap): spec_verify_parity spec_proposal_parity patch_guard_test gr_parity prefill_fused_iq_test kv_host_dma_parity
+=== 2026-11-19 08:54:24   gate ut_spec_verify_parity PASS rc 0 in 2 s: spec_verify_parity: 1296 rows (365 drafts kept, 643 rejected, 288 plain last rows, 479 with a q list): 0 mismatches
+=== 2026-11-19 08:54:25   gate ut_spec_proposal_parity PASS rc 0 in 1 s: spec_proposal_parity: 432 rows, 0 mismatches; accepts=115 rejects=61 NULL==rawD=41; ordinary/fullq/omitted-rescue witnesses=64/14/4
+=== 2026-11-19 08:54:25   gate ut_patch_guard_test PASS rc 0 in 0 s: patch_guard_test: 0 failures
+=== 2026-11-19 08:54:26   gate ut_gr_parity PASS rc 0 in 1 s: gr_parity OK
+=== 2026-11-19 08:56:03   gate ut_prefill_fused_iq_test PASS rc 0 in 97 s: prefill fused MoE (native formats) parity passed
+=== 2026-11-19 08:56:04   gate ut_kv_host_dma_parity PASS rc 0 in 1 s: kv_host_dma_parity: ok (both ways byte-equal)
+  spec_verify_parity PASS rc=0 2 s (spec_verify_parity )
+  spec_proposal_parity PASS rc=0 1 s (spec_proposal_parity )
+  patch_guard_test PASS rc=0 0 s (patch_guard_test /home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf /home/USER/ai-speed-testing/strata-compare/strata-v0115/mtp/rt)
+  gr_parity PASS rc=0 1 s (gr_parity --selftest)
+  prefill_fused_iq_test PASS rc=0 97 s (prefill_fused_iq_test --edge --no-timing)
+  kv_host_dma_parity PASS rc=0 1 s (kv_host_dma_parity )
+=== 2026-11-19 08:56:05 3 exact7 at pin 2500 (CLI forms, no STRATA_ADAPT_FETCH, --max-context 131072): stock v0.2.16, every switch of ours off = the release FIRST, the port vs the daily's stored g1311101804-x28h (INFO), its repeat (the new reference)
+=== 2026-11-19 08:56:05 exact7 g1511190823-s215 (ST.json, pin 2500)
+g1511190823-s215-x-math   out 55441999 (C*13 a46e2e9f) DIFFERENT  ms/round 34.33  prompt ms 5816
+g1511190823-s215-s-math   out d749af8c (C*13 ea6fbe6c) DIFFERENT  ms/round 32.27  prompt ms 500
+g1511190823-s215-x-code   out a8caba89 (C*13 3748f95d) DIFFERENT  ms/round 21.48  prompt ms 416
+g1511190823-s215-s-code   out 3ad64b1c (C*13 94953719) DIFFERENT  ms/round 25.33  prompt ms 419
+g1511190823-s215-x-p2000  out 3e219376 (C*13 3e219376) =  ms/round 40.95  prompt ms 1024
+g1511190823-s215-x-32k    out 651f56c8 (C*13 651f56c8) =  ms/round 42.25  prompt ms 7237
+g1511190823-s215-x-112k   out a393ca0a (C*13 a944c147) DIFFERENT  ms/round 33.88  prompt ms 25520
+exact7 g1511190823-s215: 2/7 identical to C*13
+exact7-slots g1511190823-s215: 3238+3300 slots (5080 + 4060 Ti); C*13: ? -> DIFFER
+engine pid 237497: 46 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 46 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-19 08:59:32   gate info_swap_e7s215 INFO 08:56:15 the step's first swap-out episode (a one-off push-out: logged only)
+=== 2026-11-19 08:59:32   exact7 g1511190823-s215: every item wrote its output
+=== 2026-11-19 08:59:33 exact7 g1511190823-p215off (OFF.json against g1511190823-s215, pin 2500)
+g1511190823-p215off-x-math   out 55441999 (g1511190823-s215 55441999) =  ms/round 34.44  prompt ms 439
+g1511190823-p215off-s-math   out d749af8c (g1511190823-s215 d749af8c) =  ms/round 32.20  prompt ms 418
+g1511190823-p215off-x-code   out a8caba89 (g1511190823-s215 a8caba89) =  ms/round 21.53  prompt ms 419
+g1511190823-p215off-s-code   out 3ad64b1c (g1511190823-s215 3ad64b1c) =  ms/round 25.38  prompt ms 448
+g1511190823-p215off-x-p2000  out 3e219376 (g1511190823-s215 3e219376) =  ms/round 40.93  prompt ms 1022
+g1511190823-p215off-x-32k    out 651f56c8 (g1511190823-s215 651f56c8) =  ms/round 41.86  prompt ms 7257
+g1511190823-p215off-x-112k   out a393ca0a (g1511190823-s215 a393ca0a) =  ms/round 33.85  prompt ms 25553
+exact7 g1511190823-p215off: 7/7 identical to g1511190823-s215
+exact7-slots g1511190823-p215off: 3238+3300 slots (5080 + 4060 Ti); g1511190823-s215: 3238+3300 -> MATCHED
+engine pid 243068: 46 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 46 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-19 09:02:55   exact7 g1511190823-p215off: every item wrote its output
+exact7 g1511190823-p215off: 7/7, slots MATCHED -> PASS
+=== 2026-11-19 09:02:55 exact7 g1511190823-p215a (PH.json against g1311101804-x28h, pin 2500)
+g1511190823-p215a-x-math   out c6e6915b (g1311101804-x28h 6b251415) DIFFERENT  ms/round 32.89  prompt ms 420
+g1511190823-p215a-s-math   out 7410b13a (g1311101804-x28h 8c25c022) DIFFERENT  ms/round 31.92  prompt ms 422
+g1511190823-p215a-x-code   out b24d7621 (g1311101804-x28h 3585ad6f) DIFFERENT  ms/round 26.27  prompt ms 416
+g1511190823-p215a-s-code   out 05e24ba5 (g1311101804-x28h 2fe9fd9e) DIFFERENT  ms/round 23.00  prompt ms 417
+g1511190823-p215a-x-p2000  out 3e219376 (g1311101804-x28h 3e219376) =  ms/round 37.63  prompt ms 1072
+g1511190823-p215a-x-32k    out 0d545d7f (g1311101804-x28h 651f56c8) DIFFERENT  ms/round 34.02  prompt ms 7228
+g1511190823-p215a-x-112k   out a393ca0a (g1311101804-x28h a393ca0a) =  ms/round 31.28  prompt ms 25561
+exact7 g1511190823-p215a: 2/7 identical to g1311101804-x28h
+exact7-slots g1511190823-p215a: 3238+3300 slots (5080 + 4060 Ti); g1311101804-x28h: 3238+3300 -> MATCHED
+engine pid 248558: 51 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 51 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-19 09:06:12   exact7 g1511190823-p215a: every item wrote its output
+exact7 g1511190823-p215a: 2/7, slots MATCHED -> INFO
+=== 2026-11-19 09:06:13   gate guards PASS strata patch guards: 6 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork]
+=== 2026-11-19 09:06:13 exact7 g1511190823-p215b (PH.json against g1511190823-p215a, pin 2500)
+g1511190823-p215b-x-math   out c6e6915b (g1511190823-p215a c6e6915b) =  ms/round 32.98  prompt ms 420
+g1511190823-p215b-s-math   out 7410b13a (g1511190823-p215a 7410b13a) =  ms/round 31.79  prompt ms 461
+g1511190823-p215b-x-code   out b24d7621 (g1511190823-p215a b24d7621) =  ms/round 26.28  prompt ms 416
+g1511190823-p215b-s-code   out 05e24ba5 (g1511190823-p215a 05e24ba5) =  ms/round 23.00  prompt ms 423
+g1511190823-p215b-x-p2000  out 3e219376 (g1511190823-p215a 3e219376) =  ms/round 37.37  prompt ms 1067
+g1511190823-p215b-x-32k    out 0d545d7f (g1511190823-p215a 0d545d7f) =  ms/round 34.18  prompt ms 7272
+g1511190823-p215b-x-112k   out a393ca0a (g1511190823-p215a a393ca0a) =  ms/round 31.42  prompt ms 25536
+exact7 g1511190823-p215b: 7/7 identical to g1511190823-p215a
+exact7-slots g1511190823-p215b: 3238+3300 slots (5080 + 4060 Ti); g1511190823-p215a: 3238+3300 -> MATCHED
+engine pid 253869: 51 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 51 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-19 09:09:30   exact7 g1511190823-p215b: every item wrote its output
+exact7 g1511190823-p215b: 7/7, slots MATCHED -> PASS
+the port's new exact7 reference: g1511190823-p215a (= g1511190823-p215b, 7/7), slots [(3238, 3300)] -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s1/e7ref.json
+=== 2026-11-19 09:09:30 4 KL: pf_yardstick long40 on PH (the port's CLI form: upstream's own prompt kernels); kernel_rule2 + kernel_rule3 against gap 8's references
+pfy p215: 40 prompts, 40 logit rows
+pfy p215: 2026-11-19T09:18:05 pfyg1511190823 exit=0 514s min_MemAvailable=38.9GiB@386s min_5080_free=7352MiB@15s max_tree_RSS=48.6GiB max_swap_used=1.96GiB min_4060Ti_free=1179MiB ok
+engine pid 255200: 52 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 1 --pcie-frac 0 --adapt-every 100000 --suffix-draft 0 --prompt-cache 0 --prefill auto --kv fp16 --kv-resident None -> ENV OK
+ENV CHECK OK: 1 engine start(s) (pfy), 52 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-19 09:18:10   gate logits_vs_p028x INFO 40 of 40 first-token logit files differ from gap 16's x28h (no U, our prompt kernels)
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s1/pfy - bounds: top-1 >= 34 prompts, KL mean <= 0.401361, KL p90 <= 0.365952, rows KL > 1 <= 4
+unfused    top-1 35/40  KL mean 0.161958  p90 0.365952  rows > 1: 3  (max 2.4641, not judged)
+cpushare   top-1 35/40  KL mean 0.364874  p90 0.215046  rows > 1: 3  (max 9.7615, not judged)
+p215       top-1 37/40  KL mean 0.100351  p90 0.188334  rows > 1: 1  (max 1.3315, not judged)  -> PASS
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s1/pfy (10-26 rule, 40 prompts, NLL on 36) - bounds: KL mean <= 0.401361, KL p90 <= 0.402547, rows KL > 1 <= 4, changed top-1 <= 5.5, NLL above ref's (4.1273) <= 0.0860
+unfused    KL mean 0.161958  p90 0.365952  rows > 1: 3  changed top-1 5/40  NLL 4.2055 (+0.0782)
+cpushare   KL mean 0.364874  p90 0.215046  rows > 1: 3  changed top-1 5/40  NLL 4.0883 (-0.0390)
+p215       KL mean 0.100351  p90 0.188334  rows > 1: 1  changed top-1 3/40  NLL 4.3132 (+0.1859)  -> FAIL (NLL)
+=== 2026-11-19 09:18:10   gate kl2_p215 PASS p215 top-1 37/40 KL mean 0.100351 p90 0.188334 rows > 1: 1 (max 1.3315, not judged) -> PASS
+=== 2026-11-19 09:18:10   gate kl3_p215 FAIL p215 KL mean 0.100351 p90 0.188334 rows > 1: 1 changed top-1 3/40 NLL 4.3132 (+0.1859) -> FAIL (NLL)
+=== 2026-11-19 09:18:11 5 cold prompts B vs P at 16K / 128K / 200K (a fresh test server each; 3 passes, B P / P B / B P)
+=== 2026-11-19 09:18:11 server g1511190823-c16B1 (B.json)
+server ready (guard pid 268681, server pid 268696) load_time_s 15.349738974 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c16B1_20261119T091812.log
+engine pid 268714: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 268696, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.617 s, stats: 0 reused + 16035 read in 3581 ms (4477.8 tok/s), answer right
+c16B1 chain rc 0
+c16B1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:19:08   gate start_c16B1 INFO c16B1 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:19:08   gate pcie_c16B1 INFO c16B1.englog: no refinement line
+=== 2026-11-19 09:19:09 server g1511190823-c16P1 (P.json)
+server ready (guard pid 270445, server pid 270460) load_time_s 15.359864517 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c16P1_20261119T091910.log
+engine pid 270482: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 270460, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.705 s, stats: 0 reused + 16035 read in 3669 ms (4370.4 tok/s), answer right
+c16P1 chain rc 0
+c16P1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:20:06   gate start_c16P1 INFO c16P1 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:20:06   gate pcie_c16P1 INFO c16P1.englog: no refinement line
+=== 2026-11-19 09:20:06 server g1511190823-c128B1 (B.json)
+server ready (guard pid 272208, server pid 272223) load_time_s 15.352467983 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c128B1_20261119T092008.log
+engine pid 272233: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 272223, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-128k: 128160 prompt / 9 generated, finish stop, TTFT 27.952 s, stats: 0 reused + 128160 read in 27879 ms (4597.01 tok/s), answer right
+c128B1 chain rc 0
+c128B1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:21:30   gate start_c128B1 INFO c128B1 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:21:30   gate pcie_c128B1 INFO c128B1.englog: no refinement line
+=== 2026-11-19 09:21:30 server g1511190823-c128P1 (P.json)
+server ready (guard pid 274598, server pid 274615) load_time_s 15.355324248 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c128P1_20261119T092131.log
+engine pid 274636: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 274615, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-128k: 128160 prompt / 9 generated, finish stop, TTFT 28.567 s, stats: 0 reused + 128160 read in 28491 ms (4498.26 tok/s), answer right
+c128P1 chain rc 0
+c128P1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:22:52   gate start_c128P1 INFO c128P1 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:22:52   gate pcie_c128P1 INFO c128P1.englog: no refinement line
+=== 2026-11-19 09:22:53 server g1511190823-c200B1 (B.json)
+server ready (guard pid 276807, server pid 276822) load_time_s 15.346531446 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c200B1_20261119T092254.log
+engine pid 276852: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 276822, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-200k: 200303 prompt / 9 generated, finish stop, TTFT 45.796 s, stats: 0 reused + 200303 read in 45697 ms (4383.29 tok/s), answer right
+c200B1 chain rc 0
+c200B1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:24:31   gate start_c200B1 INFO c200B1 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:24:31   gate pcie_c200B1 INFO c200B1.englog: no refinement line
+=== 2026-11-19 09:24:31 server g1511190823-c200P1 (P.json)
+server ready (guard pid 279663, server pid 279678) load_time_s 15.351161421 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c200P1_20261119T092432.log
+engine pid 279699: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 279678, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-200k: 200303 prompt / 9 generated, finish stop, TTFT 46.794 s, stats: 0 reused + 200303 read in 46695 ms (4289.6 tok/s), answer right
+c200P1 chain rc 0
+c200P1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:26:10   gate start_c200P1 INFO c200P1 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:26:10   gate pcie_c200P1 INFO c200P1.englog: no refinement line
+=== 2026-11-19 09:26:10 server g1511190823-c16P2 (P.json)
+server ready (guard pid 282361, server pid 282376) load_time_s 15.357921740 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c16P2_20261119T092611.log
+engine pid 282397: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 282376, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.706 s, stats: 0 reused + 16035 read in 3670 ms (4369.21 tok/s), answer right
+c16P2 chain rc 0
+c16P2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:27:06   gate start_c16P2 INFO c16P2 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:27:06   gate pcie_c16P2 INFO c16P2.englog: no refinement line
+=== 2026-11-19 09:27:07 server g1511190823-c16B2 (B.json)
+server ready (guard pid 284114, server pid 284129) load_time_s 15.349679286 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c16B2_20261119T092708.log
+engine pid 284134: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 284129, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.605 s, stats: 0 reused + 16035 read in 3570 ms (4491.6 tok/s), answer right
+c16B2 chain rc 0
+c16B2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:28:04   gate start_c16B2 INFO c16B2 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:28:04   gate pcie_c16B2 INFO c16B2.englog: no refinement line
+=== 2026-11-19 09:28:04 server g1511190823-c128P2 (P.json)
+server ready (guard pid 285874, server pid 285891) load_time_s 15.353213404 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c128P2_20261119T092806.log
+engine pid 285912: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 285891, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-128k: 128160 prompt / 9 generated, finish stop, TTFT 28.587 s, stats: 0 reused + 128160 read in 28513 ms (4494.79 tok/s), answer right
+c128P2 chain rc 0
+c128P2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:29:27   gate start_c128P2 INFO c128P2 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:29:27   gate pcie_c128P2 INFO c128P2.englog: no refinement line
+=== 2026-11-19 09:29:27 server g1511190823-c128B2 (B.json)
+server ready (guard pid 288244, server pid 288260) load_time_s 15.346059561 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c128B2_20261119T092928.log
+engine pid 288270: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 288260, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-128k: 128160 prompt / 9 generated, finish stop, TTFT 27.934 s, stats: 0 reused + 128160 read in 27861 ms (4599.98 tok/s), answer right
+c128B2 chain rc 0
+c128B2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:30:50   gate start_c128B2 INFO c128B2 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:30:50   gate pcie_c128B2 INFO c128B2.englog: no refinement line
+=== 2026-11-19 09:30:50 server g1511190823-c200P2 (P.json)
+server ready (guard pid 290471, server pid 290486) load_time_s 15.354461362 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c200P2_20261119T093052.log
+engine pid 290514: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 290486, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-200k: 200303 prompt / 9 generated, finish stop, TTFT 46.775 s, stats: 0 reused + 200303 read in 46678 ms (4291.17 tok/s), answer right
+c200P2 chain rc 0
+c200P2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:32:29   gate start_c200P2 INFO c200P2 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:32:29   gate pcie_c200P2 INFO c200P2.englog: no refinement line
+=== 2026-11-19 09:32:30 server g1511190823-c200B2 (B.json)
+server ready (guard pid 293341, server pid 293358) load_time_s 15.356879517 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c200B2_20261119T093231.log
+engine pid 293368: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 293358, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-200k: 200303 prompt / 9 generated, finish stop, TTFT 45.827 s, stats: 0 reused + 200303 read in 45727 ms (4380.41 tok/s), answer right
+c200B2 chain rc 0
+c200B2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:34:08   gate start_c200B2 INFO c200B2 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:34:08   gate pcie_c200B2 INFO c200B2.englog: no refinement line
+=== 2026-11-19 09:34:08 server g1511190823-c16B3 (B.json)
+server ready (guard pid 296034, server pid 296049) load_time_s 15.350850444 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c16B3_20261119T093409.log
+engine pid 296060: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 296049, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.609 s, stats: 0 reused + 16035 read in 3574 ms (4486.57 tok/s), answer right
+c16B3 chain rc 0
+c16B3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:35:05   gate start_c16B3 INFO c16B3 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:35:05   gate pcie_c16B3 INFO c16B3.englog: no refinement line
+=== 2026-11-19 09:35:06 server g1511190823-c16P3 (P.json)
+server ready (guard pid 297796, server pid 297811) load_time_s 15.352161229 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c16P3_20261119T093507.log
+engine pid 297832: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 297811, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-16k: 16035 prompt / 9 generated, finish stop, TTFT 3.708 s, stats: 0 reused + 16035 read in 3671 ms (4368.02 tok/s), answer right
+c16P3 chain rc 0
+c16P3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:36:03   gate start_c16P3 INFO c16P3 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:36:03   gate pcie_c16P3 INFO c16P3.englog: no refinement line
+=== 2026-11-19 09:36:03 server g1511190823-c128B3 (B.json)
+server ready (guard pid 299559, server pid 299576) load_time_s 15.347410128 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c128B3_20261119T093605.log
+engine pid 299586: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 299576, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-128k: 128160 prompt / 9 generated, finish stop, TTFT 27.948 s, stats: 0 reused + 128160 read in 27875 ms (4597.67 tok/s), answer right
+c128B3 chain rc 0
+c128B3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:37:27   gate start_c128B3 INFO c128B3 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:37:27   gate pcie_c128B3 INFO c128B3.englog: no refinement line
+=== 2026-11-19 09:37:27 server g1511190823-c128P3 (P.json)
+server ready (guard pid 301780, server pid 301797) load_time_s 15.355486002 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c128P3_20261119T093728.log
+engine pid 301959: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 301797, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-128k: 128160 prompt / 9 generated, finish stop, TTFT 28.574 s, stats: 0 reused + 128160 read in 28500 ms (4496.84 tok/s), answer right
+c128P3 chain rc 0
+c128P3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:38:49   gate start_c128P3 INFO c128P3 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:38:49   gate pcie_c128P3 INFO c128P3.englog: no refinement line
+=== 2026-11-19 09:38:50 server g1511190823-c200B3 (B.json)
+server ready (guard pid 304113, server pid 304130) load_time_s 15.364162598 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c200B3_20261119T093851.log
+engine pid 304140: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 304130, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-200k: 200303 prompt / 9 generated, finish stop, TTFT 45.793 s, stats: 0 reused + 200303 read in 45694 ms (4383.57 tok/s), answer right
+c200B3 chain rc 0
+c200B3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:40:28   gate start_c200B3 INFO c200B3 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:40:28   gate pcie_c200B3 INFO c200B3.englog: no refinement line
+=== 2026-11-19 09:40:28 server g1511190823-c200P3 (P.json)
+server ready (guard pid 306984, server pid 306999) load_time_s 15.342553707 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-c200P3_20261119T094029.log
+engine pid 307020: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 306999, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+  cold-200k: 200303 prompt / 9 generated, finish stop, TTFT 46.814 s, stats: 0 reused + 200303 read in 46716 ms (4287.67 tok/s), answer right
+c200P3 chain rc 0
+c200P3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:42:07   gate start_c200P3 INFO c200P3 chain rc 0; 1 client record(s)
+=== 2026-11-19 09:42:07   gate pcie_c200P3 INFO c200P3.englog: no refinement line
+=== 2026-11-19 09:42:07 5b the read-back start PV: P + STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1 (ADAPT_FETCH beside the helper, ff896ffa9; uncounted)
+=== 2026-11-19 09:42:07 server g1511190823-PV (PV.json)
+server ready (guard pid 309683, server pid 309698) load_time_s 15.348179774 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-PV_20261119T094208.log
+engine pid 309719: 57 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 309698, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3814 tokens (stop), 3814 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 254 tokens (tool_calls), 254 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 324 tokens (tool_calls), 324 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+PV chain rc 0
+PV.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:44:53   gate start_PV INFO PV chain rc 0; 6 client record(s)
+=== 2026-11-19 09:44:53   gate pcie_PV INFO PV.englog: 0.40
+  read-back: the read-back (PV): 205912 admissions checked (an upper bound on the slots compared: one evicted again before its check is counted too), 0 differ, 0 FETCH VERIFY lines, 0 residency mismatches (2304 windows checked) -> HOLDS
+=== 2026-11-19 09:44:53 6 decode B vs P: B1 P2 P3 B4 B5 P6 P7 B8 (a fresh test server each, the seeded six)
+=== 2026-11-19 09:44:53 server g1511190823-B1 (B.json)
+server ready (guard pid 314606, server pid 314621) load_time_s 15.351527656 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-B1_20261119T094455.log
+engine pid 314631: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 314621, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3634 tokens (stop), 3634 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 373 tokens (tool_calls), 373 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 300 tokens (tool_calls), 300 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+B1 chain rc 0
+B1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:46:59   gate start_B1 INFO B1 chain rc 0; 6 client record(s)
+=== 2026-11-19 09:46:59   gate pcie_B1 INFO B1.englog: 0.40
+=== 2026-11-19 09:46:59 server g1511190823-P2 (P.json)
+server ready (guard pid 318722, server pid 318737) load_time_s 15.347857292 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-P2_20261119T094700.log
+engine pid 318834: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 318737, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3564 tokens (stop), 3564 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 315 tokens (tool_calls), 315 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 326 tokens (tool_calls), 326 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+P2 chain rc 0
+P2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:49:03   gate start_P2 INFO P2 chain rc 0; 6 client record(s)
+=== 2026-11-19 09:49:03   gate pcie_P2 INFO P2.englog: 0.40
+=== 2026-11-19 09:49:04 server g1511190823-P3 (P.json)
+server ready (guard pid 322871, server pid 322886) load_time_s 15.352739252 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-P3_20261119T094905.log
+engine pid 322907: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 322886, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3564 tokens (stop), 3564 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 315 tokens (tool_calls), 315 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 326 tokens (tool_calls), 326 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+P3 chain rc 0
+P3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:51:08   gate start_P3 INFO P3 chain rc 0; 6 client record(s)
+=== 2026-11-19 09:51:08   gate pcie_P3 INFO P3.englog: 0.40
+=== 2026-11-19 09:51:08 server g1511190823-B4 (B.json)
+server ready (guard pid 326880, server pid 326895) load_time_s 15.352531223 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-B4_20261119T095109.log
+engine pid 326905: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 326895, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3625 tokens (stop), 3625 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 285 tokens (tool_calls), 285 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 503 tokens (tool_calls), 503 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+B4 chain rc 0
+B4.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:53:18   gate start_B4 INFO B4 chain rc 0; 6 client record(s)
+=== 2026-11-19 09:53:18   gate pcie_B4 INFO B4.englog: 0.40
+=== 2026-11-19 09:53:18 server g1511190823-B5 (B.json)
+server ready (guard pid 330997, server pid 331019) load_time_s 15.363281697 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-B5_20261119T095319.log
+engine pid 331029: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 331019, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3646 tokens (stop), 3646 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 291 tokens (tool_calls), 291 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 372 tokens (tool_calls), 372 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+B5 chain rc 0
+B5.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:55:23   gate start_B5 INFO B5 chain rc 0; 6 client record(s)
+=== 2026-11-19 09:55:23   gate pcie_B5 INFO B5.englog: 0.40
+=== 2026-11-19 09:55:23 server g1511190823-P6 (P.json)
+server ready (guard pid 335076, server pid 335091) load_time_s 15.355275417 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-P6_20261119T095524.log
+engine pid 335112: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 335091, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3599 tokens (stop), 3599 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 303 tokens (tool_calls), 303 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 347 tokens (tool_calls), 347 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+P6 chain rc 0
+P6.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:57:28   gate start_P6 INFO P6 chain rc 0; 6 client record(s)
+=== 2026-11-19 09:57:28   gate pcie_P6 INFO P6.englog: 0.40
+=== 2026-11-19 09:57:28 server g1511190823-P7 (P.json)
+server ready (guard pid 339112, server pid 339127) load_time_s 15.365874043 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-P7_20261119T095729.log
+engine pid 339149: 55 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 339127, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 9e4ace6cd6d3, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3635 tokens (stop), 3635 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 284 tokens (tool_calls), 284 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 809 tokens (tool_calls), 809 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+P7 chain rc 0
+P7.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 09:59:37   gate start_P7 INFO P7 chain rc 0; 6 client record(s)
+=== 2026-11-19 09:59:37   gate pcie_P7 INFO P7.englog: 0.40
+=== 2026-11-19 09:59:38 server g1511190823-B8 (B.json)
+server ready (guard pid 343334, server pid 343349) load_time_s 15.345018769 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g1511190823-B8_20261119T095939.log
+engine pid 343359: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 343349, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch and instrumentation keys as configured in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3732 tokens (stop), 3732 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 438 tokens (tool_calls), 438 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 482 tokens (tool_calls), 482 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+B8 chain rc 0
+B8.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-19 10:01:48   gate start_B8 INFO B8 chain rc 0; 6 client record(s)
+=== 2026-11-19 10:01:48   gate pcie_B8 INFO B8.englog: 0.40
+=== 2026-11-19 10:01:48 the gap's work took 67 min (deadline 105)
+=== 2026-11-19 10:01:48   gate gapend INFO the gap's steps ended 67 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-19 10:01:48   lock sweep before the end
+=== 2026-11-19 10:01:48 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-19 10:01:53 port_gap4: memory back: MemAvailable 88 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-19 10:02:08 port_gap4: no swap-out while P028x started
+2026-11-19 10:02:08 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-19 10:02:08   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-19 10:02:08 8080 was down for about 67 min; kernel check after the gap: ok
+=== 2026-11-19 10:02:08   gate lossless PASS cfg + this gate's P engine-log slices clean
+#3961's error line in 0 place(s) over 13 server log(s) of the port's arms -> PASS
+4/4 wanted lines; none of the unwanted lines -> PASS
+=== 2026-11-19 10:02:09   gate cont_P PASS continuations: 8 hits, 0 misses
+v0.2.16 PORT STAGE-1 GATE (work/r25/gate-0216s1/gap-gate0216s1.sh; rules gate0216s1_rules.py, frozen 365bd7cae9ba): the stage-1 port (engine-r25p0216: upstream's own no-MMQ prompt kernels, the ggml-cpu pool (OWN_CPU_QUANT off), KV host DMA, MTP batch F16 and the window warm pinned off) against stock v0.2.16 (exact7) and the daily (decode, cold prompts); measurements only, nothing switches
+VERDICT: STAGE 1 FAIL (cpu_tests, kl3_p215)
+NOT A CORRECTNESS PASS: the sampled-distribution test (sq.py) and the speculative-path fixtures are stage 2, before any switch
+DECODE (Karl 11-18: the adjusted metric, 4 v 4, the verdict across slopes 2.3-4.2; stop if slower beyond noise): P AT LEAST AS FAST - judged on the acceptance-adjusted time (both guards ok); NOT SLOWER at every slope 2.3 / 3.03 / 4.2 (the words differ: WITHIN NOISE, WITHIN NOISE, BETTER - the decision is the same at each)
+PREFILL_V2 (Karl 11-18 item 4): PORT IT IN STAGE 2 - kl3_p215 FAIL; P slower at 16k; P slower at 128k; P slower at 200k
+ADAPT_FETCH BESIDE THE HELPER (ff896ffa9, the read-back start PV): HOLDS - the read-back (PV): 205912 admissions checked (an upper bound on the slots compared: one evicted again before its check is counted too), 0 differ, 0 FETCH VERIFY lines, 0 residency mismatches (2304 windows checked)
+FETCH ADMISSIONS (each counted P decode start must admit): PASS - admits_P: every counted P decode start admitted (the fetch tier exercised); admissions per window B 82.228 v P 81.311 (P / B 0.99, INFO); B1 202288 in 2398 windows; B4 203488 in 2486 windows; B5 202596 in 2414 windows; B8 205274 in 2597 windows; P2 196492 in 2350 windows; P3 196492 in 2350 windows; P6 188413 in 2418 windows; P7 202848 in 2527 windows
+  adjusted (at the base's 3.430 tokens/window): slope 2.30: 165.29 -> 165.75 (+0.28 %, noise 0.80 %) WITHIN NOISE; slope 3.03: 165.29 -> 166.09 (+0.49 %, noise 0.60 %) WITHIN NOISE; slope 4.20: 165.29 -> 166.63 (+0.81 %, noise 0.43 %) BETTER; this comparison's own pooled slope 4.24 (a read-out)
+  raw tok/s 165.28 -> 167.46 (+1.32 %, noise 1.60 %) WITHIN NOISE; guards: tokens/window 3.430 v 3.487 (+1.67 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.304 v 4.349, at equal acceptance -0.08 % (limit 0.76 %) ok; implied net at P's own acceptance (slope 3.03) +1.31 %
+  starts: B1 166.83 tok/s, 3.489 tok/window, 20.914 ms/window, width 4.332, B4 164.84 tok/s, 3.408 tok/window, 20.677 ms/window, width 4.295, B5 165.56 tok/s, 3.467 tok/window, 20.940 ms/window, width 4.357, B8 163.89 tok/s, 3.355 tok/window, 20.469 ms/window, width 4.234, P2 167.55 tok/s, 3.517 tok/window, 20.991 ms/window, width 4.378, P3 167.55 tok/s, 3.517 tok/window, 20.991 ms/window, width 4.378, P6 167.55 tok/s, 3.436 tok/window, 20.510 ms/window, width 4.271, P7 167.17 tok/s, 3.478 tok/window, 20.803 ms/window, width 4.368
+PROMPT 16k (cold, B vs P): P SLOWER (prompt tok/s, TTFT beyond noise) - prompt tok/s (engine) B 4,485 -> P 4,369 (-2.59 %, noise 1.00 %); TTFT B 3.61 -> P 3.71 s (+2.66 %, noise 1.00 %); 3 v 3 starts, 16,035 prompt tokens; (info) every needle answer right
+PROMPT 128k (cold, B vs P): P SLOWER (prompt tok/s, TTFT beyond noise) - prompt tok/s (engine) B 4,598 -> P 4,497 (-2.21 %, noise 1.00 %); TTFT B 27.94 -> P 28.58 s (+2.26 %, noise 1.00 %); 3 v 3 starts, 128,160 prompt tokens; (info) every needle answer right
+PROMPT 200k (cold, B vs P): P SLOWER (prompt tok/s, TTFT beyond noise) - prompt tok/s (engine) B 4,382 -> P 4,289 (-2.12 %, noise 1.00 %); TTFT B 45.81 -> P 46.79 s (+2.16 %, noise 1.00 %); 3 v 3 starts, 200,303 prompt tokens; (info) every needle answer right
+exact7 (pin 2500): off = the release PASS; the port repeats itself PASS; the repeat is THE PORT'S NEW REFERENCE (e7ref.json); vs the daily's stored x28h (INFO): exact7 g1511190823-p215a: 2/7, slots MATCHED
+KL on long40 (PH, upstream's prompt kernels): kl2 PASS, kl3 (with NLL) FAIL
+  (info) WORK PER REQUEST (INFO, B v P, means over the counted starts): think-s1: tokens 1536 v 1536, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 1024 v 1024; code-s1: tokens 512 v 512, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit None v None; W3-s1: tokens 2048 v 2048, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R1-s1: tokens 3659 v 3590, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 3072 v 3072; R4-s1: tokens 347 v 304, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R4-s2: tokens 414 v 452, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536
+STAGE-1 CHECKS (the CPU / GPU tests, exactness, KL, the start checks, the read-back - NOT the full correctness gate): FAIL
+  - cpu_tests: FAIL cpu: 150 pass / 7 skip / 2 fail / 0 not run of 159; failed: cuda_spill_guard, check_cuda_spills_unit
+  - kl3_p215: FAIL p215 KL mean 0.100351 p90 0.188334 rows > 1: 1 changed top-1 3/40 NLL 4.3132 (+0.1859) -> FAIL (NLL)
+  (info) gapend: INFO the gap's steps ended 67 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) e7_vs_x28h: INFO exact7 g1511190823-p215a: 2/7, slots MATCHED [INFO by Karl's 11-18 plan: the port's prompt path is upstream's own kernels, so it is not expected to match the daily's stored run]
+  (info) logits_vs_p028x: INFO 40 of 40 first-token logit files differ from gap 16's x28h (no U, our prompt kernels) [INFO: gap 16's x28h ran without U and on our prompt kernels]
+  (info) node: INFO node --check app.js rc 0; 98 web / node test(s) ok in the port's suite
+  (info) e7ref: INFO the port's new exact7 reference: g1511190823-p215a (= g1511190823-p215b, 7/7), slots [(3238, 3300)] -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s1/e7ref.json
+  (info) reqplan: PASS PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  (info) coldplan: INFO COLD PLAN OK: 16k 515 lines, est. 15984 tokens, text dc81b583c96f; 128k 4122 lines, est. 127833 tokens, text 17c9f82947c8; 200k 6441 lines, est. 199804 tokens, text a7765c87b465
+  (info) ctestsplit: PASS ctestsplit /home/USER/ai-speed-testing/strata-compare/strata-r25p0216/build-r25-tests: 346 registered entries = 159 without the CUDA runtime (4 interpreted) + 187 with it
+  (info) ut_kv_host_dma_parity: PASS rc 0 in 1 s: kv_host_dma_parity: ok (both ways byte-equal) [INFO: KV host DMA stays pinned off in stage 1]
+  (info) info_swap_e7s215: 08:56:15 the step's first swap-out episode (a one-off push-out: logged only)
+  (info) pcie_B1: B1.englog: 0.40
+  (info) pcie_B4: B4.englog: 0.40
+  (info) pcie_B5: B5.englog: 0.40
+  (info) pcie_B8: B8.englog: 0.40
+  (info) pcie_P2: P2.englog: 0.40
+  (info) pcie_P3: P3.englog: 0.40
+  (info) pcie_P6: P6.englog: 0.40
+  (info) pcie_P7: P7.englog: 0.40
+  (info) pcie_PV: PV.englog: 0.40
+  (info) pcie_c128B1: c128B1.englog: no refinement line
+  (info) pcie_c128B2: c128B2.englog: no refinement line
+  (info) pcie_c128B3: c128B3.englog: no refinement line
+  (info) pcie_c128P1: c128P1.englog: no refinement line
+  (info) pcie_c128P2: c128P2.englog: no refinement line
+  (info) pcie_c128P3: c128P3.englog: no refinement line
+  (info) pcie_c16B1: c16B1.englog: no refinement line
+  (info) pcie_c16B2: c16B2.englog: no refinement line
+  (info) pcie_c16B3: c16B3.englog: no refinement line
+  (info) pcie_c16P1: c16P1.englog: no refinement line
+  (info) pcie_c16P2: c16P2.englog: no refinement line
+  (info) pcie_c16P3: c16P3.englog: no refinement line
+  (info) pcie_c200B1: c200B1.englog: no refinement line
+  (info) pcie_c200B2: c200B2.englog: no refinement line
+  (info) pcie_c200B3: c200B3.englog: no refinement line
+  (info) pcie_c200P1: c200P1.englog: no refinement line
+  (info) pcie_c200P2: c200P2.englog: no refinement line
+  (info) pcie_c200P3: c200P3.englog: no refinement line
+NOT COVERED here - STAGE 2, BEFORE ANY SWITCH: the sampled-distribution test (sq.py) and the speculative-path fixtures; stage 2 or Karl's call: the served-output comparison, the live tool-call test, warm prompts, pictures, the mismatch guard, the q4 shape parity programs.
+NEXT: Karl decides (see the lines above). Nothing switches (8080 stays the daily); every line here is a proposal to Karl.
+=== 2026-11-19 10:02:09 RESULT: DONE (measurements only, nothing switched; 8080 down 67 min; kernel check after: ok): STAGE 1 FAIL (cpu_tests, kl3_p215) | DECODE P AT LEAST AS FAST | PREFILL_V2 PORT IT IN STAGE 2

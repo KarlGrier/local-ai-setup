@@ -1,0 +1,6 @@
+NLL GATE CALIBRATION: NOT DECIDED - BLIND (the negative control tail-skip 4 passes)
+BAND max(|d_ST| 0.0510, |d_B| 0.0045) = 0.0510 nats/token; minimum detectable excess ~0.0757 (band + 1.645 x sd 0.0150)
+POS PASS: d -0.0138 (90 % -0.0239..-0.0030), band 0.0510, excess -0.0649 (5th pct -0.0895) -> aggregate PASS; documents standing out (tau 0.0646): none | NEG PASS: d -0.0166 (90 % -0.0314..-0.0010), band 0.0510, excess -0.0676 (5th pct -0.0952) -> aggregate PASS; documents standing out (tau 0.0646): none
+INFO leave-one-out: ST against the other alone PASS (d -0.0510, band 0.0045); B against the other alone PASS (d -0.0045, band 0.0510)
+INFO KL (top 64) / top-1: ST KL mean 0.1482 p90 0.1071 >1 395 top-1 changed 0/28776; B KL mean 0.1094 p90 0.1018 >1 267 top-1 changed 0/28776; POS KL mean 0.1173 p90 0.1022 >1 287 top-1 changed 0/28776; NEG KL mean 0.1163 p90 0.1004 >1 285 top-1 changed 0/28776
+NOTHING SWITCHES: every verdict is a proposal to Karl

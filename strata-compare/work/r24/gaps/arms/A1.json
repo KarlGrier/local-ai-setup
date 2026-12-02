@@ -1,0 +1,424 @@
+{
+ "gap": "A1",
+ "title": "baseline diagnostic (P1 instrumentation, fixed work + free-running, the forced-path fixtures)",
+ "plan_ref": "GAP-SCHEDULE-1113.md row A1; PLAN-MAIN-1113.md A1 + testing rules; A0/DESK-A0.md section 4 (A-I)",
+ "kind": "fixed + free",
+ "schedule_min": "30-35",
+ "estimate_min": 41,
+ "max_min": 41,
+ "worst_over": 13,
+ "engine": "r24diag2",
+ "units": [
+  "build-r24diag2"
+ ],
+ "set": "main",
+ "lookup": "off",
+ "arms": {
+  "B": {
+   "desc": "the served switches, nothing added (the baseline)",
+   "env": {}
+  },
+  "BV": {
+   "desc": "the baseline + the admission read-back (STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1; slow, a check start, never timed)",
+   "env": {
+    "STRATA_ADAPT_FETCH_VERIFY": "1",
+    "STRATA_ADAPT_CHECKRES": "1"
+   }
+  }
+ },
+ "steps": [
+  {
+   "tag": "REC",
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "held",
+   "groups": [],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "F0a",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "replay_draft": true,
+   "groups": [],
+   "min": 2.5,
+   "limit": 5,
+   "env": {
+    "STRATA_DECODE_TIMING": null,
+    "STRATA_SPEC_DEPTH": null
+   }
+  },
+  {
+   "tag": "F1a",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "H"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "F0b",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "replay_draft": true,
+   "groups": [],
+   "min": 2.5,
+   "limit": 5,
+   "env": {
+    "STRATA_DECODE_TIMING": null,
+    "STRATA_SPEC_DEPTH": null
+   }
+  },
+  {
+   "tag": "F1b",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "H"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "F2",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "held",
+   "replay_draft": true,
+   "groups": [
+    "F",
+    "G",
+    "I"
+   ],
+   "min": 2.5,
+   "limit": 6,
+   "env": {
+    "STRATA_DECODE_TIMING": null,
+    "STRATA_SPEC_DEPTH": null
+   }
+  },
+  {
+   "tag": "PICK1",
+   "kind": "cpu",
+   "tool": "widthcmp",
+   "args": [
+    "F0a",
+    "F1a",
+    "same"
+   ],
+   "min": 0.3,
+   "limit": 2
+  },
+  {
+   "tag": "PICK2",
+   "kind": "cpu",
+   "tool": "widthcmp",
+   "args": [
+    "F0a",
+    "F2",
+    "same"
+   ],
+   "min": 0.3,
+   "limit": 2
+  },
+  {
+   "tag": "TRC",
+   "kind": "cpu",
+   "tool": "tracecheck",
+   "args": [
+    "F2"
+   ],
+   "min": 0.3,
+   "limit": 3
+  },
+  {
+   "kind": "serve",
+   "arm": "B",
+   "placement": "held",
+   "tag": "RECL",
+   "form": "record",
+   "lookup": "served",
+   "set": "fallback",
+   "groups": [],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "FIX",
+   "kind": "cpu",
+   "tool": "fixtures",
+   "args": [
+    "RECL"
+   ],
+   "min": 0.5,
+   "limit": 2
+  },
+  {
+   "kind": "serve",
+   "arm": "B",
+   "placement": "held",
+   "tag": "FO",
+   "form": "replay",
+   "of": "RECL",
+   "set": "fallback",
+   "lookup": "served",
+   "logits": 8,
+   "groups": [],
+   "min": 2,
+   "limit": 5,
+   "when": "gate:fix_FIX=PASS"
+  },
+  {
+   "kind": "serve",
+   "arm": "B",
+   "placement": "held",
+   "tag": "FX",
+   "form": "replay",
+   "of": "fw:FX",
+   "same_as": "RECL",
+   "set": "fallback",
+   "lookup": "served",
+   "logits": 8,
+   "groups": [],
+   "min": 2,
+   "limit": 5,
+   "when": "gate:fix_FIX=PASS"
+  },
+  {
+   "kind": "serve",
+   "arm": "B",
+   "placement": "held",
+   "tag": "FR",
+   "form": "replay",
+   "of": "fw:FR",
+   "same_as": "RECL",
+   "set": "fallback",
+   "lookup": "served",
+   "logits": 8,
+   "groups": [],
+   "min": 2,
+   "limit": 5,
+   "when": "gate:fix_FIX=PASS"
+  },
+  {
+   "tag": "FCMP",
+   "kind": "cpu",
+   "tool": "fwcompare",
+   "args": [
+    "FO",
+    "FR",
+    "FX"
+   ],
+   "min": 0.5,
+   "limit": 2,
+   "when": "gate:fid_FO=PASS,gate:fid_FX=PASS,gate:fid_FR=PASS,ok:FO,ok:FX,ok:FR"
+  },
+  {
+   "tag": "AV",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "BV",
+   "placement": "adaptive",
+   "groups": [],
+   "min": 3,
+   "limit": 6
+  },
+  {
+   "tag": "S1",
+   "kind": "serve",
+   "form": "free",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "H"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "S2",
+   "kind": "serve",
+   "form": "free",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "H"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "S3",
+   "kind": "serve",
+   "form": "free",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "H"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "RSP1",
+   "kind": "cpu",
+   "tool": "resplit",
+   "args": [
+    "RECL",
+    "1"
+   ],
+   "min": 0.5,
+   "limit": 2,
+   "when": "gate:rec_RECL=PASS"
+  },
+  {
+   "kind": "serve",
+   "arm": "B",
+   "placement": "held",
+   "tag": "N1R",
+   "form": "replay",
+   "of": "fw:N1",
+   "same_as": "RECL",
+   "set": "fallback",
+   "lookup": "served",
+   "logits": 8,
+   "groups": [],
+   "min": 3,
+   "limit": 7,
+   "when": "gate:rsp_RSP1=PASS,fits"
+  },
+  {
+   "tag": "WCMP",
+   "kind": "cpu",
+   "tool": "widthcmp",
+   "args": [
+    "FO",
+    "N1R"
+   ],
+   "min": 0.3,
+   "limit": 2,
+   "when": "gate:fid_N1R=PASS"
+  }
+ ],
+ "decide": {
+  "min_starts": 2,
+  "compare": [
+   {
+    "name": "OVERHEAD A-E+H",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "ms_source": "gen",
+    "base_tags": [
+     "F0a",
+     "F0b"
+    ],
+    "arm_tags": [
+     "F1a",
+     "F1b"
+    ],
+    "contract": "none",
+    "flag_over": 0.01,
+    "note": "generated ms per window from the stats line on both sides (the off arm prints no decode-timing line); the instrumentation is print-only by design - a change beyond noise is its cost",
+    "contract_text": "a diagnostic (the same work with the logging on vs off): no contract"
+   },
+   {
+    "name": "DISTORTION F+G+I",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "ms_source": "gen",
+    "base_tags": [
+     "F0a",
+     "F0b"
+    ],
+    "arm_tags": [
+     "F2"
+    ],
+    "min_starts": 1,
+    "contract": "none",
+    "flag_over": 0.03,
+    "note": "at fixed work: the replay holds widths, placement and slots, so this pair shows the TIME distortion only; widths / placement distortion of the trace is B1's free-running pair",
+    "contract_text": "a diagnostic (the same work with the logging on vs off): no contract"
+   }
+  ],
+  "checks": [
+   {
+    "name": "ADMISSION READ-BACK (admission / eviction / in-flight copies, the policy-form replay AV)",
+    "tag": "AV"
+   }
+  ],
+  "gate_lines": {
+   "RECORD (REC, the fixed slice: lookup off)": "rec_REC",
+   "RECORD (RECL, the fixtures' source: the lookup drafter as served)": "rec_RECL",
+   "FIXTURES (forced rejection at every depth: MTP 1-6, lookup 7)": "fix_FIX",
+   "FIXTURE STATE (FX against its own-windows reference FR, bounded by today's width-to-width FO-FR; greedy picks + top-1 logits)": "fwc_FCMP",
+   "FIXTURE REPLAYS (FX / FR consumed the recorded committed sequence)": "same_FX",
+   "NARROW PATH (N1R: every token in a 1-row window)": "fid_N1R",
+   "SWITCHES vs GREEDY PICKS (F0a vs F1a: A-E+H on; the same windows, so any mismatch is the switches')": "fww_PICK1",
+   "SWITCHES vs GREEDY PICKS (F0a vs F2: F+G+I on; F also changes launch fusion)": "fww_PICK2",
+   "THE v2 TRACE READ BACK (F2: framing, 48 LAYER records a window, REQUEST = REQEND)": "trc_TRC",
+   "FIXTURE REPLAY FR (the split reference consumed the recorded committed sequence)": "same_FR",
+   "WIDTH-TO-WIDTH (FO vs N1R: today's differences, X2's reference for a wider verifier and for A2's HC_PERSIST check; its per-position values in fw/WCMP.json)": "fww_WCMP"
+  },
+  "readouts": {
+   "tags": [
+    "F1a",
+    "F1b",
+    "F2",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "record": "REC",
+   "cpu_floor": 96,
+   "note": "bytes (CPU / PCIe / admission / swap), the interval split with p50/p90/p99, pool wake, the PLE bound, PCIe stamps, clock pairs: FORMATS.md section 5",
+   "stamps_clock": [
+    "F2"
+   ]
+  },
+  "limits": "the CPU phase's bandwidth read-out compares the 'decode bytes' GB/s over the pool's run time with DDR5-6000 x 2 = 96 GB/s, a theoretical ceiling, not a measured floor. P1 has no fixed lookup-window switch: REC (the timed slice) records with --suffix-draft 0, and the fixtures come from RECL, recorded with the lookup drafter as served (its windows are then fixed for every replay; the recording itself is not repeatable). Wake tails gate spin-policy changes only when D shows them. Governor / C-states are dropped this round (A0 Q8). The logits (STRATA_WINDOW_RECORD_LOGITS=8) slow FO / FX / FR / N1R: correctness starts, never timed.",
+  "text": "A1 is a DIAGNOSTIC: it decides nothing about the daily. It reads where the time goes at fixed work (REC's token histories, widths and placement held), the logging overhead (F1 vs F0 at the same work: within noise = the instrumentation can be used in later gaps; beyond noise = its cost is named), the trace's time distortion (F2: a FLAG above 3 %), the width histogram for QIL, whether the CPU phase is near its bandwidth ceiling (gates CPU kernel work) and the wake tails (gates spin changes). The fixtures (FX / FR from RECL) PASS only when, pooled over every fixture region (each compared with at least its filler's positions, else NOT COVERED), the ratio of FX's per-token difference from FR to today's width-to-width difference FO-FR passes THE X2 RULE: the data decide when the WHOLE 95 % interval lies on one side of 1.0 (wholly <= 1.0 = PASS, wholly > 1.0 = FAIL), whatever its width; an interval straddling 1.0 decides only with a half-width <= 0.10, then by its point (<= 1.0 PASS, > 1.0 FAIL); straddling with a half-width > 0.10 = NOT DECIDED (resolution); NOT AVAILABLE is never PASS; a depth the record cannot supply is NOT COVERED by name. N1R / WCMP give today's width-to-width differences for X2's rule (a READ-OUT). FORMATS.md section 6 (A1's list): the switches' effect on the greedy picks (PICK1 / PICK2: 0 mismatches expected - a mismatch is named, not judged here), the trace read back (TRC), the stamps / clock-pair sanity, the record -> replay round trip (every replay's fidelity, samework and its 'replayed recorded request' lines); 'off = unchanged' is A2's exact7 B against P028x's stored run. Not covered here: the replay's refusals (another prompt / max_new: the engine's unit tests)."
+ }
+}

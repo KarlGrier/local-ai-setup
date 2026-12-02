@@ -1,0 +1,134 @@
+HELPER GATE: HH vs H SLOWER, H0 vs H SLOWER (decode, 4 v 4 on the seeded six, gate 2B's adjusted metric; measurements only)
+DECODE (gate 2B's method, 4 v 4 on the seeded six, adjusted at H's tokens/window): H raw 166.66 tok/s, adjusted 166.67 / 166.67 / 166.67 at 2.3 / 3.03 / 4.2 (4 starts); HH raw 157.64 tok/s, adjusted 158.19 / 158.09 / 157.93 at 2.3 / 3.03 / 4.2 (4 starts) vs H: -5.09 % (noise 0.46 %) SLOWER, -5.14 % (noise 0.41 %) SLOWER, -5.24 % (noise 0.48 %) SLOWER; raw -5.41 % SLOWER -> SLOWER; H0 raw 151.94 tok/s, adjusted 150.22 / 150.51 / 150.98 at 2.3 / 3.03 / 4.2 (4 starts) vs H: -9.87 % (noise 0.53 %) SLOWER, -9.69 % (noise 0.43 %) SLOWER, -9.41 % (noise 0.64 %) SLOWER; raw -8.83 % SLOWER -> SLOWER
+HIT SPLIT (% of all routed decode entries, the mean over the counted requests; main and CPU exact, helper / PCIe derived - helper = min(CUDA1 entries, offloaded - PCIe experts), an upper bound): H main 66.31 % / helper 17.06 % / PCIe 6.60 % / CPU 10.04 % (32 requests); HH main 69.81 % / helper 8.96 % / PCIe 8.22 % / CPU 13.02 % (32 requests); H0 main 74.99 % / helper 0.00 % / PCIe 9.90 % / CPU 15.11 % (32 requests)
+MAIN CACHE AND VRAM (each counted start's log; nvidia-smi after the server was ready): H main 4467 slots (auto -> 3437, 8.52 GiB), helper 3300 (6.21 GiB), 5080 free after loading 521 MiB, nvidia-smi 4060ti used 6605-6605 MiB, nvidia-smi 5080 used 15412-15412 MiB; HH main 4467 slots (auto -> 3437, 8.52 GiB), helper 1650 (3.1 GiB), 5080 free after loading 521 MiB, nvidia-smi 4060ti used 3419-3419 MiB, nvidia-smi 5080 used 15412-15412 MiB; H0 main 4467 slots (auto -> 3437, 8.52 GiB), helper none, 5080 free after loading 521 MiB, nvidia-smi 4060ti used 15-15 MiB, nvidia-smi 5080 used 15412-15412 MiB
+NEEDLES (INFO, as 2B: the short prompts' codes, one start an arm): H 12/12, HH 12/12, H0 12/12 right; no flag
+NOTHING SWITCHES: the helper gate measures the daily with its helper full, half and off; what to do with the helper is Karl's call
+
+DECODE HH vs H:
+DECODE (gate 2B's method: the adjusted metric, 4 v 4 on the seeded six, the verdict at slopes 2.3 / 3.03 / 4.2; H vs HH; FASTER = beyond noise at every slope): SLOWER - judged on the acceptance-adjusted time (both guards ok); SLOWER at every slope 2.3 / 3.03 / 4.2
+  adjusted (at H's 3.508 tokens/window): slope 2.30: 166.67 -> 158.19 (-5.09 %, noise 0.46 %) SLOWER; slope 3.03: 166.67 -> 158.09 (-5.14 %, noise 0.41 %) SLOWER; slope 4.20: 166.67 -> 157.93 (-5.24 %, noise 0.48 %) SLOWER; this comparison's own pooled slope 3.20 (a read-out); (info) the looser form (not slower at any slope, BETTER at 3.03) does not hold
+  raw tok/s 166.66 -> 157.64 (-5.41 %, noise 1.60 %) SLOWER; guards: tokens/window 3.508 v 3.489 (-0.55 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.373 v 4.349, at equal acceptance -0.19 % (limit 0.58 %) ok; implied net at HH's own acceptance (slope 3.03) -5.42 %
+  starts: H1 166.45 tok/s, 3.500 tok/window, 21.030 ms/window, width 4.367, H6 167.28 tok/s, 3.556 tok/window, 21.261 ms/window, width 4.430, H7 164.79 tok/s, 3.422 tok/window, 20.763 ms/window, width 4.312, H12 168.12 tok/s, 3.553 tok/window, 21.136 ms/window, width 4.385, M2 157.76 tok/s, 3.512 tok/window, 22.258 ms/window, width 4.372, M5 156.68 tok/s, 3.457 tok/window, 22.063 ms/window, width 4.338, M8 157.23 tok/s, 3.459 tok/window, 22.002 ms/window, width 4.330, M11 158.90 tok/s, 3.528 tok/window, 22.202 ms/window, width 4.357
+
+DECODE H0 vs H:
+DECODE (gate 2B's method: the adjusted metric, 4 v 4 on the seeded six, the verdict at slopes 2.3 / 3.03 / 4.2; H vs H0; FASTER = beyond noise at every slope): SLOWER - judged on the acceptance-adjusted time (both guards ok); SLOWER at every slope 2.3 / 3.03 / 4.2
+  adjusted (at H's 3.508 tokens/window): slope 2.30: 166.67 -> 150.22 (-9.87 %, noise 0.53 %) SLOWER; slope 3.03: 166.67 -> 150.51 (-9.69 %, noise 0.43 %) SLOWER; slope 4.20: 166.67 -> 150.98 (-9.41 %, noise 0.64 %) SLOWER; this comparison's own pooled slope 3.05 (a read-out); (info) the looser form (not slower at any slope, BETTER at 3.03) does not hold
+  raw tok/s 166.66 -> 151.94 (-8.83 %, noise 1.60 %) SLOWER; guards: tokens/window 3.508 v 3.570 (+1.77 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.373 v 4.415, at equal acceptance -0.23 % (limit 0.69 %) ok; implied net at H0's own acceptance (slope 3.03) -8.82 %
+  starts: H1 166.45 tok/s, 3.500 tok/window, 21.030 ms/window, width 4.367, H6 167.28 tok/s, 3.556 tok/window, 21.261 ms/window, width 4.430, H7 164.79 tok/s, 3.422 tok/window, 20.763 ms/window, width 4.312, H12 168.12 tok/s, 3.553 tok/window, 21.136 ms/window, width 4.385, Z3 151.55 tok/s, 3.543 tok/window, 23.376 ms/window, width 4.398, Z4 154.10 tok/s, 3.644 tok/window, 23.647 ms/window, width 4.486, Z9 151.72 tok/s, 3.589 tok/window, 23.658 ms/window, width 4.396, Z10 150.41 tok/s, 3.504 tok/window, 23.298 ms/window, width 4.380
+
+HIT SPLIT per arm (pooled sums as INFO; E_req = the CUDA1 count over the whole request / R; Pd = the PCIe experts fetched / R; prompt_bound = min(read, 64) x 480 / R, the most the prompt's windows can add to E):
+  H: {"n": 32, "main": 0.66308, "helper": 0.17061, "pcie": 0.06596, "cpu": 0.10035, "off": 0.23657, "E_req": 0.17061, "pd": 0.04367, "prompt_bound": 0.04861} pooled {"main": 0.65848, "cpu": 0.10015, "off": 0.24137}
+  HH: {"n": 32, "main": 0.69811, "helper": 0.08958, "pcie": 0.08216, "cpu": 0.13015, "off": 0.17174, "E_req": 0.08958, "pd": 0.05177, "prompt_bound": 0.04974} pooled {"main": 0.69469, "cpu": 0.13056, "off": 0.17475}
+  H0: {"n": 32, "main": 0.74988, "helper": 0.0, "pcie": 0.09902, "cpu": 0.15109, "off": 0.09902, "E_req": 0.0, "pd": 0.06248, "prompt_bound": 0.04505} pooled {"main": 0.74231, "cpu": 0.15633, "off": 0.10136}
+
+startlines_all PASS: startlines_all: 15 of 15 counted starts - each arm's helper lines (H 3300, HH 1650, H0 no CUDA1 line), the 5080 and its main cache lines
+
+gates:
+  admits_H INFO fetch admissions over H's counted decode starts: 844703 admissions in 9920 windows
+  admits_H0 INFO fetch admissions over H0's counted decode starts: 1187490 admissions in 9816 windows
+  admits_HH INFO fetch admissions over HH's counted decode starts: 983003 admissions in 9794 windows
+  build_daily PASS engine-r23afetch 153ce47d3ef0 = v0.2.8 + 31 commits (branch r23-adaptfetch f381bfdf55098dba601fab70e0d6c756a1da586f), tree 2260660993d533e03e71353191197d1697531082 (the daily's binary)
+  cfg PASS CONFIG CHECK OK: H = P028x's test form + INSTR (the daily, gate 2B's B); HH = H with --expert-cache-device1 1650; H0 = H with CUDA_VISIBLE_DEVICES = the 5080 alone and no --expert-cache-device1; all o
+  client_ok PASS CLIENT OK: prompt_client.py = gate 2B's reviewed client byte for byte (sha256 0df9e38709ce)
+  cont_H INFO continuations (H): 8 hits, 0 misses
+  cont_H0 INFO continuations (H0): 8 hits, 0 misses
+  cont_HH INFO continuations (HH): 8 hits, 0 misses
+  env_H1 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_H12 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_H6 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_H7 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_M11 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_M2 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_M5 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_M8 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_Z10 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_Z3 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_Z4 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_Z9 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_sH1 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_sM1 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_sZ1 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  fenv_H1 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  fenv_H12 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  fenv_H6 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  fenv_H7 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  fenv_M11 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  fenv_M2 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  fenv_M5 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  fenv_M8 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  fenv_Z10 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  fenv_Z3 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  fenv_Z4 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  fenv_Z9 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  fenv_sH1 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  fenv_sM1 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  fenv_sZ1 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  gapend INFO the gap's steps ended 29 min after the open (the gates after this line are the end's and the CPU checks')
+  kcheck_after PASS the kernel check after the daily came back
+  line_H1 PASS H1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_H12 PASS H12.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_H6 PASS H6.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_H7 PASS H7.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_M11 PASS M11.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_M2 PASS M2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_M5 PASS M5.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_M8 PASS M8.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_Z10 PASS Z10.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_Z3 PASS Z3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_Z4 PASS Z4.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_Z9 PASS Z9.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_sH1 PASS sH1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_sM1 PASS sM1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_sZ1 PASS sZ1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  lossless_H PASS H.json + its counted starts' engine-log slices clean
+  lossless_H0 PASS H0.json + its counted starts' engine-log slices clean
+  lossless_HH PASS HH.json + its counted starts' engine-log slices clean
+  lost_answers PASS #3961's error line in 0 place(s) over 15 server log(s) of the port's arms
+  pcie_H1 INFO H1.englog: 0.40
+  pcie_H12 INFO H12.englog: 0.40
+  pcie_H6 INFO H6.englog: 0.40
+  pcie_H7 INFO H7.englog: 0.40
+  pcie_M11 INFO M11.englog: 0.35
+  pcie_M2 INFO M2.englog: 0.35
+  pcie_M5 INFO M5.englog: 0.35
+  pcie_M8 INFO M8.englog: 0.35
+  pcie_Z10 INFO Z10.englog: 0.35
+  pcie_Z3 INFO Z3.englog: 0.35
+  pcie_Z4 INFO Z4.englog: 0.35
+  pcie_Z9 INFO Z9.englog: 0.35
+  pcie_sH1 INFO sH1.englog: no refinement line
+  pcie_sM1 INFO sM1.englog: no refinement line
+  pcie_sZ1 INFO sZ1.englog: no refinement line
+  promptplan PASS PROMPT PLAN OK: the 16k cold text is stage 1's (sha256 dc81b583c96f = results/r25/gate-0216s1/coldplan.json); 4 follow-ups (3 counted); 12 short prompts (8 counted), est. 267-902 tokens
+  reqplan PASS PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  sl_H1 PASS H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_H12 PASS H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_H6 PASS H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_H7 PASS H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_M11 PASS HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_M2 PASS HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_M5 PASS HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_M8 PASS HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_Z10 PASS H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_Z3 PASS H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_Z4 PASS H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_Z9 PASS H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_sH1 PASS H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_sM1 PASS HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_sZ1 PASS H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  start_H1 INFO H1 chain rc 0; 6 client record(s)
+  start_H12 INFO H12 chain rc 0; 6 client record(s)
+  start_H6 INFO H6 chain rc 0; 6 client record(s)
+  start_H7 INFO H7 chain rc 0; 6 client record(s)
+  start_M11 INFO M11 chain rc 0; 6 client record(s)
+  start_M2 INFO M2 chain rc 0; 6 client record(s)
+  start_M5 INFO M5 chain rc 0; 6 client record(s)
+  start_M8 INFO M8 chain rc 0; 6 client record(s)
+  start_Z10 INFO Z10 chain rc 0; 6 client record(s)
+  start_Z3 INFO Z3 chain rc 0; 6 client record(s)
+  start_Z4 INFO Z4 chain rc 0; 6 client record(s)
+  start_Z9 INFO Z9 chain rc 0; 6 client record(s)
+  start_sH1 INFO sH1 chain rc 0; 12 client record(s)
+  start_sM1 INFO sM1 chain rc 0; 12 client record(s)
+  start_sZ1 INFO sZ1 chain rc 0; 12 client record(s)

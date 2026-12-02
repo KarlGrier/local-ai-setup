@@ -1,0 +1,257 @@
+=== 2026-11-20 21:08:51 v0.2.17 PICTURE A/B (work/r26/gate-0217pic/gap-gate0217pic.sh; results/r25/STAGE2-PLAN-1119.md, the picture A/B; Karl 11-20): the daily's mtmd reader at 1,000 picture tokens (PM, the reference) v the own CPU reader at 1,000 (P1K) and 2,000 (P2K), all on P2's served form (r26-port0217-s2.json on engine-r26p0217s2); 8 generated screenshots, cold and repeat - measurements only, nothing switches
+=== 2026-11-20 21:08:51   the working window: a 65-min run from Fri 21:08 ends 22:13, inside a window Karl opened (ok: work window (Karl 11-20 18:35: evening window until 00:45 Sat 11-21 (Karl away until ~1 AM; resume port stage 2 on v0.2.17; GPU work all)
+=== 2026-11-20 21:08:51   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-20 21:00)
+=== 2026-11-20 21:08:51   gate build_p2 PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17'
+=== 2026-11-20 21:08:51   gate build8 PASS the port (stage 2): verify windows hold up to 8 rows
+=== 2026-11-20 21:08:51   gate buildopts PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so
+=== 2026-11-20 21:08:51   gate reader_src PASS engine-r25p0216vision/strata-vision (5f99ff778671) is v0.2.17's own reader: built from r25-port0216 981f2ab47c4d (its SOURCE), and every input of it (terminal/tools/vision engine/third_party/stb engine/include/strata/core/kpack_path.hpp) is byte-identical at r26-port0217 HEAD 351f41343936 (git diff empty)
+=== 2026-11-20 21:08:51   files, engines (B 153ce47d3ef0, P2 f078f2684360, the daily's reader 4829c210f71d, v0.2.17's reader 5f99ff778671), the tree and port_gap4.sh checked
+=== 2026-11-20 21:09:09   gate0217pic selftest: 16 checks, 0 failure(s)
+=== 2026-11-20 21:09:09   CONFIG CHECK OK: PM = gate 2C-serve's SP (the daily's mtmd reader, 1,000 tokens), P1K = its SV (the own reader, 1,000), P2K = P1K at vision.max_tokens 2000 (the only change); all P2's served form on engine-r26p0217s2 with a CPU reader; the engine and both readers = their recorded sha256
+r26-port0217-s2.json: all 35 pins and all 4 keys -> PASS
+PM.json: all 35 pins and all 4 keys -> PASS
+P1K.json: all 35 pins and all 4 keys -> PASS
+P2K.json: all 35 pins and all 4 keys -> PASS
+CLIENT OK: pic_client.py = 2C-serve's picture client byte for byte (sha256 e2add73e6d62)
+=== 2026-11-20 21:09:09   PIC SET OK: 8 pictures in /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217pic/pictures/set (S1-log18.png, S2-log16.png, S3-log14.png, S4-log12.png, S5-ui.png, S6-files.png, S7-ids.png, S8-table26.png), truth.json, set.json
+PIC SET OK: 8 pictures (S1-S7 drawn by pic_ab.py, S8 the stored control 6dfa28009dfc), every sha256 as recorded, made again the same bytes
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217pic/rules.txt sha 676ff767cddb
+=== 2026-11-20 21:09:10   estimate: ~20 min with 8080 down (open 1, six starts ~3 each - the server ~1, 16 picture requests ~2 -, the end 1); deadline 35 min for new steps after the gap opens; 8080 down 55 min at most; the pre-gap work ~2 min before it (8080 serving)
+=== 2026-11-20 21:09:10   the working window: a 55-min run from Fri 21:09 ends 22:04, inside a window Karl opened (ok: work window (Karl 11-20 18:35: evening window until 00:45 Sat 11-21 (Karl away until ~1 AM; resume port stage 2 on v0.2.17; GPU work all)
+2026-11-20 21:09:10 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 631477 (engine 631491)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-20 21:10:28 port_gap4: gap open: test lock held (pid 652032), 8080 stopped
+=== 2026-11-20 21:10:28 8080 down: engines left: none MemAvailable 87 GB; deadline 21:45 (35 min)
+=== 2026-11-20 21:10:28 2 the picture A/B: M1 K1 T1 T2 K2 M2 (each a fresh test server: PM = the daily's mtmd reader at 1,000, P1K = the own reader at 1,000, P2K = the own reader at 2,000; 8 screenshots, each cold then repeat)
+=== 2026-11-20 21:10:29 server g17p11202108-M1 (PM.json)
+server ready (guard pid 652485, server pid 652502) load_time_s 15.360344244 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17p11202108-M1_20261120T211030.log
+engine pid 652526: 60 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 652502, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+{"picture": "S1", "kind": "cold", "first_token_s": 7.16, "first_answer_token_s": 10.08, "total_s": 11.75, "prompt_tokens": 1014, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S1", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 3.11, "total_s": 4.74, "prompt_tokens": 1014, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S2", "kind": "cold", "first_token_s": 6.5, "first_answer_token_s": 6.92, "total_s": 8.53, "prompt_tokens": 1014, "cer": 0.0052, "fields": "36/38", "error": null}
+{"picture": "S2", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.8, "total_s": 2.46, "prompt_tokens": 1014, "cer": 0.0052, "fields": "35/38", "error": null}
+{"picture": "S3", "kind": "cold", "first_token_s": 6.44, "first_answer_token_s": 6.97, "total_s": 8.54, "prompt_tokens": 1014, "cer": 0.0106, "fields": "30/34", "error": null}
+{"picture": "S3", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 2.47, "total_s": 3.97, "prompt_tokens": 1014, "cer": 0.0053, "fields": "31/34", "error": null}
+{"picture": "S4", "kind": "cold", "first_token_s": 6.42, "first_answer_token_s": 6.85, "total_s": 8.76, "prompt_tokens": 1014, "cer": 0.0208, "fields": "30/36", "error": null}
+{"picture": "S4", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.43, "total_s": 2.19, "prompt_tokens": 1014, "cer": 0.0295, "fields": "25/36", "error": null}
+{"picture": "S5", "kind": "cold", "first_token_s": 6.49, "first_answer_token_s": 8.01, "total_s": 8.44, "prompt_tokens": 1046, "cer": 0.0, "fields": "12/12", "error": null}
+{"picture": "S5", "kind": "repeat", "first_token_s": 0.05, "first_answer_token_s": 1.12, "total_s": 1.53, "prompt_tokens": 1046, "cer": 0.0, "fields": "12/12", "error": null}
+{"picture": "S6", "kind": "cold", "first_token_s": 6.45, "first_answer_token_s": 6.97, "total_s": 8.63, "prompt_tokens": 1016, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S6", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.48, "total_s": 2.13, "prompt_tokens": 1016, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S7", "kind": "cold", "first_token_s": 6.48, "first_answer_token_s": 6.97, "total_s": 8.59, "prompt_tokens": 1021, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S7", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.62, "total_s": 2.22, "prompt_tokens": 1021, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S8", "kind": "cold", "first_token_s": 6.53, "first_answer_token_s": 10.92, "total_s": 12.99, "prompt_tokens": 1050, "cer": 0.1469, "fields": "9/13", "error": null}
+{"picture": "S8", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 2.87, "total_s": 5.09, "prompt_tokens": 1050, "cer": 0.019, "fields": "9/13", "error": null}
+M1 chain rc 0
+M1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 21:13:03   gate start_M1 INFO M1 chain rc 0; 16 client record(s)
+=== 2026-11-20 21:13:03   gate pcie_M1 INFO M1.englog: 0.40
+=== 2026-11-20 21:13:03 server g17p11202108-K1 (P1K.json)
+server ready (guard pid 658000, server pid 658015) load_time_s 15.359352743 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17p11202108-K1_20261120T211304.log
+engine pid 658044: 60 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 658015, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+{"picture": "S1", "kind": "cold", "first_token_s": 2.82, "first_answer_token_s": 3.17, "total_s": 4.99, "prompt_tokens": 1014, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S1", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.52, "total_s": 2.26, "prompt_tokens": 1014, "cer": 0.0286, "fields": "36/36", "error": null}
+{"picture": "S2", "kind": "cold", "first_token_s": 2.46, "first_answer_token_s": 2.82, "total_s": 4.43, "prompt_tokens": 1014, "cer": 0.0052, "fields": "36/38", "error": null}
+{"picture": "S2", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.55, "total_s": 2.15, "prompt_tokens": 1014, "cer": 0.0052, "fields": "35/38", "error": null}
+{"picture": "S3", "kind": "cold", "first_token_s": 2.45, "first_answer_token_s": 4.89, "total_s": 6.46, "prompt_tokens": 1014, "cer": 0.0106, "fields": "28/34", "error": null}
+{"picture": "S3", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.43, "total_s": 2.02, "prompt_tokens": 1014, "cer": 0.0141, "fields": "28/34", "error": null}
+{"picture": "S4", "kind": "cold", "first_token_s": 2.45, "first_answer_token_s": 2.86, "total_s": 4.55, "prompt_tokens": 1014, "cer": 0.0312, "fields": "23/36", "error": null}
+{"picture": "S4", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.41, "total_s": 2.15, "prompt_tokens": 1014, "cer": 0.0347, "fields": "24/36", "error": null}
+{"picture": "S5", "kind": "cold", "first_token_s": 2.52, "first_answer_token_s": 4.11, "total_s": 4.56, "prompt_tokens": 1046, "cer": 0.0063, "fields": "12/12", "error": null}
+{"picture": "S5", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 1.74, "total_s": 2.18, "prompt_tokens": 1046, "cer": 0.0, "fields": "12/12", "error": null}
+{"picture": "S6", "kind": "cold", "first_token_s": 2.52, "first_answer_token_s": 2.96, "total_s": 4.65, "prompt_tokens": 1016, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S6", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.48, "total_s": 2.08, "prompt_tokens": 1016, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S7", "kind": "cold", "first_token_s": 2.47, "first_answer_token_s": 2.98, "total_s": 4.58, "prompt_tokens": 1021, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S7", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.5, "total_s": 2.1, "prompt_tokens": 1021, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S8", "kind": "cold", "first_token_s": 2.55, "first_answer_token_s": 5.33, "total_s": 7.46, "prompt_tokens": 1050, "cer": 0.1469, "fields": "9/13", "error": null}
+{"picture": "S8", "kind": "repeat", "first_token_s": 0.07, "first_answer_token_s": 3.31, "total_s": 5.46, "prompt_tokens": 1050, "cer": 0.1469, "fields": "9/13", "error": null}
+K1 chain rc 0
+K1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 21:14:59   gate start_K1 INFO K1 chain rc 0; 16 client record(s)
+=== 2026-11-20 21:14:59   gate pcie_K1 INFO K1.englog: 0.40
+=== 2026-11-20 21:15:00 server g17p11202108-T1 (P2K.json)
+server ready (guard pid 662451, server pid 662469) load_time_s 15.366715958 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17p11202108-T1_20261120T211500.log
+engine pid 662500: 60 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 662469, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+{"picture": "S1", "kind": "cold", "first_token_s": 6.22, "first_answer_token_s": 6.62, "total_s": 8.37, "prompt_tokens": 1995, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S1", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.53, "total_s": 2.19, "prompt_tokens": 1995, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S2", "kind": "cold", "first_token_s": 5.97, "first_answer_token_s": 6.37, "total_s": 7.99, "prompt_tokens": 1995, "cer": 0.0, "fields": "38/38", "error": null}
+{"picture": "S2", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.55, "total_s": 2.18, "prompt_tokens": 1995, "cer": 0.0, "fields": "38/38", "error": null}
+{"picture": "S3", "kind": "cold", "first_token_s": 6.04, "first_answer_token_s": 6.5, "total_s": 8.06, "prompt_tokens": 1995, "cer": 0.0, "fields": "34/34", "error": null}
+{"picture": "S3", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.44, "total_s": 1.98, "prompt_tokens": 1995, "cer": 0.0, "fields": "34/34", "error": null}
+{"picture": "S4", "kind": "cold", "first_token_s": 6.01, "first_answer_token_s": 6.4, "total_s": 8.03, "prompt_tokens": 1995, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S4", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.47, "total_s": 2.08, "prompt_tokens": 1995, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S5", "kind": "cold", "first_token_s": 5.98, "first_answer_token_s": 7.59, "total_s": 8.06, "prompt_tokens": 2027, "cer": 0.0, "fields": "12/12", "error": null}
+{"picture": "S5", "kind": "repeat", "first_token_s": 0.05, "first_answer_token_s": 1.65, "total_s": 2.12, "prompt_tokens": 2027, "cer": 0.0, "fields": "12/12", "error": null}
+{"picture": "S6", "kind": "cold", "first_token_s": 5.96, "first_answer_token_s": 6.4, "total_s": 8.08, "prompt_tokens": 1997, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S6", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.52, "total_s": 2.13, "prompt_tokens": 1997, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S7", "kind": "cold", "first_token_s": 5.94, "first_answer_token_s": 6.37, "total_s": 7.99, "prompt_tokens": 2002, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S7", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.55, "total_s": 2.11, "prompt_tokens": 2002, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S8", "kind": "cold", "first_token_s": 5.93, "first_answer_token_s": 6.38, "total_s": 8.57, "prompt_tokens": 2031, "cer": 0.0095, "fields": "11/13", "error": null}
+{"picture": "S8", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 3.22, "total_s": 5.3, "prompt_tokens": 2031, "cer": 0.0095, "fields": "11/13", "error": null}
+T1 chain rc 0
+T1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 21:17:16   gate start_T1 INFO T1 chain rc 0; 16 client record(s)
+=== 2026-11-20 21:17:16   gate pcie_T1 INFO T1.englog: 0.40
+=== 2026-11-20 21:17:16 server g17p11202108-T2 (P2K.json)
+server ready (guard pid 667193, server pid 667208) load_time_s 15.350475899 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17p11202108-T2_20261120T211717.log
+engine pid 667232: 60 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 667208, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+{"picture": "S1", "kind": "cold", "first_token_s": 6.17, "first_answer_token_s": 6.57, "total_s": 8.33, "prompt_tokens": 1995, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S1", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.53, "total_s": 2.19, "prompt_tokens": 1995, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S2", "kind": "cold", "first_token_s": 5.98, "first_answer_token_s": 6.38, "total_s": 8.0, "prompt_tokens": 1995, "cer": 0.0, "fields": "38/38", "error": null}
+{"picture": "S2", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.55, "total_s": 2.19, "prompt_tokens": 1995, "cer": 0.0, "fields": "38/38", "error": null}
+{"picture": "S3", "kind": "cold", "first_token_s": 5.95, "first_answer_token_s": 6.41, "total_s": 7.97, "prompt_tokens": 1995, "cer": 0.0, "fields": "34/34", "error": null}
+{"picture": "S3", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.44, "total_s": 1.98, "prompt_tokens": 1995, "cer": 0.0, "fields": "34/34", "error": null}
+{"picture": "S4", "kind": "cold", "first_token_s": 5.93, "first_answer_token_s": 6.32, "total_s": 7.95, "prompt_tokens": 1995, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S4", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.47, "total_s": 2.08, "prompt_tokens": 1995, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S5", "kind": "cold", "first_token_s": 5.96, "first_answer_token_s": 7.56, "total_s": 8.04, "prompt_tokens": 2027, "cer": 0.0, "fields": "12/12", "error": null}
+{"picture": "S5", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 1.64, "total_s": 2.1, "prompt_tokens": 2027, "cer": 0.0, "fields": "12/12", "error": null}
+{"picture": "S6", "kind": "cold", "first_token_s": 5.92, "first_answer_token_s": 6.37, "total_s": 8.04, "prompt_tokens": 1997, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S6", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.52, "total_s": 2.14, "prompt_tokens": 1997, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S7", "kind": "cold", "first_token_s": 5.94, "first_answer_token_s": 6.37, "total_s": 7.99, "prompt_tokens": 2002, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S7", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.55, "total_s": 2.12, "prompt_tokens": 2002, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S8", "kind": "cold", "first_token_s": 5.91, "first_answer_token_s": 6.35, "total_s": 8.54, "prompt_tokens": 2031, "cer": 0.0095, "fields": "11/13", "error": null}
+{"picture": "S8", "kind": "repeat", "first_token_s": 0.07, "first_answer_token_s": 3.23, "total_s": 5.31, "prompt_tokens": 2031, "cer": 0.0095, "fields": "11/13", "error": null}
+T2 chain rc 0
+T2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 21:19:33   gate start_T2 INFO T2 chain rc 0; 16 client record(s)
+=== 2026-11-20 21:19:33   gate pcie_T2 INFO T2.englog: 0.40
+=== 2026-11-20 21:19:33 server g17p11202108-K2 (P1K.json)
+server ready (guard pid 671697, server pid 671712) load_time_s 15.360207971 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17p11202108-K2_20261120T211934.log
+engine pid 671741: 60 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 671712, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+{"picture": "S1", "kind": "cold", "first_token_s": 2.83, "first_answer_token_s": 3.18, "total_s": 5.0, "prompt_tokens": 1014, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S1", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.52, "total_s": 2.26, "prompt_tokens": 1014, "cer": 0.0286, "fields": "36/36", "error": null}
+{"picture": "S2", "kind": "cold", "first_token_s": 2.44, "first_answer_token_s": 2.81, "total_s": 4.41, "prompt_tokens": 1014, "cer": 0.0052, "fields": "36/38", "error": null}
+{"picture": "S2", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.55, "total_s": 2.15, "prompt_tokens": 1014, "cer": 0.0052, "fields": "35/38", "error": null}
+{"picture": "S3", "kind": "cold", "first_token_s": 2.5, "first_answer_token_s": 4.94, "total_s": 6.51, "prompt_tokens": 1014, "cer": 0.0106, "fields": "28/34", "error": null}
+{"picture": "S3", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.43, "total_s": 2.02, "prompt_tokens": 1014, "cer": 0.0141, "fields": "28/34", "error": null}
+{"picture": "S4", "kind": "cold", "first_token_s": 2.43, "first_answer_token_s": 2.84, "total_s": 4.54, "prompt_tokens": 1014, "cer": 0.0312, "fields": "23/36", "error": null}
+{"picture": "S4", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.41, "total_s": 2.15, "prompt_tokens": 1014, "cer": 0.0347, "fields": "24/36", "error": null}
+{"picture": "S5", "kind": "cold", "first_token_s": 2.49, "first_answer_token_s": 4.08, "total_s": 4.53, "prompt_tokens": 1046, "cer": 0.0063, "fields": "12/12", "error": null}
+{"picture": "S5", "kind": "repeat", "first_token_s": 0.05, "first_answer_token_s": 1.74, "total_s": 2.18, "prompt_tokens": 1046, "cer": 0.0, "fields": "12/12", "error": null}
+{"picture": "S6", "kind": "cold", "first_token_s": 2.43, "first_answer_token_s": 2.87, "total_s": 4.55, "prompt_tokens": 1016, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S6", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.48, "total_s": 2.08, "prompt_tokens": 1016, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S7", "kind": "cold", "first_token_s": 2.44, "first_answer_token_s": 2.95, "total_s": 4.55, "prompt_tokens": 1021, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S7", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.5, "total_s": 2.1, "prompt_tokens": 1021, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S8", "kind": "cold", "first_token_s": 2.51, "first_answer_token_s": 5.3, "total_s": 7.42, "prompt_tokens": 1050, "cer": 0.1469, "fields": "9/13", "error": null}
+{"picture": "S8", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 3.31, "total_s": 5.45, "prompt_tokens": 1050, "cer": 0.1469, "fields": "9/13", "error": null}
+K2 chain rc 0
+K2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 21:21:29   gate start_K2 INFO K2 chain rc 0; 16 client record(s)
+=== 2026-11-20 21:21:29   gate pcie_K2 INFO K2.englog: 0.40
+=== 2026-11-20 21:21:29 server g17p11202108-M2 (PM.json)
+server ready (guard pid 676178, server pid 676193) load_time_s 15.352552429 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17p11202108-M2_20261120T212130.log
+engine pid 676224: 60 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 676193, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, v0.2.17's 7 pins as configured), the parent server.py names the config
+{"picture": "S1", "kind": "cold", "first_token_s": 7.17, "first_answer_token_s": 10.1, "total_s": 11.77, "prompt_tokens": 1014, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S1", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 3.12, "total_s": 4.75, "prompt_tokens": 1014, "cer": 0.0, "fields": "36/36", "error": null}
+{"picture": "S2", "kind": "cold", "first_token_s": 6.51, "first_answer_token_s": 8.12, "total_s": 9.74, "prompt_tokens": 1014, "cer": 0.0035, "fields": "36/38", "error": null}
+{"picture": "S2", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.63, "total_s": 2.29, "prompt_tokens": 1014, "cer": 0.0052, "fields": "35/38", "error": null}
+{"picture": "S3", "kind": "cold", "first_token_s": 6.47, "first_answer_token_s": 7.1, "total_s": 8.7, "prompt_tokens": 1014, "cer": 0.0106, "fields": "29/34", "error": null}
+{"picture": "S3", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.45, "total_s": 1.93, "prompt_tokens": 1014, "cer": 0.0141, "fields": "28/34", "error": null}
+{"picture": "S4", "kind": "cold", "first_token_s": 6.45, "first_answer_token_s": 6.85, "total_s": 8.63, "prompt_tokens": 1014, "cer": 0.033, "fields": "25/36", "error": null}
+{"picture": "S4", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.46, "total_s": 2.14, "prompt_tokens": 1014, "cer": 0.0365, "fields": "25/36", "error": null}
+{"picture": "S5", "kind": "cold", "first_token_s": 6.48, "first_answer_token_s": 8.11, "total_s": 8.56, "prompt_tokens": 1046, "cer": 0.0, "fields": "12/12", "error": null}
+{"picture": "S5", "kind": "repeat", "first_token_s": 0.05, "first_answer_token_s": 1.48, "total_s": 1.9, "prompt_tokens": 1046, "cer": 0.0, "fields": "12/12", "error": null}
+{"picture": "S6", "kind": "cold", "first_token_s": 6.43, "first_answer_token_s": 6.87, "total_s": 8.51, "prompt_tokens": 1016, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S6", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.56, "total_s": 2.2, "prompt_tokens": 1016, "cer": 0.0, "fields": "40/40", "error": null}
+{"picture": "S7", "kind": "cold", "first_token_s": 6.47, "first_answer_token_s": 6.96, "total_s": 8.58, "prompt_tokens": 1021, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S7", "kind": "repeat", "first_token_s": 0.06, "first_answer_token_s": 0.5, "total_s": 2.02, "prompt_tokens": 1021, "cer": 0.0, "fields": "50/50", "error": null}
+{"picture": "S8", "kind": "cold", "first_token_s": 6.51, "first_answer_token_s": 9.9, "total_s": 12.03, "prompt_tokens": 1050, "cer": 0.0237, "fields": "9/13", "error": null}
+{"picture": "S8", "kind": "repeat", "first_token_s": 0.07, "first_answer_token_s": 3.2, "total_s": 5.37, "prompt_tokens": 1050, "cer": 0.1422, "fields": "10/13", "error": null}
+M2 chain rc 0
+M2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 21:24:03   gate start_M2 INFO M2 chain rc 0; 16 client record(s)
+=== 2026-11-20 21:24:03   gate pcie_M2 INFO M2.englog: 0.40
+=== 2026-11-20 21:24:03 the gap's work took 13 min (deadline 35)
+=== 2026-11-20 21:24:03   gate gapend INFO the gap's steps ended 13 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-20 21:24:03   lock sweep before the end
+=== 2026-11-20 21:24:03 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-20 21:24:08 port_gap4: memory back: MemAvailable 88 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-20 21:24:24 port_gap4: no swap-out while P028x started
+2026-11-20 21:24:24 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-20 21:24:24   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-20 21:24:24 8080 was down for about 13 min; kernel check after the gap: ok
+=== 2026-11-20 21:24:24   gate lossless PASS cfg + this gate's counted engine-log slices clean
+#3961's error line in 0 place(s) over 6 server log(s) of the port's arms -> PASS
+  start lines M1: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork) -> PASS
+  M1 srvpins: the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1) -> PASS
+  start lines K1: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork) -> PASS
+  K1 srvpins: the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1) -> PASS
+  start lines T1: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork) -> PASS
+  T1 srvpins: the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1) -> PASS
+  start lines T2: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork) -> PASS
+  T2 srvpins: the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1) -> PASS
+  start lines K2: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork) -> PASS
+  K2 srvpins: the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1) -> PASS
+  start lines M2: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork) -> PASS
+  M2 srvpins: the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1) -> PASS
+=== 2026-11-20 21:24:25   start lines on the 6 counted start(s): 6 PASS, 0 FAIL
+budget_ok: prompt tokens (median) PM 1015, P1K 1015, P2K 1996 - every answer in its arm's band (PM / P1K 700-1,150, P2K 1,600-2,150) and P2K above P1K by >= 500 on every picture: the budget is as configured
+v0.2.17 PICTURE A/B (work/r26/gate-0217pic/gap-gate0217pic.sh; rules gate0217pic_rules.py, frozen 676ff767cddb): the daily's mtmd reader at 1,000 picture tokens (PM, the reference) v the own CPU reader at 1,000 (P1K) and 2,000 (P2K), all on P2's served form; 8 generated screenshots, cold and repeat; a measurement - nothing switches
+VERDICT: PIC-AB DONE - the table for Karl (no adoption rule)
+PM (mtmd, 1,000): picture tokens 1015; first word cold 6.48 s (6.49 / 6.47), repeat 0.06 s (0.06 / 0.06) (first answer token cold 7.29 s); small text CER 1.2 % (1.1 % / 1.3 %), inserted lines 0 (0 / 0), digit fields 954/1036, lines 327/380; the control's table rows 52/52, fields 260/260; starts M1, M2
+P1K (own, 1,000): picture tokens 1015; first word cold 2.48 s (2.5 / 2.46), repeat 0.06 s (0.06 / 0.06) (first answer token cold 3.07 s); small text CER 1.9 % (1.9 % / 1.9 %), inserted lines 2 (1 / 1), digit fields 936/1036, lines 312/380; the control's table rows 52/52, fields 260/260; starts K1, K2
+P2K (own, 2,000): picture tokens 1996; first word cold 5.96 s (5.97 / 5.95), repeat 0.06 s (0.06 / 0.06) (first answer token cold 6.39 s); small text CER 0.1 % (0.1 % / 0.1 %), inserted lines 0 (0 / 0), digit fields 1028/1036, lines 376/380; the control's table rows 52/52, fields 260/260; starts T1, T2
+  build_p2: PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17'
+  build8: PASS the port (stage 2): verify windows hold up to 8 rows
+  buildopts: PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so
+  cfg: PASS CONFIG CHECK OK: PM = gate 2C-serve's SP (the daily's mtmd reader, 1,000 tokens), P1K = its SV (the own reader, 1,000), P2K = P1K at vision.max_tokens 2000 (the only change); all P2's served form on engine-r26p0217s2 with a CPU reader; the engine and both readers = their recorded sha256
+  pins_s2: PASS r26-port0217-s2.json: all 35 pins and all 4 keys
+  pins_pm: PASS PM.json: all 35 pins and all 4 keys
+  pins_p1k: PASS P1K.json: all 35 pins and all 4 keys
+  pins_p2k: PASS P2K.json: all 35 pins and all 4 keys
+  client_ok: PASS CLIENT OK: pic_client.py = 2C-serve's picture client byte for byte (sha256 e2add73e6d62)
+  picset: PASS PIC SET OK: 8 pictures (S1-S7 drawn by pic_ab.py, S8 the stored control 6dfa28009dfc), every sha256 as recorded, made again the same bytes
+  reader_src: PASS engine-r25p0216vision/strata-vision (5f99ff778671) is v0.2.17's own reader: built from r25-port0216 981f2ab47c4d (its SOURCE), and every input of it (terminal/tools/vision engine/third_party/stb engine/include/strata/core/kpack_path.hpp) is byte-identical at r26-port0217 HEAD 351f41343936 (git diff empty)
+  lossless: PASS cfg + this gate's counted engine-log slices clean
+  lost_answers: PASS #3961's error line in 0 place(s) over 6 server log(s) of the port's arms
+  startlines_all: PASS 6 counted starts: sl_ and srvpins_ PASS
+  budget_ok: PASS budget_ok: prompt tokens (median) PM 1015, P1K 1015, P2K 1996 - every answer in its arm's band (PM / P1K 700-1,150, P2K 1,600-2,150) and P2K above P1K by >= 500 on every picture: the budget is as configured
+  answers: PASS every arm has a counted start with all its answers
+  (info) pcie_K1: K1.englog: 0.40
+  (info) pcie_K2: K2.englog: 0.40
+  (info) pcie_M1: M1.englog: 0.40
+  (info) pcie_M2: M2.englog: 0.40
+  (info) pcie_T1: T1.englog: 0.40
+  (info) pcie_T2: T2.englog: 0.40
+  (info) start_K1: K1 chain rc 0; 16 client record(s)
+  (info) start_K2: K2 chain rc 0; 16 client record(s)
+  (info) start_M1: M1 chain rc 0; 16 client record(s)
+  (info) start_M2: M2 chain rc 0; 16 client record(s)
+  (info) start_T1: T1 chain rc 0; 16 client record(s)
+  (info) start_T2: T2 chain rc 0; 16 client record(s)
+THE TABLE (also table.md):
+| arm | picture tokens | first word cold (s) | first word repeat (s) | small-text CER | inserted lines | digit fields exact | lines exact | control rows | control fields |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PM (mtmd, 1,000) | 1015 | 6.48 (6.49 / 6.47) | 0.06 (0.06 / 0.06) | 1.2 % (1.1 % / 1.3 %) | 0 (0 / 0) | 954/1036 | 327/380 | 52/52 | 260/260 |
+| P1K (own, 1,000) | 1015 | 2.48 (2.5 / 2.46) | 0.06 (0.06 / 0.06) | 1.9 % (1.9 % / 1.9 %) | 2 (1 / 1) | 936/1036 | 312/380 | 52/52 | 260/260 |
+| P2K (own, 2,000) | 1996 | 5.96 (5.97 / 5.95) | 0.06 (0.06 / 0.06) | 0.1 % (0.1 % / 0.1 %) | 0 (0 / 0) | 1028/1036 | 376/380 | 52/52 | 260/260 |
+
+(each value: the arm's, then in brackets each counted start's - the spread across its two starts; PM (mtmd, 1,000): M1 / M2; P1K (own, 1,000): K1 / K2; P2K (own, 2,000): T1 / T2)
+
+| picture | PM (mtmd, 1,000) CER / fields / inserted lines / first word cold | P1K (own, 1,000) CER / fields / inserted lines / first word cold | P2K (own, 2,000) CER / fields / inserted lines / first word cold |
+|---|---|---|---|
+| S1 | 0.0 % / 144/144 / 0 / 7.17 s | 1.4 % / 144/144 / 2 / 2.83 s | 0.0 % / 144/144 / 0 / 6.2 s |
+| S2 | 0.5 % / 142/152 / 0 / 6.5 s | 0.5 % / 142/152 / 0 / 2.45 s | 0.0 % / 152/152 / 0 / 5.97 s |
+| S3 | 1.0 % / 118/136 / 0 / 6.46 s | 1.2 % / 112/136 / 0 / 2.48 s | 0.0 % / 136/136 / 0 / 6.0 s |
+| S4 | 3.0 % / 105/144 / 0 / 6.44 s | 3.3 % / 94/144 / 0 / 2.44 s | 0.0 % / 144/144 / 0 / 5.97 s |
+| S5 | 0.0 % / 48/48 / 0 / 6.49 s | 0.3 % / 48/48 / 0 / 2.5 s | 0.0 % / 48/48 / 0 / 5.97 s |
+| S6 | 0.0 % / 160/160 / 0 / 6.44 s | 0.0 % / 160/160 / 0 / 2.48 s | 0.0 % / 160/160 / 0 / 5.94 s |
+| S7 | 0.0 % / 200/200 / 0 / 6.47 s | 0.0 % / 200/200 / 0 / 2.46 s | 0.0 % / 200/200 / 0 / 5.94 s |
+| S8 | 8.3 % / 37/52 / 0 / 6.52 s | 14.7 % / 36/52 / 0 / 2.53 s | 0.9 % / 44/52 / 0 / 5.92 s |
+NOT COVERED: the GPU reader (dropped for now, Karl 11-20: no VRAM given up); the picture answers' wording; the decode speed with pictures in the context.
+=== 2026-11-20 21:24:25 RESULT: DONE (measurements only, nothing switched; 8080 down 13 min; kernel check after: ok): PIC-AB DONE - the table for Karl (no adoption rule) | PM (mtmd, 1,000): picture tokens 1015; first word cold 6.48 s (6.49 / 6.47), repeat 0.06 s (0.06 / 0.06) (first answer token cold 7.29 s); small text CER 1.2 % (1.1 % / 1.3 %), inserted lines 0 (0 / 0), digit fields 954/1036, lines 327/380; the control's table rows 52/52, fields 260/260; starts M1, M2 | P1K (own, 1,000): picture tokens 1015; first word cold 2.48 s (2.5 / 2.46), repeat 0.06 s (0.06 / 0.06) (first answer token cold 3.07 s); small text CER 1.9 % (1.9 % / 1.9 %), inserted lines 2 (1 / 1), digit fields 936/1036, lines 312/380; the control's table rows 52/52, fields 260/260; starts K1, K2 | P2K (own, 2,000): picture tokens 1996; first word cold 5.96 s (5.97 / 5.95), repeat 0.06 s (0.06 / 0.06) (first answer token cold 6.39 s); small text CER 0.1 % (0.1 % / 0.1 %), inserted lines 0 (0 / 0), digit fields 1028/1036, lines 376/380; the control's table rows 52/52, fields 260/260; starts T1, T2

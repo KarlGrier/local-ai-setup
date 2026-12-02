@@ -1,0 +1,126 @@
+PR PREP: STRATA_ADAPT_FETCH beside helper GPUs (2026-11-11; Karl's request and his decisions of 11-11; nothing posted,
+nothing pushed)
+=====================================================================================================================
+
+BRANCH
+  adapt-fetch-beside-helper, in the local clone strata-compare/strata (worktree strata-compare/strata-pr-afetch).
+  No upstream tracking (unset on purpose: the branch is for the fork KarlGrier/Strata, not for origin).
+  Base: upstream main c1ff07f1a1817594811c960039571c6e268fe89a ("Merge f-ok-gpulist ... into f-main-1111b"), from a
+  read-only `git fetch --no-tags origin main` (11-11 ~10:55; main had moved 15 commits past 6c642df75, the base until then).
+  It contains 24c6c2f68 (#2964, the fetch admissions) and v0.2.13.1. The fork's pushed f991bb03a (on 6c642df75) is
+  superseded by the rebase below; Claude force-updates the fork branch.
+
+COMMITS (author and committer KarlGrier <339962272+KarlGrier@users.noreply.github.com>; NO trailers - Karl 11-11)
+  1da565f69b3fadf8eb6c13f349678e57226199aa  STRATA_ADAPT_FETCH beside helper GPUs: the PCIe share's pick leaves out what a helper holds
+      (author date 2026-11-09 14:00 -0600, kept from the original f381bfdf5)
+  c6b3f3971f9f3a4c8b33249ccba3a8001ce15771  docs: STRATA_ADAPT_FETCH's row names the helper-GPU conditions and the serve read-back
+      (author date 2026-11-11 09:04 -0600, kept from the first docs commit)
+  Superseded (objects only, no local branch points at them): 71494872a, b846a5ab0 (11-11 morning, before Karl's decisions);
+  15bc6da42, f991bb03a (the narrow form on 6c642df75; f991bb03a was pushed to the fork). The messages are unchanged.
+  The original f381bfdf5 had no trailers; the two new commits have none either (no Co-Authored-By, no Claude-Session).
+
+git diff --stat c1ff07f1a..adapt-fetch-beside-helper
+   docs/DETAILS.md            |  2 +-
+   src/core/expert_source.cpp |  9 ++++---
+   src/program/generate.cpp   | 59 ++++++++++++++++++++++++++++++++++++++++++++--
+   3 files changed, 64 insertions(+), 6 deletions(-)
+
+HOW IT WAS MADE / CONFLICTS / CHANGES AGAINST THE TESTED PATCH
+  - cherry-pick -n of the v0.2.13 carry 6dd81ecd1 (= f381bfdf5's lines) onto main. ONE CONFLICT, context only: the
+    per-request fetch line's hunk had our local window-count fields and STRATA_DRAFT_CUM block as context (not upstream).
+    Resolved by keeping main's summary line and putting the fetch block right after it (it uses dec_windows, which main has).
+  - Comment-only edits: the "r23" / "backlog I" tags removed, two comments reflowed (no code token changed; checked).
+  - KARL 11-11, option B (the narrow form): serve's async off-condition is now
+        : drive.d.remote_count > 0 && o.adapt_async_self
+            ? "helper GPUs with STRATA_ADAPT_ASYNC unset (the session may choose the asynchronous tier)"
+    (was `o.adapt_async_self ? "STRATA_ADAPT_ASYNC unset (...)"`, which also acted on one GPU). With remote_count == 0 every
+    off-condition, the pick and the admission candidates now evaluate as on main (remote_opt needs a helper cache:
+    generate.cpp:8854 on c1ff07f1a), so one-GPU sessions behave as on main; their only differences are the opt-in serve read-back
+    (STRATA_ADAPT_FETCH_VERIFY=1) and the new per-request "fetch:" log line. On every config we measured (helpers,
+    STRATA_ADAPT_ASYNC=0) the old and the new condition are both false: the 11-09 results stand for this form.
+  - REBASE onto c1ff07f1a (git rebase origin/main, non-interactive): ONE CONFLICT in generate.cpp, context only.
+    Upstream's 03e687ace (AMD Linux: the driver's GPU pause time) added a block right after the serve summary line, where
+    our per-request fetch line sits. Resolved by keeping upstream's block as it is and putting our fetch block right after
+    it:
+            {   // AMD on Linux: the time the driver kept the GPU paused inside this request, when it is worth a line
+                const std::string pause_line = strata::core::gpu_pause_request_line(g_req_gpu_pause_ms.load(), gpu_pause_now());
+                if (!pause_line.empty()) std::fprintf(stderr, "%s\n", pause_line.c_str());
+            }
+        +   if (drive.d.fetch_admit > 0) {   // STRATA_ADAPT_FETCH: this request's admissions
+        +       const int64_t adm = drive.d.fetch_admitted - fetch_adm0;
+        +       std::fprintf(stderr, "strata serve: fetch: %lld admissions in %lld windows (%.2f per window)\n", (long long) adm,
+        +                    (long long) dec_windows, dec_windows > 0 ? (double) adm / (double) dec_windows : 0.0);
+        +   }
+            if (serve_adapt_drain_ms >= 1.0)
+    The +/- lines of the rebased diff are identical to f991bb03a's (checked). The docs commit applied cleanly.
+  - The docs commit (kept): the row's async clause now reads as part of the helper conditions ("..., and in --serve not
+    while the session may choose the asynchronous tier itself").
+
+BUILDS (Release, CUDA 13.3 /usr/local/cuda-13.3/bin/nvcc, "-DCMAKE_CUDA_ARCHITECTURES=89;120", the vendored
+third_party/strata-ggml; BUILD_JOBS 2, nice, the inline memory guard; nogap-run; the user unit build-pr-afetch;
+work/r23/pr-afetch-gap/build-pr-afetch.sh; this time RESUME=1 = an incremental ninja build of the same configured dirs)
+  engine   engine-pr-afetch/strata sha256 4e4bd70e6821181066466da4b02ef3e8f6ff076bd2065585d299cbd2231001aa (4e4bd70e6821),
+           SOURCE "upstream main c1ff07f1a... + 2 commits (branch adapt-fetch-beside-helper c6b3f3971f9f...)", rc 0
+           (10:56-10:57, 9 steps). No warning in the changed lines (the same 4 upstream unused-variable warnings elsewhere).
+           Superseded: 4faa1f84e496 (b846a5ab0), de52fbf0124f (f991bb03a).
+  tests    strata-pr-afetch/build-tests, tests ON, every target, rc 0 (ninja -n: no work); 286 ctest entries (116 without
+           the CUDA runtime incl. 3 python, 170 with it; upstream added gpu_pause_time_test and q36_context_fit_test)
+
+UPSTREAM'S TESTS, CPU ONLY (8080 serving; nogap-run; work/r23/pr-afetch-gap/cpu-tests.sh; results/r23/pr-afetch/cpu/;
+earlier runs kept in results/r23/pr-afetch/cpu-1-b846a5ab0/ and cpu-2-f991bb03a/: the same counts on 114 entries)
+  ctest CPU entries (CUDA_VISIBLE_DEVICES empty): 116 entries: 108 passed, 7 skipped, 1 failed
+     (the 2 new upstream tests gpu_pause_time_test and q36_context_fit_test passed)
+     skipped: io_priority_test (Windows only), pinned_alias_test (Windows HIP only), native_hadamard_test, tq_cpu_parity,
+              tq_cpu_parity_avx2 (no trellis types in this ggml), expert_parity, pool_test (need a Q2_0 expert pack)
+     FAILED:  cuda_spill_guard - 479 kernel entries with stack / local memory outside its ALLOWED list (467 on sm_89, which
+              upstream CI does not build; 12 on sm_120 with CUDA 13.3). The patch touches no .cu file and no header.
+  server suite (python -m unittest discover -v -s serve -t TREE, node first on PATH): Ran 1567 tests in 685 s, OK
+     (skipped=24), 0 failed or erred (test_hip_ordinal passes on main; 1566 on the earlier bases)
+  node: node --check serve/web/app.js rc 0; 57 web / node tests ran OK, 0 skipped for "node is not installed"
+  First build (b846a5ab0, 4faa1f84e496), for reference: ctest CPU 114: 106 pass / 7 skip / 1 fail (cuda_spill_guard);
+  server suite 1566 tests OK (skipped=24); node --check rc 0, 57 web / node tests.
+
+THE GAP - work/r23/pr-afetch-gap/ (first run 11-11 12:18-12:34 with Karl's OK, results/r23/pr-afetch/gap/: GPU ctest
+  167 pass / 2 skip / 1 fail (ple_parity: a Q2_0 model file missing here, no skip code); exact7 bit-identical to stock
+  v0.2.13 (7/7, slots MATCHED); force_check: set_gen FAIL - the 8 raw corpus items stopped after 1-29 greedy tokens - so
+  no score run and no read-back. The corpus is rebuilt for the rerun; no .ready for it yet)
+  gap-pr-afetch.sh   the driver; PR_SHA=4e4bd70e6821, PR_HEAD=c6b3f3971f9f3a4c8b33249ccba3a8001ce15771
+  pr_rules.py, corpus.jsonl (14 prompts, sha 53a87292c932; was 19, f95b48540e68), pr-start.sh, gap-mock-test.sh,
+  RUN-ORDER.txt, build-pr-afetch.sh, cpu-tests.sh
+  THE CORPUS (11-11 rebuild, pr_rules.py corpus): every item a chat prompt that ends in an assistant turn
+    sq-math 97, sq-code 111, sq-conv 38, sq-prose 19 (the 11-09 sampled test's rendered prompts, thinking off),
+    math 137, code 151, puzzle 332, chat1k 1025, chat4k 4096, chat8k 8019, chat32k 32769 (open <think>) - these 11 gave
+    the full 800 tokens in the first run;
+    long16k 14387, long24k 20337, long28k 28564 (NEW: the user text of tf-long16k / 24k / 28k through its last complete
+    file - 5 / 7 / 8 file headers of source files and license texts - plus the 32k prompt's own file-by-file summary
+    task, "Cover every file, and be thorough", rendered thinking off through sq.py's Renderer on the PR tree's frontend
+    and tokenizer, like sq-*);
+    110K prompt tokens, 14 x 800 = 11,200 forced positions (was 15,200 planned). GEN_ARGS --kinds chat,long.
+    VF's first 10 items (sq-* 4, math, code, puzzle, chat1k, chat4k, chat8k) are unchanged: VF never used the raw items.
+  The narrow form changes no expected line on FC.json (two GPUs, STRATA_ADAPT_ASYNC=0: o.adapt_async_self is false):
+  F1 / F2 / VF must still print "STRATA_ADAPT_FETCH=N: the PCIe share takes ..." and no "is off" line.
+  EXPECTED: ~40 min with 8080 down (open 2, force_check ~20, GPU tests ~12-17, exact7 ~4, end 2; the driver's own line
+  says ~45); deadline 50 min for new runs; worst case ~65 min (GAP_MAX_MIN).
+  Desk checks after the corpus rebuild (11-11 ~12:55): pr_rules.py selftest 63 checks, 0 failures; gap-mock-test.sh 59
+  checks, ALL CHECKS PASSED; --dry-run "0 refusal(s) would stop the real run now".
+  Earlier, the review fixes of ~12:00 (kept): the 12 GB floor during every run; the GPU ctest from ctest.log when the
+  cap cut ctest; junit notrun a skip only with SKIP_; exact7 "differs" only with slots MATCHED; the GPU line NOT DECIDED
+  on the watch's FAIL gates; the score runs only when gen counts; a failed residency read-back = FAIL; the server
+  suite's skip count from unittest's own line.
+  sha256 (first 12): driver 62dbcec8e073, rules d44b80b4c4a7, corpus 53a87292c932, fct ee7755e2d961, fr 57e084be7983, br 5fb44880d107, gr 590e071e6ee5, ru 89a50605d706, afr 355cac03de46, starter e1be967f6269 (mock test 7b64a1bd58f8, RUN-ORDER ee23a6048e62, sq.py a067902a3ca2).
+  The .ready of the first run (Claude, 11-11 12:17) names the old shas: stale - the starter refuses until a new review
+  rewrites it. No new .ready written here.
+
+PR TEXT: results/r23/pr-afetch/PR-TEXT.txt (narrow form; placeholders <<...>> for the gap's results)
+ISSUE DRAFT: results/r23/pr-afetch/ISSUE-async-race.txt (the one-GPU race, main c1ff07f1a's lines, unconfirmed static analysis)
+
+NUMBERS CHECKED AGAINST THE 11-09 FILES (results/r23/adaptfetch/gap/decision.txt, OWNER-EXCEPTION-1109.md)
+  +10.2 % is =1 (screen decode geomean 170.9 vs 155.1 tok/s, noise 2.9 %); +12.7 % is =2 (174.8 vs 155.1, noise 3.4 %);
+  3 passes each, noise = the larger arm's pass spread (max/min - 1). Upstream's own commit also says "+10.2%" - for its =2
+  on an RTX PRO 5000; a different measurement.
+
+BRANCH NAME (Karl 11-11): the rebased branch is on the fork as KarlGrier/Strata `adapt-fetch-helper` (c6b3f3971; pushed
+without force; 2 ahead / 0 behind upstream main, merges cleanly). The PR is opened from it. The fork's older
+`adapt-fetch-beside-helper` (f991bb03a, the pre-rebase head) is left untouched; Karl deletes it on GitHub himself.
+Locally the worktree strata-pr-afetch stays on the branch named adapt-fetch-beside-helper (the gap driver and the
+engine's SOURCE check that local name); a local ref adapt-fetch-helper points at the same commit.

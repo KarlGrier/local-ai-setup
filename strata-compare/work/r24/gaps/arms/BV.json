@@ -1,0 +1,96 @@
+{
+ "gap": "BV",
+ "title": "block-verification sizing capture (logging only): the drafter's exact q lists + the target's top-64 head logits at every verify row of sampled MTP windows, 3 record starts of the seeded six",
+ "plan_ref": "Karl 11-17 (prepare the logging-only gap, mark it ready; it runs with the night button or in a working window once 8081 is retired); results/r24/PHASE-C-GO-NOGO-1117.md (block verification: sizing needs p / q at the verify rows); A0 Q9 (MTP drafts are sampled for T > 0, exact speculative sampling); engine-r24diag3 = engine-r24diag2 + STRATA_WINDOW_RECORD_QLIST (results/r24/BV/build-r24diag3.sh)",
+ "kind": "capture",
+ "schedule_min": "15-20",
+ "estimate_min": 17,
+ "max_min": 24,
+ "worst_over": 12,
+ "engine": "r24diag3",
+ "units": [
+  "build-r24diag3"
+ ],
+ "set": "main",
+ "lookup": "off",
+ "arms": {
+  "Q": {
+   "desc": "the served switches in the record form (share pinned 0.40, lookup off = MTP windows only, adaptation on) + STRATA_WINDOW_RECORD_QLIST (the drafter's exact q lists beside the record; logging only) + the record's top-64 head logits per row (STRATA_WINDOW_RECORD_LOGITS=64: a blocking copy per row, so this gap times nothing)",
+   "env": {
+    "STRATA_WINDOW_RECORD_QLIST": "{out}/rec/{tag}.qlist"
+   },
+   "lines": {
+    "require": [
+     "^strata serve: STRATA_WINDOW_RECORD_QLIST \\S+: the drafter's exact q lists of every MTP window",
+     "^strata serve: q lists \\(STRATA_WINDOW_RECORD_QLIST\\): request \\d+: [1-9]\\d* MTP windows"
+    ],
+    "forbid": [
+     "q lists \\(STRATA_WINDOW_RECORD_QLIST\\): request \\d+: .* [1-9]\\d* copy failures"
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "tag": "BQ1",
+   "kind": "serve",
+   "form": "record",
+   "arm": "Q",
+   "placement": "adaptive",
+   "logits": 64,
+   "groups": [
+    "A"
+   ],
+   "min": 3.5,
+   "limit": 8
+  },
+  {
+   "tag": "BQ2",
+   "kind": "serve",
+   "form": "record",
+   "arm": "Q",
+   "placement": "adaptive",
+   "logits": 64,
+   "groups": [
+    "A"
+   ],
+   "min": 3.5,
+   "limit": 8
+  },
+  {
+   "tag": "BQ3",
+   "kind": "serve",
+   "form": "record",
+   "arm": "Q",
+   "placement": "adaptive",
+   "logits": 64,
+   "groups": [
+    "A"
+   ],
+   "min": 3.5,
+   "limit": 8
+  }
+ ],
+ "decide": {
+  "min_starts": 1,
+  "compare": [],
+  "readouts": {
+   "tags": [
+    "BQ1",
+    "BQ2",
+    "BQ3"
+   ],
+   "note": "the per-depth acceptance lines (P1 A) of each start; the sizing itself is built at the desk from rec/BQn.wrec (W + L lines) and rec/BQn.qlist (Q lines), joined by (req, seq)"
+  },
+  "gate_lines": {
+   "RECORD (BQ1: rows, accepted count, bonus, the top-64 logits per row)": "rec_BQ1",
+   "RECORD (BQ2)": "rec_BQ2",
+   "RECORD (BQ3)": "rec_BQ3",
+   "START LINES (BQ1: the q-list start line, a count line with MTP windows, no copy failure)": "line_BQ1",
+   "START LINES (BQ2)": "line_BQ2",
+   "START LINES (BQ3)": "line_BQ3"
+  },
+  "limits": "The gap captures; it sizes nothing by itself. At the desk (work/day-1117/bv/bv_size.py, its selftest first): for every MTP window, p_t = the target's final distribution of row t rebuilt from the record's top-64 logits by the sampler's own chain (top_k 20, then top_p 0.95, min_p 0.05, temperature 1.0; the R line's pen_* show no penalties, the confirm client sends no logit bias) - within rounding: the L lines print 6 significant digits, so the 2^24 counts are not rebuilt bit for bit and a top_p / min_p cut can flip at the margin; q_t = the Q line's exact counts / 2^24. Then the expected accepted length of token verification (the engine's rule) and of block verification (Sun et al. 2024) on the same drafts. PRICING: block verification keeps the same drafts and the same widths, so each window computes the same rows: the decode-time gain is the committed-tokens gain at the record's own widths (plus a commit / catch-up cost per extra accepted row, small). The 11-17 cross-start time model (10.38 + 3.03 ms per token per window) charges the wider windows that come with higher acceptance between starts and is reported only as a pessimistic bound. NOT SIZED by this capture: STRATA_DRAFT_CUM's threshold reacting to the higher acceptance (wider windows), and the served mix's lookup windows (this record runs lookup off: point-mass drafts gain nothing), which dilute the gain. COMPLETENESS before any number counts (bv_size.py size): every MTP window with T > 1 has T L lines of 64 entries and T - 1 Q lines summing to 2^24 that hold its drafts, and the Q totals equal the engine's per-request count lines; and the predicted per-depth acceptance (windows that reached depth d) matches the record's observed acceptance within its sampling error. STRATA_WINDOW_RECORD_QLIST is logging only (a device-to-host copy of the q lists on the drafter's stream before the verify launch; nothing it reads is written), shown by code review - sampled free-running starts cannot be compared token for token. The logits copy slows each window by a few ms: no time from this gap counts. The record form pins the share at 0.40 (the served settled share) and runs lookup off. LOW-CONFIDENCE scope: the 6 seeded requests, 3 starts.",
+  "text": "BV is a CAPTURE (logging only): done when the three records validate and every start's line gate passes (the q-list start line, a count line with MTP windows, no copy failure). The block-verification sizing (the predicted gain in committed tokens per window = decode time at the same widths, against the +3 % Phase C bar) is a desk item after it, with its own completeness and acceptance checks. Nothing is built from it without Karl's OK."
+ }
+}

@@ -1,0 +1,19 @@
+v0.2.17 PORT GATE 2D-v17-5 (work/r26/gate-0217s2d-v6stage/gap-gate0217s2d.sh v5; rules gate0217s2d_rules.py, frozen 24b997aa02db): PS = P2 with STRATA_PREFILL_CPU_SHARE=unset, STRATA_PREFILL_CPU_SHARE_MAX=unset, STRATA_PREFILL_CPU_SHARE_AUTO=unset (the only change) vs P2 (r26-port0217-s2.json on engine-r26p0217s2); one arm on its own - nothing switches
+VERDICT: 2D-v17-5 PS: NOT ADOPTABLE - NOT EXACT
+ADOPTABLE: NO (not exact)
+EXACTNESS NOT EXACT - exact7: 6/7 identical (x-112k differs), slots MATCHED; P2 reproduced the reference 7/7 in this gap (e7_ctl PASS) [the share moves prompt rows between the CPU and the GPU (and a 1,792-3,071-token chunk from the fused kernels to the staged entry), measured each run: its code expects rounding-level differences (mean KL ~0.004 below 1,024 tokens, ~0.011 at 1-3K: prefill.cpp's own line); Karl's 2D rule is bit-exact, no rounding-level rule is applied here] | exactness = exact7's seven items at pin 2500 vs the identity gate's reference (bit-exact required, Karl 11-20); no long40
+SHORT (cold prompts of ~300-900 tokens: the CPU share's chunks; P2 vs PS; gate 2B's method; the save excluded): FASTER (TTFT and prompt tok/s both beyond noise) - TTFT (net of the save) P2 246.7 -> PS 199.7 ms (-19.02 %, noise 2.00 %); prompt tok/s (engine, net of the save) P2 2,500 -> PS 3,125 (+24.99 %, noise 2.00 %); 3 v 3 starts x 8 prompts (4,693 prompt tokens a start); (info) per size, mean TTFT P2 v PS: 300: 121 v 99 ms; 500: 209 v 169 ms; 700: 283 v 229 ms; 900: 373 v 301 ms; (info) the warm-up round (uncounted: each size's first use) TTFT P2 244 v PS 198 ms
+  THE SAVE BEFORE A SHORT PROMPT (11-07 amendment: excluded from both short numbers; INFO here): median P2 5 ms v PS 5 ms over 24 / 24 counted prompts - below g17's 20-ms judging floor (INFO only)
+COLD 16K (a fresh server's first prompt, P2 vs PS; gate 2D's method; its chunks are above the share's limit): WITHIN NOISE - prompt tok/s (engine) P2 4,404 -> PS 4,404 (+0.00 %, noise 1.00 %); TTFT P2 3.64 -> PS 3.64 s (+0.00 %, noise 1.00 %); 4 v 4 starts, 15,988 prompt tokens; (info) every needle answer right
+WARM 16K (INFO: a follow-up reads through the decode windows): TTFT of the 3 counted follow-ups P2 0.052 v PS 0.052 s over 4 / 4 starts; re-reads: none
+NEEDLES (INFO, as 2B: the short prompts' codes, the cold code, the follow-ups' code / line / colour / place): short P2 36/36 v PS 36/36; cold P2 4/4 v PS 4/4; warm follow-ups P2 16/16 v PS 16/16 right
+DECODE NOT MEASURED: the share is on the prompt path only (prefill.cpp); the follow-ups (read through the decode windows) are INFO
+START LINES AND THE PART'S KEYS ON EVERY COUNTED START: PASS - startlines_all: 14 of 14 counted starts - 5/5 wanted lines, none unwanted, the fork off and v2 on, the part's keys as each arm's (the link-aware share armed on every PS start, P2's explicit share on P2's)
+2D-v17-5 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers): PASS
+  (info) acted_e7_info: INFO x
+  (exactness) e7_arm: FAIL 6/7 identical (x-112k differs), slots MATCHED
+  (exactness) e7_ctl: PASS 7/7 identical, slots MATCHED
+  (exactness) guards: PASS synthetic
+  (exactness) acted_e7: PASS synthetic
+NOT COVERED here: the defaults together (each is judged alone against P2), the other side of each (decode for the share, prompts for the decode defaults), long40 - all go to the final port-vs-daily comparison on exactly the served config (Karl 11-19); KV host DMA / KV prefetch (2D on v0.2.16) and the other pinned defaults.
+NEXT: 2D-v17-6 is next on its own .ready; Karl decides. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

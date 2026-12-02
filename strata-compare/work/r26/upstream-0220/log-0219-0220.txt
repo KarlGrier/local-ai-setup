@@ -1,0 +1,81 @@
+a34979fc9 2026-11-22 fix(hip): use hipblaslt_ext::getKernelNameFromAlgo in gemm.cu on ROCm 10.2+
+0435d6950 2026-11-22 fix(hip): fix rdna_mmvq.cu header order and link strata_kernels_cpu in strata_split_df2
+2e87c08db 2026-11-22 Release Strata 0.2.20 (Control and engines 0.1.66)
+5ea521afe 2026-11-22 Wire RDNA2-4 HIP Unsloth WMMA/DP4A dispatch, v_perm LUT16, and settings register
+f962c5b07 2026-11-22 Merge branch 'f-0220-unsloth-xplat': Unsloth and NVFP4 acceleration across Metal, SYCL, and HIP RDNA2-4
+9e3ad2778 2026-11-22 Accelerate Unsloth quants and NVFP4 across Metal, SYCL, and HIP RDNA2-4
+5d9539b05 2026-11-22 native_expert_parity: compare raw block dequantizers before NVFP4 tail scale
+5cf4cd334 2026-11-22 Align Q36 expert type mirror, offline split-engine probe, quiet_crash_env, and app snapshot goldens
+e3fe30f75 2026-11-22 Merge branch 'f-0220-nvfp4-cuda': NVFP4 decode/prefill fixes and CUDA Unsloth quant acceleration
+3d69a1d3b 2026-11-22 cuda: harden NVFP4 decode/prefill and accelerate all Unsloth quants
+a1d08e033 2026-11-22 Merge branch 'f-0220-unsloth-ink': lossless Unsloth GGUF acceleration and fixes for #6580, #6612..#6633
+4aaa1cbdc 2026-11-22 inkling2: accelerate Unsloth GGUF quants and fix issues #6580/#6612-#6633
+c53f8e54c 2026-11-22 Merge branch 'f-0220-unsloth-tiers': 5.6x-6.0x SIMD quantize_q8_K, Unsloth CPU dot speedups, and 4GB-32GB/UMA tier fit
+4414c2988 2026-11-22 Optimize Unsloth CPU SIMD quant kernels and all-tier VRAM/RAM planning
+bbced6d49 2026-11-22 Merge branch 'f-0220-sweep-6629': fix #6614, #6619, #6623, #6626, #6628, #6629, and #4891
+41aa4c850 2026-11-22 Fix #6623, #6614, #6619, #4891, #6629, #6628, and #6626 sweep
+b02efbd48 2026-11-22 inkling2: match strata-v1.1 format in fast loader/SSD cap and align HELLO/GEN max_ctx
+e48776049 2026-11-22 Merge branch 'f-0220-ink-4tier': Inkling-2-Mini 4-tier parity, Host KV offload, 32K NaN & #6598 fixes, multi-GPU layer-split
+29caf4880 2026-11-22 inkling2: unified 4-tier MoE, Host KV Offload, O(1) prefill, layer-split, Metal/HIP/CUDA bug fixes
+eafad26be 2026-11-22 Merge branch 'f-0220-qwen-wddm' into f-0220-int
+f62be6256 2026-11-22 Merge branch 'f-0220-hy4-4tier' into f-0220-int
+53f59c064 2026-11-22 engine: fix Windows WDDM VRAM paging, sm_89 defaults, gfx1200/RDNA4 crashes & NaNs, sm_70 V100 kernels, and MSVC CUDA LNK2005
+231df084a 2026-11-22 hy4flash/ux: 4-tier adaptive MoE, fast hybrid verify, layer-split, zstd-dec, tokenizer recovery, and #6528/#6556/#6588/#6589/#6602/#6606/#6607/#6610
+762a8b65e 2026-11-22 Merge branch 'f-0220-8g12g-hy4-ink' into f-0220-int
+7f3b2396c 2026-11-22 Optimize 8-12 GB consumer GPU fit and hybrid speed for Inkling-2-Mini and HY-4 Flash
+2d6014e61 2026-11-22 cuda: fix merge brace in ink_hybrid.cuh and hipMemcpyDefault alias in hy4_convcache.h
+adab4d45e 2026-11-22 Merge branch 'f-0220-new-issues' into f-0220-int
+49596a06f 2026-11-22 Merge branch 'f-0220-hy4-backends' into f-0220-int
+e3ef567e3 2026-11-22 Merge branch 'f-0220-8g12g-qwen' into f-0220-int
+a6d64514b 2026-11-22 Merge branch 'f-0220-unsloth-4gb' into f-0220-int
+63b73ba73 2026-11-22 Merge branch 'f-0220-multigpu' into f-0220-int
+d28c053e6 2026-11-22 perf(low-vram): optimize 8 GB & 12 GB consumer GPUs and unlock 4 GB 0-slot mode
+4aecb6f9b 2026-11-22 Add Unsloth Inkling-2-Mini GGUFs, unlock 4 GB MoE GPUs, fix #6573 and #6587
+f1eeb5ec7 2026-11-22 hy4flash/sycl: Xe2 SG16 XMX, VRAM expert dedup, Tree-8 SpecInfer, radix select, and LCP resume
+f88663384 2026-11-22 control/tui/gui: wire multi-GPU HY-4, Inkling, AMD/Intel SYCL selection, Windows ADL dedup, and #6473/#6504
+720ec73ca 2026-11-22 inkling2: add AMD HIP and Intel SYCL dual-GPU expert parallelism
+cc6294929 2026-11-22 engine: fix multi-GPU usage race (#6560), PHB peer fault, SYCL stage_dev, #6427/#6501/#6504, and Win HIP split-2
+40fa01b31 2026-11-22 hy4flash: enable multi-GPU across CUDA, AMD HIP, Intel SYCL, and DGX Spark (#6562, #6565, #6568)
+307ccd1ba 2026-11-22 sm_86: reserve split lend regions before cold complement tail under RAM budget (#6583)
+99ee21575 2026-11-22 Merge branch 'f-0220-ink-gguf-ep2' into f-0220-int
+a8e30004a 2026-11-22 inkling2: native CUDA GGUF (unsloth + ggml-org), full on-GPU cuda-ep2, PR #6586 & #6571
+2a8265942 2026-11-22 mtp: add Arabic-script draft vocabulary (--draft-vocab arabic) and auto-detection (#6578)
+5f6c45ff9 2026-11-22 hip: guard gfx1103 hipBLASLt auto-table on cwsr_enable!=0 and fall back on pre-launch error (#6574)
+dceb034d5 2026-11-22 mtp: support native GGUF experts (Q4_0, IQ4_NL) in drafter (#6582)
+a727ce5d1 2026-11-22 sm_86: fix 2-GPU lend-slot mismatch and QFUSE decode regression (#6583), add STRATA_SM86_DOWN_WS (#6581)
+ddca99285 2026-11-22 Merge branch 'f-0220-nextgen' into f-0220-int
+26123922c 2026-11-22 nvfp4: fix sm_120 prefill grid limit (#6576) and grouped down scale (#6577)
+1f6bd2d34 2026-11-22 feat(ssd-stream): add 3-tier NVMe streaming and first-class GPU+SSD & CPU+SSD modes
+f81e976cc 2026-11-22 hy4flash/metal: optimize decode, verify, Tree-8 attention, and prefill kernels on Apple Silicon
+e9fe5f4bf 2026-11-22 hy4flash/metal: integrate PR #6539/#6540 conversation slots, SSD spill, cold-expert clamp, and --info fix
+1a2b551ea 2026-11-22 Merge branch 'f-0220-ink-msycl-gguf' into f-0220-int
+cd34ab66b 2026-11-22 hy4flash/hip: boost RDNA3/RDNA4/Strix Halo WMMA, mixed static+dynamic vcache, and Threadripper hybrid decode (#6521)
+7a2b207b1 2026-11-22 hy4flash/run: integrate portable SSD conversation cache (#6527) and Linux HIP build script
+7031ccaf9 2026-11-22 inkling2+hy4: auto-default L0-V1 for Arc B70 oneMKL & native GPU GGUF/safetensors loading on Metal/SYCL/HIP
+e52a7227d 2026-11-22 Merge branch 'f-0220-ink-ux-gguf' into f-0220-int
+09616de6d 2026-11-22 inkling2: support local GGUF/.strata import and suppress Qwen engine prompts when shape engine is installed
+c80e05f5a 2026-11-22 Merge branch 'f-0220-hy4-perf' into f-0220-int
+0227e8517 2026-11-22 inkling2: port hybrid WDDM bounce ring, PCIe miss-sharing, and L3 prefetch (#6520)
+d828037aa 2026-11-22 hy4: simultaneous PCIe+CPU miss-sharing, D2D vcache, MemAvailable/WDDM fixes (#6556, #6528, #6530, #6563)
+bfb690d85 2026-11-22 hy4: split AVX-512 kernels to fix 0xC000001D (#6541) and add NUMA/L3 prefetch
+861e889f5 2026-11-22 Merge branch 'f-0220-app-serve' into f-0220-int
+0a8b39376 2026-11-22 [GUI] resolve subagent work view (#6516), model server port (#6475), prompt-cache-spread (#6469), and PRs #6390 #6391 #6394
+49f28f17f 2026-11-22 [TUI] resolve Del reset (#6519), Qwen file detection (#6518), port 8080 probing (#6475), strata connect/OpenCode v2 (#6512), and PRs #6387 #6395 #6451
+f1f91d97b 2026-11-22 [Engine] serve: fix crash exit codes, tool/MCP parsing, compaction, vision log fd, thread caps, and PRs #6401 #6452 #6471 #6474 #6486 #6544
+44710df59 2026-11-22 engine: fix #6489 sm_86/89 staged 128-row prefill tile, #6487 warmup error masking, and update settings register
+14618d7d2 2026-11-22 Merge branch 'f-0220-eng-q36' into f-0220-eng-fixes
+d35353903 2026-11-22 serve: keep default API requests greedy under MTP (#6536)
+43da4fda2 2026-11-22 q36: integrate --kv (#6430), --peer-device (#6425), GDN checkpoints (#6508), and STRATA_Q36_MTP_SAMPLED (#6536)
+3319f9e27 2026-11-22 q36: support per-layer head_count_kv arrays (#6522) and staging headroom
+7ddb2bfd7 2026-11-22 serve,core: wire #6454 Intel free_vram_mib helper and #6534 prefixing checkpoint tests
+64363f680 2026-11-22 Merge branch 'f-0220-eng-sycl' into f-0220-eng-fixes
+534802c8d 2026-11-22 engine: integrate #6406, #6529, #6550, #6523 and fix #6515, #6431, #6462, #6423, #6417, #6493, #6533, #6470
+7aaa789a9 2026-11-22 feat(nextgen): apply NextGen integration across engine, qwen35, hy4flash, and inkling2
+062b6ec72 2026-11-22 sycl: persistent SSD spill (PR #6538), GENI/cvec bounds checks (#6493), and DEVICE_LOST guard (#6445)
+f44ed40b8 2026-11-22 sycl: Battlemage grouped routed-expert prefill and weight reuse (PR #6567)
+4de1074d8 2026-11-22 sycl: Battlemage GDN recurrence pairing and prefill tiling (PR #6566)
+e7391915e 2026-11-22 sycl: Xe3 Panther Lake unified memory pool, telemetry, and BMG kernel routing (PR #6453, #6454, #6455)
+1f1057b3f 2026-11-22 sycl: preserve message-boundary checkpoints for branching follow-ups (PR #6534, #6533)
+7aab1f93a 2026-11-22 sycl: add SSD conversation spill tier (PR #6524)
+0f1738e61 2026-11-22 engine: integrate #6547, #6548, #6538, #6465 (batched MTP, QSA stream batch, persistent spill, bounded swap)
+ad4c565e8 2026-11-22 engine: integrate #6549, #6532, #6543, #6545, #6546, #6554

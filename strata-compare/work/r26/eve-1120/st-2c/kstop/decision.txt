@@ -1,0 +1,39 @@
+v0.2.17 PORT GATE 2C-SERVE (work/r26/gate-0217s2c-rulestage/gap-gate0217s2c.sh; rules gate0217s2c_rules.py, frozen 06ff58ecd2f0): the serve suite and fence4, the live tool-call test, the mismatch guard, the server-process pins, keep=1's engine half and the pictures, on P2 (r26-port0217-s2.json on engine-r26p0217s2) beside the daily (P028x); a measurement - nothing switches
+VERDICT: 2C-SERVE NOT DECIDED (stopped, mismatch guard, server pins, keep=1, pictures)
+SERVE SUITE + FENCE4 PASS
+TOOL CALLS PASS
+MISMATCH GUARD NOT DECIDED - not decided: guard_SP (not run)
+SERVER PINS NOT DECIDED - not decided: srvpins_SP (not run)
+KEEP=1 NOT DECIDED - not decided: keep_SP (not run); cont_SP (not run)
+PICTURES NOT DECIDED - not decided: pic_answers (not run)
+BUILD / CONFIG / START CHECKS PASS
+STOPPED: a kernel error / kernel check failure stopped the gap (after SP; a kernel-error marker seen during SP); the daily was brought back (see result.txt)
+  seen at the stop (not judged as the port's): fatal_SP FAIL
+  servesuite: PASS synthetic
+  keep_live: PASS synthetic
+  thinking_hold: PASS synthetic
+  undecl_tests: PASS synthetic
+  fence4: PASS synthetic
+  toolcalls: PASS synthetic
+  undecl_TP: PASS synthetic
+  undrep_TP: PASS synthetic
+  undrep_case: PASS synthetic
+  guard_TP: PASS synthetic
+  srvpins_TP: PASS synthetic
+  launcher: PASS synthetic
+  main_SP: PASS synthetic
+  reader_src: PASS synthetic
+  pic_cpu: PASS synthetic
+  build_p2: PASS synthetic
+  build8: PASS synthetic
+  buildopts: PASS synthetic
+  cfg: PASS synthetic
+  pins: PASS synthetic
+  pins_tp: PASS synthetic
+  pins_sp: PASS synthetic
+  lossless: PASS synthetic
+  lost_answers: PASS synthetic
+  startlines_P2: PASS startlines_P2: 2 of 2 counted P2 starts (TP, SV): 5/5 wanted lines, the fork off and v2 on
+  kstop: INFO a kernel-error marker seen during SP
+NOT COVERED here: the Qwen4 shape parity (2C-shapes, its own gate), the pinned defaults (2D), the fixtures, the fork's fix; stock v0.2.17's looser #4622 'call' (by design not live here); the sampled-distribution test and the final served-config speed comparison (their own gates on v0.2.17).
+NEXT: Karl decides; nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

@@ -1,0 +1,95 @@
+#!/bin/bash
+# sudo-install.sh - Karl 2026-12-01: the root steps for Open WebUI (Claude has no sudo). Run it yourself:
+#     sudo bash /home/USER/ai-speed-testing/strata-compare/configs/usability/open-webui/sudo-install.sh
+# Running it again later (e.g. after `owui-net.py rule <VPN subnet>`) only loads the new rule (a reload: Open WebUI keeps
+# running) and leaves the container as it is.
+# 1. The firewall FIRST: /etc/nftables-open-webui.nft (a copy of ~/.config/open-webui/open-webui.nft, checked line by
+#    line against owui-net.py's template, then `nft -c`) + open-webui-firewall.service. Until the phone's VPN subnet is
+#    added, only this PC reaches port 8470; everyone else is logged ("owui-drop: ") and dropped.
+# 2. Open WebUI v0.13.5 (the release of 2026-11-25, pinned by digest) as the container "open-webui", run by
+#    open-webui.service, which is BOUND to the firewall unit (no firewall, no Open WebUI). Host network: it reaches the
+#    loopback-only gateway 127.0.0.1:8461, SearXNG 8888 and the tool bridge 8465 directly, and Docker publishes no port
+#    (so no Docker NAT rule bypasses the firewall). Port 8470. Data (chats, memories, settings, its signing key) in the
+#    Docker volume "open-webui" (root-owned, outside the home folder). All capabilities dropped except the five file /
+#    user ones the image may need (no raw sockets on this PC's interfaces), no-new-privileges, 3 GiB memory cap.
+#    Signup closed (the first account, made over loopback right after the start, is the admin), no Ollama, no
+#    telemetry, no update check, no model downloads (OFFLINE_MODE).
+# Nothing else is changed. Prints states only, no secrets. Undo: README.md, "Undo".
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "sudo-install: run it with sudo"; exit 1; }
+D=/home/USER/ai-speed-testing/strata-compare/configs/usability/open-webui
+NFT=/home/USER/.config/open-webui/open-webui.nft
+IMG=ghcr.io/open-webui/open-webui@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22   # v0.13.5
+NAME=open-webui
+PORT=8470
+
+# ---- 1. firewall -------------------------------------------------------------------------------------------------
+[ -f "$NFT" ] || { echo "sudo-install: $NFT is missing (owui-net.py rule)"; exit 1; }
+# (re-review 12-01) check and install a root-owned copy, not the karl-writable file itself
+T=$(mktemp /run/owui-nft.XXXXXX); trap 'rm -f "$T"' EXIT
+install -m 600 -o root -g root "$NFT" "$T"
+# (review 12-01) every non-comment line must be one of owui-net.py's template lines; nothing else gets installed
+CIDR='([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}'
+other=$(grep -v -E -e '^#' -e '^$' \
+  -e '^table inet open_webui( \{)?$' -e '^delete table inet open_webui$' -e $'^\tchain input \\{$' \
+  -e $'^\t\ttype filter hook input priority filter; policy accept;$' -e $'^\t\tiifname "lo" accept$' \
+  -e $'^\t\ttcp dport '$PORT' ip saddr '"$CIDR"' accept$' \
+  -e $'^\t\ttcp dport '$PORT' ct state new limit rate 10/minute burst 20 packets log prefix "owui-drop: " level info$' \
+  -e $'^\t\ttcp dport '$PORT' drop$' -e $'^\t?\\}$' "$T" || true)
+[ -z "$other" ] || { echo "sudo-install: $NFT has lines owui-net.py does not write - not installed:"; echo "$other" | head -5; exit 1; }
+[ "$(grep -c $'^\t\ttcp dport '$PORT' drop$' "$T")" = 1 ] && [ "$(grep -c 'log prefix "owui-drop: "' "$T")" = 1 ] \
+  || { echo "sudo-install: $NFT must have exactly one log line and one drop line - not installed"; exit 1; }
+nets=$(grep -o -E "ip saddr $CIDR" "$T" | cut -d' ' -f3 | tr '\n' ' ' || true)   # (none yet: not an error)
+# every allowed subnet: private or carrier-grade NAT (a VPN), at most /16 wide (owui-net.py's own rule, checked again)
+/usr/bin/python3 -I -c '
+import ipaddress, sys
+cg = ipaddress.IPv4Network((100 << 24 | 64 << 16, 10))
+for s in sys.argv[1:]:
+    n = ipaddress.IPv4Network(s, strict=False)
+    if n.prefixlen < 16 or not (n.is_private or n.subnet_of(cg)) or n.is_loopback or n.is_link_local:
+        sys.exit("sudo-install: the allowed subnet %s is not a private / VPN subnet of /16 or narrower - not installed" % n)
+' $nets
+nft -c -f "$T"
+install -m 644 -o root -g root "$T" /etc/nftables-open-webui.nft
+install -m 644 -o root -g root "$D/open-webui-firewall.service" /etc/systemd/system/open-webui-firewall.service
+install -m 644 -o root -g root "$D/open-webui.service" /etc/systemd/system/open-webui.service
+systemctl daemon-reload
+systemctl enable open-webui-firewall.service > /dev/null 2>&1
+if systemctl is-active -q open-webui-firewall.service; then
+  systemctl reload open-webui-firewall.service           # nft -f replaces the table in one step; Open WebUI keeps running
+else
+  systemctl start open-webui-firewall.service
+fi
+nft list chain inet open_webui input > /dev/null || { echo "sudo-install: the firewall table is not loaded - stopping here"; exit 1; }
+echo "sudo-install: firewall on - port $PORT from this PC${nets:+ and $nets}; everyone else logged + dropped"
+
+# ---- 2. Open WebUI -----------------------------------------------------------------------------------------------
+if docker container inspect "$NAME" > /dev/null 2>&1; then
+  echo "sudo-install: the container $NAME exists already - left as it is"
+else
+  if ss -H -ltn "( sport = :$PORT )" | grep -q .; then echo "sudo-install: something listens on port $PORT already"; exit 1; fi
+  docker pull -q "$IMG" > /dev/null
+  docker create --name "$NAME" --network host --restart no \
+    --memory 3g --pids-limit 1024 --security-opt no-new-privileges \
+    --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add SETUID --cap-add SETGID \
+    --log-opt max-size=10m --log-opt max-file=3 \
+    -v open-webui:/app/backend/data \
+    -e PORT=$PORT -e HOST=0.0.0.0 -e WEBUI_SECRET_KEY_FILE=/app/backend/data/.webui_secret_key \
+    -e ENABLE_SIGNUP=False -e DEFAULT_USER_ROLE=pending \
+    -e ENABLE_OLLAMA_API=False -e OPENAI_API_BASE_URL=http://127.0.0.1:8461/v1 \
+    -e ANONYMIZED_TELEMETRY=False -e DO_NOT_TRACK=True -e SCARF_NO_ANALYTICS=True \
+    -e ENABLE_VERSION_UPDATE_CHECK=False -e OFFLINE_MODE=True -e ENABLE_COMMUNITY_SHARING=False \
+    "$IMG" > /dev/null
+  echo "sudo-install: container $NAME created (v0.13.5)"
+fi
+systemctl enable open-webui.service > /dev/null 2>&1
+systemctl start open-webui.service
+for i in $(seq 1 90); do
+  if curl -sf -m 2 "http://127.0.0.1:$PORT/health" > /dev/null 2>&1; then
+    echo "sudo-install: Open WebUI answers on port $PORT (after ~$((i * 2)) s); open-webui.service $(systemctl is-active open-webui.service)"
+    exit 0
+  fi
+  sleep 2
+done
+echo "sudo-install: Open WebUI did not answer within 3 min - see: sudo docker logs --tail 40 $NAME"
+exit 1

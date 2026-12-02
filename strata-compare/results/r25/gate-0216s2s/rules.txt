@@ -1,0 +1,82 @@
+shape_rules0216.py - the rules and helper of THE v0.2.16 PORT'S GATE 2C-SHAPES (results/r25/GATE-2C-PLAN-1120.md part 7:
+"the Qwen4 shape parity - the port becomes the Qwen4 base"; results/r25/GATE-2C-1120.md). Written 2026-11-20 at the desk, NOT
+RUN on gate data (only its selftest and the prep's CPU steps ran). A copy of work/r23/shape-gap/shape_rules.py (the v0.2.13 shape
+gap, 11-09, reviewed), retargeted to r25-port0216 / v0.2.16's layout (engine/, terminal/), with the smoke config derived from P2
+(results/r25/port0216/r25-port0216-s2.json: STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, every v0.2.16 default pinned off) instead of
+configs/P0213x.json. ADDED here (designed here; r23's gap was "information only" and had no pass rule): the gate's decision
+(`decide`, below), the known-failure rule for upstream's gguf_geometry_test, and gate 2B's working-window rule, VERBATIM
+(window_ok with KARL_NIGHT_1119: Karl's workwin.py may-start AND the whole run inside 07:00-18:00 of a weekday, or inside the one
+window Karl opened on 11-19 at 22:30; never wider). NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json).
+
+Used by work/r25/gate-0216s2s/shape_prep0216.sh (the desk prep, under work/r23/nogap-run.sh), gap-shape0216.sh (the gap).
+Run as `.venv/bin/python -I -B shape_rules0216.py CMD ...`. Reads the port tree (strata-r25p0216) read-only: terminal/tools/
+q4geo_synth.py's own plan functions (sizes), terminal/strata_control/setup_config.py's neutral expert profile writer, `ctest
+--show-only=json-v1` (a listing; nothing runs). It never starts an engine, a server or a GPU program.
+
+THE ROWS: flash_next (the reference row: build-flash_next, the default shape) and q4_mid / q4_big / q4_deep (upstream's synthetic
+shapes, engine/include/strata/core/geometries/): per q4 row a FULL-SHAPE build (build-<shape>: strata + GEO_TESTS) and a 4-LAYER
+build from the prep's header (build-<shape>-4l: strata + patch_guard_test; its engine copy engine-r25p0216-<shape>-4l runs the
+smoke on the 4-layer synthetic file models/q4geo/<shape>-4l.gguf). Seven builds, made one at a time by the prep.
+
+THE RULE per row (every part REQUIRED; a step left out by a start gate or the deadline makes the row NOT DECIDED, never PASS):
+  builds     the row's build record(s) say "build rc 0" at HEAD (geo-<row>.txt; q4 rows also geofile-<row>-4l.txt)
+  parity     every registered ctest entry whose program is in GEO_TESTS, plus prefill_fused_iq_test --edge --no-timing,
+             qsa_prompt_attn_parity and patch_guard_test (GPUs hidden) run directly: PASS or SKIP (rc 77) each. A FAIL or a
+             NOT RUN fails the row - EXCEPT the known upstream test failure at the q4 rows only: gguf_geometry_test (its fixture
+             is Flash-Next's: it refuses for the wrong key at another shape; r23 11-09, ISSUE-DRAFT-geometry-tests-1109.md, and
+             unchanged in v0.2.16). At flash_next it must pass. A known failure that passes now is INFO (take it off the list).
+  smoke      (q4 rows) the CLI probe's patch guard lines AS EXPECTED for the shape (gr_fork OFF with "built for Flash-Next's
+             2560 / 4 / 320 only" at q4_mid / q4_big, on at q4_deep; prefill_v2 on where kV2Shape holds and the experts have
+             IQ4_NL down; the other five on); one served start whose engine env = the config's (ENV CHECK OK); ONE chat request
+             answered (completion tokens, finish stop / length); no fatal / stall / restart / non-finite line; STRATA_MANIFEST's
+             gdn_tc / gdn_convl2 = P2's pins 0 / 0. (--no-ple start: INFO only, when the PLE-on start did not come up.)
+  row        PASS = all of the above; FAIL = any of them failed (named); NOT DECIDED = a part not run (deadline, a foreign GPU
+             user, the swap rule, the 12 GB floor, a time limit, a kernel stop, the priority rule) - and (review 11-20, SHOULD 1) a
+             run CUT BY THE DEADLINE: a ctest run, a direct program, the probe or the served start whose cap the deadline
+             shortened (cap()) and that ended rc 124 / 137. The probe or the served start: cut_STEP FAIL, the step left out.
+             A PARITY cut (re-review 11-20) does NOT drop the step: every entry that FINISHED is judged, and only the NOT RUN
+             entries and the cut program (a direct program named in cut.txt; for a ctest cut the entry that had started
+             without a result line) are excused - another FAIL makes the row FAIL; with none, the row is NOT DECIDED. At its
+             full cap a timeout stays a FAIL (r23's rule).
+THE RESULT (verdict.txt: line 1 + one line a row + NOTHING SWITCHES): "2C-SHAPES FAIL (rows)" if a row failed, else "2C-SHAPES
+NOT DECIDED (rows / stopped)" if a row is not decided or the gap was stopped, else "2C-SHAPES PASS: flash_next, q4_mid, q4_big,
+q4_deep". A measurement reported to Karl; it switches nothing.
+
+  plan       the synthetic files' sizes from q4geo_synth.py's own layout + recipe + alignment (no file is written)
+  disk       free space check: refuses (exit 1) when free - NEED would drop under the floor (150 GB)
+  profile    a neutral expert profile for a synthetic file (setup's neutral_profile_if_other_shape, unchanged)
+  cfg        the smoke config of one shape, derived from P2 (exe, model, pack, profile, no drafter, no picture reader, no
+             fallback, no guard key, STRATA_MANIFEST); checked
+  ctestlist  the registered ctest entries whose program is one of GEO_TESTS (r23's build-port0213.sh list) in a build
+  parity     a build's ctest results (junit + log) and the direct runs -> PASS / SKIP (77) / FAIL per test, counts
+  envcheck   the running engine (by its exe) has the config's env exactly
+  chat       one chat request (T 1.0 / top-p 0.95 / top-k 20 / min-p 0.05, presence 0): completion tokens and a normal finish
+  guards     the patch guard lines of a CLI probe, against what the shape should give
+  manifest   STRATA_MANIFEST's gdn_tc / gdn_convl2 and its prefill paths
+  record     the prep's READY.json: what the prep made (files, sizes, sha256, heads)
+  verify     the gap's preflight: READY.json against the disk now (exit 1 + why on any difference)
+  verdict    decision rows (per shape: builds, parity N pass / M skip / K fail, loads and answers yes/no) - r23's text
+  decide     THE GATE'S DECISION (above) -> decision.txt / decision.json / verdict.txt / result-line.txt
+  window     gate 2B's working-window rule (verbatim)
+  rules      the rules text + the sha256 of every file the gap runs, frozen into rules.txt before the gap opens
+  sizes      cleanup: the engine copies' and build directories' sizes and the keep/delete rule
+  selftest   the parsers, the config derivation, the window rule and the decision on fixtures (writes only under the given folder)
+
+The files this gate runs, imports or reads as configs (sha256, first 16 hex, at the freeze):
+  work/r25/gate-0216s2s/gap-shape0216.sh 3fa42de9b1c619c4
+  work/r25/gate-0216s2s/shape_rules0216.py 9739ffe861543d82
+  work/r25/gate-0216s2s/shape_prep0216.sh aee9bf7de93fafd2
+  work/r25/gate-0216s2s/build-shapes0216.sh 28dbf00cc61daffc
+  work/r25/gate-0216s2s/gate-start.sh 3c15af5a8551408f
+  strata-r25p0216/terminal/tools/q4geo_synth.py 2f1513ec3267c51a
+  strata-r25p0216/terminal/tools/iq_pack.py e0b7db4e8a1f1e42
+  strata-r25p0216/terminal/strata_control/setup_config.py 203151bf3b3aae7a
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/run.sh 310c36dcd1ef3945
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  results/r25/port0216/r25-port0216-s2.json 626c7496d649a2c0
+  configs/P028x.json 88e6f86797e2afc3

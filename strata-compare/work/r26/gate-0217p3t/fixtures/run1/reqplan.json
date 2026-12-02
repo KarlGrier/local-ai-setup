@@ -1,0 +1,109 @@
+{
+ "plan": "confirm0213",
+ "date": "2026-11-10",
+ "fields": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.05
+ },
+ "main": [
+  "think-s1",
+  "code-s1",
+  "W3-s1",
+  "R1-s1",
+  "R4-s1",
+  "R4-s2"
+ ],
+ "fallback": [
+  "R1-s1",
+  "R4-s1",
+  "R4-s2"
+ ],
+ "requests": [
+  {
+   "name": "think-s1",
+   "src": "c2",
+   "of": "think-s1",
+   "workload": "W1-think",
+   "seed": 7100001,
+   "max_tokens": 1536,
+   "thinking": true,
+   "effort": null,
+   "tools": 0,
+   "messages": 1,
+   "body_sha": "fc877284c8497cbb01cfe9dc7c44cfb7e0f62cc1c41b34229ba9cd05164aa7f1",
+   "body_bytes": 689
+  },
+  {
+   "name": "code-s1",
+   "src": "c2",
+   "of": "code-s1",
+   "workload": "W2-code",
+   "seed": 7100001,
+   "max_tokens": 512,
+   "thinking": false,
+   "effort": null,
+   "tools": 0,
+   "messages": 1,
+   "body_sha": "62c1554e8eeab47d0dcc2836615a1d1d672e33a7813ac7eb431726d891bf3f09",
+   "body_bytes": 910
+  },
+  {
+   "name": "W3-s1",
+   "src": "abrun:normal",
+   "of": "W3-research",
+   "workload": "W3-research",
+   "seed": 7400001,
+   "max_tokens": 2048,
+   "thinking": true,
+   "effort": "medium",
+   "tools": 0,
+   "messages": 1,
+   "body_sha": "ee3c98814984b3ca34f7b542bcd5364d34f72bf70d7e49b75dc7d5495557ea12",
+   "body_bytes": 79441
+  },
+  {
+   "name": "R1-s1",
+   "src": "abrun:research4",
+   "of": "R1-verify20k",
+   "workload": "R1-verify20k",
+   "seed": 7400001,
+   "max_tokens": 4096,
+   "thinking": true,
+   "effort": "xhigh",
+   "tools": 0,
+   "messages": 1,
+   "body_sha": "e6680e605a6bc9948324f861f666a0bc1a5a9f3f6a347a4331e9c3a84a8b8bb4",
+   "body_bytes": 80226
+  },
+  {
+   "name": "R4-s1",
+   "src": "abrun:research4",
+   "of": "R4-agent33k",
+   "workload": "R4-agent33k",
+   "seed": 7400001,
+   "max_tokens": 2048,
+   "thinking": true,
+   "effort": "medium",
+   "tools": 2,
+   "messages": 23,
+   "body_sha": "989d16b2a2c1afa076ec60dc4f025e9036aa61a8ceb5d9d8fc6aac5343bb2fd4",
+   "body_bytes": 116601
+  },
+  {
+   "name": "R4-s2",
+   "src": "abrun:research4",
+   "of": "R4-agent33k",
+   "workload": "R4-agent33k",
+   "seed": 7400002,
+   "max_tokens": 2048,
+   "thinking": true,
+   "effort": "medium",
+   "tools": 2,
+   "messages": 23,
+   "body_sha": "3309ada0f518da699d6837532e87222b766b4bf9a1faa516b576ed0a6decdb10",
+   "body_bytes": 116601
+  }
+ ]
+}

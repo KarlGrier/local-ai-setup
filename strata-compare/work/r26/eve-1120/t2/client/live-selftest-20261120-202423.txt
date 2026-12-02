@@ -1,0 +1,10 @@
+toolrecovery_live selftest: http://127.0.0.1:1 (model m); 4 prompts x 1 = 4 requests; shapes ['opencode', 'dsh']; stream 1; seeds 2810000
+selftest opencode o-read                 r0 NO CALL          calls [] finish stop    0.0 s
+selftest opencode o-shell                r0 NO CALL          calls [] finish stop    0.0 s
+selftest dsh      d-ls                   r0 NO CALL          calls [] finish stop    0.0 s
+selftest dsh      d-write-test           r0 NO CALL          calls [] finish stop    0.0 s
+SUMMARY selftest
+  opencode must call   2 responses: NO CALL 2
+  dsh      must call   2 responses: NO CALL 2
+  TOTAL 4 responses: 0 with a spurious call, 0 with a lost call, 0 errors
+results: /home/USER/ai-speed-testing/strata-compare/work/r26/eve-1120/t2/client/live-selftest-20261120-202423.jsonl

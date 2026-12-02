@@ -1,0 +1,165 @@
+v0.2.17 GATE 2D-v17 (v0.2.17's new defaults, one at a time against P2) - run order (written 2026-11-20 at the desk; nothing here
+has run but the rules' selftest, make_configs0217s2d.py make / check into scratch, the driver's --dry-run and the --mock test,
+each under work/r23/nogap-run.sh). Plan: results/r25/STAGE2-PLAN-1119.md 2D item 3 (Karl 11-20: "each must be bit-exact on our
+setup, the 2D method"). The note: results/r26/GATE-0217-2C-2D.md. NOTHING SWITCHES: 8080 stays the daily. Every verdict is a
+proposal to Karl; before any switch the final port-vs-daily comparison runs on exactly the config that would be served.
+
+FIVE GAPS, IN ORDER (each later part refuses - hard - until the part before wrote its verdict):
+  2D-v17-1 (v1)  PL = P2 with STRATA_L2_PF=1        decode  (nv_defaults.cpp:68)
+  2D-v17-2 (v2)  PQ = P2 with STRATA_Q80_ROWS1=1    decode  (nv_defaults.cpp:70)
+  2D-v17-3 (v3)  PE = P2 with STRATA_EXP_MODE=8     decode  (nv_defaults.cpp:72)
+  2D-v17-4 (v4)  PD = P2 with STRATA_POOL_DEP=1     decode  (pool.cpp:854: on unless "0")
+  2D-v17-5 (v5)  PS = P2 without STRATA_PREFILL_CPU_SHARE / _MAX / _AUTO: the link-aware CPU prompt share (prefill.cpp:489 /
+                 :3794: the link rule arms the DEFAULT share only - STRATA_PREFILL_CPU_SHARE unset - and takes its limit only while
+                 _MAX is unset; unset _AUTO = on for this card's class)
+  P2 = results/r26/port0217/r26-port0217-s2.json on engine-r26p0217s2 (f078f2684360); the exact7 reference =
+  results/r26/gate-0217id/e7ref.json (g17id11201025-p217a, of the identity gate's stored configs/P2H.json).
+One driver, one rules file, one config maker, one starter, one mock for all five (the part is the first argument).
+
+Files (work/r26/gate-0217s2d/):
+  gap-gate0217s2d.sh      the driver: gap-gate0217s2d.sh v1..v5 [--dry-run | --mock] (exit 0 done, 1 busy - incl. outside the
+                          working window, 2 a bad argument, 3 a kernel error, 4 port_gap4 end failed, 5 engines still there after
+                          8080 stopped, 6 hard refusal, 7 signal, 8 the priority rule, 9 another instance of any part). Written by
+                          scratch/make_gate0217s2d.py from gate 2D's reviewed driver (every edit counted): its machinery kept
+                          (refusals, port_gap4.sh begin / end with PG_MAY_START = the window, the test lock, the kernel-error stop
+                          and checks, 8>&- 9>&-, the priority rule, the watchdog, the deadline, per-run limits, the standing swap
+                          rule, MemAvailable, foreign GPU users, the card map, the lock sweep, test_cleanup, the pid file, the
+                          signal trap, critical "Strata gaps" alerts, --dry-run, --mock); its exact7 + P2 control kept; long40
+                          removed; 2B's dstart (decode, v1-v4) and sstart (short, v5) copied in; 2D's cstart at 16k (v5)
+  gate0217s2d_rules.py    the rules (docstring = the frozen rule text: WHAT EACH SWITCH DOES from the port's code, the strict
+                          FASTER rule, the v5 exactness said plainly) and tools; the decode rule = 2B's decode_line with the strict
+                          FASTER level, the short rule = 2B's short_part with it, the cold rule = 2D's cold_size at 16k, the window
+                          = 2B's verbatim (the selftest compares the source)
+  make_configs0217s2d.py  P2 = 2B's recipe on r26's file, P2H = the identity gate's recipe, the arm = its base + the part's change;
+                          `check`: THE ONLY CHANGE, key by key
+  prompt_client.py        gate 2B's reviewed client, byte for byte (0df9e38709ce; checked before every gap)
+  gate-start.sh           the starter (a user unit, one part): checks gap-gate0217s2d-PART.ready, waits for the build units and
+                          any open gap, runs a snapshot of the driver with the part, retries a busy refusal every 15 min for 6 h
+  gap-mock-test.sh        the driver (all five parts) and the starter against stubs (scratch/mock only)
+  scratch/make_gate0217s2d.py   the driver / starter generator
+
+0. Before (check again before starting each part): engine-r26p0217s2 = f078f2684360 = its SHA256 file =
+   strata-r26p0217/build-r26/strata, SOURCE "v0.2.17 + 39 commits (branch r26-port0217 351f41343...)"; the tree clean; the identity
+   gate's reference in place (results/r26/gate-0217id/e7ref.json, its configs/P2H.json, bringup/out/logs/prof/g17id11201025-p217a-*);
+   no build-* unit active; 8080 serves the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/), each under nogap-run:
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r26/gate-0217s2d
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/gate0217s2d_rules.py selftest $D/scratch/selftest
+        -> "gate0217s2d selftest: 55 checks, 0 failure(s)" (11-20; real data: 2B's stored gate through these rules - its decode
+           166.89 -> 161.46 / 161.84 / 162.45 SLOWER, its short 434.2 -> 431.6 ms WITHIN NOISE, its cold 16K +2.23 % / -2.14 %
+           reproduced -, GBAL vs r24's compare_adjusted, the real r26 / 2A configs through the maker for all five parts, the real
+           e7ref.json + its 7 stored outputs + its stored P2H, the identity gate's real exact7 logs through acted, the window's
+           source vs 2B's, the client vs 2B's; synthetic: the strict decode rule, the v5 rows on the real client's records,
+           exactness, start lines per part, decide per part)
+     bash $W/work/r23/nogap-run.sh $D/scratch/dryrun-v1.log /bin/bash $D/gap-gate0217s2d.sh v1 --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (11-20 12:27); v2..v5: "1 refusal(s)" = the part before's
+           verdict missing (right until it exists)
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log /bin/bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 89 checks, ALL CHECKS PASSED" (11-20 12:42-12:52; all five parts, the refusals, the starter). Its first
+           run (scratch/mock-run1.log) was 88 / 89, the one failure P5: the test expected short needles 24/24 (2B counts every
+           short answer: 36/36) and the verdict's line 2 was cut at 420 characters, cutting v5's plain statement - the test fixed,
+           the cut raised to 760 (the rules' selftest 55 / 0 again after it)
+
+2. Review, then write the part's .ready the starter requires ("part vN" and the sha256, first 12 hex, of every file it names).
+   v1 first; each later part's .ready after the part before's verdict (the same files - write it then, so a change shows):
+     D=/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217s2d; W=/home/USER/ai-speed-testing/strata-compare; PART=v1
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; part $PART; sha256 $(s $D/gap-gate0217s2d.sh), rules $(s $D/gate0217s2d_rules.py), mkcfg $(s $D/make_configs0217s2d.py), client $(s $D/prompt_client.py), mkid $(s $W/work/r26/gate-0217id/make_configs0217id.py), mk2b $(s $W/work/r25/gate-0216s2b/make_configs0216s2b.py), rules2b $(s $W/work/r25/gate-0216s2b/gate0216s2b_rules.py), rules2d $(s $W/work/r25/gate-0216s2d/gate0216s2d_rules.py), switch $(s $W/work/r23/switch-gap/switch_rules.py), ru $(s $W/work/r23/port0211_rules.py), g17 $(s $W/work/r22/g17_rules.py), sq $(s $W/work/r23/sampled-qwen/sq.py), r24 $(s $W/work/r24/gaps/r24_rules.py), br $(s $W/work/r23/basalt_rules.py), cr $(s $W/work/r23/confirm-0213/confirm0213_rules.py), dclient $(s $W/work/r23/confirm-0213/confirm_client.py), s2a $(s $W/results/r25/port0216/r25-port0216-s2.json), s2 $(s $W/results/r26/port0217/r26-port0217-s2.json), e7ref $(s $W/results/r26/gate-0217id/e7ref.json), s1plan $(s $W/results/r25/gate-0216s1/coldplan.json), starter $(s $D/gate-start.sh)" > $D/gap-gate0217s2d-$PART.ready
+   (The other files the gap runs - exact7.sh, run.sh, with_server.sh, port_gap4.sh, the identity gate's stored P2H.json, the
+   switches' source files (nv_defaults.cpp, verify.cpp, native_mmvq.cu, iq_kernels.cu, pool.cpp, prefill.cpp, share_rules.hpp)
+   ... - are sha-recorded in rules.txt at the freeze and flagged by decide if they change.)
+
+3. Start the starter as a user unit, ONE PART, on a weekday between 07:00 and the latest start (the driver's first window check
+   wants the pre-gap 10 min + the worst case: v1-v4 10 + 55 = 65 min -> start by ~16:50, begin by 17:05; v5 10 + 60 = 70 min ->
+   start by ~16:45, begin by 17:00. Started later in a day, the starter retries its busy refusal every 15 min for up to 6 h, into
+   the night, then alerts - so never start it after those times):
+     systemd-run --user --unit=gate0217s2d-v1 --description="v0.2.17 gate 2D-v17-1" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217s2d/gate-start.sh v1
+   and, after each verdict (and the next part's .ready): the same with v2 ... v5. Then confirm it runs: systemctl --user status
+   gate0217s2d-PART (active, its pid) and the first line of results/r26/gate-0217s2d-PART-starter.log. To stop it before the gap
+   opens: systemctl --user stop gate0217s2d-PART (nothing changed).
+
+4. The gap, EACH PART:
+     v1-v4: open ~1, exact7 ~3.5 (limit 8, minimum 5 + the decode's 24), [P2H's control ~3.5 only after a difference at matched
+            slots], 8 decode starts ~17 (P1 X2 X3 P4 P5 X6 X7 P8; limit 5, minimum 3 each), the lock sweep + end ~1
+            -> EXPECTED ~23 MIN WITH 8080 DOWN (~27 with the control); deadline G2D_MAX_MIN 40; WORST CASE 55 (GAP_MAX_MIN)
+     v5:    open ~1, exact7 ~3.5 (minimum 5 + the speed part's 28), [control ~3.5], 8 cold 16k starts ~8.3 (limit 4, minimum 2),
+            6 short starts ~6.6 (limit 4, minimum 2), the end ~1 -> EXPECTED ~21 MIN (~25 with the control); deadline 45;
+            WORST CASE 60
+   (2A's measured exact7 3.4 min a set; 2B's decode start 2.1 min, 16K cold start 57 s + ~5 s of follow-ups, short start ~66 s;
+   port_gap4.sh end 20 s.) All five: ~110 min of 8080 down expected (5 gaps), 285 worst.
+   A KERNEL ERROR (kwatch's marker or a failing kernel check) stops it at once: the daily back, a critical alert, exit 3, kwatch
+   NOT cleared; gates from the stop on are "seen at the stop" (NOT DECIDED, stopped), never FAIL.
+
+5. Outputs (results/r26/gate-0217s2d-PART/): verdict.txt, six lines:
+     1  2D-v17-N FAIL (named) | ARM: NOT ADOPTABLE - NOT EXACT | - SLOWER AT ... | NOT DECIDED (named) |
+        ARM: ADOPTABLE - EXACT, FASTER AT EVERY SLOPE (v1-v4) / FASTER AT THE SHORT PROMPTS (COLD 16K NOT SLOWER) (v5)
+        (a proposal: Karl decides; nothing switches) | NOT ADOPTABLE - WITHIN NOISE ... | NOT ADOPTABLE AS MEASURED - a FLAG
+     2  EXACTNESS EXACT / NOT EXACT / NOT DECIDED - exact7 vs the identity gate's reference (v5: + the share's plain statement)
+     3  DECODE <word> (the word at each slope)  |  v5: SHORT <word> | COLD 16K <word>
+     4  WORK PER REQUEST (INFO)                 |  v5: NEEDLES (INFO)
+     5  PROMPTS NOT MEASURED                    |  v5: DECODE NOT MEASURED
+     6  NOTHING SWITCHES
+   decision.txt / .json, result.txt, result-line.txt, summary.txt, gates.txt, rules.txt, part.txt, configs/, englog/ (each start's
+   engine-log slice and TAG.env.json), req/ (decode), cold/ + short/ (v5), foreign/, with_server/, P- / X-slices.log, lossless-*.txt,
+   cont-*.txt (decode), reqplan.json / promptplan.json, e7ref-label.txt. The exact7 items: bringup/out/logs/prof/g17dN<stamp>-XL-*
+   (and -p217c-* for a control). The starter's log: results/r26/gate-0217s2d-PART-starter.log.
+
+6. The priority-rule override (only on Karl's word): a dated reason line in
+     /home/USER/ai-speed-testing/strata-compare/tmp/gate0217s2d-PART-priority-done
+
+7. After each part: tell Karl the verdict lines; then the next part's .ready and its starter. After v5: the five verdicts to Karl.
+   NOTHING SWITCHES.
+
+==== 2D-v17-6 (v6): --short-read - STAGED (written 2026-11-20 afternoon; NOT MERGED, NOT RUN) ====================================
+Karl 11-20: "--short-read: yes, price it as the sixth 2D part. If it's the '2.3x short prompts' item from the release notes, it
+matters for agent turns that add only a few tokens: measure time to first token on short follow-ups (8-512 new tokens) at a long
+cached context, plus exactness." The note: results/r26/GATE-0217-2C-2D.md, section 5.
+WHERE IT IS: work/r26/gate-0217s2d-v6stage/ (this folder) - the live gate (work/r26/gate-0217s2d/) keeps its reviewed files while
+v2-v5 run (coordinator 11-20 14:33). The staged files = the reviewed ones + COUNTED EDITS (scratch/v6/edit_mkcfg.py 11 + 9 S1
+= 20, edit_rules.py 44 + 24 S1 / L2 / L5 = 68 + the selftest's v6 block scratch/v6/selftest_v6.py, edit_driver.py 30 + 17 S1 / L5
+= 47 + 5 for the starter, edit_mock.py 15 + 18 S1 / L2 = 33; the S1 edits in scratch/v6/s1_*.py, exec'd by the edit scripts),
+each applied to the reviewed *.before-v6 copy here (sha-asserted), then scratch/v6/stage_paths.py (the gate folder's path ->
+this folder: the only other change). sr_client.py is NEW (written by hand). Rebuild: bash scratch/v6/build_stage.sh.
+  2D-v17-6 (v6)  PR = P2 with the engine argument --short-read 64 -> 16 (no env key changes). Set EXPLICITLY: generate.cpp
+                 resolves the default silently (`if (!o.short_read_set) o.short_read = Prefill::short_read_default(...)`, no line
+                 prints it), so no start line can confirm 16 here. By the code's inputs it is 16 on this PC: the start line
+                 "shorter chunks run 48 on the staged fused entry" (every layer fused-only, the entry on), device 0 = the 5080
+                 (cc 12.0), STRATA_SM120_PERF unset -> staged_fo_rule.hpp kSm120ShortRead. An explicit 16 is that value whichever
+                 card is current when it resolves.
+THE FOLLOW-UP (sr_client.py): stage 1's cold prompt (16k / 128k, its own text, body and record), then 24 follow-ups that BRANCH
+  FROM THAT CACHED CONTEXT (the cold user message + one new user message): each reuses the cold prompt's turn checkpoint (P0 - 7)
+  and reads a user turn of EXACTLY L tokens (the part --short-read decides on: windows_ok(turn_at - resume)) + the 7-token
+  assistant header (6 through the windows on both arms, the last one in the first decode window). L = 8, 16 | 24, 32, 48, 64 (it
+  acts: windows on P2, batched on PR) | 128, 512. Round 0 uncounted, rounds 1-2 counted. Every follow-up asks logprobs (top 20).
+  ON PLAN = reused P0 - 7, read L + 7, prompt P0 + L (checked on every record; a row off plan is left out, a FLAG on its arm).
+  srplan (before the gap): every planned user turn exactly L tokens by the port tree's reference tokenizer (calibrated 11-20:
+  scratch/v6/calib.log - header 7, wrapper 5).
+RULES (gate0217s2d_rules.py docstring "STEP 2, v6"): per size and length, TTFT 4 v 4 (2B's rel_noise, the 3 % warm floor):
+  BETTER / SLOWER / WITHIN NOISE. FASTER = BETTER at 24, 32, 48 and 64 at both sizes and no length SLOWER. (L2 of the review
+  11-20) SLOWER counts only where it acts (24-64); a SLOWER at 8 / 16 / 128 / 512 (the same path on both arms) = the in-run
+  noise control tripped -> NOT DECIDED (it outranks SLOWER); the headline marks those cells "(same path)".
+  EXACTNESS (S1 of the review 11-20: the served P2 does not repeat across fresh starts - repeatlook.log - so the served LP
+  comparison stays INFO) = exact7 7/7 (the CLI never reads --short-read) AND THE FROZEN SET at 16k: P2F (--short-read 64) x 2
+  and PRF (16) x 2 = P2 in the fixtures gate's FX freeze (--expert-cache 2500 --pcie-frac 0 --adapt-swaps 0, STRATA_ADAPT_FETCH=0;
+  not FX's test settings: no IQ_MT_MIN, no record / replay), the same 24 follow-ups: P2F's two starts identical fp1 at every
+  length and round and one expert-cache slot count in every frozen start, else NOT DECIDED; PRF = P2F at 8 / 16 / 128 / 512,
+  else NOT DECIDED; PRF != P2F at 24-64 -> NOT EXACT; PRF = P2F at 24-64 -> EXACT only if the negative control PNF
+  (--short-read 0, run in the gap ONLY then: `fzneed`) differs from P2F at 8 or 16, else NOT DECIDED. The F configs: their own
+  only-change check (make_configs) and pins (`pins --frozen`: PINS3 + THE NAMED EXCEPTION STRATA_ADAPT_FETCH=0 and the freeze's
+  arguments), start line `fzline` (no fetch=2 line), sl_ (--short-read 64 / 16 / 0), lossless_FP / _FR / _FN. NOT EXACT ->
+  "NOT ADOPTABLE - NOT EXACT (at the follow-ups of ... tokens) - the TTFT numbers are INFO; awaits the long-text NLL rule".
+  ADOPTABLE only if every check passed, EXACT, FASTER and no FLAG on PR. prev_first: results/r26/gate-0217s2d-v5/verdict.txt.
+MINUTES (8080 down): open ~1, exact7 ~3.5 (PRH), 8 16k follow-up starts ~12.5 (2B's 62 s + ~30 s of follow-ups), 8 128k starts
+  ~15 (2B's 83 s + ~30 s), the frozen set's 4 16k starts ~6.2, the end ~1 -> EXPECTED ~40 MIN (+1.6 with the frozen negative
+  control, +3.5 with exact7's P2 control); deadline 54 (G2D_MAX_MIN); a start begins only with 2 min left (limit 5 each), exact7
+  only with 5 + 42 left (21 starts x 2); WORST CASE 69 min (GAP_MAX_MIN). The pre-gap work ~2 min (srplan's tokenizer a few
+  seconds). Window: begin by 16:51, START THE STARTER BY ~16:41 on a weekday (10 + 69 = 79 min). 200K left out: 8 more starts
+  ~18 min would push the worst case past a 16:41 start (open question for Karl).
+MERGE (only after v5's verdict, with its own review; no gate0217s2d-* unit active, no tmp/gate0217s2d.driver.pid):
+     S=/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217s2d-v6stage; L=/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217s2d
+     for f in gap-gate0217s2d.sh gate0217s2d_rules.py make_configs0217s2d.py gate-start.sh gap-mock-test.sh sr_client.py RUN-ORDER.txt; do cp -p $S/$f $L/$f; done
+     /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B $S/scratch/v6/stage_paths.py --reverse $L
+   then (each under work/r23/nogap-run.sh) the rules' selftest, sr_client.py selftest DIR --tok, the dry run v6 (1 refusal until
+   v5's verdict exists, 0 after), the mock; then v6's .ready = step 2's line above PLUS ", srclient $(s $L/sr_client.py)";
+   then the starter: systemd-run --user --unit=gate0217s2d-v6 --description="v0.2.17 gate 2D-v17-6" /bin/bash $L/gate-start.sh v6

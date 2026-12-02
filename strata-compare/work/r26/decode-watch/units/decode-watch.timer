@@ -1,0 +1,10 @@
+[Unit]
+Description=Decode watch after the switch to P3: weekdays 17:40, for 5 working days (watch.py disables this timer itself after the 5th)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 17:40:00
+Persistent=true
+Unit=decode-watch.service
+
+[Install]
+WantedBy=timers.target

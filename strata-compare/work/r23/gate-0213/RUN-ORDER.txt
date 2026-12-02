@@ -6,9 +6,14 @@ noise, find the cause desk-first, the same way as the 1.4% hunt, and note any pi
 single-card fallback config only if it's cheap." NOTHING SWITCHES: 8080 stays the daily.
 
 Files (work/r23/gate-0213/):
-  gap-gate0213.sh       the driver (exit 0 done, 1 busy, 2 a bad argument, 3 a kernel error: stopped at once, the daily
-                        back unless the result says "8080 NOT back", 4 port_gap4 end failed, 5 not run: engines left after
-                        8080 stopped, 6 hard refusal (the switch gap does not stand for this build, a sha / file / stock
+  gap-gate0213.sh       the driver (exit 0 done, 1 busy, 2 a bad argument, 3 a kernel error (during the steps, after
+                        them, or during port_gap4.sh end): stopped at once - the result says whether 8080 answers now
+                        ("the daily back on 8080 (it answers now)") or "8080 may be down ... check 8080" (kwatch stops
+                        every engine on a kernel error) or "8080 NOT back" (end failed), 4 port_gap4 end failed (alert
+                        "8080 not back"), 5 not run: engines still there 120 s after 8080 stopped - nothing measured,
+                        port_gap4.sh end is still run; WHILE THOSE OLD ENGINES ARE STILL RUNNING its strata-ensure refuses
+                        to start 8080, so that case ends as exit 4 with the "8080 not back" alert, not 5; exit 5 only when
+                        they had gone by the end, 6 hard refusal (the switch gap does not stand for this build, a sha / file / stock
                         engine / configure log / config / pin problem, a selftest), 7 signal, 8 the priority rule, 9 another
                         instance). The v0.2.11 gate's steps (work/r23/gap-port0211.sh) on the switch gap's machinery
                         (work/r23/switch-gap/gap-switch0213.sh: the kernel-error stop, the Qwen4 priority rule, the lock
@@ -20,7 +25,7 @@ Files (work/r23/gate-0213/):
                         spread, AMENDMENT_1107) and work/r23/switch-gap/switch_rules.py (port_pins, STANDARD, FIELDS)
   make_configs0213.py   the gate's arm configs, written at run time into the gate's configs/ (B, P = switch_rules.py's arm
                         recipes; PH = P0213x's CLI form; OFF; ST = OFF on stock v0.2.13; NOV2; SG = P0213x-single's test
-                        form) + `check`; `single` wrote configs/P0213x-single.json once (11-10 12:17, refuses to overwrite)
+                        form; X28U = x28h + U, S28U = s028-h + U) + `check`; `single` wrote configs/P0213x-single.json once (11-10 12:17, refuses to overwrite)
   gate-start.sh         the starter (a user unit): checks the .ready, waits for build-p0213-stock and any open gap, runs a
                         snapshot of the driver, retries a busy refusal every 15 min for up to 6 h
   gap-mock-test.sh      the driver and the starter against stubs (scratch/mock only)
@@ -38,14 +43,14 @@ No existing file was changed.
 
 1. Desk checks (CPU only, no lock, no GPU, write only scratch/):
      nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/work/r23/gate-0213/gate0213_rules.py selftest /home/USER/ai-speed-testing/strata-compare/work/r23/gate-0213/scratch/selftest
-        -> "gate0213 selftest: 45 checks, 0 failure(s)" (the v0.2.11 gate's stored screen + Basalt, gap 17's Basalt, the
+        -> "gate0213 selftest: 57 checks, 0 failure(s)" (the v0.2.11 gate's stored screen + Basalt, gap 17's Basalt, the
            switch gap's stored start log and exact7 runs, synthetic gates; it also runs make_configs0213.py make / check
            into scratch)
      bash /home/USER/ai-speed-testing/strata-compare/work/r23/gate-0213/gap-gate0213.sh --dry-run
         -> "DRY RUN done: 0 refusal(s) would stop the real run now" (writes only scratch/gate-dry, scratch/gate-dry-logs,
            scratch/selftest-dry, scratch/rb-cache; no lock, no GPU query, no kernel check, no request to any port)
      bash /home/USER/ai-speed-testing/strata-compare/work/r23/gate-0213/gap-mock-test.sh
-        -> "gap-mock-test: 65 checks, ALL CHECKS PASSED" (~30 min; writes only work/r23/gate-0213/scratch/mock; its fake
+        -> "gap-mock-test: 75 checks, ALL CHECKS PASSED" (~40 min; writes only work/r23/gate-0213/scratch/mock; its fake
            engines are copies of sleep named g13mock-eng, never strata*, stopped by the test)
 
 2. Review, then write the .ready the starter requires: the sha256 (first 12 hex) of the driver, the rules, the config
@@ -64,25 +69,42 @@ No existing file was changed.
    Then confirm it runs: systemctl --user status gate0213 (active, its pid) and the first line of
    results/r23/port-0213/gate-starter.log ("start (pid N): ... waiting for the build unit build-p0213-stock ... and for
    no gap being open"). The pre-gap part (8080 serving) takes ~1 min (the selftest, the configs, the pins, fence4 on
-   strata-r23p0213's parser, the single-card plan: switch_rules.py fixtures reads the GGUF's vocabulary). A busy refusal is retried every 15 min for up to 6 h; exits 5, 6,
-   8 and 9 are final. To stop it before the gap opens: systemctl --user stop gate0213 (nothing changed). After the gap
+   strata-r23p0213's parser, the single-card plan: switch_rules.py fixtures reads the GGUF's vocabulary). A busy
+   refusal is retried every 15 min for up to 6 h; exits 3, 4, 5, 6, 8 and 9 are final. To stop it before the gap opens: systemctl --user stop gate0213 (nothing changed). After the gap
    opened, a stop leaves "INTERRUPTED" in result.txt with what to check (the gap possibly open; whether 8080 listens; if
-   it came during port_gap4.sh end: check 8080 first, do not run end a second time blindly).
+   it came during port_gap4.sh end: check 8080 first, do not run end a second time blindly; if it came during the CPU
+   checks after the end: "the gap had already closed" - rerun gate0213_rules.py decide).
 
 4. The gap (deadline P0213G_MAX_MIN = 130 min for new steps; GAP_MAX_MIN 155 for port_gap4.sh; a critical alert if the gap
    is still open 20 min past the deadline). Expected ~81 min with 8080 down (~84 when stock 0.2.8 is needed; +7 with
    P0213G_AF2_E7=1):
    - exact7 at pin 2500 on the CLI forms (no STRATA_ADAPT_FETCH): ST (stock v0.2.13), OFF vs ST (e7_release, FIRST),
-     x28h, PH vs x28h (e7_vs_p028x: 7/7 expected; NOT 7/7 -> stock 0.2.8 vs stock v0.2.13, both pinned (e7_upstream)
+     x28h + U (X28U), PH vs x28h + U (e7_vs_p028x: 7/7 expected; NOT 7/7 -> stock 0.2.8 vs stock v0.2.13, both pinned (e7_upstream)
      decides as gap 16 / 17's T1 rule and port0211: upstream moved too -> INFO, the KL rules decide; upstream did not
      move -> FAIL "our port changed bits"; slots not MATCHED -> not decided), the patch guards (7 checked, 0 off), PH
      again (e7_repeat), NOV2 vs PH (e7_v2) - a pair only against a clean reference run; INFO PH vs the stored g23p-p211a;
      the served forms' pair P vs B (both fetch=2) is NOT run by default (P0213G_AF2_E7=0): it is already stored -
      r23sw11101048-P vs r23aa11091954-S2, 7/7 MATCHED, recorded before the gap as e7_af2_stored (P0213G_AF2_E7=1 runs it
      in the gap, only when 104 min are left);
+   - EVERY exact7 pair is like for like in U (STRATA_HC_UPMIX=1): OFF vs ST, PH vs X28U, PH vs PH, NOV2 vs PH, S28U vs ST
+     (and P vs B when run). x28h.json / s028-h.json (no U) only feed X28U / S28U. Not like for like and INFO only (named so
+     in the decision): PH vs the stored g23p-p211a and the logit files against gap 16's x28h / the v0.2.11 gate's p211
+     (they ran without U). e7_af2_stored is like for like (both stored runs have U and fetch=2);
    - pf_yardstick long40 on PH, kernel_rule2 + kernel_rule3 against gap 8's references (+ INFO logit files vs gap 16's
      x28h and the v0.2.11 gate's p211);
    - the screen B P / P B / B P on the served forms (B = the daily's test form, P = P0213x-af2's);
+   - EVERY RUN HAS A TIME LIMIT (~2x its expected minutes): an exact7 set 8 min (expected 3.3), long40 18 (8.7), a screen
+     pass 8 (3.6), a Basalt cold run 5 (1.3; pp64k the longest), the single card 6 (3). Past it the run's tree is stopped
+     by PID, test_cleanup removes its server / engine, timeout_TAG FAIL (left out -> INCOMPLETE named), and the gap goes
+     on with the next step or the end - 8080 is never left down waiting on one run;
+   - a server start that never served (srv.sh refused, the server exited, the memory guard stopped the load, the run hit
+     its limit while loading) is left out by its rc_ / timeout_ / void_ gate; its fetch start line is checked only
+     when it served (its env check ran after srv.sh said ready), so it never gives a line_ FAIL (INCOMPLETE, not FAIL);
+   - an exact7 run whose 7 .out files do not all have an "output :" line is left out (rc_e7NAME FAIL; exact7.sh would
+     compare two missing outputs as identical) and its pairs are not judged;
+   - a screen pass lacking one of the 9 workloads' records (the client died; abarm.sh exits 0 then) goes to speed/void/
+     with void_TAG FAIL before anything reads it; an exact7 / long40 job that starts no engine ("no engine ... started in
+     job") is left out (INCOMPLETE named), not a FAIL;
    - THE SWAP RULE on every server start and every CLI run (exact7, long40): every 5 s the VmSwap of this gap's engines
      (/proc/PID/status); > 0 = swap_TAG FAIL, the run left out (a CLI run's pair not judged) -> INCOMPLETE (named); a
      client chain ending rc != 0 (or with no rc line) = rc_TAG FAIL, left out the same way;
@@ -94,8 +116,12 @@ No existing file was changed.
    A KERNEL ERROR (kwatch's tmp/r19/KERNEL_ERROR, or a kernel check failing) stops it at once: the daily back, a critical
    alert, result "KERNEL ERROR during the gap - stopped at once, ...", exit 3; kwatch is NOT cleared. A start gate the
    stop caused or cut (from the first kstop / kfail line of gates.txt on, or of the step the stop names) is "seen at
-   the stop": BASELINE INCOMPLETE (stopped, ranked first), never FAIL. An engine process still running from before the
-   gap (8080's) is named, never stopped.
+   the stop": BASELINE INCOMPLETE (stopped, ranked first), never FAIL; the patch-guard gate is judged only when no stop
+   came and the x-math item finished. A kernel error after the last step stops the same way (exit 3). A kernel check
+   that fails after the daily came back, or kwatch's marker appearing during port_gap4.sh end: kcheck_after FAIL, the
+   CPU checks and decide still run, BASELINE INCOMPLETE (stopped), exit 3 (the daily is back first). #3961's line is
+   looked for only in the server logs of the starts that were not left out and not cut by the stop. An engine process
+   still running from before the gap (8080's) is named, never stopped.
 
 5. Outputs (results/r23/port-0213/gate/): verdict.txt (line 1: BASELINE PASS / BORDERLINE / FAIL (named) / INCOMPLETE
    (named); line 2: DECODE WITHIN NOISE / REAL LOSS / NOT DECIDED with P vs B and the noise), decision.txt / .json (the

@@ -1,0 +1,9 @@
+SPEED: ON AT LEAST AS FAST IN EVERY PART
+DECODE ON AT LEAST AS FAST (2.30 within noise, 3.03 better, 4.20 better)
+COLD 16K ON AT LEAST AS FAST, 128K ON AT LEAST AS FAST, 200K ON AT LEAST AS FAST
+WARM 16K ON AT LEAST AS FAST, 128K ON AT LEAST AS FAST, 200K ON AT LEAST AS FAST
+SHORT ON AT LEAST AS FAST
+MID 24K / 32K / 45K FINITE PASS (6 starts, the engine's #879 check), NEEDLES B 3/3, P3 3/3
+PLAIN (beside the rule's words: faster / within noise / slower beyond noise) within noise: decode (better at 3.03, 4.20), cold 16k, cold 128k, cold 200k, warm 16k, warm 128k, warm 200k, short; MID FINITE PASS, MID NEEDLES PASS
+NEEDLES cold B 9/9, P3 9/9; warm B 36/36, P3 36/36; short B 36/36, P3 36/36; mid B 3/3, P3 3/3
+NOTHING SWITCHES: the OCQ speed gate measures P3 on the OWN_CPU_QUANT=ON engine against the daily (P3 as served); adopting the ON engine is Karl's call

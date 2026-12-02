@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly backup of the Strata fork and local-ai-setup: Sundays 05:00 (Persistent: a missed run starts after the next boot)
+
+[Timer]
+OnCalendar=Sun *-*-* 05:00:00
+Persistent=true
+Unit=weekly-backup.service
+
+[Install]
+WantedBy=timers.target

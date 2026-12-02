@@ -1,0 +1,19 @@
+# lan-gateway.service - Karl 2026-11-14: the second PC's DS Harness -> Strata on 127.0.0.1:8080, through this PC's
+# LAN address, port 8460 since 11-17 (8081 before; configs/usability/lan-gateway/lan-gateway.py; key + peer in
+# ~/.config/strata-lan/).
+# Installed as ~/.config/systemd/user/lan-gateway.service and enabled (starts at boot: lingering is on).
+# Stop it with: systemctl --user disable --now lan-gateway.service
+[Unit]
+Description=LAN gateway for the second PC (port 8460 -> Strata 127.0.0.1:8080)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I /home/USER/ai-speed-testing/strata-compare/configs/usability/lan-gateway/lan-gateway.py serve
+Restart=always
+RestartSec=15
+# (review 11-14: no UMask / NoNewPrivileges here - a daily it starts through strata-ensure.sh inherits them)
+
+[Install]
+WantedBy=default.target

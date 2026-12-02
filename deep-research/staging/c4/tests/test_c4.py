@@ -575,7 +575,7 @@ class T1Units(unittest.TestCase):
         G.check_upstream("https://api.anthropic.com")
         G.check_upstream("http://127.0.0.1:4321")
         for bad in ("https://api.anthropic.com.evil.example", "http://api.anthropic.com", "https://example.com",
-                    "http://10.0.0.5:8080", "https://api.anthropic.com:8443"):
+                    "http://IP-10-REDACTED:8080", "https://api.anthropic.com:8443"):
             with self.assertRaises(SystemExit, msg=bad):
                 G.check_upstream(bad)
         self.assertEqual(G.read_key(str(self.key)), FAKE_KEY)
@@ -1166,7 +1166,7 @@ class T5Launcher(unittest.TestCase):
 
     def test_guard_mode_refusals(self):
         cases = {"live run dir": {"C4_ARM_DIR": str(WS / "run/c4")}, "live port": {"C4_LDR_PORT": "5000"},
-                 "remote guard": {"GUARD_URL": "http://10.1.2.3:8191"}, "workspace": {"C4_ARM_DIR": str(WS)}}
+                 "remote guard": {"GUARD_URL": "http://IP-10-REDACTED:8191"}, "workspace": {"C4_ARM_DIR": str(WS)}}
         for what, extra in cases.items():
             arm, env = self._guard_env(extra)
             r = bash(f"{C4 / 'run-ldr.sh'} env", env)

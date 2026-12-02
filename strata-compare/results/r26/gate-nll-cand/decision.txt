@@ -1,0 +1,22 @@
+NLL GATE: CAND PASS - the port with the fork on is inside the calibrated band
+BAND max(|d_ST| 0.0040, |d_B| 0.0000) = 0.0040 nats/token; minimum detectable excess ~0.0086 (band + 1.645 x sd 0.0028)
+CAND PASS: d +0.0000 (90 % +0.0000..+0.0000), band 0.0040, excess -0.0040 (5th pct -0.0095) -> aggregate PASS; documents standing out (tau 0.0185): none | P2 PASS: d -0.0040 (90 % -0.0095..+0.0016), band 0.0040, excess -0.0079 (5th pct -0.0190) -> aggregate PASS; documents standing out (tau 0.0185): none
+INFO the fork's own effect d(CAND) - d(P2) +0.0040 (90 % -0.0016..+0.0095); the positive control's d(POS) - d(P2) -0.0040 (90 % -0.0074..-0.0009); ANCHOR byte-identical
+INFO KL (top 64) / top-1: CAND KL mean 0.0000 p90 0.0000 >1 0 top-1 changed 0/98330; P2 KL mean 0.0132 p90 0.0229 >1 134 top-1 changed 3750/98330; ST KL mean 0.0132 p90 0.0229 >1 134 top-1 changed 3750/98330; B KL mean 0.0000 p90 0.0000 >1 0 top-1 changed 0/98330; POS KL mean 0.0141 p90 0.0234 >1 126 top-1 changed 3636/98330; NEG KL mean 0.1517 p90 0.3268 >1 2352 top-1 changed 12969/98330
+NOTHING SWITCHES: every verdict is a proposal to Karl
+
+part cand; rules 9573f67dd3e9; verdict CAND PASS
+d (nats/token, vs REF): CAND +0.0000, P2 -0.0040, ST -0.0040, B +0.0000, POS -0.0080, NEG -0.0234
+per kind CAND: agent +0.0000, code +0.0000, prose +0.0000, research +0.0000
+per kind P2: agent -0.0175, code -0.0000, prose +0.0011, research +0.0001
+per kind ST: agent -0.0175, code -0.0000, prose +0.0011, research +0.0001
+per kind B: agent +0.0000, code +0.0000, prose +0.0000, research +0.0000
+per kind POS: agent -0.0290, code -0.0020, prose +0.0010, research -0.0028
+per kind NEG: agent -0.1315, code +0.0274, prose +0.0473, research -0.0426
+INFO CAND: equal-weight +0.0000, without <|im_end|> +0.0000
+INFO P2: equal-weight -0.0035, without <|im_end|> -0.0010
+INFO ST: equal-weight -0.0035, without <|im_end|> -0.0010
+INFO B: equal-weight +0.0000, without <|im_end|> +0.0000
+INFO POS: equal-weight -0.0076, without <|im_end|> -0.0033
+INFO NEG: equal-weight -0.0240, without <|im_end|> +0.0034
+REF NLL per document: 1:0.779, 2:0.531, 3:1.836, 4:0.331, 5:1.037, 6:1.282, 7:1.511, 8:1.657, 9:1.095, 10:1.082, 11:1.148, 12:1.940, 13:1.682, 14:1.950, 15:1.594, 16:1.566, 17:1.675, 18:1.560, 19:1.710, 20:1.630, 21:1.829, 22:1.803, 23:1.968, 24:1.766

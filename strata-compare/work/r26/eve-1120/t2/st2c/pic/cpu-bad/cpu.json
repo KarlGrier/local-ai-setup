@@ -1,0 +1,17 @@
+{
+ "old": "/home/USER/ai-speed-testing/strata-compare/work/r26/eve-1120/t2/st2c/pic/reader-mtmd.py",
+ "new": "/home/USER/ai-speed-testing/strata-compare/work/r26/eve-1120/t2/st2c/pic/reader-bad.py",
+ "args": {
+  "threads": 2,
+  "max_tokens": 1000,
+  "repeat": 1
+ },
+ "pictures": {},
+ "readers": {
+  "old": {
+   "ready": "READY 4096 mtmd",
+   "start_s": 0.005
+  }
+ },
+ "error": "RuntimeError: new reader did not start: 'ERR cannot open the projector'"
+}

@@ -1,0 +1,193 @@
+{
+ "name": "p3s-port0217-1123",
+ "fixed": "2026-11-23",
+ "use": "the sampled-distribution test on P3, the v0.2.17 port's served config (work/r26/gate-0217p3s/; Karl 11-21: P3 = results/r26/port0217/r26-port0217-p3.json): gate 2A's spec (work/r25/gate-0216s2a/spec-s2a.json, 11-19: SAMPLED PASS on P2) with ONLY the candidate arm changed - X = P3 (its picture reader stripped) on engine-r26p0217s2 (f078f2684360, v0.2.17 + 39 commits: STRATA_GR_FORK=1, STRATA_POOL_DEP=1, STRATA_PREFILL_V2=1) - and fresh seed bases (7400000 / 7500000 / 7600000). R1 = the daily as served for tests (configs/P028x.json without the picture reader, engine-r23afetch), R2 = R1 again (the noise twin); the same plan, scorer, math, exercise checks and taint list as 2A.",
+ "plan": {
+  "workloads": "/home/USER/ai-speed-testing/basalt-ab/scripts/workloads.json",
+  "prompts": [
+   {
+    "name": "math",
+    "source": "workloads",
+    "set": "normal",
+    "id": "W1-think"
+   },
+   {
+    "name": "code",
+    "source": "workloads",
+    "set": "normal",
+    "id": "W2-code"
+   },
+   {
+    "name": "conv",
+    "source": "workloads",
+    "set": "calib",
+    "id": "C-conv"
+   },
+   {
+    "name": "prose",
+    "source": "workloads",
+    "set": "calib",
+    "id": "C-prose"
+   }
+  ],
+  "max_tokens": 512,
+  "thinking": false,
+  "k": 8,
+  "budget_s": 600
+ },
+ "arms": {
+  "R1": {
+   "role": "reference",
+   "desc": "B: the daily as served for tests (configs/P028x.json without the picture reader = x28h + STRATA_HC_UPMIX=1 + STRATA_ADAPT_FETCH=2 on the fetch build, --max-context 262144, undeclared_tool_calls call)",
+   "base": "/home/USER/ai-speed-testing/strata-compare/configs/P028x.json",
+   "strip": true,
+   "check_equal": {
+    "config": "/home/USER/ai-speed-testing/strata-compare/configs/x28h.json",
+    "top": {
+     "exe": "/home/USER/ai-speed-testing/strata-compare/engine-r23afetch/strata",
+     "args": [
+      "--pack",
+      "/home/USER/ai-speed-testing/strata-compare/bringup/out/r20a/pack",
+      "--native",
+      "/home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--ple-gguf",
+      "/home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+      "--expert-profile",
+      "/home/USER/ai-speed-testing/strata-compare/strata-cstar18/data/expert-profile.bin",
+      "--expert-cache",
+      "auto",
+      "--prefill",
+      "auto:16384",
+      "--spec",
+      "7",
+      "--spec-min-p",
+      "0.5",
+      "--mtp",
+      "/home/USER/ai-speed-testing/strata-compare/strata-v0115/mtp/rt",
+      "--max-context",
+      "262144",
+      "--kv",
+      "int8",
+      "--kv-resident",
+      "32768",
+      "--ple-inflight",
+      "128",
+      "--vram-reserve-mib",
+      "713",
+      "--chat-cache",
+      "16",
+      "--chat-cache-mib",
+      "12288",
+      "--expert-cache-device1",
+      "3300",
+      "--conversation-cache-mib",
+      "0"
+     ],
+     "undeclared_tool_calls": "call",
+     "_comment_undeclared": "Karl 11-14: a call in the template's exact form for a tool the request did not declare goes out as a call, its name as the model wrote it (the client answers unknown tool, the model retries); strata-r22p028x serve/frontend.py OutputParser.undeclared_calls. \"text\" (or removing both keys) = before."
+    },
+    "env": {
+     "STRATA_HC_UPMIX": "1",
+     "STRATA_ADAPT_FETCH": "2"
+    },
+    "note": "11-14 (Karl: 262144 became the daily's --max-context): R1 = x28h.json + the fetch build's exe + U + ADAPT_FETCH=2, with x28h's args and ONLY --max-context set to 262144 (the one change; every other arg still checked against x28h) | 11-16 (Karl OK): + P028x.json's server-only undeclared_tool_calls switch and its comment (added 11-14 21:40, after the arms' re-check); it acts only on tool calls and this test declares none (sq.py derive's check_no_tools asserts it)"
+   },
+   "exe_sha12": "153ce47d3ef0",
+   "binary_has": [
+    "STRATA_ADAPT_FETCH",
+    "STRATA_ADAPT_FETCH_VERIFY"
+   ],
+   "seed_base": 7400000,
+   "exercise": [
+    "common",
+    "fetch2",
+    "draftcum"
+   ]
+  },
+  "R2": {
+   "role": "noise",
+   "desc": "R1's config again, a fresh start with its own seeds (B against itself for the noise bound)",
+   "same_as": "R1",
+   "k": 4,
+   "seed_base": 7500000,
+   "exercise": [
+    "common",
+    "fetch2",
+    "draftcum"
+   ]
+  },
+  "X": {
+   "role": "candidate",
+   "desc": "P3: the v0.2.17 port's served config (results/r26/port0217/r26-port0217-p3.json without the picture reader) on engine-r26p0217s2 (v0.2.17 + 39 commits): STRATA_GR_FORK=1 (the fork ON), STRATA_POOL_DEP=1 (adopted 11-21), STRATA_PREFILL_V2=1, v0.2.17's other defaults pinned off",
+   "base": "/home/USER/ai-speed-testing/strata-compare/results/r26/port0217/r26-port0217-p3.json",
+   "strip": true,
+   "exe_sha12": "f078f2684360",
+   "binary_has": [
+    "STRATA_ADAPT_FETCH",
+    "STRATA_ADAPT_FETCH_VERIFY",
+    "STRATA_ADAPT_CHECKRES",
+    "STRATA_PREFILL_V2",
+    "STRATA_POOL_DEP"
+   ],
+   "seed_base": 7600000,
+   "exercise": [
+    "common",
+    "fetch2",
+    "draftcum",
+    "v2"
+   ]
+  }
+ },
+ "exercise": {
+  "common": {
+   "require": [
+    "^strata mtp: EXACT speculative sampling on \\(STRATA_SPEC_EXACT\\)"
+   ]
+  },
+  "fetch2": {
+   "require": [
+    "^strata serve: STRATA_ADAPT_FETCH=2: the PCIe share takes each layer's most-routed misses"
+   ],
+   "forbid": [
+    "STRATA_ADAPT_FETCH is off",
+    "STRATA_ADAPT_FETCH=1: the PCIe share takes"
+   ],
+   "counter": {
+    "re": "^strata serve: fetch: (\\d+) admissions in \\d+ windows",
+    "group": 1,
+    "min_total": 100
+   }
+  },
+  "draftcum": {
+   "require": [
+    "^strata: cumulative draft length ON \\(STRATA_DRAFT_CUM"
+   ]
+  },
+  "v2": {
+   "require": [
+    "^strata: prompt experts: v2 kernels for IQ3_XXS gate/up \\(\\d+ of \\d+ layers\\), IQ4_NL down \\(\\d+ of \\d+ layers\\)"
+   ]
+  }
+ },
+ "verify": {},
+ "scorer": {
+  "desc": "decpath_rules.py's decode-path reference (gap-decpath 11-05, results/r23/decpath/gap/dec): x28h under quant_quality.py's fixed yardstick settings, 2-row verify windows (the 11-09 sampled test's scorer, unchanged)",
+  "base": "/home/USER/ai-speed-testing/strata-compare/configs/x28h.json",
+  "strip": true,
+  "spec": 2,
+  "topk": 64,
+  "quant_quality": "/home/USER/ai-speed-testing/strata-compare/strata-r22p022n/tools/quant_quality.py"
+ },
+ "taint": [
+  "became non-finite",
+  "repeated reasoning detected",
+  "closing the thinking once",
+  "thinking budget reached",
+  "thinking limited to",
+  "the engine had stopped",
+  "the engine stopped while",
+  "loading the model again",
+  "the engine is running again",
+  "starts the engine again"
+ ]
+}

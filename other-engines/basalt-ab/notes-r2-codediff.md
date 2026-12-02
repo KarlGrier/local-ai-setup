@@ -12,7 +12,7 @@ include/, CMake; the build fetches nothing). Minor items:
 1. B: serve/engine/vision.py `load()`: an image source in a request may be an http(s) URL, which the server fetches
    from any host, or a plain local path, which the server reads if the file exists. Only with vision on (default
    `--vision off`). If vision is ever enabled, this is an outbound-fetch and local-file-read surface.
-2. B: serve/security.py `lan_addresses()`: UDP `connect()` to 10.255.255.255:1 to learn the default-route address.
+2. B: serve/security.py `lan_addresses()`: UDP `connect()` to IP-10-REDACTED:1 to learn the default-route address.
    A UDP connect sends no packet.
 3. B: tools/convert/mtp_fetch.py downloads from the Hugging Face endpoint (converter only; not used by serve or engine).
 4. Writes outside its folder: engine log and unpacked tokenizer under $BASALT_CACHE or ~/.cache/basalt; basalt-bench

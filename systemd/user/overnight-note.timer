@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekday 17:45: the overnight GPU work note (Karl 2026-11-13)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 17:45:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target

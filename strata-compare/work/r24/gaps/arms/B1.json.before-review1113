@@ -1,0 +1,128 @@
+{
+ "gap": "B1",
+ "title": "routing-trace capture (--dump-routing v2, + X6 fields, + X7's zero census where practical), known initial state, with its off-runs",
+ "plan_ref": "GAP-SCHEDULE-1113.md row B1; PLAN-MAIN-1113.md B1; PLAN-EXPERIMENTAL X6 / X7; A0 section 4 G (the v2 record)",
+ "kind": "capture",
+ "schedule_min": "35-45",
+ "estimate_min": 17,
+ "max_min": 20,
+ "worst_over": 13,
+ "engine": "r24diag2",
+ "units": [
+  "build-r24diag2"
+ ],
+ "set": "main",
+ "corpus": {
+  "set": "main",
+  "standin": true,
+  "note": "NO 'coding-session replay corpus' file exists in this workspace (11-13 search): the capture runs on the confirmation plan's 6 seeded requests (think-s1, code-s1, W3-s1, R1-s1 = R1-verify20k, the long-research request, R4-s1 / R4-s2 = R4-agent33k, an agent transcript) as a STAND-IN; the estimate is for it (the schedule's 35-45 min assumed the real corpus)"
+ },
+ "lookup": "served",
+ "arms": {
+  "B": {
+   "desc": "the served switches, the share pinned at 0.40, the lookup drafter as served, adaptation on (cache sizing unchanged)",
+   "env": {}
+  }
+ },
+ "steps": [
+  {
+   "tag": "OFF1",
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "lookup": "served",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "CAP",
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "lookup": "served",
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "G",
+    "GX6",
+    "I"
+   ],
+   "groups_opt": [
+    "X7"
+   ],
+   "min": 3,
+   "limit": 7
+  },
+  {
+   "tag": "OFF2",
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "lookup": "served",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "same_as": "OFF1",
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "TRC",
+   "kind": "cpu",
+   "tool": "tracecheck",
+   "args": [
+    "CAP"
+   ],
+   "min": 0.3,
+   "limit": 3
+  }
+ ],
+ "decide": {
+  "min_starts": 1,
+  "compare": [
+   {
+    "name": "CAPTURE OVERHEAD (CAP vs OFF1 + OFF2)",
+    "diagnostic": true,
+    "metric": "tok_s",
+    "base_tags": [
+     "OFF1",
+     "OFF2"
+    ],
+    "arm_tags": [
+     "CAP"
+    ],
+    "contract": "none",
+    "flag_over": 0.03,
+    "note": "free-running at the same seeded requests: decode tok/s; the extra router pass can shift timing-dependent PCIe sharing and placement - the share is pinned (0.40), the widths, hit rate, admissions and slot counts per start are in the read-out"
+   }
+  ],
+  "gate_lines": {
+   "RECORD OFF1 (the fixed slice X9 replays; matching window ids)": "rec_OFF1",
+   "RECORD CAP": "rec_CAP",
+   "RECORD OFF2": "rec_OFF2",
+   "SAME WORK OFF1 / OFF2 (the free-running capture repeats or not: INFO)": "sameinfo_OFF2",
+   "THE v2 TRACE READ BACK (CAP: framing, LAYER records a window, CAND / NEXT counts)": "trc_TRC"
+  },
+  "readouts": {
+   "tags": [
+    "OFF1",
+    "CAP",
+    "OFF2"
+   ],
+   "record": "OFF1"
+  },
+  "limits": "a STAND-IN corpus (see corpus.note) unless Karl names the coding-session replay corpus; X7's zero census is not in engine-r24diag2 (FORMATS.md has no switch: groups_opt X7 stays off, X7 NOT RUN in this capture); the trace's fields are P1's G record (A0 4 G) - its validation is FORMATS.md's; replay results from this capture are causal only when they use text available at the time, and hindsight results are UPPER BOUNDS (main plan B1).",
+  "text": "B1 is a CAPTURE, not a verdict: one --dump-routing-v2 trace (CAP; + STRATA_ROUTE_TRACE_CAND=32 and STRATA_ROUTE_TRACE_NEXT=4 for X6's candidates and router L+1) with a known initial state (a fresh start, the share pinned at 0.40, cache sizing unchanged, adaptation on) bracketed by two off-runs (OFF1, OFF2) that measure its overhead (a FLAG above 3 %) and give X9 its fixed slice (OFF1's window record, the same window ids). It qualifies the data for causal replay (C1, cache policy, X10-X12) or names why not (overhead, a record that does not validate, a stand-in corpus)."
+ }
+}

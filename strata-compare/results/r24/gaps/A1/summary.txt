@@ -1,0 +1,255 @@
+=== 2026-11-15 23:21:43 r24 GAP A1: baseline diagnostic (P1 instrumentation, fixed work + free-running, the forced-path fixtures) (work/r24/gaps/gap-r24.sh, arm file arm-A1-1115-232143.json b07a635c0414) - measurements only, nothing switches
+=== 2026-11-15 23:21:44   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-15 23:21:44 NOT STARTED (busy): the research queue is held by someone else (bench2.hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-15 16:36:06): nothing starts a model until Back t) - nothing changed
+=== 2026-11-15 23:36:44 r24 GAP A1: baseline diagnostic (P1 instrumentation, fixed work + free-running, the forced-path fixtures) (work/r24/gaps/gap-r24.sh, arm file arm-A1-1115-233644.json b07a635c0414) - measurements only, nothing switches
+=== 2026-11-15 23:36:45   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-15 23:36:45   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-15 23:30)
+=== 2026-11-15 23:36:46 NOT STARTED (busy): a model server other than the 8080 queue's daily (153ce47d3ef0) is running: listener-on-8081(a-test-server) - nothing changed
+=== 2026-11-15 23:51:46 r24 GAP A1: baseline diagnostic (P1 instrumentation, fixed work + free-running, the forced-path fixtures) (work/r24/gaps/gap-r24.sh, arm file arm-A1-1115-235146.json b07a635c0414) - measurements only, nothing switches
+=== 2026-11-15 23:51:47   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-15 23:51:47   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-15 23:46)
+=== 2026-11-15 23:51:48   r24 selftest: 87 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-15 23:51:48   CONFIGS OK: 15 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-A1-1115-235146.json, engine r24diag2
+=== 2026-11-15 23:51:48   PLAN OK: gap A1 (baseline diagnostic (P1 instrumentation, fixed work + free-running, the forced-path fixtures)), 22 steps (REC, F0a, F1a, F0b, F1b, F2, PICK1, PICK2, TRC, RECL, FIX, FO, FX, FR, FCMP, AV, S1, S2, S3, RSP1, N1R, WCMP), minimums 39 min, estimate 41 min (schedule 30-35), deadline 41 min
+=== 2026-11-15 23:51:49   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A1/rules.txt (36 files sha-recorded)
+=== 2026-11-15 23:51:49   estimate: 41 min with 8080 down (the arm file); deadline 41 min for new steps after the open; 8080 down ~54 min at most
+=== 2026-11-15 23:51:50   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-15 23:51:50   the working window (54 min worst case): ok: night window (Run GPU work tonight (icon)), until Mon 07:00
+2026-11-15 23:51:50 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 2224975 (engine 2224989)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-15 23:53:08 port_gap4: gap open: test lock held (pid 2249078), 8080 stopped
+=== 2026-11-15 23:53:10 8080 down: engines left: none MemAvailable 85 GB; deadline 00:34 (41 min)
+=== 2026-11-15 23:53:11 2 the steps of A1: REC F0a F1a F0b F1b F2 PICK1 PICK2 TRC RECL FIX FO FX FR FCMP AV S1 S2 S3 RSP1 N1R WCMP 
+=== 2026-11-15 23:53:11 start REC: r24a111152351-REC (REC.json, set main)
+server ready (guard pid 2249563, server pid 2249578) load_time_s 15.383474443 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-REC_20261115T235312.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2249583: binary 01afd7048267, 30 STRATA_* keys, 45 args
+ENGINE OK (REC): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+REC chain rc 0
+REC: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-15 23:55:40   gate start_REC INFO REC chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2494 windows, 8616 committed tokens, by source x T {'first:1': 8, 'mtp:1': 5, 'mtp:2': 371, 'mtp:3': 725, 'mtp:4': 416, 'mtp:5': 195, 'mtp:6': 180, 'mtp:7': 594}
+=== 2026-11-15 23:55:40 start F0a: r24a111152351-F0a (F0a.json, set main)
+server ready (guard pid 2253684, server pid 2253699) load_time_s 15.372973229 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-F0a_20261115T235541.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2253704: binary 01afd7048267, 32 STRATA_* keys, 45 args
+ENGINE OK (F0a): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+F0a chain rc 0
+F0a: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-15 23:58:09   gate start_F0a INFO F0a chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2494 windows, 8616 committed tokens, by source x T {'first:1': 8, 'mtp:1': 5, 'mtp:2': 371, 'mtp:3': 725, 'mtp:4': 416, 'mtp:5': 195, 'mtp:6': 180, 'mtp:7': 594}
+FIDELITY OK: 2494 windows, 8616 committed tokens, identical
+SAME WORK: 6 requests, 8637 generated ids identical
+=== 2026-11-15 23:58:09 start F1a: r24a111152351-F1a (F1a.json, set main)
+server ready (guard pid 2257740, server pid 2257755) load_time_s 14.359705114 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-F1a_20261115T235810.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2257778: binary 01afd7048267, 35 STRATA_* keys, 45 args
+ENGINE OK (F1a): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+F1a chain rc 0
+F1a: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:00:37   gate start_F1a INFO F1a chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2494 windows, 8616 committed tokens, by source x T {'first:1': 8, 'mtp:1': 5, 'mtp:2': 371, 'mtp:3': 725, 'mtp:4': 416, 'mtp:5': 195, 'mtp:6': 180, 'mtp:7': 594}
+FIDELITY OK: 2494 windows, 8616 committed tokens, identical
+SAME WORK: 6 requests, 8637 generated ids identical
+=== 2026-11-16 00:00:37 start F0b: r24a111152351-F0b (F0b.json, set main)
+server ready (guard pid 2261896, server pid 2261911) load_time_s 14.354223733 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-F0b_20261116T000038.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2261916: binary 01afd7048267, 32 STRATA_* keys, 45 args
+ENGINE OK (F0b): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+F0b chain rc 0
+F0b: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:03:05   gate start_F0b INFO F0b chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2494 windows, 8616 committed tokens, by source x T {'first:1': 8, 'mtp:1': 5, 'mtp:2': 371, 'mtp:3': 725, 'mtp:4': 416, 'mtp:5': 195, 'mtp:6': 180, 'mtp:7': 594}
+FIDELITY OK: 2494 windows, 8616 committed tokens, identical
+SAME WORK: 6 requests, 8637 generated ids identical
+=== 2026-11-16 00:03:06 start F1b: r24a111152351-F1b (F1b.json, set main)
+server ready (guard pid 2265990, server pid 2266005) load_time_s 15.376856631 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-F1b_20261116T000307.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2266010: binary 01afd7048267, 35 STRATA_* keys, 45 args
+ENGINE OK (F1b): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+F1b chain rc 0
+F1b: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:05:34   gate start_F1b INFO F1b chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2494 windows, 8616 committed tokens, by source x T {'first:1': 8, 'mtp:1': 5, 'mtp:2': 371, 'mtp:3': 725, 'mtp:4': 416, 'mtp:5': 195, 'mtp:6': 180, 'mtp:7': 594}
+FIDELITY OK: 2494 windows, 8616 committed tokens, identical
+SAME WORK: 6 requests, 8637 generated ids identical
+=== 2026-11-16 00:05:35 start F2: r24a111152351-F2 (F2.json, set main)
+server ready (guard pid 2270080, server pid 2270095) load_time_s 15.375800167 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-F2_20261116T000536.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2270105: binary 01afd7048267, 34 STRATA_* keys, 47 args
+ENGINE OK (F2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+F2 chain rc 0
+F2: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:08:03   gate start_F2 INFO F2 chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2494 windows, 8616 committed tokens, by source x T {'first:1': 8, 'mtp:1': 5, 'mtp:2': 371, 'mtp:3': 725, 'mtp:4': 416, 'mtp:5': 195, 'mtp:6': 180, 'mtp:7': 594}
+FIDELITY OK: 2494 windows, 8616 committed tokens, identical
+SAME WORK: 6 requests, 8637 generated ids identical
+=== 2026-11-16 00:08:04 cpu PICK1: widthcmp F0a,F1a,same
+differences in the same windows (a switch on vs off), F0a vs F1a: g: 8616 positions, mismatches 0; lt: no common positions; positions needed a side for a 0.10 half-width: g None
+=== 2026-11-16 00:08:09 cpu PICK2: widthcmp F0a,F2,same
+differences in the same windows (a switch on vs off), F0a vs F2: g: 8616 positions, mismatches 0; lt: no common positions; positions needed a side for a 0.10 half-width: g None
+=== 2026-11-16 00:08:15 cpu TRC: tracecheck F2
+TRACE OK: 2494 windows, records {'FILE': 1, 'REQUEST': 8, 'RESIDENCY': 8, 'WINDOW': 2494, 'LAYER': 119712, 'TRAILER': 2494, 'REQEND': 8}, LAYER records per window [48]
+=== 2026-11-16 00:08:20 start RECL: r24a111152351-RECL (RECL.json, set fallback)
+server ready (guard pid 2274524, server pid 2274539) load_time_s 15.375512028 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-RECL_20261116T000821.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2274549: binary 01afd7048267, 30 STRATA_* keys, 41 args
+ENGINE OK (RECL): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+RECL chain rc 0
+RECL: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:10:06   gate start_RECL INFO RECL chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1324 windows, 4626 committed tokens, by source x T {'first:1': 4, 'lookup:2': 3, 'lookup:3': 49, 'lookup:4': 33, 'lookup:5': 16, 'lookup:6': 24, 'lookup:7': 70, 'lookup:8': 10, 'mtp:1': 3, 'mtp:2': 210, 'mtp:3': 329, 'mtp:4': 177, 'mtp:5': 78, 'mtp:6': 73, 'mtp:7': 245}
+=== 2026-11-16 00:10:06 cpu FIX: fixtures RECL
+FIXTURES OK: 7 forced rejection(s) (mtp 1, mtp 5, mtp 6, lookup 7, mtp 2, mtp 3, mtp 4) in FX + the split reference FR, the committed sequence unchanged; not covered: 0 (none); full acceptance + bonus windows in the record: {'lookup:2': 3, 'lookup:3': 31, 'lookup:4': 19, 'lookup:5': 14, 'lookup:6': 19, 'lookup:7': 44, 'lookup:8': 7, 'mtp:2': 122, 'mtp:3': 151, 'mtp:4': 103, 'mtp:5': 47, 'mtp:6': 40, 'mtp:7': 171}
+=== 2026-11-16 00:10:11 start FO: r24a111152351-FO (FO.json, set fallback)
+server ready (guard pid 2277495, server pid 2277510) load_time_s 14.349984795 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-FO_20261116T001012.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2277520: binary 01afd7048267, 32 STRATA_* keys, 41 args
+ENGINE OK (FO): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FO chain rc 0
+FO: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:11:56   gate start_FO INFO FO chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1324 windows, 4626 committed tokens, by source x T {'first:1': 4, 'lookup:2': 3, 'lookup:3': 49, 'lookup:4': 33, 'lookup:5': 16, 'lookup:6': 24, 'lookup:7': 70, 'lookup:8': 10, 'mtp:1': 3, 'mtp:2': 210, 'mtp:3': 329, 'mtp:4': 177, 'mtp:5': 78, 'mtp:6': 73, 'mtp:7': 245}
+FIDELITY OK: 1324 windows, 4626 committed tokens, identical
+SAME WORK: 3 requests, 4634 generated ids identical
+=== 2026-11-16 00:11:57 start FX: r24a111152351-FX (FX.json, set fallback)
+server ready (guard pid 2280505, server pid 2280520) load_time_s 14.349641157 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-FX_20261116T001158.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2280525: binary 01afd7048267, 32 STRATA_* keys, 41 args
+ENGINE OK (FX): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FX chain rc 0
+FX: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:13:42   gate start_FX INFO FX chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1331 windows, 4626 committed tokens, by source x T {'first:1': 4, 'lookup:1': 1, 'lookup:2': 3, 'lookup:3': 49, 'lookup:4': 33, 'lookup:5': 16, 'lookup:6': 24, 'lookup:7': 70, 'lookup:8': 10, 'mtp:1': 6, 'mtp:2': 212, 'mtp:3': 330, 'mtp:4': 177, 'mtp:5': 78, 'mtp:6': 73, 'mtp:7': 245}
+FIDELITY OK: 1331 windows, 4626 committed tokens, identical
+SAME WORK: 3 requests, 4634 generated ids identical
+=== 2026-11-16 00:13:42 start FR: r24a111152351-FR (FR.json, set fallback)
+server ready (guard pid 2283380, server pid 2283395) load_time_s 15.376308787 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-FR_20261116T001343.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2283400: binary 01afd7048267, 32 STRATA_* keys, 41 args
+ENGINE OK (FR): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FR chain rc 0
+FR: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:15:32   gate start_FR INFO FR chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1331 windows, 4626 committed tokens, by source x T {'first:1': 4, 'lookup:1': 1, 'lookup:2': 3, 'lookup:3': 49, 'lookup:4': 33, 'lookup:5': 16, 'lookup:6': 24, 'lookup:7': 71, 'lookup:8': 9, 'mtp:1': 7, 'mtp:2': 213, 'mtp:3': 331, 'mtp:4': 176, 'mtp:5': 78, 'mtp:6': 72, 'mtp:7': 244}
+FIDELITY OK: 1331 windows, 4626 committed tokens, identical
+SAME WORK: 3 requests, 4634 generated ids identical
+=== 2026-11-16 00:15:32 cpu FCMP: fwcompare FO,FR,FX
+lt (every fixture region pooled): FX-FR against the width-to-width O-FR: ratio 1.023 [95 % 0.976, 1.076] over 4571 positions: the interval straddles 1.0, half-width 0.050 <= 0.1 -> FAIL (point > 1.0)
+g (every fixture region pooled): FX-FR against the width-to-width O-FR: ratio 1.073 [95 % 0.792, 1.448] over 4571 positions: the interval straddles 1.0 with a half-width 0.328 > 0.1 - NOT DECIDED (resolution; more positions needed)
+g mtp depth 1 (req 0, 27 positions, INFO): mismatches FX-FR 0, width-to-width O-FR 0, FX-O 0
+g mtp depth 5 (req 0, 40 positions, INFO): mismatches FX-FR 0, width-to-width O-FR 1, FX-O 1
+g mtp depth 6 (req 0, 325 positions, INFO): mismatches FX-FR 2, width-to-width O-FR 2, FX-O 2
+g lookup depth 7 (req 0, 2660 positions, INFO): mismatches FX-FR 26, width-to-width O-FR 26, FX-O 24
+g mtp depth 2 (req 1, 848 positions, INFO): mismatches FX-FR 8, width-to-width O-FR 4, FX-O 6
+g mtp depth 3 (req 2, 320 positions, INFO): mismatches FX-FR 4, width-to-width O-FR 5, FX-O 3
+g mtp depth 4 (req 3, 351 positions, INFO): mismatches FX-FR 4, width-to-width O-FR 3, FX-O 5
+lt mtp depth 1 (req 0, 27 positions, INFO): max |diff| FX-FR 0.4979, width-to-width O-FR 0.3794, FX-O 0.188
+lt mtp depth 5 (req 0, 40 positions, INFO): max |diff| FX-FR 0.2864, width-to-width O-FR 0.3739, FX-O 0.3329
+lt mtp depth 6 (req 0, 325 positions, INFO): max |diff| FX-FR 2.4851, width-to-width O-FR 2.3053, FX-O 1.078
+lt lookup depth 7 (req 0, 2660 positions, INFO): max |diff| FX-FR 3.9213, width-to-width O-FR 3.1576, FX-O 3.2538
+lt mtp depth 2 (req 1, 848 positions, INFO): max |diff| FX-FR 2.7706, width-to-width O-FR 2.0364, FX-O 2.4081
+lt mtp depth 3 (req 2, 320 positions, INFO): max |diff| FX-FR 6.5062, width-to-width O-FR 7.5542, FX-O 2.7028
+lt mtp depth 4 (req 3, 351 positions, INFO): max |diff| FX-FR 4.562, width-to-width O-FR 3.2791, FX-O 3.587
+=== 2026-11-16 00:15:37 start AV: r24a111152351-AV (AV.json, set main)
+server ready (guard pid 2286538, server pid 2286553) load_time_s 15.380116076 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-AV_20261116T001538.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 2286558: binary 01afd7048267, 33 STRATA_* keys, 43 args
+ENGINE OK (AV): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+AV chain rc 0
+AV: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 00:18:20   gate start_AV INFO AV chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2494 windows, 8616 committed tokens, by source x T {'first:1': 8, 'mtp:1': 5, 'mtp:2': 371, 'mtp:3': 725, 'mtp:4': 416, 'mtp:5': 195, 'mtp:6': 180, 'mtp:7': 594}
+FIDELITY OK: 2494 windows, 8616 committed tokens, identical
+SAME WORK: 6 requests, 8637 generated ids identical
+=== 2026-11-16 00:18:20 start S1: r24a111152351-S1 (S1.json, set main)
+server ready (guard pid 2291610, server pid 2291625) load_time_s 15.381889623 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-S1_20261116T001821.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 2291635: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (S1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+S1 chain rc 0
+S1: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 00:20:26   gate start_S1 INFO S1 chain rc 0; 6 client record(s)
+=== 2026-11-16 00:20:27 start S2: r24a111152351-S2 (S2.json, set main)
+server ready (guard pid 2295935, server pid 2295950) load_time_s 15.373134716 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-S2_20261116T002028.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 2295955: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (S2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+S2 chain rc 0
+S2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 00:22:33   gate start_S2 INFO S2 chain rc 0; 6 client record(s)
+=== 2026-11-16 00:22:33 start S3: r24a111152351-S3 (S3.json, set main)
+server ready (guard pid 2300080, server pid 2300095) load_time_s 15.382812807 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-S3_20261116T002234.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 2300100: binary 01afd7048267, 32 STRATA_* keys, 37 args
+ENGINE OK (S3): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+S3 chain rc 0
+S3: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 00:24:39   gate start_S3 INFO S3 chain rc 0; 6 client record(s)
+=== 2026-11-16 00:24:39 cpu RSP1: resplit RECL,1
+RESPLIT OK: 1324 windows -> 4608 windows of at most 1 row(s) between each request's first and last, the committed sequence unchanged
+=== 2026-11-16 00:24:44 start N1R: r24a111152351-N1R (N1R.json, set fallback)
+server ready (guard pid 2304299, server pid 2304314) load_time_s 15.375481560 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a111152351-N1R_20261116T002445.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2304319: binary 01afd7048267, 32 STRATA_* keys, 41 args
+ENGINE OK (N1R): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+N1R chain rc 0
+N1R: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:26:55   gate start_N1R INFO N1R chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 4608 windows, 4626 committed tokens, by source x T {'first:1': 4, 'mtp:1': 4600, 'mtp:3': 1, 'mtp:7': 3}
+FIDELITY OK: 4608 windows, 4626 committed tokens, identical
+SAME WORK: 3 requests, 4634 generated ids identical
+=== 2026-11-16 00:26:55 cpu WCMP: widthcmp FO,N1R
+today's width-to-width differences FO vs N1R: g: 4626 positions, mismatches 43; lt: 4626 positions, max |diff| 5.5686; positions needed a side for a 0.10 half-width: g 163813, lt 3793
+=== 2026-11-16 00:27:00 the gap's work took 33 min (deadline 41)
+=== 2026-11-16 00:27:00   gate gapend INFO the gap's steps ended 33 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-16 00:27:00   lock sweep before the end
+=== 2026-11-16 00:27:00 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-16 00:27:05 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-16 00:27:20 port_gap4: WARNING: 0 MB swapped out while P028x started
+2026-11-16 00:27:20 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-16 00:27:20   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-16 00:27:20   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-16 00:27:20   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-16 00:27:20 8080 was down for about 34 min; kernel check after the gap: ok
+OVERHEAD A-E+H (A1, fixed work, time per window at matched work): READ-OUT (within noise) - ms/window 29.672 -> 29.733 (+0.21 %, noise 0.24 %, 2 v 2 starts); contract (none): a diagnostic (the same work with the logging on vs off): no contract; engaged in every counted start (its start lines present); generated ms per window from the stats line on both sides (the off arm prints no decode-timing line); the instrumentation is print-only by design - a change beyond noise is its cost
+DISTORTION F+G+I (A1, fixed work, time per window at matched work): READ-OUT (within noise) - ms/window 29.672 -> 29.679 (+0.02 %, noise 0.24 %, 2 v 1 starts); contract (none): a diagnostic (the same work with the logging on vs off): no contract; engaged in every counted start (its start lines present); at fixed work: the replay holds widths, placement and slots, so this pair shows the TIME distortion only; widths / placement distortion of the trace is B1's free-running pair
+READ-OUT (A1): the P1 lines parsed per start (values in decision.json): bytes in F1a, F1b, S1, S2, S3; clock in F2; depth_lookup in F1a, F1b, S1, S2, S3; intervals in F1a, F1b, S1, S2, S3; ple in F1a, F1b, S1, S2, S3; stamps in F2; wake in F1a, F1b, S1, S2, S3; windows in F1a, F1b, S1, S2, S3 - bytes (CPU / PCIe / admission / swap), the interval split with p50/p90/p99, pool wake, the PLE bound, PCIe stamps, clock pairs: FORMATS.md section 5
+CPU PHASE (A1): CPU expert bytes at 50.5-57.1 GB/s over the pool's run time (40 request(s)) = 60 % of 96 GB/s (DDR5-6000 x 2 channels: a theoretical ceiling, not a measured floor)
+STAMPS / CLOCK PAIRS (A1): 8 pcie-stamps line(s), unstamped layer-steps 0 (none: the stamp words are in order); 8 clock-pair line(s), widths -225024..-5376 ns - FLAG: a negative width = clock drift
+WIDTHS (A1, the record REC): 2494 windows by source x T {'first:1': 8, 'mtp:1': 5, 'mtp:2': 371, 'mtp:3': 725, 'mtp:4': 416, 'mtp:5': 195, 'mtp:6': 180, 'mtp:7': 594}; depth accepted/tested {'mtp': {'1': [1991, 2481], '2': [1497, 1800], '3': [994, 1130], '4': [702, 782], '5': [547, 598], '6': [391, 449]}}
+ADMISSION READ-BACK (admission / eviction / in-flight copies, the policy-form replay AV) (A1): HOLDS - the read-back (AV): 241066613 admitted slots read back, 0 differ, 0 residency mismatches
+RECORD (REC, the fixed slice: lookup off) (A1): PASS - RECORD OK: 8 requests, 2494 windows, 8616 committed tokens, by source x T {'first:1': 8, 'mtp:1': 5, 'mtp:2': 371, 'mtp:3': 725, 'mtp:4': 416, 'mtp:5': 195, 'mtp:6': 180, 'mtp:7': 594} [fw]
+RECORD (RECL, the fixtures' source: the lookup drafter as served) (A1): PASS - RECORD OK: 4 requests, 1324 windows, 4626 committed tokens, by source x T {'first:1': 4, 'lookup:2': 3, 'lookup:3': 49, 'lookup:4': 33, 'lookup:5': 16, 'lookup:6': 24, 'lookup:7': 70, 'lookup:8': 10, 'mtp:1': 3, 'mtp:2': 210, 'mtp:3': 329, 
+FIXTURES (forced rejection at every depth: MTP 1-6, lookup 7) (A1): PASS - FIXTURES OK: 7 forced rejection(s) (mtp 1, mtp 5, mtp 6, lookup 7, mtp 2, mtp 3, mtp 4) in FX + the split reference FR, the committed sequence unchanged; not covered: 0 (none); full acceptance + bonus windows in the record: {'lookup:2': 3, 
+FIXTURE STATE (FX against its own-windows reference FR, bounded by today's width-to-width FO-FR; greedy picks + top-1 logits) (A1): FAIL - 7 fixture(s): lt (every fixture region pooled): FX-FR against the width-to-width O-FR: ratio 1.023 [95 % 0.976, 1.076] over 4571 positions: the interval straddles 1.0, half-width 0.050 <= 0.1 -> FAIL (point > 1.0); g (every fixture region p
+FIXTURE REPLAYS (FX / FR consumed the recorded committed sequence) (A1): PASS - SAME WORK: 3 requests, 4634 generated ids identical [r24 11-16 00:13]
+NARROW PATH (N1R: every token in a 1-row window) (A1): PASS - FIDELITY OK: 4608 windows, 4626 committed tokens, identical [fw]
+SWITCHES vs GREEDY PICKS (F0a vs F1a: A-E+H on; the same windows, so any mismatch is the switches') (A1): INFO - differences in the same windows (a switch on vs off), F0a vs F1a: g: 8616 positions, mismatches 0; lt: no common positions; positions needed a side for a 0.10 half-width: g None [fw]
+SWITCHES vs GREEDY PICKS (F0a vs F2: F+G+I on; F also changes launch fusion) (A1): INFO - differences in the same windows (a switch on vs off), F0a vs F2: g: 8616 positions, mismatches 0; lt: no common positions; positions needed a side for a 0.10 half-width: g None [fw]
+THE v2 TRACE READ BACK (F2: framing, 48 LAYER records a window, REQUEST = REQEND) (A1): PASS - TRACE OK: 2494 windows, records {'FILE': 1, 'REQUEST': 8, 'RESIDENCY': 8, 'WINDOW': 2494, 'LAYER': 119712, 'TRAILER': 2494, 'REQEND': 8}, LAYER records per window [48] [fw]
+FIXTURE REPLAY FR (the split reference consumed the recorded committed sequence) (A1): PASS - SAME WORK: 3 requests, 4634 generated ids identical [r24 11-16 00:15]
+WIDTH-TO-WIDTH (FO vs N1R: today's differences, X2's reference for a wider verifier and for A2's HC_PERSIST check; its per-position values in fw/WCMP.json) (A1): INFO - today's width-to-width differences FO vs N1R: g: 4626 positions, mismatches 43; lt: 4626 positions, max |diff| 5.5686; positions needed a side for a 0.10 half-width: g 163813, lt 3793 [fw]
+LIMITS (A1): the CPU phase's bandwidth read-out compares the 'decode bytes' GB/s over the pool's run time with DDR5-6000 x 2 = 96 GB/s, a theoretical ceiling, not a measured floor. P1 has no fixed lookup-window switch: REC (the timed slice) records with --suffix-draft 0, and the fixtures come from RECL, recorded with the lookup drafter as served (its windows are then fixed for every replay; the recording itself is not repeatable). Wake tails gate spin-policy changes only when D shows them. Governor / C-states are dropped this round (A0 Q8). The logits (STRATA_WINDOW_RECORD_LOGITS=8) slow FO / FX / FR / N1R: correctness starts, never timed.
+DECISION TEXT: A1 is a DIAGNOSTIC: it decides nothing about the daily. It reads where the time goes at fixed work (REC's token histories, widths and placement held), the logging overhead (F1 vs F0 at the same work: within noise = the instrumentation can be used in later gaps; beyond noise = its cost is named), the trace's time distortion (F2: a FLAG above 3 %), the width histogram for QIL, whether the CPU phase is near its bandwidth ceiling (gates CPU kernel work) and the wake tails (gates spin changes). The fixtures (FX / FR from RECL) PASS only when, pooled over every fixture region (each compared with at least its filler's positions, else NOT COVERED), the ratio of FX's per-token difference from FR to today's width-to-width difference FO-FR passes THE X2 RULE: the data decide when the WHOLE 95 % interval lies on one side of 1.0 (wholly <= 1.0 = PASS, wholly > 1.0 = FAIL), whatever its width; an interval straddling 1.0 decides only with a half-width <= 0.10, then by its point (<= 1.0 PASS, > 1.0 FAIL); straddling with a half-width > 0.10 = NOT DECIDED (resolution); NOT AVAILABLE is never PASS; a depth the record cannot supply is NOT COVERED by name. N1R / WCMP give today's width-to-width differences for X2's rule (a READ-OUT). FORMATS.md section 6 (A1's list): the switches' effect on the greedy picks (PICK1 / PICK2: 0 mismatches expected - a mismatch is named, not judged here), the trace read back (TRC), the stamps / clock-pair sanity, the record -> replay round trip (every replay's fidelity, samework and its 'replayed recorded request' lines); 'off = unchanged' is A2's exact7 B against P028x's stored run. Not covered here: the replay's refusals (another prompt / max_new: the engine's unit tests).
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-16 00:27:20 RESULT: DONE (measurements only, nothing switched; 8080 down 34 min; the daily back: PASS; kernel check after: ok): A1: OVERHEAD A-E+H READ-OUT (within noise); DISTORTION F+G+I READ-OUT (within noise)

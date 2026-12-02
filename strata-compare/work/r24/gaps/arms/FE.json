@@ -1,0 +1,670 @@
+{
+ "gap": "FE",
+ "title": "Astra #01 screen (Karl 11-17 night): the PCIe share's copy started right after the plan - variant 1 (branch stream, three grids) - free running with the share free on the adjusted metric (4 v 4), its byte contract and OFF = UNCHANGED, the fixed-work timeline, and Astra #05's qsa_rows_bench",
+ "plan_ref": "Karl 11-17 (#01 in steps; tonight: 'run the FE screen gap with both variants and the QSA_ROWS bench (adjusted metric, 4 v 4, auto share free; the metric rule is pre-approved)' - if X11S's contention is above ~10 %, the second-stream variant alone); results/r24/FE/PLAN.md, ASTRA62-DESK-1117.md item 2",
+ "kind": "free + fixed + gates",
+ "schedule_min": "75-90",
+ "estimate_min": 81,
+ "max_min": 97,
+ "worst_over": 16,
+ "engine": "r24fe",
+ "units": [
+  "build-r24fe"
+ ],
+ "set": "main",
+ "lookup": "off",
+ "arms": {
+  "B": {
+   "desc": "the served switches on engine-r24fe with every new switch off (STRATA_FETCH_EARLY, STRATA_X11, the q-list record unset): the serial copy after the VRAM groups, as served",
+   "env": {}
+  },
+  "F": {
+   "desc": "+ STRATA_FETCH_EARLY=1: the PCIe share's copy (fetch_blobs + rebase_ptrs) on a branch stream forked right after the layer's plan, beside the VRAM groups, joined before the PCIe groups; the default grid (384 blocks)",
+   "env": {
+    "STRATA_FETCH_EARLY": "1"
+   },
+   "lines": {
+    "require": [
+     "^strata verify: STRATA_FETCH_EARLY=1: the PCIe share's copy \\(--pcie-mode 2 only\\) starts on a branch stream .*\\(copy grid 384 blocks;"
+    ]
+   }
+  },
+  "F168": {
+   "desc": "+ STRATA_FETCH_EARLY=1 with a 168-block copy grid (fewer SMs taken from the VRAM groups, the copy itself slower)",
+   "env": {
+    "STRATA_FETCH_EARLY": "1",
+    "STRATA_FETCH_EARLY_BLOCKS": "168"
+   },
+   "lines": {
+    "require": [
+     "^strata verify: STRATA_FETCH_EARLY=1: the PCIe share's copy \\(--pcie-mode 2 only\\) starts on a branch stream .*\\(copy grid 168 blocks;"
+    ]
+   }
+  },
+  "F84": {
+   "desc": "+ STRATA_FETCH_EARLY=1 with an 84-block copy grid (the smallest screened)",
+   "env": {
+    "STRATA_FETCH_EARLY": "1",
+    "STRATA_FETCH_EARLY_BLOCKS": "84"
+   },
+   "lines": {
+    "require": [
+     "^strata verify: STRATA_FETCH_EARLY=1: the PCIe share's copy \\(--pcie-mode 2 only\\) starts on a branch stream .*\\(copy grid 84 blocks;"
+    ]
+   }
+  },
+  "FV": {
+   "desc": "F + the admission read-back (STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1): a check start, never timed - the slots FE's early copy admits are read back against the source (review 11-17 night: exact7 runs the tier off and cannot see them)",
+   "env": {
+    "STRATA_FETCH_EARLY": "1",
+    "STRATA_ADAPT_FETCH_VERIFY": "1",
+    "STRATA_ADAPT_CHECKRES": "1"
+   },
+   "lines": {
+    "require": [
+     "^strata verify: STRATA_FETCH_EARLY=1: the PCIe share's copy \\(--pcie-mode 2 only\\) starts on a branch stream .*\\(copy grid 384 blocks;"
+    ]
+   }
+  },
+  "GV": {
+   "desc": "F84 + the admission read-back (as FV, at the 84-block grid)",
+   "env": {
+    "STRATA_FETCH_EARLY": "1",
+    "STRATA_FETCH_EARLY_BLOCKS": "84",
+    "STRATA_ADAPT_FETCH_VERIFY": "1",
+    "STRATA_ADAPT_CHECKRES": "1"
+   },
+   "lines": {
+    "require": [
+     "^strata verify: STRATA_FETCH_EARLY=1: the PCIe share's copy \\(--pcie-mode 2 only\\) starts on a branch stream .*\\(copy grid 84 blocks;"
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "tag": "E7B",
+   "kind": "exact7",
+   "arm": "B",
+   "ref": "label:g1311101804-x28h",
+   "min": 4,
+   "limit": 8,
+   "args_set": {
+    "--max-context": "131072"
+   },
+   "note": "OFF = UNCHANGED (Karl 11-17 night: the adjusted metric's priors carry over to engine-r24fe only through this): engine-r24fe with every new switch off against P028x's stored run, at its --max-context 131072 (as A2 / GBAL's E7B)"
+  },
+  {
+   "tag": "E7F",
+   "kind": "exact7",
+   "arm": "F",
+   "ref": "E7B",
+   "min": 4,
+   "limit": 8,
+   "args_set": {
+    "--max-context": "131072"
+   },
+   "note": "THE BYTE CONTRACT of FE (default grid): exact7 runs the adaptive tier off (exact7.sh --adapt-swaps 0), so it proves the early copy into staging and the PCIe groups' reads; the admission writes into VRAM slots are checked live by AVF's read-back (review 11-17 night) - 7/7 identical expected"
+  },
+  {
+   "tag": "E7G",
+   "kind": "exact7",
+   "arm": "F84",
+   "ref": "E7B",
+   "min": 4,
+   "limit": 8,
+   "args_set": {
+    "--max-context": "131072"
+   },
+   "note": "THE BYTE CONTRACT of FE at the smallest grid (the launch geometry differs; the bytes must not): exact7 runs the adaptive tier off (exact7.sh --adapt-swaps 0), so it proves the early copy into staging and the PCIe groups' reads; the admission writes into VRAM slots are checked live by AVG's read-back (review 11-17 night) - 7/7 identical expected"
+  },
+  {
+   "tag": "FT",
+   "kind": "testbin",
+   "pin": "fetest",
+   "min": 0.5,
+   "limit": 3,
+   "note": "tests/cuda/fetch_early_test: grids and the fork / join pattern on plain streams",
+   "when": "pinned:fetest"
+  },
+  {
+   "tag": "REC",
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "groups": [],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "X0a",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XFa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XMa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F168",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XSa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F84",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XSb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F84",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XMb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F168",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XFb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "F",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "X0b",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "AVF",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "FV",
+   "placement": "adaptive",
+   "groups": [],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "AVG",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "GV",
+   "placement": "adaptive",
+   "groups": [],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "FB1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FF1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FG1",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F84",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FG2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F84",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FF2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FB2",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FB3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FF3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FG3",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F84",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FG4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F84",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FF4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "F",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "FB4",
+   "kind": "serve",
+   "form": "free",
+   "set": "main",
+   "arm": "B",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.3,
+   "limit": 5
+  },
+  {
+   "tag": "Q16",
+   "kind": "testbin",
+   "pin": "qsa16k",
+   "min": 1,
+   "limit": 4,
+   "note": "Astra #05: qsa_rows_bench --rows at a 16k context (the rows kernel against today's multi kernel: bit parity + time per row)",
+   "when": "pinned:qsa16k"
+  },
+  {
+   "tag": "Q64",
+   "kind": "testbin",
+   "pin": "qsa64k",
+   "min": 1,
+   "limit": 4,
+   "note": "Astra #05: qsa_rows_bench --rows at a 64k context (the rows kernel against today's multi kernel: bit parity + time per row)",
+   "when": "pinned:qsa64k"
+  },
+  {
+   "tag": "Q131",
+   "kind": "testbin",
+   "pin": "qsa131k",
+   "min": 1,
+   "limit": 4,
+   "note": "Astra #05: qsa_rows_bench --rows at a 131k context (the rows kernel against today's multi kernel: bit parity + time per row)",
+   "when": "pinned:qsa131k"
+  },
+  {
+   "tag": "Q200",
+   "kind": "testbin",
+   "pin": "qsa200k",
+   "min": 1,
+   "limit": 4,
+   "note": "Astra #05: qsa_rows_bench --rows at a 200k context (the rows kernel against today's multi kernel: bit parity + time per row)",
+   "when": "pinned:qsa200k"
+  }
+ ],
+ "decide": {
+  "min_starts": 3,
+  "compare": [
+   {
+    "name": "FE (default grid, free, share free, adjusted)",
+    "metric": "adj_tok_s",
+    "base_tags": [
+     "FB1",
+     "FB2",
+     "FB3",
+     "FB4"
+    ],
+    "arm_tags": [
+     "FF1",
+     "FF2",
+     "FF3",
+     "FF4"
+    ],
+    "contract": "byte",
+    "e7": "E7F",
+    "off_unchanged": "E7B",
+    "experimental": true,
+    "note": "Astra #01 variant 1: the gain needs PcieAuto to move misses from the CPU to PCIe once the copy hides behind the VRAM groups, so free running with the share free is the test (the desk model: +5.3 % with no contention, +3.3 % at 10 % / 10 %, +1.1 % at 25 % / 10 %)",
+    "also_policy": "AVF"
+   },
+   {
+    "name": "FE (84-block grid, free, share free, adjusted)",
+    "metric": "adj_tok_s",
+    "base_tags": [
+     "FB1",
+     "FB2",
+     "FB3",
+     "FB4"
+    ],
+    "arm_tags": [
+     "FG1",
+     "FG2",
+     "FG3",
+     "FG4"
+    ],
+    "contract": "byte",
+    "e7": "E7G",
+    "off_unchanged": "E7B",
+    "experimental": true,
+    "note": "the smaller grid: less SM contention with the VRAM groups, a slower copy",
+    "also_policy": "AVG"
+   },
+   {
+    "name": "FE at fixed work, share 0.40 (XF vs X0)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "X0a",
+     "X0b"
+    ],
+    "arm_tags": [
+     "XFa",
+     "XFb"
+    ],
+    "contract": "none"
+   },
+   {
+    "name": "FE grid 168 at fixed work (XM vs X0)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "X0a",
+     "X0b"
+    ],
+    "arm_tags": [
+     "XMa",
+     "XMb"
+    ],
+    "contract": "none"
+   },
+   {
+    "name": "FE grid 84 at fixed work (XS vs X0)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "X0a",
+     "X0b"
+    ],
+    "arm_tags": [
+     "XSa",
+     "XSb"
+    ],
+    "contract": "none"
+   }
+  ],
+  "readouts": {
+   "tags": [
+    "X0a",
+    "XFa",
+    "XMa",
+    "XSa",
+    "XSb",
+    "XMb",
+    "XFb",
+    "X0b"
+   ],
+   "shares": [
+    "FB1",
+    "FB2",
+    "FB3",
+    "FB4",
+    "FF1",
+    "FF2",
+    "FF3",
+    "FF4",
+    "FG1",
+    "FG2",
+    "FG3",
+    "FG4"
+   ],
+   "repeat": {
+    "base": [
+     "FB1",
+     "FB2",
+     "FB3",
+     "FB4"
+    ],
+    "FE": [
+     "FF1",
+     "FF2",
+     "FF3",
+     "FF4"
+    ],
+    "FE grid 84": [
+     "FG1",
+     "FG2",
+     "FG3",
+     "FG4"
+    ]
+   },
+   "note": "fixed work: per start the pcie stamps (word 7 = the copy's start in both orders: plan w0, copy start w7, last byte w3, PCIe groups done w2, CPU rows w5 - the timeline read at the desk from the trace), the decode bytes and intervals; free: the share each start settled at (PcieAuto's re-balancing is the mechanism)"
+  },
+  "gate_lines": {
+   "OFF = UNCHANGED (E7B: engine-r24fe, every new switch off, vs P028x's stored run)": "e7_E7B",
+   "RECORD (REC: the fixed work, lookup off)": "rec_REC",
+   "FIDELITY (X0a: the replay commits the recorded rows)": "fid_X0a",
+   "FIDELITY (XFa: the replay commits the recorded rows)": "fid_XFa",
+   "FIDELITY (XMa: the replay commits the recorded rows)": "fid_XMa",
+   "FIDELITY (XSa: the replay commits the recorded rows)": "fid_XSa",
+   "FIDELITY (XSb: the replay commits the recorded rows)": "fid_XSb",
+   "FIDELITY (XMb: the replay commits the recorded rows)": "fid_XMb",
+   "FIDELITY (XFb: the replay commits the recorded rows)": "fid_XFb",
+   "FIDELITY (X0b: the replay commits the recorded rows)": "fid_X0b",
+   "fetch_early_test (FT)": "x8_FT",
+   "qsa_rows_bench --rows 16K context (Q16)": "x8_Q16",
+   "qsa_rows_bench --rows 64K context (Q64)": "x8_Q64",
+   "qsa_rows_bench --rows 131K context (Q131)": "x8_Q131",
+   "qsa_rows_bench --rows 200K context (Q200)": "x8_Q200"
+  },
+  "limits": "Variant 1 alone (Karl 11-17 night: 'If contention is higher, run the screen with the second-stream variant alone'): X11S's copies arm cut the CPU pool's rate from 54.3 to 47.8 GB/s (about 12 %, above his ~10 % line), so the copy-engine variant (2) is not built or screened here. A SCREEN (4 v 4 free starts a comparison, the seeded six; the adjusted metric resolves about 0.6-0.8 %): SCREEN PASS is a proposal for the next step, never an adoption. Before any adoption: GBAL's correctness gate (E7DIV against the rounding reference, the long40 KL rule, the sampled-distribution test; the byte contract where it holds) in a later gap with Karl's OK. The fixed-work replays pin the share at 0.40, which hides the re-balancing: they read the copy's overlap and its contention with the VRAM groups, not the gain. Stamps (group F) add one launch to the serial arm only: the fixed-work ms per window is a diagnostic, the free starts run without stamps. The branch stream's priority is the default unless STRATA_GRAPH_PRIO=1 (not screened here). Astra #05's qsa_rows_bench timings are desk read-outs, weighted afterwards by B1's width histogram. The byte contract here = exact7 7/7 (the tier off) AND the live admission read-back of AVF / AVG (the slots the early copy admits; review 11-17 night). fetch_early_test (FT) and qsa_rows_bench are reported as gate lines and do not gate the FE verdicts. Two adjusted comparisons share one base (FB1-4): two chances at a false SCREEN PASS, so a pass of only one of them is read with that in mind.",
+  "text": "FE screens Astra #01 variant 1 (the PCIe share's copy on a branch stream right after the plan). Each FE comparison is SCREEN PASS (better beyond noise on the adjusted metric with the byte contract holding and OFF = UNCHANGED passing), KILL THIS ROUND (below threshold or worse), DROP (CORRECTNESS) if exact7 differs, or NOT DECIDED. The +3 % bar for building further is judged at the desk from the adjusted change and its noise; the fixed-work replays and the stamps say where the time went. qsa_rows_bench (Astra #05): bit parity gates as lines; its timings are read-outs.",
+  "checks": [
+   {
+    "name": "ADMISSION READ-BACK under FE (AVF, default grid, share 0.40)",
+    "tag": "AVF"
+   },
+   {
+    "name": "ADMISSION READ-BACK under FE (AVG, 84-block grid, share 0.40)",
+    "tag": "AVG"
+   }
+  ]
+ }
+}

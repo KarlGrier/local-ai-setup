@@ -96,7 +96,7 @@ def selftest():
     pats, _ = _patterns()
     fake = "sk-ant-api03-" + "Ab1_" * 6
     fake_or = "sk-or-v1-" + "0f" * 32
-    hits = check_text(f"token={fake}\nother {fake_or}\nuser jana@example.com ok\nnot 10.0.0.7\n", "sample", pats, None)
+    hits = check_text(f"token={fake}\nother {fake_or}\nuser jana@example.com ok\nnot IP-10-REDACTED\n", "sample", pats, None)
     ok = (any("sk-ant-" in h for h in hits) and any("sk-or-" in h for h in hits)
           and not any(fake in h or fake_or in h for h in hits)
           and not any("example.com" in h for h in hits) and any("IPv4" in h for h in hits))

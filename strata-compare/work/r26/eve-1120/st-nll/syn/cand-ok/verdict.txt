@@ -1,0 +1,6 @@
+NLL GATE: CAND PASS - the port with the fork on is inside the calibrated band
+BAND max(|d_ST| 0.0510, |d_B| 0.0045) = 0.0510 nats/token; minimum detectable excess ~0.0739 (band + 1.645 x sd 0.0139)
+CAND PASS: d -0.0106 (90 % -0.0214..+0.0007), band 0.0510, excess -0.0617 (5th pct -0.0841) -> aggregate PASS; documents standing out (tau 0.0646): none | P2 PASS: d +0.0059 (90 % -0.0100..+0.0208), band 0.0510, excess -0.0452 (5th pct -0.0744) -> aggregate PASS; documents standing out (tau 0.0646): none
+INFO the fork's own effect d(CAND) - d(P2) -0.0165 (90 % -0.0271..-0.0049); the positive control's d(POS) - d(P2) -0.0197 (90 % -0.0297..-0.0086); ANCHOR byte-identical
+INFO KL (top 64) / top-1: CAND KL mean 0.1137 p90 0.1025 >1 310 top-1 changed 0/28776; P2 KL mean 0.1195 p90 0.1015 >1 290 top-1 changed 0/28776; ST KL mean 0.1482 p90 0.1071 >1 395 top-1 changed 0/28776; B KL mean 0.1094 p90 0.1018 >1 267 top-1 changed 0/28776; POS KL mean 0.1173 p90 0.1022 >1 287 top-1 changed 0/28776; NEG KL mean 0.0618 p90 0.1418 >1 115 top-1 changed 0/28776
+NOTHING SWITCHES: every verdict is a proposal to Karl

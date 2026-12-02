@@ -1,0 +1,22 @@
+# open-webui-firewall.service - Karl 2026-12-01: a SYSTEM unit (Karl installs it with sudo; Claude has no sudo).
+# Loads /etc/nftables-open-webui.nft at boot: Open WebUI's port 8470 only from this PC and the phone's VPN subnet;
+# everyone else is logged ("owui-drop: ") and dropped. Its own table (inet open_webui); no other rule touched.
+# Made from ~/.config/open-webui/open-webui.nft (owui-net.py rule). open-webui.service is bound to this unit: stopping or
+# failing it stops Open WebUI. A new rule: `systemctl reload` (nft -f replaces the table in one step; restart would
+# delete it first and restart Open WebUI). Undo: README.md
+[Unit]
+Description=Port 8470 (Open WebUI): only this PC and the phone's VPN
+Before=network-pre.target docker.service
+Wants=network-pre.target
+# if nftables.service is ever enabled, its flush ruleset runs first:
+After=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables-open-webui.nft
+ExecReload=/usr/sbin/nft -f /etc/nftables-open-webui.nft
+ExecStop=/usr/sbin/nft delete table inet open_webui
+
+[Install]
+WantedBy=multi-user.target

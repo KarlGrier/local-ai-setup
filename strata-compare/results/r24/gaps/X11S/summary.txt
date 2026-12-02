@@ -1,0 +1,154 @@
+=== 2026-11-17 22:39:45 r24 GAP X11S: X11 stage 1 (Karl 11-17): the staging look-ahead's real costs in SHADOW mode - the GPU router pass, the look-ahead thread, the copies - at fixed work (the seeded six recorded once, replayed in two rounds, the second reversed) (work/r24/gaps/gap-r24.sh, arm file arm-X11S-1117-223945.json 7b198fc33ca8) - measurements only, nothing switches
+=== 2026-11-17 22:39:46   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-17 22:39:46   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-17 22:30)
+=== 2026-11-17 22:39:49   r24 selftest: 150 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-17 22:39:49   CONFIGS OK: 9 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-X11S-1117-223945.json, engine r24x11
+=== 2026-11-17 22:39:49   PLAN OK: gap X11S (X11 stage 1 (Karl 11-17): the staging look-ahead's real costs in SHADOW mode - the GPU router pass, the look-ahead thread, the copies - at fixed work (the seeded six recorded once, replayed in two rounds, the second reversed)), 9 steps (REC, X0a, XGa, XPa, XCa, XCb, XPb, XGb, X0b), minimums 22 min, estimate 32 min (schedule 30-35), deadline 38 min
+=== 2026-11-17 22:39:49   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/X11S/rules.txt (36 files sha-recorded)
+=== 2026-11-17 22:39:49   estimate: 32 min with 8080 down (the arm file); deadline 38 min for new steps after the open; 8080 down ~50 min at most
+=== 2026-11-17 22:39:50   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-17 22:39:50   the working window (50 min worst case): ok: work window (Karl 11-17 22:29: open night - BV, X11S, the #01 plan, BV sizing + token-recycling desk; overrides the 18:00 pause, desk included), until Wed 07:00
+2026-11-17 22:39:50 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 1226067 (engine 1226081)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-17 22:41:08 port_gap4: gap open: test lock held (pid 1233303), 8080 stopped
+=== 2026-11-17 22:41:08 8080 down: engines left: none MemAvailable 87 GB; deadline 23:19 (38 min)
+=== 2026-11-17 22:41:09 2 the steps of X11S: REC X0a XGa XPa XCa XCb XPb XGb X0b 
+=== 2026-11-17 22:41:09 start REC: r24x11s11172239-REC (REC.json, set main)
+server ready (guard pid 1233943, server pid 1233972) load_time_s 14.333867576 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24x11s11172239-REC_20261117T224110.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 1233977: binary fcc696893705, 30 STRATA_* keys, 43 args
+ENGINE OK (REC): 1 engine, binary fcc696893705, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+REC chain rc 0
+REC: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-17 22:43:14   gate start_REC INFO REC chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+=== 2026-11-17 22:43:14 start X0a: r24x11s11172239-X0a (X0a.json, set main)
+server ready (guard pid 1238257, server pid 1238272) load_time_s 14.327714485 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24x11s11172239-X0a_20261117T224315.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 1238277: binary fcc696893705, 35 STRATA_* keys, 43 args
+ENGINE OK (X0a): 1 engine, binary fcc696893705, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+X0a chain rc 0
+X0a: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-17 22:45:19   gate start_X0a INFO X0a chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+FIDELITY OK: 2508 windows, 8703 committed tokens, identical
+SAME WORK: 6 requests, 8718 generated ids identical
+=== 2026-11-17 22:45:19 start XGa: r24x11s11172239-XGa (XGa.json, set main)
+server ready (guard pid 1242535, server pid 1242550) load_time_s 14.335982946 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24x11s11172239-XGa_20261117T224520.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 1242555: binary fcc696893705, 37 STRATA_* keys, 43 args
+ENGINE OK (XGa): 1 engine, binary fcc696893705, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+XGa chain rc 0
+XGa: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-17 22:47:24   gate start_XGa INFO XGa chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+FIDELITY OK: 2508 windows, 8703 committed tokens, identical
+SAME WORK: 6 requests, 8718 generated ids identical
+=== 2026-11-17 22:47:25 start XPa: r24x11s11172239-XPa (XPa.json, set main)
+server ready (guard pid 1246862, server pid 1246888) load_time_s 15.347986680 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24x11s11172239-XPa_20261117T224726.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 1246893: binary fcc696893705, 37 STRATA_* keys, 43 args
+ENGINE OK (XPa): 1 engine, binary fcc696893705, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+XPa chain rc 0
+XPa: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-17 22:49:35   gate start_XPa INFO XPa chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+FIDELITY OK: 2508 windows, 8703 committed tokens, identical
+SAME WORK: 6 requests, 8718 generated ids identical
+=== 2026-11-17 22:49:35 start XCa: r24x11s11172239-XCa (XCa.json, set main)
+server ready (guard pid 1251368, server pid 1251413) load_time_s 15.360330656 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24x11s11172239-XCa_20261117T224936.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6601 MiB, 1289 MiB 
+engine pid 1251418: binary fcc696893705, 37 STRATA_* keys, 43 args
+ENGINE OK (XCa): 1 engine, binary fcc696893705, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+XCa chain rc 0
+XCa: the start lines as configured (slots (4454, 3300)) -> PASS
+=== 2026-11-17 22:51:50   gate start_XCa INFO XCa chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+FIDELITY OK: 2508 windows, 8703 committed tokens, identical
+SAME WORK: 6 requests, 8718 generated ids identical
+=== 2026-11-17 22:51:51 start XCb: r24x11s11172239-XCb (XCb.json, set main)
+server ready (guard pid 1255905, server pid 1255920) load_time_s 15.357073711 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24x11s11172239-XCb_20261117T225152.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6601 MiB, 1289 MiB 
+engine pid 1255925: binary fcc696893705, 37 STRATA_* keys, 43 args
+ENGINE OK (XCb): 1 engine, binary fcc696893705, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+XCb chain rc 0
+XCb: the start lines as configured (slots (4454, 3300)) -> PASS
+=== 2026-11-17 22:54:06   gate start_XCb INFO XCb chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+FIDELITY OK: 2508 windows, 8703 committed tokens, identical
+SAME WORK: 6 requests, 8718 generated ids identical
+=== 2026-11-17 22:54:06 start XPb: r24x11s11172239-XPb (XPb.json, set main)
+server ready (guard pid 1260274, server pid 1260290) load_time_s 15.363593823 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24x11s11172239-XPb_20261117T225407.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 1260295: binary fcc696893705, 37 STRATA_* keys, 43 args
+ENGINE OK (XPb): 1 engine, binary fcc696893705, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+XPb chain rc 0
+XPb: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-17 22:56:16   gate start_XPb INFO XPb chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+FIDELITY OK: 2508 windows, 8703 committed tokens, identical
+SAME WORK: 6 requests, 8718 generated ids identical
+=== 2026-11-17 22:56:17 start XGb: r24x11s11172239-XGb (XGb.json, set main)
+server ready (guard pid 1264656, server pid 1264671) load_time_s 15.353475772 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24x11s11172239-XGb_20261117T225618.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 1264676: binary fcc696893705, 37 STRATA_* keys, 43 args
+ENGINE OK (XGb): 1 engine, binary fcc696893705, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+XGb chain rc 0
+XGb: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-17 22:58:27   gate start_XGb INFO XGb chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+FIDELITY OK: 2508 windows, 8703 committed tokens, identical
+SAME WORK: 6 requests, 8718 generated ids identical
+=== 2026-11-17 22:58:27 start X0b: r24x11s11172239-X0b (X0b.json, set main)
+server ready (guard pid 1268899, server pid 1268914) load_time_s 14.342450615 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24x11s11172239-X0b_20261117T225828.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 1268919: binary fcc696893705, 35 STRATA_* keys, 43 args
+ENGINE OK (X0b): 1 engine, binary fcc696893705, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+X0b chain rc 0
+X0b: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-17 23:00:33   gate start_X0b INFO X0b chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+FIDELITY OK: 2508 windows, 8703 committed tokens, identical
+SAME WORK: 6 requests, 8718 generated ids identical
+=== 2026-11-17 23:00:33 the gap's work took 19 min (deadline 38)
+=== 2026-11-17 23:00:33   gate gapend INFO the gap's steps ended 19 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-17 23:00:33   lock sweep before the end
+=== 2026-11-17 23:00:33 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-17 23:00:38 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-17 23:00:55 port_gap4: no swap-out while P028x started
+2026-11-17 23:00:55 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-17 23:00:55   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-17 23:00:55   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-17 23:00:55   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-17 23:00:55 8080 was down for about 19 min; kernel check after the gap: ok
+GPU PASS (G vs off) (X11S, fixed work, time per window at matched work): READ-OUT (worse) - ms/window 20.599 -> 20.706 (+0.52 %, noise 0.03 %, 2 v 2 starts); contract (none): a diagnostic: no contract; engaged in every counted start (its start lines present); the router GEMV + its row copy + the counter write a layer, after the doorbell, at fixed work
+THREAD (P vs G) (X11S, fixed work, time per window at matched work): READ-OUT (worse) - ms/window 20.706 -> 20.752 (+0.22 %, noise 0.06 %, 2 v 2 starts); contract (none): a diagnostic: no contract; engaged in every counted start (its start lines present); the look-ahead thread's picks on the host core's SMT sibling (its share of the host core)
+COPIES (C vs P) (X11S, fixed work, time per window at matched work): READ-OUT (worse) - ms/window 20.752 -> 23.232 (+11.95 %, noise 0.06 %, 2 v 2 starts); contract (none): a diagnostic: no contract; engaged in every counted start (its start lines present); the shadow copies' link and DRAM traffic - all of them extra here
+STAGE 1 TOTAL (C vs off) (X11S, fixed work, time per window at matched work): READ-OUT (worse) - ms/window 20.599 -> 23.232 (+12.79 %, noise 0.01 %, 2 v 2 starts); contract (none): a diagnostic: no contract; engaged in every counted start (its start lines present)
+READ-OUT (X11S): the P1 lines parsed per start (values in decision.json): bytes in X0a, XGa, XPa, XCa, XCb, XPb, XGb, X0b; depth_lookup in X0a, XGa, XPa, XCa, XCb, XPb, XGb, X0b; intervals in X0a, XGa, XPa, XCa, XCb, XPb, XGb, X0b; ple in X0a, XGa, XPa, XCa, XCb, XPb, XGb, X0b; stamps in X0a, XGa, XPa, XCa, XCb, XPb, XGb, X0b; windows in X0a, XGa, XPa, XCa, XCb, XPb, XGb, X0b; x11 in XGa, XPa, XCa, XCb, XPb, XGb - per start: the decode bytes line (the CPU pool's GB/s over its run time), the decode intervals (pool run per layer-step), the pcie stamps (copy rate, CPU-rows wait), the slot counts, and the x11 count lines (picks, copies, layers in time / late, hits split by the tier the miss got)
+RECORD (REC: the fixed work, lookup off) (X11S): PASS - RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587} [fw]
+FIDELITY (X0a: the replay commits the recorded rows) (X11S): PASS - FIDELITY OK: 2508 windows, 8703 committed tokens, identical [fw]
+FIDELITY (XGa: the replay commits the recorded rows) (X11S): PASS - FIDELITY OK: 2508 windows, 8703 committed tokens, identical [fw]
+FIDELITY (XPa: the replay commits the recorded rows) (X11S): PASS - FIDELITY OK: 2508 windows, 8703 committed tokens, identical [fw]
+FIDELITY (XCa: the replay commits the recorded rows) (X11S): PASS - FIDELITY OK: 2508 windows, 8703 committed tokens, identical [fw]
+FIDELITY (XCb: the replay commits the recorded rows) (X11S): PASS - FIDELITY OK: 2508 windows, 8703 committed tokens, identical [fw]
+FIDELITY (XPb: the replay commits the recorded rows) (X11S): PASS - FIDELITY OK: 2508 windows, 8703 committed tokens, identical [fw]
+FIDELITY (XGb: the replay commits the recorded rows) (X11S): PASS - FIDELITY OK: 2508 windows, 8703 committed tokens, identical [fw]
+FIDELITY (X0b: the replay commits the recorded rows) (X11S): PASS - FIDELITY OK: 2508 windows, 8703 committed tokens, identical [fw]
+LIMITS (X11S): SHADOW measures costs, not gains: nothing reads the staging ring. Fixed work (REC's token histories and widths, the share pinned 0.40, adaptive placement live): ms per window at matched work, two rounds, the second in reverse order (a linear drift cancels); 2 v 2 fixed-work noise has been 0.14-0.30 % (A3, A4, X9). The replay's fidelity check shows the shadow mode changes no committed row. COPIES are all extra traffic here; in the real design a hit on a PCIe-share miss replaces that step's own copy (no extra link or DRAM bytes), a hit on a CPU miss moves the expert's DRAM read from the pool to the link (extra link bytes, no extra DRAM), a wrong pick is extra on both; and shadow copies are not held to the link the step's own copies leave. The stage-1 decision therefore scales the measured copy cost by (wrong picks + hits on CPU misses) / picks - the link's share, the larger one - and reports it unscaled as the upper bound; the pool GB/s and the PCIe copy rate per arm show which of the two the cost came from. STRATA_X11=3's staging ring is priced in the cache's reserve (about 9 fewer slots in the C arm; the slot counts are in the read-outs). The router pass is a separate GEMV after the doorbell, not fused into layer l's router: if GPU PASS costs more than about 0.5 %, fusing is a stage-2 item to price. LOW-CONFIDENCE scope: the seeded six, 2 v 2 starts.
+DECISION TEXT: X11S is a DIAGNOSTIC (stage 1): it reads the staging look-ahead's real costs - the GPU pass (G vs off), the thread (P vs G), the copies' link / DRAM traffic (C vs P; the CPU pool's GB/s, pool run, PCIe copy rate per arm) - plus the live predictor counts (staged hits by tier, copies in time). The stage-1 decision is a desk step after it (work/day-1117/x11/x11s_decide.py): the realistic model's gain at b = 3 (7.1 % decode before costs, results/r24/X11-GONOGO-1117.md) minus GPU PASS + THREAD minus the scaled copy cost, times the 0.89 decode share; at or above +3 % end-to-end with the costs central or better -> stage 2 (Karl's OK holds), else stop and report. Nothing switches.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-17 23:00:56 RESULT: DONE (measurements only, nothing switched; 8080 down 19 min; the daily back: PASS; kernel check after: ok): X11S: GPU PASS (G vs off) READ-OUT (worse); THREAD (P vs G) READ-OUT (worse); COPIES (C vs P) READ-OUT (worse); STAGE 1 TOTAL (C vs off) READ-OUT (worse)

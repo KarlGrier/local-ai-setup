@@ -1,0 +1,27 @@
+{
+  "_note": "USD per million tokens, Anthropic first-party API. From the bundled claude-api reference (model table cached 2026-11-03; shared/model-migration.md 'Migrating to Claude Opus 5.5': $4 / $20, 5-minute cache writes $5, 1-hour cache writes $8, cache reads $0.20). Fable rows: cache writes are 1.25x (5m) and 2x (1h) of input as in shared/prompt-caching.md. NOT re-checked against the live pricing page: re-check before the first paid run (the proxy logs the rates it uses on its first Claude call).",
+  "claude-opus-5-5": {
+    "input": 4.0,
+    "output": 20.0,
+    "cache_write_5m": 5.0,
+    "cache_write_1h": 8.0,
+    "cache_read": 0.2,
+    "checked": "2026-11-03 bundled reference; not re-checked"
+  },
+  "claude-fable-5-2": {
+    "input": 8.0,
+    "output": 40.0,
+    "cache_write_5m": 10.0,
+    "cache_write_1h": 16.0,
+    "cache_read": 0.2,
+    "checked": "2026-11-03 bundled reference (writes derived 1.25x / 2x); not re-checked"
+  },
+  "claude-fable-5-1": {
+    "input": 10.0,
+    "output": 50.0,
+    "cache_write_5m": 12.5,
+    "cache_write_1h": 20.0,
+    "cache_read": 0.25,
+    "checked": "2026-11-03 bundled reference; not re-checked"
+  }
+}

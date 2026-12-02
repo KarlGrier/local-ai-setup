@@ -1,0 +1,158 @@
+gate0216s2a_rules.py - r25 (written 2026-11-19 at the desk by a helper, NOT RUN on gate data; only its selftest ran, on stored
+and synthetic data): THE v0.2.16 PORT'S GATE 2A, CORRECTNESS ON THE GPU (results/r25/STAGE2-PLAN-1119.md, "2A"). The port's
+stage-2 config P2 (results/r25/port0216/r25-port0216-s2.json: the stage-1 config on engine-r25p0216s2 = v0.2.16 + 39 commits,
+STRATA_PREFILL_V2=1, STRATA_GR_FORK=0 - the fork is not lossless on v0.2.16, results/r25/KLSTOCK-RESULT-1119.md -,
+"undeclared_tool_calls": "call", "tool_markup_retry": false, every v0.2.16 default still pinned off). The driver:
+work/r25/gate-0216s2a/gap-gate0216s2a.sh (started by gate-start.sh); the configs: make_configs0216s2a.py; the sampled test's
+spec: spec-s2a.json. The model: the stage-1 gate (work/r25/gate-0216s1/: its machinery, its decision form; decode, cold
+prompts, the read-back start and the serve suites removed - they are 2B / 2C) with the sampled part of the v0.2.13 switch gap
+(work/r23/switch-gap/gap-switch0213.sh C3: R1 / X / R2, ids, one scorer, sq.py decide). Written down BEFORE any run; the
+driver freezes this text (and the sha256 of every file the gap runs) into the gate's rules.txt before the gap opens; `decide`
+flags a later change. NOTHING SWITCHES: 8080 stays the daily (P028x on the fetch build); every verdict is a PROPOSAL to Karl.
+
+THE BUILDS: engine-r25p0216s2 (results/r25/port/build-r25p0216.sh engine with PORT_COMMITS=39 PORT_ENGINE=engine-r25p0216s2
+PORT_LOGS=logs-s2: branch r25-port0216 = v0.2.16 64524fb9f + 39 commits, v0.2.16's default no-MMQ build,
+-DSTRATA_OWN_CPU_QUANT=OFF), its tests tree strata-r25p0216/build-r25-tests (the same recipe's tests mode, unit
+build-r25p0216s2t, 11-19), the release reference engine-v0216stock (stage 1's, built alike), the daily engine-r23afetch
+(153ce47d3ef0, configs/P028x.json), the sampled test's scorer engine-r22p028x (f4c4f654fb24: configs/x28h.json's exe).
+
+ARMS (make_configs0216s2a.py; written at run time into OUTDIR/configs): P2H = P2's CLI form (test form, no STRATA_ADAPT_FETCH,
+--max-context 131072); P2OFF = P2H with our five switches unset (STRATA_SPEC_EXACT, STRATA_GR_FORK, STRATA_ROUTER_Q8K,
+STRATA_COST_GATE, STRATA_DRAFT_CUM) and no --chat-cache flags, STRATA_PREFILL_V2=1 KEPT (make_configs0216s2a.py OFF_DROPS_V2);
+ST = P2OFF on stock v0.2.16. The sampled arms (sq.py derive of spec-s2a.json): R1 = R2 = configs/P028x.json's test form (the
+daily as served), X = P2's test form, each + STRATA_DEBUG=1.
+
+PINS2 (`pins`, REQUIRED on P2 = r25-port0216-s2.json AND on P2H, before the gap; 27 pins and 4 keys, the counts always derived
+from the lists): stage 1's 25 (the v0.2.13 port's 19 env pins, STRATA_KV_HOST_DMA / MTP_BATCH_F16 / WINDOW_WARM /
+TOOL_MARKUP_RETRY / OOMD_PACER = 0, the engine argument --conversation-spill-mib 0) + the stage-2 settings STRATA_PREFILL_V2=1
+and STRATA_GR_FORK=0; the keys "drafting": "mtp", "user_args": ["--kv-resident", "32768"], "tool_markup_retry": false and
+"undeclared_tool_calls": "call". Not there: a hard refusal before the gap.
+
+0 BEFORE THE GAP (no GPU; REQUIRED unless INFO):
+  build_p2   engine-r25p0216s2/strata = its SHA256 file = strata-r25p0216/build-r25/strata; SOURCE names "v0.2.16 + 39 commits
+             (branch r25-port0216 HEAD)" at the worktree's HEAD now; 39 commits on v0.2.16; the worktree clean
+  build_st   engine-v0216stock as stage 1 (its SHA256 file, SOURCE = v0.2.16, the worktree at v0.2.16 and clean)
+  build8 / buildopts / testbins   as stage 1 (the stage-2 configure log results/r25/port0216/logs-s2/build-r25-configure.log;
+             no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF in both trees; the tests tree's programs newer than HEAD)
+  cfg        make_configs0216s2a.py make + check (P2 = its recipe from the s1 config; P2H / P2OFF / ST their recipes); pins /
+             pins_h (PINS2); cfg_sampled (sq.py derive's R1 / R2 / X = the daily's / P2's test forms + STRATA_DEBUG=1);
+             render (the plan's prompts rendered by the daily's server tree and by the port's - strata-r25p0216/terminal - to
+             the same ids, else sq.py ids would void X)
+  cpu_tests  the tests tree's CPU ctest entries (pr_rules.py ctestsplit + parity -> cpu_raw), then cpuknown (Karl 11-19,
+             UNCHANGED from stage 1): PASS when every failure is in KNOWN_CPU_FAILS and fails exactly as recorded; any other
+             failure, or a listed one failing differently -> FAIL; a not-run entry -> NOT-DECIDED
+  fixtures   THE SPECULATIVE-PATH STATE FIXTURES (work/r24/gaps/fw_harness.py's forced paths; r24 gap A1's form: a window
+             record REC -> fixtures FX / FR -> replays FX, FR, FO -> fw_harness compare). They need the engine's window record /
+             replay (STRATA_WINDOW_RECORD / STRATA_WINDOW_REPLAY, the r24 P1 / P2 commits of branch r24-diag2 - c23e7884b,
+             8dc402a3b), which r25-port0216 does not carry: the gate reads the P2 binary for both strings. Absent -> NOT-DECIDED
+             ("NOT RUNNABLE on P2"); present -> NOT-DECIDED too ("this gate implements no fixture steps"). Either way 2A
+             cannot PASS until Karl decides (a record / replay build of the port with the fixture steps ported, or 2A
+             without them). Nothing is invented for it.
+  The CPU test FAILs (and fixtures' NOT-DECIDED) do not stop the gap: they are named.
+2 GPU UNIT TESTS (in the gap, before any server; each program run directly from the tests tree, its own cap):
+  stage 1's six with both GPUs visible: ut_spec_verify_parity, ut_spec_proposal_parity, ut_patch_guard_test (its GGUF + MTP
+  args), ut_gr_parity (--selftest), ut_prefill_fused_iq_test (--edge --no-timing); ut_kv_host_dma_parity INFO only - exit 0
+  PASS, 77 SKIP (-> INCOMPLETE), else FAIL (a cap = FAIL).
+  PREFILL_V2's bits ON EACH CARD (the plan's step 1; ctest's prefill_fused_v2_test = prefill_fused_iq_test --v2 --no-timing,
+  SKIP_RETURN_CODE 77): run twice, CUDA_VISIBLE_DEVICES = the RTX 5080 alone (ut_v2_5080), then the RTX 4060 Ti alone
+  (ut_v2_4060ti) - the test uses device 0. PASS = exit 0 AND its output: >= 1 "v2 part:" line, each "H codes moved 0 of",
+  "scales max rel 0.00e+00" and "down v2 vs current rel RMS 0.000e+00 worst row 0.000e+00"; >= 1 "mode 3" line, each
+  "0.000e+00 worst row 0.000e+00" (part 3: H and the down rows bit for bit against experts_native's current kernels, v2
+  off, in modes 1, 2 and 3); no "v2 part: ... (skipped)" line; the "parity passed" line. Exit 77 -> SKIP (NOT DECIDED:
+  v2 does not run on that card); any other exit, a cap, or a line that is not bit for bit -> FAIL.
+3 EXACT7 at pin 2500, slots MATCHED (bringup/lib/exact7.sh; port0211_rules.py e7gate), the stage-1 machinery:
+  e7_release  P2OFF vs ST 7/7 ("the port with our switches off = the release"; FIRST)
+  guards      "strata patch guards: 7 checked, 0 off" in P2H's x-math (stage 1's six + prefill_v2) - judged only when no
+              kernel stop came and the item finished
+  e7_repeat   P2H vs P2H 7/7: stored as THE PORT'S STAGE-2 EXACT7 REFERENCE (e7ref.json) only when it PASSES
+  e7_vs_s1    INFO only: P2H vs stage 1's new reference (results/r25/gate-0216s1/e7ref.json, label g1511190823-p215a: PH on
+              the 34-commit engine with the fork ON - where stage 1 used the daily's stored x28h): the fork's decode change
+              makes a difference expected
+  v2line_e7   INFO: the v2 kernels' start line in P2H's exact7 prompt items (x-p2000 / x-32k / x-112k .err files)
+  A pair whose slots are not MATCHED is NOT DECIDED (INCOMPLETE), never a FAIL (the 10-22 slot-pin rule); a run whose 7
+  items do not all have an "output :" line is left out (rc_e7NAME); a pair runs only against a clean reference run.
+4 LONG40 KL on P2H: pf_yardstick long40 (env_pfy); kl2_p216 = work/r22/kernel_rule2.py and kl3_p216 = kernel_rule3.py (KL
+  mean, p90, KL > 1, top-1 AND the text NLL) against gap 8's references (ref; unfused, cpushare), as stage 1 - REQUIRED.
+  logits_vs_s16e INFO: P2H's 40 first-token logit files byte-compared with stock S16E's (results/r25/klstock-1119/pfy/s16e);
+  expected 0 of 40 (v2 bit-identical, the fork off: KLSTOCK-RESULT-1119.md found PF0 = S16E); every differing file is named.
+5 THE SAMPLED-DISTRIBUTION TEST, ITS SERVED FORM (work/r23/sampled-qwen/sq.py, unchanged math; spec-s2a.json = the switch
+  gap's C3 with GBAL's R1 check): R1 = the daily as served (K 8 = 32 requests), X = P2 as served (K 8), R2 = the daily again
+  (K 4, the noise twin); W1-think, W2-code, C-conv, C-prose, thinking off, 512 tokens; the x28h scorer (one CLI engine,
+  checked as it starts: sq.py envwatch --kill -> envwatch_score). sq.py's own rule (sq.py rule -> sampled/rule.txt before any
+  engine start; sq.py decide refuses a changed rule.txt). `sampled` = sq.py decide's candidate verdict for X
+  (sampled/decision.json candidates.X): PASS = D2(X, R1) <= band = max(11.345, D2(R2, R1)) (with the harness's validity and
+  power rules), FAIL = above the band; NOT DECIDED otherwise. A start gate of sqR1 / sqX / sqR2 not clean, or envwatch_score
+  not PASS, or the scorer's step left out: a PASS or FAIL becomes NOT DECIDED (the start gates' own FAILs count as below).
+  THE BASELINE: sq.py has no stored-baseline mode (every earlier use - 11-09 adaptfetch, 11-10 switch gap, 11-16 GBAL - ran its
+  reference arms live in the same gap, with one scorer over every arm); the daily's arms R1 / R2 run live here the same way.
+6 AFTER THE GAP (CPU, on P2's served start sqX): startlines_P2 = ALL FIVE of port0211's wanted start lines - the Q8_K doorbell,
+  EXACT sampling, the cumulative draft length, the cost gate AND the v2 kernels' line (stage 1's present_s1 excluded it) - none
+  of the unwanted lines, AND THE FORK OFF: the engine's environment read from /proc as it served (armenv --dump) holds
+  STRATA_GR_FORK=0 and STRATA_PREFILL_V2=1, in the engine and its server (v0.2.16 prints no line for the fork: fused_gr.cu
+  reads the variable silently); lost_answers (#3961's line not in sqX's server log); lossless (patchtest.sh lossless on X's
+  config and sqX's engine-log slice) - all REQUIRED.
+
+START GATES (every server start; the stage-1 rule): env_TAG (port0211_rules.py envcheck --ngpu 2 --pins), fenv_TAG (this
+file's armenv: one engine of the arm's binary sha, the fetch / instrumentation / fork / v2 keys as configured in the engine and
+its server, the parent server.py's --config), envsq_TAG (sq.py envcheck), line_TAG (switch_rules.py startline: the fetch=2
+start line; only when the start served), fatal_TAG (no fatal GPU error / stall / engine restart / non-finite line): a FAIL =
+FAIL (named). foreign_ / void_ / swap_ (THE STANDING SWAP RULE, Karl 10-26 / 10-27, as work/ds41/tune/tunearm.sh applies it:
+an engine of this gate with VmSwap > 0, or swap-ins in 5 samples in a row (2 s apart) while swap use is not falling adding up
+to >= 4 MB, or swap-outs in 5 samples in a row adding up to >= 4 MB after the step's first swap-out episode (a new episode
+after >= 30 s without swap-outs; the first one - a one-off push-out of other programs' idle pages - is logged only,
+info_swap_TAG) / rc_ / timeout_ / mem_ (MemAvailable < 12 GB on 2 polls in a row): the start is LEFT OUT -> INCOMPLETE
+(named) when it was needed. THE KERNEL-ERROR STOP as stage 1: every gate inside the stop's window or of the step it names is
+"seen at the stop" (INCOMPLETE, stopped first), never a FAIL reason.
+
+THE DECISION (verdict.txt: five lines; decision.txt / .json; result-line.txt). Line 1, in this order:
+  2A FAIL (named)          a REQUIRED check failed, or the sampled test FAILED, or a start gate failed
+  2A NOT DECIDED (named)   a REQUIRED check not run / not decided / left out (the fixtures among them while they cannot run),
+                           the sampled test NOT DECIDED, or a stop (kernel error, the priority rule)
+  2A PASS                  every REQUIRED check passed and the sampled test PASSED
+  Line 2 SAMPLED PASS / FAIL / NOT DECIDED; line 3 LONG40 kl2 / kl3 and the S16E byte comparison (INFO); line 4 the fixtures;
+  line 5 NOTHING SWITCHES (2B speed and 2C serve gates next, each on its own review). All are proposals to Karl.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  pins CONFIG / armenv EXE CONFIG --sha S [--dump F] [--mock-env F] / startlines STARTLOG [SERVERLOG...] --env F
+  v2log LOG --rc N --card C / bytes DIR REFDIR / fixtures EXE / render SPEC / sampled OUTDIR / cpuknown OUTDIR --dir D
+  e7outs PROF LABEL / e7ref PROF LABEL REPEAT OUT --sha S / window MINUTES / rules OUT / decide OUTDIR / selftest SCRATCH
+  (every gate subcommand also takes --gate --gates)
+
+The files this gate runs, imports or reads as configs (sha256, first 16 hex, at the freeze):
+  work/r25/gate-0216s2a/gap-gate0216s2a.sh 76e90ef35ae4c7a0
+  work/r25/gate-0216s2a/gate0216s2a_rules.py d7ebe66e35451e17
+  work/r25/gate-0216s2a/make_configs0216s2a.py 5f19c9e23bcc7f2a
+  work/r25/gate-0216s2a/spec-s2a.json 2f604d570aef0071
+  work/r25/gate-0216s2a/gate-start.sh 95326d2d1db357f8
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/basalt_rules.py 5fb44880d107f797
+  work/r23/basalt_fix_rules.py 57e084be7983d644
+  work/r23/pr-afetch-gap/pr_rules.py d44b80b4c4a7ec5b
+  work/r23/sampled-qwen/sq.py 477ca403318425fe
+  work/r23/sampled-qwen/sq_stat.py 66166af044092eca
+  work/r23/sampled-qwen/sq_client.py 69b80e052a1eccbd
+  bringup/lib/exact7.sh f00520ecd4cf9a5a
+  bringup/lib/run.sh 310c36dcd1ef3945
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/guard.py 77992eb71027afb5
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/lib/p0_table.py 88895e273abb65e8
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/pf_yardstick.py 2cff17137bcbd5e9
+  work/r22/kernel_rule2.py 9bac97c44a74dd1e
+  work/r22/kernel_rule3.py 02fd08dbe12cbb36
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  work/r24/gaps/fw_harness.py 4322800c3fda9e86
+  results/r25/port/build-r25p0216.sh e56a9334157ace8c
+  results/r25/port/build-v0216stock.sh f9a5d56c118733af
+  configs/P028x.json 88e6f86797e2afc3
+  configs/x28h.json 328fa021f8bbdf1d
+  results/r25/port0216/r25-port0216-s1.json 69cffe2c9ac17fa4
+  results/r25/port0216/r25-port0216-s2.json 626c7496d649a2c0
+  results/r25/gate-0216s1/e7ref.json ff613e33398909fb
+  work/r25/gate-0216s2a/fixtures/lasttest-1119-known.log b6053609792e7d4b

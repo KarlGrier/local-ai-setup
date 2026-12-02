@@ -1,0 +1,78 @@
+{
+ "name": "a5-speccost-1113",
+ "fixed": "2026-11-13",
+ "use": "r24 gap A5 (work/r24/gaps/arms/A5.json): the served draft policy (STRATA_COST_GATE + STRATA_DRAFT_CUM) against STRATA_SPEC_COST=1 ALONE (COST_GATE and DRAFT_CUM unset: upstream 0.2.7's design; A0 Q4 - stacked on the served pair it reads stale q, never run that form) on engine-r24diag (the daily's engine + the 7-depth print). Karl 11-13: the SPEC_COST-alone arm needs this test before any speed result counts.",
+ "plan": {
+  "workloads": "/home/USER/ai-speed-testing/basalt-ab/scripts/workloads.json",
+  "prompts": [
+   {"name": "math", "source": "workloads", "set": "normal", "id": "W1-think"},
+   {"name": "code", "source": "workloads", "set": "normal", "id": "W2-code"},
+   {"name": "conv", "source": "workloads", "set": "calib", "id": "C-conv"},
+   {"name": "prose", "source": "workloads", "set": "calib", "id": "C-prose"}
+  ],
+  "max_tokens": 512,
+  "thinking": false,
+  "k": 8,
+  "budget_s": 600
+ },
+ "arms": {
+  "R1": {
+   "role": "reference",
+   "desc": "configs/P028x.json's test form on engine-r24diag (the served draft policy: STRATA_COST_GATE + STRATA_DRAFT_CUM)",
+   "base": "/home/USER/ai-speed-testing/strata-compare/configs/P028x.json",
+   "strip": true,
+   "top": {"exe": "/home/USER/ai-speed-testing/strata-compare/engine-r24diag/strata"},
+   "check_equal": {
+    "config": "/home/USER/ai-speed-testing/strata-compare/configs/x28h.json",
+    "top": {"exe": "/home/USER/ai-speed-testing/strata-compare/engine-r24diag/strata"},
+    "env": {"STRATA_HC_UPMIX": "1", "STRATA_ADAPT_FETCH": "2"}
+   },
+   "exe_sha12": "2a7a5006b8a2",
+   "seed_base": 6100000,
+   "exercise": ["common", "draftcum"]
+  },
+  "R2": {
+   "role": "noise",
+   "desc": "R1's config again, a fresh start with its own seeds (the noise bound)",
+   "same_as": "R1",
+   "k": 4,
+   "seed_base": 6200000,
+   "exercise": ["common", "draftcum"]
+  },
+  "X1": {
+   "role": "candidate",
+   "desc": "R1 with STRATA_SPEC_COST=1 and STRATA_COST_GATE / STRATA_DRAFT_CUM unset (the cost-aware MTP window alone)",
+   "same_as": "R1",
+   "env": {"STRATA_SPEC_COST": "1", "STRATA_COST_GATE": null, "STRATA_DRAFT_CUM": null},
+   "exe_sha12": "2a7a5006b8a2",
+   "seed_base": 6300000,
+   "exercise": ["common", "nodraftcum"]
+  }
+ },
+ "exercise": {
+  "common": {"require": ["^strata mtp: EXACT speculative sampling on \\(STRATA_SPEC_EXACT\\)"]},
+  "draftcum": {"require": ["^strata: cumulative draft length ON \\(STRATA_DRAFT_CUM"]},
+  "nodraftcum": {"forbid": ["cumulative draft length ON \\(STRATA_DRAFT_CUM", "cumulative draft length \\(STRATA_DRAFT_CUM\\): \\d+ MTP windows"]}
+ },
+ "verify": {},
+ "scorer": {
+  "desc": "decpath_rules.py's decode-path reference (gap-decpath 11-05): x28h under quant_quality.py's fixed yardstick settings, 2-row verify windows (the same scorer as the 11-09 / 11-10 sampled tests)",
+  "base": "/home/USER/ai-speed-testing/strata-compare/configs/x28h.json",
+  "strip": true,
+  "spec": 2,
+  "topk": 64,
+  "quant_quality": "/home/USER/ai-speed-testing/strata-compare/strata-r22p022n/tools/quant_quality.py"
+ },
+ "taint": [
+  "became non-finite",
+  "repeated reasoning detected",
+  "closing the thinking once",
+  "thinking budget reached",
+  "thinking limited to",
+  "the engine had stopped",
+  "the engine stopped while",
+  "loading the model again",
+  "the engine is running again",
+  "starts the engine again"
+ ]
+}

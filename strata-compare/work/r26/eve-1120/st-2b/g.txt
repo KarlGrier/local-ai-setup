@@ -1,0 +1,9 @@
+p PASS r25-port0216-s2.json: all 27 pins and all 4 keys
+p FAIL r25-port0216-s1.json: 2 of 27 pins and 1 of 4 keys missing or wrong: undeclared_tool_calls='text' (want 'call'); STRATA_PREFILL_V2=unset (want 1); STRATA_GR_FORK=1 (want 0)
+c PASS CONFIG CHECK OK: P2 (r25-port0216-s2.json) = the s1 config + STRATA_PREFILL_V2=1 + STRATA_GR_FORK=0 + undeclared_tool_calls call on engine-r25p0216s2 (its recipe); B = P028x's test form + INSTR (the daily); P2 = its test form + INSTR = B apart from the paths, the port's keys, the fork off and pins only; both at --max-context 262144 with STRATA_ADAPT_FETCH=2 and v2 on
+p PASS P2.json: all 27 pins and all 4 keys
+c FAIL CONFIG CHECK FAILED: P2: differs from its recipe now in ['env']
+c FAIL CONFIG CHECK FAILED: s2-bad.json is not its recipe from r25-port0216-s1.json now (differs in ['env']); P2 STRATA_PREFILL_V2=0 (want 1)
+a PASS ARM ENV OK: 1 engine, binary f2a94d8c83a9, the fetch / instrumentation / fork / v2 keys as configured in the engine and its server (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1), the parent server.py names the config
+a FAIL ARM ENV FAILED - this start is not the arm: server STRATA_GR_FORK=1 (want 0)
+a FAIL ARM ENV FAILED - this start is not the arm: engine STRATA_DECODE_TIMING=unset (want 1)

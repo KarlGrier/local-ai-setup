@@ -1,0 +1,28 @@
+v0.2.17 P3 TOOL-CALL GATE (work/r26/gate-0217p3t/gap-gate0217p3t.sh; rules gate0217p3t_rules.py, frozen 385dc6e4b292): the more tool-call requests (16 must-not x 10, 11 must-call x 4) on P3 (r26-port0217-p3.json on engine-r26p0217s2) beside the daily (P028x), and the combined paired test with p3c's run of the same build; a measurement - nothing switches
+VERDICT: P3-TOOLCALLS PASS IN EVERY PART
+TOOL CALLS PASS
+BUILD / CONFIG / START CHECKS PASS
+  toolcalls: PASS P3T TOOL CALLS (this run; LOST: Karl 11-20 as merged - a confirmed lost call FAILs on its own; spurious: decided by spurious_combined): LOST replayed with each arm's own parser - the port: opencode/o-write-template-test r4 (seed 3116020) LOST NO CALL | the daily: opencode/o-write-template-test r4 (seed 3116020) LOST? NO CALL; this run's 204 pairs (INFO here, by (prompt, rep, seed)): the port only 9, the daily only 8, both 5, neither 182, one-sided exact sign test p 0.5000; responses: the daily 204 (0 errors), the port 204 (0 errors)
+  spurious_combined: PASS COMBINED SPURIOUS TEST (Karl 11-21: the build under test only, paired per request; p3c's run gate-0217p3c + this run gate-0217p3t, the same build: TP engine f078f2684360, TB engine 153ce47d3ef0, the same configs and sources): not worse; 354 pairs by (prompt, rep, seed) (p3c 150 + this run 204; must-not 288, must-call 66): the port only 16, the daily only 13, both 11, neither 314 (of the discordant on the unfenced-markup prompts: the port only 6, the daily only 8); one-sided exact sign test p = P(X >= 16 | n = 29, 1/2) = 0.3555 at alpha 0.05; power for a doubled port rate at these 354 pairs: 94 % at the 11-20 per-kind rates (the target >= 80 %), 86 % at the uniform 6.2 %, 90 % at these runs' own daily rates (must-not 24/288, must-call 0/66; INFO); the unfenced-markup prompts (j-explain-unfenced, o-test-unfenced: they ask for tool-call markup without a fence) prod
+  build_p2: PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17'
+  build8: PASS the port (stage 2): verify windows hold up to 8 rows
+  buildopts: PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so
+  cfg: PASS CONFIG CHECK OK: TB = the daily's test form + its guard key; TP = P3's test form + its guard key; SP = P3 as written (its own reader at 2,000); SV = SP with the daily's picture reader (P2's vision section: the mtmd reader at 1,000); P3 = make_p3.py's output from P2 (its check and its build), P2 = its recipe from 2A's P2; every arm undeclared_tool_calls call and the guard key; P3's arms tool_markup
+  pins: PASS r26-port0217-p3.json: all 35 pins and all 4 keys
+  pins_tp: PASS TP.json: all 35 pins and all 4 keys
+  lossless: PASS cfg + this gate's counted P2 engine-log slices clean
+  lost_answers: PASS #3961's error line in 0 place(s) over 1 server log(s) of the port's arms
+  startlines_P3: PASS startlines_P3: 1 of 1 counted P3 starts (TP): 5/5 wanted lines, the fork ON and v2 on
+  gapend: INFO the gap's steps ended 34 min after the open (the gates after this line are the end's and the CPU checks')
+  tcplant: PASS TOOL-CALL PLAN (P3T, Karl 11-21: add requests): this run 204 requests a side = 16 must-not x 10 (reps 8-17, --seed-base 2810008) + 11 must-call x 4 (reps 2-5, --seed-base 2810002); with p3c's run (150): 354 pairs; the combined test's power for a doubled port rate: 94 % at the 11-20 per-kind rates (the target >= 80 %), 86 % at the uniform 6.2 % (this run alone 76 % per kind)
+  combine_pre: PASS COMBINE PRE: p3c's run gate-0217p3c has this run's TB / TP configs (apart from the log and the comment) and the same sources' sha256 (p3, s2, s2a, P028x.json, make_p3.py)
+  reader_src: PASS engine-r25p0216vision/strata-vision (5f99ff778671) is v0.2.17's own reader: built from r25-port0216 981f2ab47c4d (its SOURCE), and every input of it (terminal/tools/vision engine/third_party/stb engine/include/strata/core/kpack_path.hpp) is byte-identical at r26-port0217 HEAD 351f41343936 (git diff empty)
+  srvpins_TP: PASS the server process (pid's parent server.py) has STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 in /proc (engine, info: STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1)
+  pins_sp: PASS SP.json: all 35 pins and all 4 keys
+  pins_sv: PASS SV.json: all 35 pins and all 4 keys
+  (info) pcie_TB: TB.englog: 0.45
+  (info) pcie_TP: TP.englog: 0.45
+  (info) start_TB: TB chain rc 0; 204 client record(s)
+  (info) start_TP: TP chain rc 0; 204 client record(s)
+NOT COVERED here: everything but the tool calls - the serve suite, the probes, the guard, the server pins, keep=1 and the pictures are gate 2C-serve on P3's (work/r26/gate-0217p3c/); the sampled-distribution test and the final served-config speed comparison are their own gates on v0.2.17.
+NEXT: Karl decides; nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

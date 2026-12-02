@@ -1,0 +1,299 @@
+{
+ "gap": "X11S",
+ "title": "X11 stage 1 (Karl 11-17): the staging look-ahead's real costs in SHADOW mode - the GPU router pass, the look-ahead thread, the copies - at fixed work (the seeded six recorded once, replayed in two rounds, the second reversed)",
+ "plan_ref": "Karl 11-17 (X11 GO, two stages: stage 1 = the router pass + early copies into staging slots, nothing uses them; one short speed gap measures the router pass and the DRAM contention; below the +3 % bar after them: stop and report); results/r24/X11-GONOGO-1117.md (the realistic model); engine-r24x11 = engine-r24diag3 + STRATA_X11 (results/r24/X11/build-r24x11.sh)",
+ "kind": "fixed",
+ "schedule_min": "30-35",
+ "estimate_min": 32,
+ "max_min": 38,
+ "worst_over": 12,
+ "engine": "r24x11",
+ "units": [
+  "build-r24x11"
+ ],
+ "set": "main",
+ "lookup": "off",
+ "arms": {
+  "B": {
+   "desc": "the served switches in the record / replay form (share pinned 0.40, lookup off, adaptation on); STRATA_X11 unset",
+   "env": {}
+  },
+  "G": {
+   "desc": "+ STRATA_X11=1: the GPU pass alone - layer l + 1's router on layer l's MoE input after every doorbell (one BF16 GEMV + a row copy + a counter write a layer, in the window graph); no thread",
+   "env": {
+    "STRATA_X11": "1",
+    "STRATA_X11_B": "3"
+   },
+   "lines": {
+    "require": [
+     "^strata serve: STRATA_X11=1 \\(stage 1, SHADOW\\).*the look-ahead thread none"
+    ]
+   }
+  },
+  "P": {
+   "desc": "+ STRATA_X11=2: the same + the look-ahead thread's picks (b = 3; on the host core's SMT sibling, blocked between windows), no copies",
+   "env": {
+    "STRATA_X11": "2",
+    "STRATA_X11_B": "3"
+   },
+   "lines": {
+    "require": [
+     "^strata serve: STRATA_X11=2 \\(stage 1, SHADOW\\).*the look-ahead thread on CPU \\d+",
+     "^strata serve: x11 \\(STRATA_X11=2, b=3, shadow\\): [1-9]\\d* layer-steps predicted"
+    ]
+   }
+  },
+  "C": {
+   "desc": "+ STRATA_X11=3: the same + the picks copied (cudaMemcpyAsync, the copy engine) into a 3 x b staging ring that nothing reads",
+   "env": {
+    "STRATA_X11": "3",
+    "STRATA_X11_B": "3"
+   },
+   "lines": {
+    "require": [
+     "^strata serve: STRATA_X11=3 \\(stage 1, SHADOW\\).*the look-ahead thread on CPU \\d+",
+     "^strata serve: x11 \\(STRATA_X11=3, b=3, shadow\\): [1-9]\\d* layer-steps predicted.* [1-9]\\d* copies"
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "tag": "REC",
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "groups": [],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "X0a",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XGa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "G",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XPa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "P",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XCa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "C",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XCb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "C",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XPb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "P",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XGb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "G",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "X0b",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "B",
+   "placement": "adaptive",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "min": 2.5,
+   "limit": 5
+  }
+ ],
+ "decide": {
+  "min_starts": 2,
+  "compare": [
+   {
+    "name": "GPU PASS (G vs off)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "X0a",
+     "X0b"
+    ],
+    "arm_tags": [
+     "XGa",
+     "XGb"
+    ],
+    "contract": "none",
+    "note": "the router GEMV + its row copy + the counter write a layer, after the doorbell, at fixed work"
+   },
+   {
+    "name": "THREAD (P vs G)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "XGa",
+     "XGb"
+    ],
+    "arm_tags": [
+     "XPa",
+     "XPb"
+    ],
+    "contract": "none",
+    "note": "the look-ahead thread's picks on the host core's SMT sibling (its share of the host core)"
+   },
+   {
+    "name": "COPIES (C vs P)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "XPa",
+     "XPb"
+    ],
+    "arm_tags": [
+     "XCa",
+     "XCb"
+    ],
+    "contract": "none",
+    "note": "the shadow copies' link and DRAM traffic - all of them extra here"
+   },
+   {
+    "name": "STAGE 1 TOTAL (C vs off)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "X0a",
+     "X0b"
+    ],
+    "arm_tags": [
+     "XCa",
+     "XCb"
+    ],
+    "contract": "none",
+    "note": ""
+   }
+  ],
+  "readouts": {
+   "tags": [
+    "X0a",
+    "XGa",
+    "XPa",
+    "XCa",
+    "XCb",
+    "XPb",
+    "XGb",
+    "X0b"
+   ],
+   "note": "per start: the decode bytes line (the CPU pool's GB/s over its run time), the decode intervals (pool run per layer-step), the pcie stamps (copy rate, CPU-rows wait), the slot counts, and the x11 count lines (picks, copies, layers in time / late, hits split by the tier the miss got)"
+  },
+  "gate_lines": {
+   "RECORD (REC: the fixed work, lookup off)": "rec_REC",
+   "FIDELITY (X0a: the replay commits the recorded rows)": "fid_X0a",
+   "FIDELITY (XGa: the replay commits the recorded rows)": "fid_XGa",
+   "FIDELITY (XPa: the replay commits the recorded rows)": "fid_XPa",
+   "FIDELITY (XCa: the replay commits the recorded rows)": "fid_XCa",
+   "FIDELITY (XCb: the replay commits the recorded rows)": "fid_XCb",
+   "FIDELITY (XPb: the replay commits the recorded rows)": "fid_XPb",
+   "FIDELITY (XGb: the replay commits the recorded rows)": "fid_XGb",
+   "FIDELITY (X0b: the replay commits the recorded rows)": "fid_X0b"
+  },
+  "limits": "SHADOW measures costs, not gains: nothing reads the staging ring. Fixed work (REC's token histories and widths, the share pinned 0.40, adaptive placement live): ms per window at matched work, two rounds, the second in reverse order (a linear drift cancels); 2 v 2 fixed-work noise has been 0.14-0.30 % (A3, A4, X9). The replay's fidelity check shows the shadow mode changes no committed row. COPIES are all extra traffic here; in the real design a hit on a PCIe-share miss replaces that step's own copy (no extra link or DRAM bytes), a hit on a CPU miss moves the expert's DRAM read from the pool to the link (extra link bytes, no extra DRAM), a wrong pick is extra on both; and shadow copies are not held to the link the step's own copies leave. The stage-1 decision therefore scales the measured copy cost by (wrong picks + hits on CPU misses) / picks - the link's share, the larger one - and reports it unscaled as the upper bound; the pool GB/s and the PCIe copy rate per arm show which of the two the cost came from. STRATA_X11=3's staging ring is priced in the cache's reserve (about 9 fewer slots in the C arm; the slot counts are in the read-outs). The router pass is a separate GEMV after the doorbell, not fused into layer l's router: if GPU PASS costs more than about 0.5 %, fusing is a stage-2 item to price. LOW-CONFIDENCE scope: the seeded six, 2 v 2 starts.",
+  "text": "X11S is a DIAGNOSTIC (stage 1): it reads the staging look-ahead's real costs - the GPU pass (G vs off), the thread (P vs G), the copies' link / DRAM traffic (C vs P; the CPU pool's GB/s, pool run, PCIe copy rate per arm) - plus the live predictor counts (staged hits by tier, copies in time). The stage-1 decision is a desk step after it (work/day-1117/x11/x11s_decide.py): the realistic model's gain at b = 3 (7.1 % decode before costs, results/r24/X11-GONOGO-1117.md) minus GPU PASS + THREAD minus the scaled copy cost, times the 0.89 decode share; at or above +3 % end-to-end with the costs central or better -> stage 2 (Karl's OK holds), else stop and report. Nothing switches."
+ }
+}

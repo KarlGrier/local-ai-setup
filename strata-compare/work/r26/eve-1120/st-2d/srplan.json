@@ -1,0 +1,325 @@
+{
+ "plan": "r26 gate 2D-v17-6 follow-ups (--short-read): stage 1's cold prompts at 16k / 128k, then follow-ups that branch from the cached context, each a user turn of L tokens",
+ "fields": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.05
+ },
+ "thinking": false,
+ "max_tokens": 32,
+ "top_logprobs": 20,
+ "turn_wrap": 5,
+ "header": 7,
+ "sizes": {
+  "16k": {
+   "target_tokens": 16000,
+   "lines": 515,
+   "seed": 7700016,
+   "est_tokens": 15984,
+   "text_sha256": "dc81b583c96f678b1f43d7c2b2d585ce92670461f4cf1686c00bc7fad6b1d0c9",
+   "needle": {
+    "depth": 0.5,
+    "line": 258,
+    "what": "the amber bell tower",
+    "code": "P2Z-7893"
+   },
+   "max_tokens": 32
+  },
+  "128k": {
+   "target_tokens": 128000,
+   "lines": 4122,
+   "seed": 7700128,
+   "est_tokens": 127833,
+   "text_sha256": "17c9f82947c8f5babe4ef1b6bc960d17bbaf3eedd31dcf7c11d27df70ae5442e",
+   "needle": {
+    "depth": 0.5,
+    "line": 2061,
+    "what": "the amber granary",
+    "code": "J7Z-8166"
+   },
+   "max_tokens": 32
+  }
+ },
+ "lengths": [
+  8,
+  16,
+  24,
+  32,
+  48,
+  64,
+  128,
+  512
+ ],
+ "rounds": [
+  0,
+  1,
+  2
+ ],
+ "follow": [
+  {
+   "name": "L8-r0",
+   "L": 8,
+   "round": 0,
+   "counted": false,
+   "kind": "code",
+   "msg": "Code again.",
+   "seed": 7700608,
+   "msg_sha": "dd4076d6ace5daf4",
+   "msg_tokens": 3
+  },
+  {
+   "name": "L16-r0",
+   "L": 16,
+   "round": 0,
+   "counted": false,
+   "kind": "code",
+   "msg": "Repeat the access code. Reply with the code only.",
+   "seed": 7700616,
+   "msg_sha": "4df52373beefa39c",
+   "msg_tokens": 11
+  },
+  {
+   "name": "L24-r0",
+   "L": 24,
+   "round": 0,
+   "counted": false,
+   "kind": "place",
+   "msg": "Ref 31. Which place is named in that note? Reply with the place only.",
+   "seed": 7700624,
+   "msg_sha": "4e427fc8e3406046",
+   "msg_tokens": 19
+  },
+  {
+   "name": "L32-r0",
+   "L": 32,
+   "round": 0,
+   "counted": false,
+   "kind": "code",
+   "msg": "Ref 8446852489336. Repeat the access code. Reply with the code only.",
+   "seed": 7700632,
+   "msg_sha": "c4715d21045c2d80",
+   "msg_tokens": 27
+  },
+  {
+   "name": "L48-r0",
+   "L": 48,
+   "round": 0,
+   "counted": false,
+   "kind": "colour",
+   "msg": "Ref 405429781680685779925235896. Which colour is named in that note? Reply with one word.",
+   "seed": 7700648,
+   "msg_sha": "fabb899a28573158",
+   "msg_tokens": 43
+  },
+  {
+   "name": "L64-r0",
+   "L": 64,
+   "round": 0,
+   "counted": false,
+   "kind": "place",
+   "msg": "Ref 250496078868174218116943487396922213168918. Which place is named in that note? Reply with the place only.",
+   "seed": 7700664,
+   "msg_sha": "252703186352855e",
+   "msg_tokens": 59
+  },
+  {
+   "name": "L128-r0",
+   "L": 128,
+   "round": 0,
+   "counted": false,
+   "kind": "code",
+   "msg": "Ref 4953046133068791431283761291352103519766249925922321593496040906750526724101618754175502469709617964831985132. Repeat the access code. Reply with the code only.",
+   "seed": 7700728,
+   "msg_sha": "4f5b0e7bda5f43e4",
+   "msg_tokens": 123
+  },
+  {
+   "name": "L512-r0",
+   "L": 512,
+   "round": 0,
+   "counted": false,
+   "kind": "colour",
+   "msg": "Ref 82383442018021906372965596721550664923548401227005338904638222092047366191697067142381447946846953507423160856133745276288860334451786550615376654094139406798981711171095337072631636306806217262891732466923515873608336817972501543369283779311106660427240251508876133071964569340121640520780605003511595545192074853466387565117678036586097920414951065999391441584327962369270717459655848078131276990401390875873638793513924275291340012226479924905474918071508266733592208999710235488164709261. Which colour is named in that note? Reply with one word.",
+   "seed": 7701112,
+   "msg_sha": "ccb4ce49f3af2bf7",
+   "msg_tokens": 507
+  },
+  {
+   "name": "L512-r1",
+   "L": 512,
+   "round": 1,
+   "counted": true,
+   "kind": "place",
+   "msg": "Ref 5414833883982042114868341289577293145536249732986296902181422273704018695642376504164518945549070651643561323348385889951269892281558364311115656538766633307118569474954322403950255639139083366537161670737974314008883499382877948563577120319211109157126043683236211554322674058756603731909961647444828837345606331534278232139138575720441303698915608068406290063845973900737070269541183959883001526470221392073822021894254222373748537652374618863567988608965518478463719229508101415703453535. Which place is named in that note? Reply with the place only.",
+   "seed": 7701212,
+   "msg_sha": "a7aa6670da56ae97",
+   "msg_tokens": 507
+  },
+  {
+   "name": "L128-r1",
+   "L": 128,
+   "round": 1,
+   "counted": true,
+   "kind": "colour",
+   "msg": "Ref 33595695470529032082813521452010714957656581609370208598645836047583595097217242455528369438371553313117463. Which colour is named in that note? Reply with one word.",
+   "seed": 7700828,
+   "msg_sha": "ac86d3dc5d779d4b",
+   "msg_tokens": 123
+  },
+  {
+   "name": "L64-r1",
+   "L": 64,
+   "round": 1,
+   "counted": true,
+   "kind": "code",
+   "msg": "Ref 389621548369672974147203938382112380327234382. Repeat the access code. Reply with the code only.",
+   "seed": 7700764,
+   "msg_sha": "afe84eab2899602f",
+   "msg_tokens": 59
+  },
+  {
+   "name": "L48-r1",
+   "L": 48,
+   "round": 1,
+   "counted": true,
+   "kind": "place",
+   "msg": "Ref 88415476379913553815939777. Which place is named in that note? Reply with the place only.",
+   "seed": 7700748,
+   "msg_sha": "8f806eeb07340c73",
+   "msg_tokens": 43
+  },
+  {
+   "name": "L32-r1",
+   "L": 32,
+   "round": 1,
+   "counted": true,
+   "kind": "colour",
+   "msg": "Ref 58516032723. Which colour is named in that note? Reply with one word.",
+   "seed": 7700732,
+   "msg_sha": "95a2ffd5ecca2c62",
+   "msg_tokens": 27
+  },
+  {
+   "name": "L24-r1",
+   "L": 24,
+   "round": 1,
+   "counted": true,
+   "kind": "code",
+   "msg": "Ref 10277. Repeat the access code. Reply with the code only.",
+   "seed": 7700724,
+   "msg_sha": "e2e12e5acb6ffc39",
+   "msg_tokens": 19
+  },
+  {
+   "name": "L16-r1",
+   "L": 16,
+   "round": 1,
+   "counted": true,
+   "kind": "code",
+   "msg": "Repeat the access code. Reply with the code only.",
+   "seed": 7700716,
+   "msg_sha": "4df52373beefa39c",
+   "msg_tokens": 11
+  },
+  {
+   "name": "L8-r1",
+   "L": 8,
+   "round": 1,
+   "counted": true,
+   "kind": "code",
+   "msg": "Code again.",
+   "seed": 7700708,
+   "msg_sha": "dd4076d6ace5daf4",
+   "msg_tokens": 3
+  },
+  {
+   "name": "L8-r2",
+   "L": 8,
+   "round": 2,
+   "counted": true,
+   "kind": "code",
+   "msg": "Code again.",
+   "seed": 7700808,
+   "msg_sha": "dd4076d6ace5daf4",
+   "msg_tokens": 3
+  },
+  {
+   "name": "L16-r2",
+   "L": 16,
+   "round": 2,
+   "counted": true,
+   "kind": "code",
+   "msg": "Repeat the access code. Reply with the code only.",
+   "seed": 7700816,
+   "msg_sha": "4df52373beefa39c",
+   "msg_tokens": 11
+  },
+  {
+   "name": "L24-r2",
+   "L": 24,
+   "round": 2,
+   "counted": true,
+   "kind": "colour",
+   "msg": "Ref 498. Which colour is named in that note? Reply with one word.",
+   "seed": 7700824,
+   "msg_sha": "32ee4dd83a080f3b",
+   "msg_tokens": 19
+  },
+  {
+   "name": "L32-r2",
+   "L": 32,
+   "round": 2,
+   "counted": true,
+   "kind": "place",
+   "msg": "Ref 3158296406. Which place is named in that note? Reply with the place only.",
+   "seed": 7700832,
+   "msg_sha": "85dda7b20177c0fa",
+   "msg_tokens": 27
+  },
+  {
+   "name": "L48-r2",
+   "L": 48,
+   "round": 2,
+   "counted": true,
+   "kind": "code",
+   "msg": "Ref 77749651169962613176230105618. Repeat the access code. Reply with the code only.",
+   "seed": 7700848,
+   "msg_sha": "bfd96c0b5adb4f66",
+   "msg_tokens": 43
+  },
+  {
+   "name": "L64-r2",
+   "L": 64,
+   "round": 2,
+   "counted": true,
+   "kind": "colour",
+   "msg": "Ref 3108085873121082919870934854716382962245819. Which colour is named in that note? Reply with one word.",
+   "seed": 7700864,
+   "msg_sha": "d494253dcca7af1f",
+   "msg_tokens": 59
+  },
+  {
+   "name": "L128-r2",
+   "L": 128,
+   "round": 2,
+   "counted": true,
+   "kind": "place",
+   "msg": "Ref 1766099458455953255272552436035436488608442666226182461545642240838650485528547012300175522092022866696451. Which place is named in that note? Reply with the place only.",
+   "seed": 7700928,
+   "msg_sha": "4a860917ec4c3969",
+   "msg_tokens": 123
+  },
+  {
+   "name": "L512-r2",
+   "L": 512,
+   "round": 2,
+   "counted": true,
+   "kind": "code",
+   "msg": "Ref 2452479819281242247864410841440029138625032126412054035941467767515967244602629412710786985990616412870770301235823196157418527922401086838650301926046410556071635208173524322123851982861135815228431145724311400561573283623997409049224533469274533145639204235449065960071256979827084649980726147342710844135071142374035435637044243206190401990521928109836351271000447870415111947680127650884851799502315667874067592103639479034722893666291239016855122712706217936103781735665578222562146602308. Repeat the access code. Reply with the code only.",
+   "seed": 7701312,
+   "msg_sha": "42fb9cd435859302",
+   "msg_tokens": 507
+  }
+ ]
+}

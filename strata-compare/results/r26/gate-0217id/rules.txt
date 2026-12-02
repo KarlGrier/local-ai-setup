@@ -1,0 +1,121 @@
+gate0217id_rules.py - r26 (written 2026-11-20 at the desk, NOT RUN on gate data; only its selftest ran, on stored and
+synthetic data): THE v0.2.17 REBASE'S IDENTITY GATE (Karl 11-20: "Rebase the port onto v0.2.17 ..., with every new upstream
+default pinned off, and re-run the cheap identity checks (exact7 vs stock v0.2.17, self-repeat) so the stage-2 results carry
+over. Tell me if anything doesn't carry over."; results/r26/REBASE-0217.md). P2 = results/r26/port0217/r26-port0217-s2.json:
+2A's P2 (results/r25/port0216/r25-port0216-s2.json) on engine-r26p0217s2 = v0.2.17 + the same 39 commits (branch r26-port0217),
+v0.2.17's new defaults pinned off (STRATA_L2_PF / Q80_ROWS1 / EXP_MODE / POOL_DEP / PREFILL_CPU_SHARE_AUTO / SPLIT_CPU_SHARE =
+0, STRATA_NO_KQ512=1, --short-read 64). The driver: work/r26/gate-0217id/gap-gate0217id.sh (started by gate-start.sh); the
+configs: make_configs0217id.py; the served start's client: sv_client.py. The model: gate 2A (work/r25/gate-0216s2a/: its
+machinery and decision form, reviewed 11-19) with the sampled test, the fixtures' state, the CPU ctest (run at the desk after the
+build: REBASE-0217.md) and the GPU unit tests other than the guards and v2's bits REMOVED; one served start (SV) added for the
+start lines, which 2A read on its sampled arm X. Written down BEFORE any run; the driver freezes this text (and the sha256 of
+every file the gap runs) into the gate's rules.txt before the gap opens; `decide` flags a later change. NOTHING SWITCHES: 8080
+stays the daily (P028x on the fetch build); every verdict is a PROPOSAL to Karl.
+
+THE BUILDS: engine-r26p0217s2 (results/r26/port/build-r26p0217.sh engine: branch r26-port0217 = v0.2.17 12d491da4 + 39 commits,
+v0.2.17's default no-MMQ build, -DSTRATA_OWN_CPU_QUANT=OFF), its tests tree strata-r26p0217/build-r26-tests (the same recipe's
+tests mode), the release reference engine-v0217stock (results/r26/port/build-v0217stock.sh, built alike), the daily
+engine-r23afetch (153ce47d3ef0, configs/P028x.json: port_gap4.sh brings it back).
+
+ARMS (make_configs0217id.py; written at run time into OUTDIR/configs): P2H = P2's CLI form (test form, no STRATA_ADAPT_FETCH,
+--max-context 131072); P2OFF = P2H with our five switches unset (STRATA_SPEC_EXACT, STRATA_GR_FORK, STRATA_ROUTER_Q8K,
+STRATA_COST_GATE, STRATA_DRAFT_CUM) and no --chat-cache flags, STRATA_PREFILL_V2=1 KEPT; ST = P2OFF on stock v0.2.17; SV = P2's
+served form (its test form: STRATA_ADAPT_FETCH=2, --max-context 262144).
+
+PINS3 (`pins`, REQUIRED on P2 = r26-port0217-s2.json AND on P2H, before the gap; 34 env pins + 2 argument pins and 4 keys, the
+counts always derived from the lists): 2A's 27 (the v0.2.13 port's 19, STRATA_KV_HOST_DMA / MTP_BATCH_F16 / WINDOW_WARM /
+TOOL_MARKUP_RETRY / OOMD_PACER = 0, STRATA_PREFILL_V2=1, STRATA_GR_FORK=0, the engine argument --conversation-spill-mib 0) +
+v0.2.17's eight: STRATA_L2_PF=0, STRATA_Q80_ROWS1=0, STRATA_EXP_MODE=0, STRATA_POOL_DEP=0, STRATA_PREFILL_CPU_SHARE_AUTO=0,
+STRATA_SPLIT_CPU_SHARE=0, STRATA_NO_KQ512=1 and --short-read 64; the keys "drafting": "mtp", "user_args": ["--kv-resident",
+"32768"], "tool_markup_retry": false and "undeclared_tool_calls": "call". Not there: a hard refusal before the gap.
+
+0 BEFORE THE GAP (no GPU; REQUIRED unless INFO):
+  build_p2   engine-r26p0217s2/strata = its SHA256 file = strata-r26p0217/build-r26/strata; SOURCE names "v0.2.17 + 39 commits
+             (branch r26-port0217 HEAD)" at the worktree's HEAD now; 39 commits on v0.2.17; the worktree clean
+  build_st   engine-v0217stock: its SHA256 file, SOURCE = stock v0.2.17 at its commit, strata-v0217stock at v0.2.17 and clean
+  build8 / buildopts / testbins   both configure logs say 8-row windows; no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF in
+             both trees, both SOURCE files say so; the tests tree's patch_guard_test and prefill_fused_iq_test newer than HEAD
+  cfg        make_configs0217id.py make + check (P2 = its recipe from 2A's P2 file; P2H / P2OFF / ST / SV their recipes); pins /
+             pins_h (PINS3)
+  s2aref     INFO: 2A's exact7 reference (results/r25/gate-0216s2a/e7ref.json, label g2a11191353-p216a) and its 7 stored
+             outputs, and 2A's long40 logit files (results/r25/gate-0216s2a/pfy/p216, 40) are there (else a hard refusal)
+2 GPU UNIT TESTS (in the gap, before any server; each program run directly from the tests tree, its own cap):
+  ut_patch_guard_test (its GGUF + MTP args, both GPUs visible) - exit 0 PASS, 77 SKIP (-> NOT DECIDED), else FAIL (a cap = FAIL).
+  PREFILL_V2's bits ON EACH CARD (2A's rule, unchanged): prefill_fused_iq_test --v2 --no-timing with CUDA_VISIBLE_DEVICES = the
+  RTX 5080 alone (ut_v2_5080), then the RTX 4060 Ti alone (ut_v2_4060ti). PASS = exit 0 AND its output: >= 1 "v2 part:" line,
+  each "H codes moved 0 of", "scales max rel 0.00e+00" and "down v2 vs current rel RMS 0.000e+00 worst row 0.000e+00"; >= 1
+  "mode 3" line, each "0.000e+00 worst row 0.000e+00"; no "v2 part: ... (skipped)" line; the "parity passed" line; the
+  4060 Ti's v2 pair list = the 5080's. Exit 77 -> SKIP (NOT DECIDED); any other exit, a cap, or a line not bit for bit -> FAIL.
+3 EXACT7 at pin 2500, slots MATCHED (bringup/lib/exact7.sh; port0211_rules.py e7gate), 2A's machinery:
+  e7_release  P2OFF vs ST 7/7 ("the port with our switches off = stock v0.2.17"; FIRST)
+  guards      "strata patch guards: 7 checked, 0 off" in P2H's x-math - judged only when no kernel stop came and the item
+              finished
+  e7_repeat   P2H vs P2H 7/7: stored as THE REBASED PORT'S EXACT7 REFERENCE (e7ref.json) only when it PASSES
+  e7_vs_2a    INFO (the carry-over question, Karl 11-20): P2H vs 2A's reference on v0.2.16 (g2a11191353-p216a). 7/7 = the
+              stage-2 numbers carry over as measured; a difference is v0.2.17's own (stock moved too) and is named, never a FAIL
+  v2line_e7   INFO: the v2 kernels' start line in P2H's exact7 prompt items (x-p2000 / x-32k / x-112k .err files)
+  A pair whose slots are not MATCHED is NOT DECIDED (INCOMPLETE), never a FAIL (the 10-22 slot-pin rule); a run whose 7
+  items do not all have an "output :" line is left out (rc_e7NAME); a pair runs only against a clean reference run.
+4 LONG40 on P2H: pf_yardstick long40 (env_pfy); kl2_p217 = work/r22/kernel_rule2.py and kl3_p217 = kernel_rule3.py (KL mean,
+  p90, KL > 1, top-1 AND the text NLL) against gap 8's references (ref; unfused, cpushare), as 2A - REQUIRED.
+  logits_vs_p216 INFO (the carry-over question): P2H's 40 first-token logit files byte-compared with 2A's p216 (v0.2.16, the
+  same config: results/r25/gate-0216s2a/pfy/p216, itself byte-identical to stock S16E); every differing file is named.
+5 THE SERVED START SV (one fresh test server, P2's served form; the start gates below): sv_client.py sends ONE request (a
+  ~1,300-token prompt - longer than --short-read 64, so the prompt path and its plan run - 256 tokens, the config's sampling)
+  and requires a 200 with text or reasoning and a finish reason -> its chain rc. Then (CPU, after the end): startlines_P2 =
+  ALL FIVE of port0211's wanted start lines - the Q8_K doorbell, EXACT sampling, the cumulative draft length, the cost gate
+  AND the v2 kernels' line - none of the unwanted lines, AND the fork off and v2 on in the environment the engine and its
+  server had as it served (armenv --dump: STRATA_GR_FORK=0, STRATA_PREFILL_V2=1) - REQUIRED.
+
+START GATES (the SV start; 2A's rule): env_sv (port0211_rules.py envcheck --ngpu 2 --pins), fenv_sv (this file's armenv: one
+engine of the arm's binary sha, the fetch / instrumentation / fork / v2 / v0.2.17-pin keys as configured in the engine and its
+server, the parent server.py's --config), line_sv (switch_rules.py startline: the fetch=2 start line; only when the start
+served), fatal_sv (no fatal GPU error / stall / engine restart / non-finite line): a FAIL = FAIL (named). foreign_ / void_ /
+swap_ (THE STANDING SWAP RULE, Karl 10-26 / 10-27, as 2A) / rc_ / timeout_ / mem_ (MemAvailable < 12 GB on 2 polls in a row):
+the start is LEFT OUT -> its checks NOT DECIDED (named). THE KERNEL-ERROR STOP as 2A: every gate inside the stop's window or of
+the step it names is "seen at the stop" (NOT DECIDED, stopped first), never a FAIL reason.
+
+THE DECISION (verdict.txt: five lines; decision.txt / .json; result-line.txt). Line 1, in this order:
+  IDENTITY FAIL (named)          a REQUIRED check failed, or a start gate failed
+  IDENTITY NOT DECIDED (named)   a REQUIRED check not run / not decided / left out, or a stop (kernel error, the priority rule)
+  IDENTITY PASS                  every REQUIRED check passed
+  Line 2 CARRY-OVER: exact7 vs 2A's v0.2.16 reference and the long40 bytes vs 2A's p216 (both INFO: "AS MEASURED" when 7/7 and
+  0 of 40, else the differences named); line 3 LONG40 kl2 / kl3; line 4 V2 bits on both cards; line 5 NOTHING SWITCHES (2D
+  next, on the rebased engine). All are proposals to Karl.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  pins CONFIG / armenv EXE CONFIG --sha S [--dump F] [--mock-env F] / startlines STARTLOG [SERVERLOG...] --env F
+  v2log LOG --rc N --card C [--other LOG] / bytes DIR REFDIR / e7outs PROF LABEL / e7ref PROF LABEL REPEAT OUT --sha S
+  window MINUTES / rules OUT / decide OUTDIR / selftest SCRATCH       (every gate subcommand also takes --gate --gates)
+
+The files this gate runs, imports or reads as configs (sha256, first 16 hex, at the freeze):
+  work/r26/gate-0217id/gap-gate0217id.sh 71dc549c409c25f3
+  work/r26/gate-0217id/gate0217id_rules.py 793da07b971cdb67
+  work/r26/gate-0217id/make_configs0217id.py 1b54c7ecce5c7408
+  work/r26/gate-0217id/sv_client.py aa84d466cd4e6a60
+  work/r26/gate-0217id/gate-start.sh a7f92f6a5a3eb2b8
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/basalt_rules.py 5fb44880d107f797
+  work/r23/basalt_fix_rules.py 57e084be7983d644
+  work/r23/sampled-qwen/sq.py 477ca403318425fe
+  bringup/lib/exact7.sh f00520ecd4cf9a5a
+  bringup/lib/run.sh 310c36dcd1ef3945
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/guard.py 77992eb71027afb5
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/lib/p0_table.py 88895e273abb65e8
+  work/r22/pf_yardstick.py 2cff17137bcbd5e9
+  work/r22/kernel_rule2.py 9bac97c44a74dd1e
+  work/r22/kernel_rule3.py 02fd08dbe12cbb36
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  results/r26/port/build-r26p0217.sh 3e5c17336fb79fd7
+  results/r26/port/build-v0217stock.sh 00232c7338a38a9a
+  configs/P028x.json 88e6f86797e2afc3
+  results/r25/port0216/r25-port0216-s2.json 626c7496d649a2c0
+  results/r26/port0217/r26-port0217-s2.json 47886f3a099fd3c5
+  results/r25/gate-0216s2a/e7ref.json 83a8af091d1d540e

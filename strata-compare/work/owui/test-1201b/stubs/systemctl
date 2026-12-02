@@ -1,0 +1,6 @@
+#!/bin/bash
+echo "systemctl $*" >> "$T_LOG"
+if [ "$1" = is-active ] && [ "$2" = -q ]; then exit "${T_FWACTIVE:-1}"; fi
+if [ "$1" = is-active ]; then echo active; fi
+if [ "$1" = show ]; then case "$3" in UnitFileState) echo enabled ;; ActiveState) echo active ;; esac; fi
+exit 0

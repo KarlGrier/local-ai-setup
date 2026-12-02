@@ -1,0 +1,189 @@
+70ac2f246 2026-12-02 release prep 0.2.24: app and Terminal 0.2.24, Control, strata-engine and strata-inkling 0.1.72, release data and generated pages
+9561089d7 2026-12-02 serve(inkling): route a follow-up by the engine's real prompt checkpoint (in front of the trailing level turn), not by prompt_len - 1
+7df45a4c0 2026-12-01 Merge the owner's GUI + Harness (owner/app) with Hy4 launch, visual-browser and retention fixes into 0.2.24
+7d2352622 2026-12-01 Merge opt-in --deterministic for the Qwen-family engine into 0.2.24
+afb43ae35 2026-12-01 engine, launcher: --deterministic / STRATA_DETERMINISTIC=1 (opt-in, off by default): the same prompt gives the same answer on every run
+a8fd3dbab 2026-12-01 Merge next-0224 (020b88d18c) into nx-gui-0224
+020b88d18 2026-12-01 Merge Inkling COMPACT codec fix for 16 GB RTX 50 (SQ-15 documents) into 0.2.24
+ec633396d 2026-12-01 Merge Inkling PR wave 3 (SYCL #7153 #6803 #6718, HIP #7111 #7112, #6967, CUDA #7368) into 0.2.24
+04028bfef 2026-12-01 Merge PR #7368 (CUDA RTX 50: prefill attention of the fast mode sums its output in FP32 on the global visits, jun76)
+d5026839f 2026-12-01 #6770: the global K/V of one slot grows through CUDA virtual memory (no copy), the context is set to what the card holds once the drafter has loaded, opt-in --kv-prealloc
+0f1034b4d 2026-12-01 CUDA: refuse COMPACT for non-SF4/MX8 experts before the sizing, not after the load
+cb6470cbd 2026-12-01 HIP: print the expert codec class counts per layer at start-up
+0618b0cab 2026-12-01 Merge PR #7112 (HIP gfx12: tiled ViT full attention, Delf1n)
+f11d21744 2026-12-01 Merge PR #7111 (HIP gfx12: hardware FP8 K/V decode, Delf1n)
+9033a442c 2026-12-01 Merge PR #6718 (SYCL inkling: register GGUF DSpark tensors under the dspark. prefix, jinsoojinsoo)
+9d3af874d 2026-12-01 Merge PR #6803 (SYCL inkling: chunk prefill to the batch cap, maxious)
+655ca0321 2026-12-01 Merge PR #7153 (SYCL: prompt-end and shared-prefix checkpoints, Jumbomuffin777)
+6160965fa 2026-12-01 Merge owner/app (GUI, Harness, serve and engine-retention changes) into the 0.2.24 line
+4ce01c3f0 2026-12-01 --kv auto, final rule per backend (owner, 2026-12-01): NVIDIA FP8; AMD, Mac and Intel keep FP16; the one rule takes the backend's default and its reason
+d1d0f59c7 2026-12-01 Metal K/V start-up line follows #6983 (--kv fp8 on any Metal GPU); the doc and the rule header say so
+ff17a139f 2026-12-01 Inkling 2 Mini: --kv auto is FP8 on every card and slot count; one rule for every backend, a start-up line, and a long-document KL mode
+c3529f98f 2026-12-01 Merge PR #6983 (Metal: --kv fp8 takes effect on any Metal GPU, UmiAoi)
+afb2f5d7a 2026-12-01 Merge PR #7098 (Metal: fix SWA KV ring overwrite during chunked prefill, Grasseed)
+215623941 2026-12-01 Merge PR #7009 (HIP: opt-in 8-wave grouped MoE for small prefill chunks, jbox5)
+2e295e797 2026-12-01 Merge PR #7100 (CUDA: opt-in pinned expert cache, coderchem)
+8ece5d8a5 2026-12-01 Merge PR #7499 (CUDA: keep K/V on the card with COMPACT_HYBRID all-resident, ShiQu1218)
+a8db6d059 2026-12-01 Merge PR #7367 (safetensors: widen BF16 trunk tensors to F32, devlier)
+1ccb0848a 2026-12-01 Merge PR #7571 (CUDA: refuse COMPACT with explicit expert budget, smendola)
+1004c6833 2026-12-01 Merge PR #7354 (CUDA: refuse RTX 50 COMPACT on multi-GPU and non-.strata, Norhiro)
+103314c58 2026-12-01 Merge PR #6986 (CUDA: refuse layer split with host experts on a later GPU, GautamtmD)
+effcad0cf 2026-12-01 Merge PR #7110 (HIP: STRATA_INK_MAX_PREFILL_CHUNK, Delf1n)
+927250580 2026-12-01 Merge PR #7321 (serve: decide Inkling from the config arch, Heavenchaos)
+a4be7087d 2026-12-01 Merge PR #7246 (serve: drain Inkling batch completions at model end tokens, sonder-albert)
+d5fd6eaa8 2026-12-01 merge fixes: other families behave as on next-0224 again (promise 6 of the PR comment), the Hy4 additions stay scoped
+2c104750a 2026-12-01 Hy4-Flash GGUF is offered only where the engine has it: families list, a clear refusal, a launcher check
+256aef16c 2026-12-01 Merge f-hy4-e2e (Hy4-Flash GGUF engine, clean-room) into nx-hy4-0224, on next-0224 addfdb161
+97509d187 2026-12-01 hy4-flash: a CPU expert row is the same float as the GPU row of the same expert, bit for bit
+73c150784 2026-12-01 Merge next-0224 (#7310 opt-in) into f-clean-p2i
+08e7dba24 2026-12-01 hy4-flash: an exception that reaches the top of the engine is reported with what to change, not by std::terminate
+0962a447f 2026-12-01 peer autonomous: refused with STRATA_ADAPT_OVERLAP=1 (FORCE does not override), the decision is a pure function with a test
+35b6880d1 2026-12-01 Merge next-0224 (R9700 and multi-GPU merges) into f-clean-p2i
+de2bb9457 2026-12-01 Merge f-7310-int into f-7310-int2: PR 7310 (peer direct signal, autonomous window; opt-in, exact guard) onto 47a993eaf; settings register regenerated
+47a993eaf 2026-12-01 Merge f-mgpu-p0 into next-0224: strata_mgpu phase 0, the shared multi-GPU layer foundation (no engine behaviour change)
+e2fa651f4 2026-12-01 tests: resident_plan_parity covers resident_plan(allow_partial) and peer_plan against the host replay
+e915403ad 2026-12-01 peer autonomous: only with an sm_120 main card (it did not start on 2x RTX 4090), STRATA_PEER_AUTONOMOUS_FORCE=1 overrides; the direct-flag line is printed only when the switch is set
+a34516e83 2026-12-01 expert_oracle_parts.hpp in an anonymous namespace (isa_guard_check); dp4a_rdna1 host test not built with MSVC
+ccb90e99d 2026-12-01 Merge f-0224-r9700-fix into next-0224: R9700 SQ-20 fast kernels behind --fast-kernels, default = 0.2.23
+453e3dd14 2026-12-01 Merge f-7310-trial into f-7310-int: PR 7310 (peer_experts direct signal and autonomous window) with the review fix-ups
+939410fbb 2026-12-01 inkling2(hip): R9700 default set prefill chunk exactly as 0.2.23: 8192 / 2048 / 512
+7f7055c96 2026-12-01 inkling2(hip): R9700 default set runs the 0.2.23 batched drafter step; candidate rows at 2 slots and up
+ccefbe96e 2026-12-01 inkling2(hip): R9700 default set: candidate rows above 4 slots, batched drafter back as in 0.2.23
+ae87689b5 2026-12-01 integrate P-7, P-8, P-9: x86 and NEON tiers, kq dots, split HIP iqdot from the clean-room files
+6d7b9adb8 2026-12-01 integrate P-5: the CPU expert oracle helpers come from expert_oracle_parts.hpp
+ce52657a4 2026-12-01 integrate P-3: artifact/dequant.hpp from the clean-room header
+6466dbf2f 2026-12-01 integrate P-2: rope_scaling.hpp (and the SYCL copy) call rope_yarn_math.hpp
+27e86c2b6 2026-12-01 integrate P-1: dp4a.hpp (CUDA, SYCL) and the RDNA1 dp4a branch from the clean-room files
+d664965cc 2026-12-01 Merge f-clean-p2-p9: P-9 iqdot_hip_clean.cuh
+57274cc90 2026-12-01 clean-p2: rope SYCL kernel uses sycl::cos/sin/log (identical to the old SYCL rope on 1M inputs), old/new device comparison tools
+402e63cf1 2026-12-01 clean-p2: register the plain Q8_0 dot (x86 and NEON), device rope test tolerances
+59d7d1a81 2026-12-01 clean-p2: P-7 follow-ups (MSVC: restrict mangling in tests, Q5_K min tail in plain C arithmetic, C++20 for the tests, device rope tests, win drivers)
+668e4d338 2026-12-01 Merge f-clean-p2-p8: P-8 NEON tier (dot_neon_clean.cpp, arm_act_clean.inc)
+2ca83480c 2026-12-01 clean-p2: P-7 x86 tier from the specs (dot_avx2, act_avx512, kq dots; old files untouched)
+062670926 2026-12-01 merge f-hy4-clean-pg round 2: device selection, per-device budget and state, portable host memory helper
+84b468144 2026-12-01 clean-p2: P-8 NEON tier rewrite from probing (new files; old files untouched)
+033e4d735 2026-12-01 clean-p2: P-9 iqdot_hip_clean.cuh (new file; iqdot_hip.cuh untouched)
+fa8e57a92 2026-12-01 clean-p2: P-5 expert oracle parts and P-6 format data and GGUF core (new files; old files untouched)
+486f3204c 2026-12-01 clean-p2: rewrite packets P-1 to P-4 from the specs (new files; old files untouched)
+6f4425a11 2026-12-01 mgpu: strata-topo --force-p2p, a named peer-copy request runs when P2P is proven and exact, chooser reasons for both directions; strata topo child gets the quiet-crash environment and is listed as a spawn site
+77e4c5c63 2026-12-01 mgpu: primary() treats memory within 2 percent as equal (z440 identical A4000s report sizes 1.5 MiB apart)
+61f68d5bc 2026-12-01 cuda: the doorbell kernels' trailing __threadfence_system stays HIP-only unless STRATA_PEER_AUTONOMOUS is set
+693f0700c 2026-12-01 mgpu: HIP shim gap (cudaMemcpyKind) found by the HIP compile check, nodiscard casts in the probe and its tests
+2d2263fe8 2026-11-30 peer autonomous: stay on only when every expert is on one of the two cards
+108cbd5fb 2026-11-30 peer autonomous: order the residency-table upload before the window, keep it in sync on flip_pending, size the plan for a whole window, release the doorbell word on a failed launch
+06fd2f070 2026-11-30 mgpu: strata_mgpu phase 0, the shared multi-GPU layer's foundation (no engine behaviour change)
+2930ce8df 2026-11-30 merge f-hy4-mla (tip b8cd23ffa): MLA kernel tile/unit skipping, fp16 plane for Q8_0, planner export
+109e89c29 2026-11-30 hy4 device seam (round 2): --hy4-device / --hy4-peer-device, DeviceGuard, DeviceBudget, Portable host memory flags, per-device caches and side stream, no int8 images unless needed; device_guard_test
+b8cd23ffa 2026-11-30 kernels: mla_latent_attn: 32-head tile for Q8_0 decode at 128 heads on cards with 96+ SMs
+b2f43f058 2026-11-30 Provenance headers for nine files that hold ggml-derived code without one
+b7357be0d 2026-11-30 [GUI] cut RAM, VRAM, idle CPU, startup latency, and disk bloat across UI, host, Tauri shell, and packaging
+0af298305 2026-11-30 Merge branch 'f-hy4-clean' into f-hy4-clean-dec
+c411cc96d 2026-11-30 hy4 decode round 2: SoA decode image, pipelined Q8_0 loop, Q4_K 16-byte activation mapping, column chunks as adjacent blocks, window columns from the token count; multi-column at or above the old kernel
+8aad19ca6 2026-11-30 hy4flash_gguf: chunk counts follow the gathered selection, not the reserved cache
+3cfded66a 2026-11-30 kernels: mla_latent_attn: integer-trick Q8_0 dequantisation, pre-resolved row table, fixed-cost chunk model
+644d3ee1a 2026-11-30 hy4flash_gguf: messages and comments no longer name the removed MMQ build or libstrata_kq
+3d0668197 2026-11-30 inkling2(hip): R9700 default set: candidate rows off, memory-safe prefill chunk rule
+842325a33 2026-11-30 merge f-hy4-clean (PG) into f-hy4-clean-dec; one format-vectors directory
+735e0ac08 2026-11-30 hy4 decode: structure-of-arrays decode image, 16 columns, extended bench, ablation and prof harnesses (work in progress)
+02f7854e6 2026-11-30 merge f-hy4-clean into f-hy4-clean-pg (decode branch: own::dequant_f32 / own::mmvq used by the engine; DenseGemm and dense_fits kept)
+05bab2cd0 2026-11-30 merge f-hy4-clean-dec: own decode matvec kernels, activation quantisers, norm; shared kernel files back to main's
+6e100034f 2026-11-30 hy4 decode: rows a warp picked from the launch size (R never changes a bit, tested), BF16 vector activation loads, flush-rule tests
+7c5cdce7f 2026-11-30 hy4flash_gguf: operand planes by the shared-memory rule, split counts from the kernel's planner
+5d151d3a2 2026-11-30 kernels: mla_latent_attn: tile and unit skipping, fp16 plane for Q8_0, 32-head tile, split rules, planner export
+02516a4a6 2026-11-30 merge f-hy4-clean into f-hy4-clean-pg; flush rule in the device quantiser; dense Q8_0 stays on cuBLAS (dense_fits)
+76a9bb87f 2026-11-30 merge f-hy4-clean into f-hy4-clean-dec; flush rule in the device quantiser; decode_bench moved to tools/hy4_flash
+588a54fdd 2026-11-30 vision_kernels: own max functor (cub::Max is gone in CUDA 13)
+01b3bf660 2026-11-30 hy4 decode: row streams (2 rows a warp, gate/up pair interleaved), 8-byte activation loads; bench numbers
+ed78b15b9 2026-11-30 hy4 pgemm: own dequantisers (Q8_0/Q4_K/Q6_K/F16/BF16/F32) and DenseGemm (dequantise to fp16 + cuBLAS) replace main's prefill::Gemm and dequant_f32 on the Hy4 path; tests and a token-count sweep
+191f969f5 2026-11-30 own activation block: blocks with amax < 1e-30 are flushed to zero (127/amax overflows float32); the rule now says so
+d4d253650 2026-11-30 merge f-hy4-clean-cpu: own CPU expert rows, no ggml in the Hy4 CPU path
+cee34daae 2026-11-30 hy4 decode: rule E quantiser, tests pass on sm_86 (decode_test 94832 checks, rms_norm_test), bench
+a0fb0aa89 2026-11-30 [GUI] implement P0/P1 harness upgrades, SQLite cognitive memory, RRF workspace index, and tool-markup recovery
+ac5913407 2026-11-30 hy4 pgemm: raw word staging with one-stage-ahead register prefetch, constant row lengths, funnel-shift Q8_0 fragments (about 1.6x faster); bench with a dequantise + cuBLAS baseline
+30f5457cc 2026-11-30 hy4flash_gguf CPU experts: Strata's own row kernels replace ggml-cpu
+2bf99cd02 2026-11-30 artifact: strata::ggml_type_name is gguf_type_name (Strata's own name table; keeps 'ggml' out of the binary's symbols)
+a4d1a66b7 2026-11-30 hy4 pgemm: rule E in the device quantiser and the oracles; accuracy test passes on E with D as a comparison row
+79f575cf0 2026-11-30 hy4flash_gguf: portable acquire/release flag helpers (MSVC has no __atomic builtins)
+34e2737a6 2026-11-30 own activation block: rule E (s = d * sum of the rounded integers), measured 2.3x more accurate than the exact float sum on real Q4_K blocks
+0b8ef2536 2026-11-30 hy4flash_gguf: portable acquire/release flag helpers (MSVC has no __atomic builtins)
+1d9b266b4 2026-11-30 own activation block: rule E (s = d * sum of the rounded integers), measured 2.3x more accurate than the exact float sum on real Q4_K blocks
+2d8506118 2026-11-30 hy4 decode: call sites switched to own_decode, shared kernel files restored to main, tests and bench (work in progress)
+99d23e8a4 2026-11-30 hy4flash_gguf: portable acquire/release flag helpers (MSVC has no __atomic builtins)
+133634844 2026-11-30 own activation block: rule E (s = d * sum of the rounded integers), measured 2.3x more accurate than the exact float sum on real Q4_K blocks
+5ee40bad9 2026-11-30 own activation block: rule E (s = d * sum of the rounded integers), measured 2.3x more accurate than the exact float sum on real Q4_K blocks
+992b97ab5 2026-11-30 hy4 pgemm: tests (float64 oracle, golden vectors, bit identity), rule accuracy test, slot parity with Q4_K/Q6_K/Q8_0 and an oracle, cmake targets
+ed1517a27 2026-11-30 hy4flash_gguf: portable acquire/release flag helpers (MSVC has no __atomic builtins)
+f3456729e 2026-11-30 hy4flash_gguf: MSVC: portable popcount and spin pause
+abc155221 2026-11-30 hy4flash_gguf: remove reference_ops.hpp (no includer left)
+8e47500b2 2026-11-30 indexer: drop the reference-library branch that the removed hook fed
+975ff0208 2026-11-30 hy4flash_gguf: __nanosleep only where the architecture has it (sm_6x spins)
+5a4c2fbdb 2026-11-30 hy4 clean-room decode: own decode kernels, act quantisers (rule D), own_decode.hpp (work in progress)
+bce94ccc8 2026-11-30 hy4flash_gguf: remove reference_ops.hpp (no includer left)
+d7d2ad0f2 2026-11-30 indexer: drop the reference-library branch that the removed hook fed
+d24e8868e 2026-11-30 hy4flash_gguf: __nanosleep only where the architecture has it (sm_6x spins)
+89a4f4454 2026-11-30 hy4 pgemm: own prompt GEMM kernel (WIP): mma/dp4a tiles, rule D quantiser, test reference header
+b1ff62399 2026-11-30 hy4flash_gguf: remove reference_ops.hpp (no includer left)
+c10b7dafb 2026-11-30 indexer: drop the reference-library branch that the removed hook fed
+b193056eb 2026-11-30 hy4flash_gguf: __nanosleep only where the architecture has it (sm_6x spins)
+c608fcbd5 2026-11-30 hy4flash_gguf: remove reference_ops.hpp (no includer left)
+f993d5b0f 2026-11-30 indexer: drop the reference-library branch that the removed hook fed
+ad26cd589 2026-11-30 Four headers no longer claim "The ggml authors"
+1ce0a315a 2026-11-30 Delete third_party/strata-llama and the two-release ggml / gguf-py overrides
+90fba2784 2026-11-30 hy4flash_gguf: __nanosleep only where the architecture has it (sm_6x spins)
+dad6ae9ae 2026-11-30 hy4 clean-room: drop the MMQ/ggml prompt build and the llama.cpp hooks; own router and norm
+5021fab3f 2026-11-30 hy4flash_gguf: Strata's own MLA tensor-core attention replaces the third-party-derived kernel; project-maya removed
+be5ca8cde 2026-11-30 kernels: mla_latent_attn: slot bitmask, n_kv cap by q_pos, explicit n_split honoured exactly; tests
+59af1c1f0 2026-11-30 kernels: mla_latent_attn: graph-replay and bit-exactness tests, kAuto choice, rm8 / generic test hooks, MSVC-safe -inf
+b9447e7ca 2026-11-30 kernels: Strata's own absorbed-MLA latent attention kernel (SIMT fp32 + sm_80 tensor-core hi/lo split), split-K, f32/f16/Q8_0 cache
+299728dbc 2026-11-30 Merge remote-tracking branch 'niko/main' into feat/peer-device-bundle
+1ec1a4124 2026-11-30 inkling2(hip): R9700 cfg header says the default is the 0.2.23 set and the fast kernel set is opt-in
+c2f0d7367 2026-11-30 Trial merge of PR 7120 (hy4-flash GGUF, CUDA and Metal) into main
+63cf9f9f3 2026-11-30 Revert "inkling2(hip): R9700 fast kernel set at one user: the 128-CTA MoE w2 kernel is the default"
+8066cec03 2026-11-30 inkling2(hip): R9700 default set gives the tokens of 0.2.23 with DFlash 2 as well
+9edee3df6 2026-11-30 fix(inkling2-cuda): refuse compact fast paths with explicit expert budget
+63e83c76b 2026-11-30 inkling2(hip): R9700 fast kernel set at one user: the 128-CTA MoE w2 kernel is the default
+318ff6b8b 2026-11-30 inkling2(hip): R9700 default is what 0.2.23 ran; the fast kernel set is opt-in (--fast-kernels, STRATA_INK_FAST_KERNELS=1)
+24691f9ea 2026-11-30 inkling2(hip): R9700 spill fix (flash prefill 0 spills on gfx1201, w2 128-CTA 0 spills) and the cfg.hpp header
+7805d0a27 2026-11-30 inkling2(hip): R9700 FAST keeps the OS reserve in the expert arena plan at --parallel >= 16
+556bbf938 2026-11-30 inkling2(hip): R9700 cfg header says what the code does (CHUNK, FP8_TAIL, FP8_TRUNK, Q4 screen, FIXED_SWA)
+c3b13a052 2026-11-30 inkling2(hip): R9700 FAST at --parallel >= 16 reads at most 2048 tokens per step, and a failed scratch allocation retries in pieces
+640131c4d 2026-11-30 inkling2(hip): R9700 sampling requests use the exact full-vocabulary rows, not the Q4 screen
+e67e74f5a 2026-11-30 inkling2(hip): R9700 FAST gave garbage when a step held the prompts of two or more slots with 64..256 rows
+2ed186601 2026-11-30 inkling2(hip): R9700 batch_token_cap bypass only when the chunk attention scratch exists
+79c7bbb4a 2026-11-30 inkling2(hip): R9700 EXACT never uses the fixed SWA ring
+32a01a392 2026-11-30 Merge owner/gpu-r9700-sq20 (R9700 SQ-20 fast path) onto 0.1.71
+6bae9c958 2026-11-30 feat(inkling2/metal): make --kv fp8 take effect on any Metal GPU (wire the flag to the existing FP8 path; take the fp8-aware MPP prefill kernel, not the half-reading v1)
+43362676c 2026-11-29 inkling2(cuda): keep the K/V on the card when COMPACT_HYBRID placed every expert in VRAM
+b3d791b17 2026-11-29 Merge main (8db8753) and update new v0.2.23 SWA ring sites to kv_stride
+15955de8c 2026-11-28 inkling2(hip): R9700 SQ-20 Q8 trunk, GQA4 FlashAttn, hybrid K-coalesced/FP8 MoE, and C64 bspec
+92a0bf60a 2026-11-28 inkling2(hip): add R9700 gfx1201 fast DFlash 2 and C64 batch drafting hooks
+8db8753d5 2026-11-28 release prep 0.1.71: strata-inkling 0.1.70 -> 0.1.71 (the three version strings of the inkling shape)
+46459f422 2026-11-28 inkling2/cuda: the prefill attention of the RTX 50 fast mode sums its output in FP32 on the global visits
+84aff5026 2026-11-27 inkling2 safetensors: widen BF16/F16 non-matmul trunk tensors to F32
+727394894 2026-11-28 [Metal] Hoist SWA ring modulo out of attention key loops
+90577e65a 2026-11-28 inkling2(cuda): the fast prefill reduces the MoE output without atomics: the same tokens on every start for long prompts (STRATA_INK_5090_PF_ATOMIC=1 restores the old path)
+93e5e3932 2026-11-28 inkling2 CUDA: the RCO tensor-core prefill kernels decode each weight block once for 8 token groups (STRATA_INK_IQ_TG), IQ4_NL down in the same kernel
+ca536f2bb 2026-11-28 cuda: auto kv-offload only when the experts would not fit next to the K/V in VRAM (more than 16 slots, a card under 30 GiB)
+6cbe48e05 2026-11-28 inkling2(cuda): the RTX 5090 C1 draft policy runs on a fixed cost model: the same greedy tokens on every server start
+b88ae7829 2026-11-28 fix(inkling2/cuda): refuse RTX 50 COMPACT/fast mode on multi-GPU and non-.strata loads (#7352)
+e473dc980 2026-11-27 serve: a burst of prompts reads at least 128 prompt tokens per slot per step (CUDA), oldest request first
+d6d0e90f1 2026-11-27 inkling2/cuda: add RTX 5090 C1 tokens-per-ms draft policy and small-M PDL kernels
+ca70b38e3 2026-11-28 fix(serve): decide Inkling-2-Mini from the config's arch, not the exe name (#6984)
+ca426b6d9 2026-11-27 fix(peer): keep autonomous mode enabled when experts spill beyond both GPUs
+4cde5a650 2026-11-27 [Engine] peer_experts: opt-in autonomous hardware-synchronized dual-GPU decode window
+7e1f6a04f 2026-11-27 [Engine] peer_experts: direct hardware GPU-to-GPU PCIe flag handoff and zero CPU wait
+f2420bc3e 2026-11-27 [Engine] Align Hy4-Flash indexer scores and add FP16 parity checks
+321dfa350 2026-11-26 Drain Inkling batch completions at model-specific end tokens
+2bd1d8a47 2026-11-26 [Engine] Default Hy4-Flash GGUF CPU experts to GPU-aligned Q8_1
+c917eb38e 2026-11-26 [Engine] Align Hy4-Flash GGUF CUDA inference arithmetic
+2897bb6c9 2026-11-25 sycl: implement #6627 prompt-end and shared-prefix checkpoints
+e8d364141 2026-11-25 [Engine] Add CUDA support for hy4-flash
+8b0a7f4cc 2026-11-25 inkling HIP: STRATA_INK_MAX_PREFILL_CHUNK, log the dispatch guard's chunk cap
+f039a8511 2026-11-25 inkling HIP: decode the FP8 K/V cache with the RDNA4 hardware converts
+b2fb693b4 2026-11-25 inkling HIP: tiled ViT full attention (x19 per layer, closer to FP64)
+b2496f1d3 2026-11-25 [Metal] Fix SWA KV ring overwrite during chunked prefill (#7024)
+252324e32 2026-11-24 perf(inkling2/hip): 8-wave grouped-MoE kernels for small prefill chunks
+678076f33 2026-11-24 fix(inkling cuda): refuse a layer split whose later GPU would need host-RAM experts
+a7fdddffd 2026-11-24 Inkling CUDA: replace pinned expert cache entries by access frequency
+4b4e7a785 2026-11-23 [Engine] inkling2 SYCL: chunk prefill to the batch cap, stop swallowing the failure
+5b1e44072 2026-11-23 sycl inkling: register GGUF DSpark tensors under the dspark. prefix the runner looks up

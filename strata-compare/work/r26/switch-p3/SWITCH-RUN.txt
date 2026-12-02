@@ -1,0 +1,109 @@
+THE SWITCH OF THE DAILY (8080) FROM P028x TO P3 - run order (written 2026-11-23 at the desk; Karl approved the switch,
+results/r26/SWITCH-PROPOSAL-P3-1123.md "The switch itself"). The switch itself: Tuesday morning at a quiet moment, ONLY after
+one review. NOTHING HAS BEEN SWITCHED: 8080 serves P028x; configs/P028x.json is unchanged (88e6f86797e2). Nothing here ran
+on the GPU; 8080 was not touched.
+
+WHAT IS IN PLACE (built and tested 11-23; the review covers these):
+  configs/P028x.json.p3-1123      70b7a1133538  P3, a frozen read-only copy of results/r26/port0217/r26-port0217-p3.json
+  configs/P028x.json.p028x-1123   88e6f86797e2  the rollback: today's configs/P028x.json, a fixed read-only copy (Karl: keep
+                                                P028x on disk with its rollback until the v0.2.20 catch-up has landed)
+  work/r26/switch-p3/
+    served-p3.sh             edc80ef1a240  the one-command switch / rollback (p3 | p028x [--dry-run | --force]), served-afetch.sh's form
+    post-switch-check.sh     2a3cda2a8e4a  right after the switch: runs psc.py run
+    psc.py                   a87a11f50360  the checks (its header: the rules)
+    lib/serve_client.py      f34e5c378091  gate 2C-serve on P3's client, a byte copy (the guard + the short answer)
+    lib/pic_client.py        e2add73e6d62  gate 2C-serve on P3's picture client, a byte copy
+    opencode-lan-check.ps1   91e914bde980  for Karl's Windows PC (made by make_ps1.py 15cb9d71225f)
+    settings-diff.py         7fb71835a308  P028x v P3, every difference marked -> SETTINGS-DIFF.txt e99de4041ccc
+    ds-check.sh              24587d649063  the DeepSeek files' before / after record (DS-FILES-1123.sha256 d9d2ff827300) + the static check
+    apply_identity_edits.py  1590d9792331  the four engine-identity edits (APPLIED 11-23 15:50, harmless before the switch: see below)
+    test_identity.sh         5b4add6f0db0  their tests; psc-mock-test.sh aaa6d2dbe89f + psc_fake_server.py bba63ae92d82: the
+                                           post-switch check's mock
+
+THE ENGINE-IDENTITY CHECKS (each now also accepts P3's engine f078f2684360; the old f4c4f654fb24 / 153ce47d3ef0 stay
+accepted for the rollback; each still wants "the engine configs/P028x.json names", which is 153ce47d3ef0 until the switch -
+so before it nothing behaves differently). Backups *.before-p3 (cp -p); the new files replaced the old by rename (a running
+reader keeps the old inode: boot-resume.sh runs since boot in its record loop and keeps the old text until the next boot):
+  work/r22/port_gap4.sh                                  18456d4f1599 -> 6a7dfd269dc7  SERVED_KNOWN + f078f2684360
+  work/qwen4-kit/dayone.py                               6b910059fa46 -> ec096ad9d767  SERVED_P3_SHA in the driver template's 8080 preflight
+  ~/ai/deep-research/staging/post7d/boot-resume.sh       b1e367eb6ed8 -> 11511194faa7  want_default's known list + f078f2684360 (code only)
+  work/r23/afetch-adopt/served-afetch.sh                 033be80e3986 -> 476d3bc107a2  KNOWN + f078f2684360
+  Undo: work/r26/switch-p3/apply_identity_edits.py undo (renames the four .before-p3 back).
+  Not changed, on purpose:
+  - work/r22/qwenpath.py (the tag watch's served build): it works the path out fresh from run-strata.sh's default config on
+    every call; tested on P3: the engine's build strata-r26p0217/build-r26, the reader's strata-r25p0216/build-vision, the
+    server root strata-r26p0217/terminal, nothing missing (today's reader engine-r22p021/strata-vision has NO build folder,
+    so today the reader's part is "missing"; after the switch the watch covers it).
+  - the finished gate drivers in work/r23..r26 (34 r26 files, e.g. gate-0217p3c / p3t / p3f / sh / nll) pin B_SHA=153ce47d3ef0
+    as "the daily": after the switch each refuses (busy: "a model server other than the 8080 queue's daily") - safe; a new
+    gate copied from them must take f078f2684360.
+  - ~/ai/deep-research/staging/post7d/replays.sh pins P028x f4c4f654fb24 on purpose (Phase 5 replays against the p4s9
+    baselines): it refuses on P3 by design.
+  - chat-busy.py, strata-idle-stop.py, lan-gateway.py, kwatch, strata-ensure / phase_end / switch-model / run-strata,
+    deepseek-session.sh: no engine sha; they read /health, /metrics or the config's exe - the v0.2.17 server's /health and
+    /metrics have the same fields (compared in the code; the post-switch check reads both).
+
+THE SWITCH (Tuesday, at a quiet moment, after the review; nothing to start before):
+  1. bash /home/USER/ai-speed-testing/strata-compare/work/r26/switch-p3/ds-check.sh verify        (before: 22 of 22)
+  2. bash /home/USER/ai-speed-testing/strata-compare/work/r26/switch-p3/served-p3.sh p3 --dry-run (every check passes, nothing changes)
+  3. bash /home/USER/ai-speed-testing/strata-compare/work/r26/switch-p3/served-p3.sh p3
+     (waits for a quiet boundary - Steam, a DeepSeek session, a quiet window, a running research run, a Jan job, a chat being
+     answered or the LAN session; GAP_MAX_MIN=20 for the quiet-window rule - then 8080 down ~2-4 min; its last line
+     "done: 8080 runs 'p3' (engine f078f2684360 ...)")
+  4. bash /home/USER/ai-speed-testing/strata-compare/work/r26/switch-p3/post-switch-check.sh
+     (~2-4 min of requests on 8080: the guard + one answer, one picture, two tool calls; its last line
+     "POST-SWITCH CHECK PASS: 8080 serves P3 (...)"; exit 3 = a gap open or a chat being answered: run it again later)
+  5. bash /home/USER/ai-speed-testing/strata-compare/work/r26/switch-p3/ds-check.sh verify        (after: 22 of 22)
+  6. Karl, on Windows:  powershell -ExecutionPolicy Bypass -File .\opencode-lan-check.ps1 -MainPC <the main PC's LAN address>
+     [-KeyFile <his own copy of the LAN key>]   (else $env:STRATA_LAN_API_KEY, else a hidden prompt) -> "... PASS"
+  ROLLBACK (one command, the same waits): bash /home/USER/ai-speed-testing/strata-compare/work/r26/switch-p3/served-p3.sh p028x
+  (the file it replaces is kept as configs/P028x.json.before-p3-<date> either way).
+
+FINDINGS ON P3 AS A SERVED FILE (nothing in P3 was changed):
+  - The launchers read the same keys from it as from P028x (exe, server, env, args, fallback, model_name, warmup, web_search,
+    --expert-cache-device1, CUDA_VISIBLE_DEVICES) and pass --port 8080 themselves ("port": 8081 in both files, unused when
+    served). The server's command line is the gates' (srv.sh) form plus run-strata.sh's warm-up; its path ends
+    "terminal/serve/server.py": run-strata.sh's "serve/server.py" and switch-model.sh's "serve/server.py ... --engine strata"
+    matches still hold. The engine runs "<exe> --serve" (phase_end.sh's guard pattern) and names itself strata-host, as v0.2.8.
+  - LOW: "log" = logs/engine-r26p0217-p3.log (P3's own, review LOW 11-23), not logs/engine-P028x.log. No live code reads
+    engine-P028x.log by name (only day1.py's text). The gates so far ran P3 through derived copies with their own logs, but a
+    later gate that ran results/r26/port0217/r26-port0217-p3.json itself as an arm while 8080 serves P3 would write into the
+    served engine's log: gates must keep deriving test copies with their own "log".
+  - INFO: the picture reader is engine-r25p0216vision/strata-vision (the v0.2.16 tree's engine copy; its build folder is
+    strata-r25p0216/build-vision): neither may go in a disk clean-up while P3 serves. P028x's rollback needs engine-r23afetch,
+    strata-r22p028x/serve and engine-r22p021/strata-vision kept.
+  - INFO: the fallback (the helper card short of memory at a start) is configs/Cstar18-single.json, as today: such a start is
+    not P3, and port_gap4.sh end then refuses to resume the queue, as today.
+  - INFO: the v0.2.17 server brings its own chat page (8080's web page changes), and its start-up ends recorded or orphaned
+    engines of the same executable only (STRATA_KEEP_LEFTOVERS unset; the DeepSeek engine is another executable).
+  - INFO (the recipe's pins): STRATA_STREAM_WRITE_TIMEOUT_S=0 keeps v0.2.17's stream write timeout off (a client that stops
+    reading holds its turn, as on P028x).
+
+SETTINGS (SETTINGS-DIFF.txt): 47 differences, 41 INTENDED, 6 INFO (comments, the args' order), 0 UNEXPECTED. Equal: the 256K
+window, the output rule (no config cap; the answer-room cap from 1,024 and the fit to the room left, in both servers), sampling
+T 1.0 / 0.95 / 20 / min-p 0.05, helper slots 3300, --expert-cache auto, ADAPT_FETCH=2, HC_UPMIX=1, the fork ON, v2,
+undeclared_tool_calls "call", tool_call_recovery false, the model id and the guard, the fallback, the devices, web search,
+MCP. Changed as the recipe says: the engine and tree, POOL_DEP=1, 30 pinned new defaults, drafting / user_args /
+tool_markup_retry, --short-read 64, --conversation-spill-mib 0, the reader + 2,000, the log.
+
+TESTS RUN AT THE DESK (each under work/r23/nogap-run.sh, no gap open):
+  settings-diff.py selftest 5/0; the diff: 0 UNEXPECTED.
+  test_identity.sh 12/12 (the four edits on fake configs naming the real engines; dayone's template bash -n; qwenpath on P3).
+  served-p3.sh p3 --dry-run: every check passed, "would wait ... copy ... restart"; served-p3.sh p028x --dry-run: "already
+  'p028x' - nothing to do"; usage / a bad option: exit 2. configs/P028x.json unchanged (88e6f86797e2).
+  psc.py selftest 15/0; psc-mock-test.sh 15/15 (the fake server on 127.0.0.1:18917: all PASS; guard off, mtmd-sized picture,
+  no tool call, not loaded, the drafter dropped, POOL_DEP=0, another engine sha, another config, the kernel check failing ->
+  each its one FAIL; a gap open / a chat being answered -> exit 3 and nothing sent). The mock's tool shapes are DS Harness's
+  and OpenCode's; the real run uses Jan's and DS Harness's (j-calc, d-ls).
+  ds-check.sh record 22 files, verify 22/22, static PASS.
+  NOT tested: opencode-lan-check.ps1 (no PowerShell on this PC); its request body was checked to parse (10 tools, the
+  o-read prompt, no main-PC path in it).
+
+REVIEW NOTES (11-23 16:00, review CLEAN WITH LOWS; work/day-1118/review-s1/r0217/switch/NOTES.txt):
+- ROLLBACK when the switch's `port_gap4.sh end` failed: its "phase 4 gap:" hold stays, and `served-p3.sh p028x` refuses ("a gap
+  is open") while the lock holder lives. Run `bash work/r22/port_gap4.sh end` first (it restarts 8080 on whatever
+  configs/P028x.json holds), then `served-p3.sh p028x --force`.
+- LOW 2: P3 logs to logs/engine-r26p0217-p3.log (no live code reads the old name). A future gate must not run P3's file itself
+  while 8080 serves P3.
+- LOW 3 (cosmetic): port_gap4.sh's messages still say "P028x".
+- INFO: the Qwen4 day-one kit still uses P028x (x28h / engine-r22p028x) as its reference arm; retarget it when the kit is next used.

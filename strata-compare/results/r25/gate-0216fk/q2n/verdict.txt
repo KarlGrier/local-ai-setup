@@ -1,0 +1,3 @@
+stock: status fail; parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than the ceiling of its class (no-MMQ rule) (timing); the model vs FP32: rel RMS 1.947e-02 worst 5.813e-01
+port (gate 2C-shapes, q4_mid): status fail; parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than the ceiling of its class (no-MMQ rule) (timing); the model vs FP32: rel RMS 1.947e-02 worst 5.813e-01
+VERDICT stock v0.2.16 FAILS the same way (the same no-MMQ ceiling message): upstream's threshold at the synthetic q4 shape

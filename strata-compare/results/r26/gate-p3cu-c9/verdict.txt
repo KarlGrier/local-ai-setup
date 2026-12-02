@@ -1,0 +1,6 @@
+CU-c9 PL: EXACT, SLOWER AT DECODE
+EXACTNESS EXACT - exact7 7/7 vs P3H's exact7 in this gap (exact7 gcu911240451-l3cu: 7/7, slots MATCHED) | exactness = exact7's seven items at pin 2500 vs P3H's exact7 in the same gap (bit-exact required, the 2D rule); no long40
+DECODE SLOWER (2.30 slower, 3.03 slower, 4.20 slower)
+WORK PER REQUEST (INFO, P2 v PL, means over the counted starts): think-s1: tokens 1536 v 1536, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 1024 v 1024; code-s1: tokens 512 v 512, passes 1.0...
+PROMPTS NOT MEASURED: a decode switch (the 2D rule: decode 4 v 4); its prompt side goes to the final served-config comparison
+RESULTS ONLY - NOTHING ADOPTED, NOTHING SWITCHES (Karl 11-23: results only, adopt nothing): one switch against P3; a non-exact one goes through the NLL + KL rule first; any later proposal is Karl's, and before any switch the final comparison runs on exactly the config that would be served

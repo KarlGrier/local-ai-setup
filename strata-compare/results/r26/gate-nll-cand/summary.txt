@@ -1,0 +1,74 @@
+=== 2026-11-20 21:25:35 THE LONG-TEXT NLL GATE, part cand (work/r26/gate-nll/gap-gatenll.sh, Karl 11-20): arms ANCHOR CAND P2 - the frozen corpus (24 documents, 98,354 tokens) through the verify windows on the RTX 5080 alone, every expert on the CPU pool; measurements only, nothing switches
+=== 2026-11-20 21:25:35   the working window: a 110-min run from Fri 21:25 ends 23:15, inside a window Karl opened (ok: work window (Karl 11-20 18:35: evening window until 00:45 Sat 11-21 (Karl away until ~1 AM; resume port stage 2 on v0.2.17; GPU work all)
+=== 2026-11-20 21:25:35   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-20 21:16)
+=== 2026-11-20 21:25:36   gate engines PASS REF 68befe4e03bf, B 153ce47d3ef0, P2 f078f2684360, ST b5efdd8b73c2 (their SHA256 files and SOURCE lines)
+=== 2026-11-20 21:25:36   files and the four engines checked (REF 68befe4e03bf, B 153ce47d3ef0, P2 f078f2684360, stock b5efdd8b73c2)
+=== 2026-11-20 21:25:51   gatenll selftest: 28 checks, 0 failure(s)
+  corpus OK: 25 sha256 lines checked, the ids = the tokenizer's now
+=== 2026-11-20 21:25:53   configs OK: 8 arms = their recipes (REF r21n1, ST = P2 minus our five on stock, B P028x, P2, POS / NEG / CAND = P2 + one key), the fixed scorer form on each
+  rules frozen into /home/USER/ai-speed-testing/strata-compare/results/r26/gate-nll-cand/rules.txt: gatenll_rules.py fd59516e3fce, make_corpus.py 76d5e95e62d5, SHA256SUMS 3bf3dd18415c, ids.json be2b14ca9217, gate0216s2b_rules.py 16b59b5eb6e4, r21n1.json 75dd5b7b3956, P028x.json 88e6f86797e2, r26-port0217-s2.json 47886f3a099f
+=== 2026-11-20 21:25:53   estimate: ~50 min with 8080 down; deadline 60 min for a new arm after the gap opens; 8080 down 100 min at most; the pre-gap checks ~5 min before it (8080 serving)
+=== 2026-11-20 21:25:53   the working window: a 100-min run from Fri 21:25 ends 23:05, inside a window Karl opened (ok: work window (Karl 11-20 18:35: evening window until 00:45 Sat 11-21 (Karl away until ~1 AM; resume port stage 2 on v0.2.17; GPU work all)
+2026-11-20 21:25:53 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 681630 (engine 681644)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-20 21:27:12 port_gap4: gap open: test lock held (pid 683947), 8080 stopped
+=== 2026-11-20 21:27:12 8080 down: engines left: none MemAvailable 87 GB; deadline 22:27 (60 min)
+=== 2026-11-20 21:27:12 2 THE ARMS (ANCHOR CAND P2): the frozen corpus through the verify windows, one fresh engine each
+=== 2026-11-20 21:27:12 arm ANCHOR (ANCHOR.json: engine-r22p021n/strata, documents: anchor, limit 10 min)
+engine pid 684453: 20 env keys, STRATA_ROUTE_TAIL_SKIP=0, STRATA_GR_FORK=1 -> ENV OK
+ENV CHECK OK: ANCHOR: the engine started as configured (20 env keys + LOGPOS, the scorer args)
+  ANCHOR: document 19 paper-part1: 2967 tokens in 32 s (93.5 tok/s)
+  ANCHOR: 4 documents read (14550 tokens) in 168 s
+  ANCHOR: 2026-11-20T21:30:00 nllgnll11202125-ANCHOR exit=0 168s min_MemAvailable=39.2GiB@11s min_5080_free=9546MiB@136s max_tree_RSS=48.0GiB max_swap_used=2.26GiB min_4060Ti_free=7875MiB ok
+=== 2026-11-20 21:30:06   gate info_swap_ANCHOR INFO 21:27:20 the step's first swap-out episode (a one-off push-out: logged only)
+ARM OK: ANCHOR: 4 documents, 14550 tokens, every row checked, 0 reused
+=== 2026-11-20 21:30:06 arm CAND (CAND.json: engine-r26p0217s2/strata, documents: all, limit 35 min)
+engine pid 688279: 61 env keys, STRATA_ROUTE_TAIL_SKIP=0, STRATA_GR_FORK=1 -> ENV OK
+ENV CHECK OK: CAND: the engine started as configured (61 env keys + LOGPOS, the scorer args)
+  CAND: document 24 research-answers-mixed: 3704 tokens in 40 s (92.2 tok/s)
+  CAND: 24 documents read (98354 tokens) in 1091 s
+  CAND: 2026-11-20T21:48:18 nllgnll11202125-CAND exit=0 1091s min_MemAvailable=39.5GiB@949s min_5080_free=9540MiB@681s max_tree_RSS=48.1GiB max_swap_used=2.26GiB min_4060Ti_free=7875MiB ok
+=== 2026-11-20 21:48:22   gate info_swap_CAND INFO 21:30:12 the step's first swap-out episode (a one-off push-out: logged only)
+ARM OK: CAND: 24 documents, 98354 tokens, every row checked, 0 reused
+=== 2026-11-20 21:48:23 arm P2 (P2.json: engine-r26p0217s2/strata, documents: all, limit 35 min)
+engine pid 711148: 61 env keys, STRATA_ROUTE_TAIL_SKIP=0, STRATA_GR_FORK=0 -> ENV OK
+ENV CHECK OK: P2: the engine started as configured (61 env keys + LOGPOS, the scorer args)
+  P2: document 24 research-answers-mixed: 3704 tokens in 41 s (90.2 tok/s)
+  P2: 24 documents read (98354 tokens) in 1116 s
+  P2: 2026-11-20T22:06:59 nllgnll11202125-P2 exit=0 1116s min_MemAvailable=39.5GiB@731s min_5080_free=9538MiB@696s max_tree_RSS=48.1GiB max_swap_used=2.26GiB min_4060Ti_free=7875MiB ok
+ARM OK: P2: 24 documents, 98354 tokens, every row checked, 0 reused
+=== 2026-11-20 22:07:04 the gap's work took 39 min (deadline 60)
+=== 2026-11-20 22:07:04   gate gapend INFO the gap's steps ended 39 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-20 22:07:04   lock sweep before the end
+=== 2026-11-20 22:07:04 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-20 22:07:09 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-20 22:07:51 port_gap4: no swap-out while P028x started
+2026-11-20 22:07:52 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-20 22:07:52   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-20 22:07:52 8080 was down for about 40 min; kernel check after the gap: ok
+NLL GATE: CAND PASS - the port with the fork on is inside the calibrated band
+BAND max(|d_ST| 0.0040, |d_B| 0.0000) = 0.0040 nats/token; minimum detectable excess ~0.0086 (band + 1.645 x sd 0.0028)
+CAND PASS: d +0.0000 (90 % +0.0000..+0.0000), band 0.0040, excess -0.0040 (5th pct -0.0095) -> aggregate PASS; documents standing out (tau 0.0185): none | P2 PASS: d -0.0040 (90 % -0.0095..+0.0016), band 0.0040, excess -0.0079 (5th pct -0.0190) -> aggregate PASS; documents standing out (tau 0.0185): none
+INFO the fork's own effect d(CAND) - d(P2) +0.0040 (90 % -0.0016..+0.0095); the positive control's d(POS) - d(P2) -0.0040 (90 % -0.0074..-0.0009); ANCHOR byte-identical
+INFO KL (top 64) / top-1: CAND KL mean 0.0000 p90 0.0000 >1 0 top-1 changed 0/98330; P2 KL mean 0.0132 p90 0.0229 >1 134 top-1 changed 3750/98330; ST KL mean 0.0132 p90 0.0229 >1 134 top-1 changed 3750/98330; B KL mean 0.0000 p90 0.0000 >1 0 top-1 changed 0/98330; POS KL mean 0.0141 p90 0.0234 >1 126 top-1 changed 3636/98330; NEG KL mean 0.1517 p90 0.3268 >1 2352 top-1 changed 12969/98330
+NOTHING SWITCHES: every verdict is a proposal to Karl
+
+part cand; rules 9573f67dd3e9; verdict CAND PASS
+d (nats/token, vs REF): CAND +0.0000, P2 -0.0040, ST -0.0040, B +0.0000, POS -0.0080, NEG -0.0234
+per kind CAND: agent +0.0000, code +0.0000, prose +0.0000, research +0.0000
+per kind P2: agent -0.0175, code -0.0000, prose +0.0011, research +0.0001
+per kind ST: agent -0.0175, code -0.0000, prose +0.0011, research +0.0001
+per kind B: agent +0.0000, code +0.0000, prose +0.0000, research +0.0000
+per kind POS: agent -0.0290, code -0.0020, prose +0.0010, research -0.0028
+per kind NEG: agent -0.1315, code +0.0274, prose +0.0473, research -0.0426
+INFO CAND: equal-weight +0.0000, without <|im_end|> +0.0000
+INFO P2: equal-weight -0.0035, without <|im_end|> -0.0010
+INFO ST: equal-weight -0.0035, without <|im_end|> -0.0010
+INFO B: equal-weight +0.0000, without <|im_end|> +0.0000
+INFO POS: equal-weight -0.0076, without <|im_end|> -0.0033
+INFO NEG: equal-weight -0.0240, without <|im_end|> +0.0034
+REF NLL per document: 1:0.779, 2:0.531, 3:1.836, 4:0.331, 5:1.037, 6:1.282, 7:1.511, 8:1.657, 9:1.095, 10:1.082, 11:1.148, 12:1.940, 13:1.682, 14:1.950, 15:1.594, 16:1.566, 17:1.675, 18:1.560, 19:1.710, 20:1.630, 21:1.829, 22:1.803, 23:1.968, 24:1.766
+=== 2026-11-20 22:08:17 RESULT: DONE (measurements only, nothing switched; 8080 down 40 min; kernel check after: ok): NLL GATE: CAND PASS - the port with the fork on is inside the calibrated band

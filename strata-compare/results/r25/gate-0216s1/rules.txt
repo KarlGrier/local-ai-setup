@@ -1,0 +1,212 @@
+gate0216s1_rules.py - r25 (written 2026-11-18 at the desk, NOT RUN on gate data; only its selftest ran, on stored and
+synthetic data): THE v0.2.16 PORT'S STAGE-1 GATE. Karl 11-18 (results/PORT-V0215-DESK-1118.md, "Karl 11-18 decisions"
+and "The plan as it stands"): stage 1 = the port with every commit but the PREFILL_V2 chain, v0.2.16's default no-MMQ
+build (upstream's own prompt kernels) with -DSTRATA_OWN_CPU_QUANT=OFF (the ggml-cpu expert pool, review 11-18),
+STRATA_KV_HOST_DMA=0, STRATA_MTP_BATCH_F16=0 and STRATA_WINDOW_WARM=0; its gaps: exact7 repeatability
+against the port's own reference, the KL rule on long40 for the prompt path, the decode comparison against the daily
+(adjusted, 4 v 4, the verdict across slopes 2.3-4.2), cold prompt time at 16K / 128K / 200K. Kill: decode slower beyond
+noise -> STOP AND REPORT. PREFILL_V2: upstream's prompt path as fast or faster and passing KL -> drop it; else port it in
+stage 2. The driver: work/r25/gate-0216s1/gap-gate0216s1.sh (started by gate-start.sh); the configs:
+make_configs0216s1.py; the cold-prompt client: cold_client.py; the decode client: work/r23/confirm-0213/confirm_client.py
+(the seeded six). The model: the v0.2.13 port's baseline gate (work/r23/gate-0213/gate0213_rules.py; its machinery and
+its decision form) with the r24 acceptance-adjusted metric (work/r24/gaps/r24_rules.py ADJ, IMPORTED, not copied).
+Written down BEFORE any run; the driver freezes this text (and the sha256 of every file the gap runs) into the gate's
+rules.txt before the gap opens; `decide` flags a later change. NOTHING SWITCHES: 8080 stays the daily (P028x on the fetch
+build); every verdict here is a PROPOSAL to Karl. 11-18 review (NOT CLEAN, no MUST): STRATA_WINDOW_WARM in the pins,
+OWN_CPU_QUANT checked in both builds, the verdict renamed (stage 1 is NOT a correctness pass), the read-back start PV and
+the admissions line (ADAPT_FETCH beside the helper, ff896ffa9), the standing swap rule, exact test names, the -v reading,
+r24's net FLAG, the work-per-request INFO.
+
+THE BUILDS: engine-r25p0216 (results/r25/port/build-r25p0216.sh engine: branch r25-port0216 = v0.2.16 64524fb9f + 34
+commits, default build, no MMQ, -DSTRATA_OWN_CPU_QUANT=OFF), its release reference engine-v0216stock
+(results/r25/port/build-v0216stock.sh: the detached worktree strata-v0216stock at v0.2.16, the same cmake flags: the default
+no-MMQ build, -DSTRATA_OWN_CPU_QUANT=OFF), the daily engine-r23afetch
+(153ce47d3ef0, configs/P028x.json). The tests tree strata-r25p0216/build-r25-tests (build-r25p0216.sh tests).
+
+ARMS (make_configs0216s1.py; written at run time into OUTDIR/configs):
+  B    configs/P028x.json's test form + INSTR (STRATA_DEBUG=1, STRATA_DECODE_TIMING=1, STRATA_SPEC_DEPTH=1: the 11-17
+       fit's instrumentation) - the daily as served
+  P    results/r25/port0216/r25-port0216-s1.json's test form + INSTR - the port in the daily's served form
+  PV   P + STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1 - the uncounted read-back start (5b)
+  PH   the port's CLI form (no STRATA_ADAPT_FETCH, no INSTR, --max-context 131072); OFF = PH with our five switches
+       (SPEC_EXACT, GR_FORK, ROUTER_Q8K, COST_GATE, DRAFT_CUM) and the chat-cache flags off; ST = OFF on stock v0.2.16
+
+PINS15 (`pins`, REQUIRED on the stage-1 config AND on PH, before the gap; 22 env pins, the count always derived from the
+list): the v0.2.13 port's 19 env pins (switch_rules.py port_pins: g17's 14 + STRATA_PCIE_SHARE_MAX=0.60,
+STRATA_PCIE_K_RULE=0, STRATA_STREAM_WRITE_TIMEOUT_S=0, STRATA_BLOCKING_CONSOLE=1 + STRATA_ARENA_FILE_CACHE=0) +
+STRATA_KV_HOST_DMA=0 + STRATA_MTP_BATCH_F16=0 + STRATA_WINDOW_WARM=0 (v0.2.14's start-up warm of every window width, on by
+default: it could page in or admit experts), exact values, and the two keys ("drafting": "mtp", "user_args": ["--kv-resident", "32768"]: v0.2.10+'s server picks a drafter and may shrink the
+KV window without them). Not there: a hard refusal before the gap (the port would run v0.2.9-v0.2.13's new defaults).
+
+0 BEFORE THE GAP (no GPU; REQUIRED unless INFO):
+  build_p    engine-r25p0216/strata = its SHA256 file = strata-r25p0216/build-r25/strata; its SOURCE names "v0.2.16 + 34
+             commits (branch r25-port0216 HEAD)" at the worktree's HEAD now; the worktree clean
+  build_st   engine-v0216stock/strata = its SHA256 file = strata-v0216stock/build-r25/strata; SOURCE names stock v0.2.16
+             (64524fb9f...); the worktree at v0.2.16 and clean
+  build8     both configure logs say "windows hold up to 8 rows"
+  buildopts  BOTH build trees' CMakeCache.txt: no STRATA_MMQ line (v0.2.16 removed the option: upstream's own prompt kernels) AND
+             STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool, like-built engines for "off = the release"); both SOURCE
+             files name STRATA_OWN_CPU_QUANT=OFF - else a hard refusal
+  testbins   the tests tree's programs (spec_verify_parity, spec_proposal_parity, patch_guard_test, gr_parity,
+             prefill_fused_iq_test; kv_host_dma_parity INFO) exist and are newer than the port's HEAD commit
+  cfg        make_configs0216s1.py check; pins / pins_h (PINS15 + the keys); fence4 (port0211_rules.py fence4 on
+             strata-r25p0216's own parser)
+  cpu_tests  the tests tree's registered ctest entries without the CUDA runtime (pr_rules.py ctestsplit), run with
+             CUDA_VISIBLE_DEVICES empty: pr_rules.py parity PASS (a not-run entry: NOT-DECIDED -> INCOMPLETE)
+  servetests the port's full serve suite (unittest discover on strata-r25p0216/serve, node first on PATH) against ITS OWN
+             BASELINE FAILURES: the same suite of stock v0.2.16 (strata-v0216stock/terminal/serve) run the same way before it; every
+             FAIL / ERROR of the port's run, by its EXACT test id ("method (module.Class.method)"), is also one of stock's
+             (or its method in g17's KNOWN_SERVE_FAILS) -> PASS; a new one -> FAIL (named); either run without its "Ran N
+             tests" line -> NOT-DECIDED (INCOMPLETE)
+  keep_live / thinking_hold  serve/test_keep_live.py and serve/test_thinking_hold.py inside the port's run: >= 1 test of
+             the module ran, none failed / erred, not every one skipped. The -v reading counts every test: a test with a
+             docstring prints its id on one line and "<docstring> ... ok" on the next; a test's own output may come between
+  node       INFO: node --check serve/web/app.js and the web / node tests ran
+  CPU test failures do not stop the gap (the switch gap's rule, 11-10): they are named and the class is FAIL.
+2 GPU UNIT TESTS (in the gap, before any server; each program run directly from the tests tree with both GPUs and a cap):
+  ut_spec_verify_parity, ut_spec_proposal_parity, ut_patch_guard_test (its GGUF + MTP args), ut_gr_parity (--selftest),
+  ut_prefill_fused_iq_test (--edge --no-timing: the default form, NOT --v2) - exit 0 PASS, 77 SKIP (-> INCOMPLETE), else
+  FAIL (a cap = FAIL); ut_kv_host_dma_parity INFO only (KV host DMA stays pinned off)
+3 EXACT7 at pin 2500, slots MATCHED (bringup/lib/exact7.sh; port0211_rules.py e7gate):
+  e7_release  OFF vs ST 7/7 ("off = the release"; FIRST)
+  guards      "strata patch guards: 6 checked, 0 off" in PH's x-math (stage 1's six: spec_exact side_mixer router_q8k
+              qsa_split_attn draft_cum gr_fork) - judged only when no kernel stop came and the item finished
+  e7_repeat   PH vs PH 7/7: the repeat is stored as THE PORT'S NEW REFERENCE (e7ref.json: both labels, the 7 output
+              hashes, the slots, the engine sha) only when it PASSES
+  e7_vs_x28h  INFO only: PH vs the daily's stored run g1311101804-x28h (the prompt path differs: upstream's own kernels)
+  A pair whose slots are not MATCHED is NOT DECIDED (INCOMPLETE), never a FAIL (the 10-22 slot-pin rule); a run whose 7
+  items do not all have an "output :" line is left out (rc_e7NAME); a pair runs only against a clean reference run.
+4 LONG40 (Karl 11-18 item 4: upstream's own prompt kernels must pass the KL gate): pf_yardstick long40 on PH, env_pfy;
+  kl2_p215 = work/r22/kernel_rule2.py and kl3_p215 = kernel_rule3.py (KL mean, p90, KL>1, top-1 AND the text NLL) against
+  gap 8's references (ref; rounding references unfused, cpushare), as gate-0213. INFO: logits_vs_p028x (40 first-token logit
+  files against gap 16's x28h)
+5 COLD PROMPT TIME, B vs P, 16K / 128K / 200K tokens (cold_client.py: synthetic haystacks, no private data; a fresh test
+  server per measurement, 3 passes in turned order per size: B P / P B / B P). Per start: the engine's prompt tok/s (read /
+  read ms of the stats line) and the client's TTFT. A start counts when its start gates are clean, the request answered with
+  its stats line and the read was cold (<= 64 tokens reused). Per size: change = mean(P) / mean(B) - 1 (TTFT: positive =
+  P slower), noise = the largest of the two arms' half-ranges relative to B's mean, 2 standard errors of the difference
+  (the pooled per-start sd) and a 1.0 % floor; the two arms' mean prompt token counts within 2 %.
+    P AT LEAST AS FAST  prompt tok/s not below B's beyond noise AND TTFT not above B's beyond noise
+    P SLOWER            prompt tok/s below beyond noise, or TTFT above beyond noise (named which)
+    NOT DECIDED         fewer than 2 counted starts on a side, or the token counts differ
+  The needle answers are INFO (a wrong one is named).
+5b THE READ-BACK START PV (review 11-18: the ADAPT_FETCH-beside-the-helper commit ff896ffa9 checked live; UNCOUNTED, never
+  timed; before the decode, inside the decode's reserve): one fresh server of PV, the seeded six; r24's policy read-back
+  (work/r24/gaps/r24_rules.py, contract "policy"): its "strata serve: fetch verify: N admitted slots read back, D differ"
+  lines, its "FETCH VERIFY ..." lines (a slot that differs, is also held by a helper, is not unique or is a pending copy's
+  target), its "res check: W windows, M with mismatches" lines and its "res check: window ... / the read-back failed" lines.
+    HOLDS        > 0 admitted slots read back, 0 differ, 0 FETCH VERIFY lines, 0 residency mismatches -> readback_PV PASS
+    BROKEN       any difference -> readback_PV FAIL: STAGE 1 FAIL (correctness)
+    NOT DECIDED  nothing read back (0 admitted slots), or the start left out / not run -> INCOMPLETE
+6 DECODE, B vs P, 4 v 4 free-running starts (B1 P2 P3 B4 B5 P6 P7 B8) on the seeded six (confirm0213_rules.py's plan:
+  think-s1, code-s1, W3-s1, R1-s1, R4-s1, R4-s2), THE ACCEPTANCE-ADJUSTED METRIC as r24_rules.py defines it (ADJ; 11-17,
+  results/r24/BASE-DRIFT-1117.md): per start t = generated / windows and m = generated ms / windows over its engine runs (the
+  stats lines); adjusted time = m - SLOPE x (t - the base's mean t); adjusted tok/s = 1000 x the base's mean t / the mean
+  adjusted time; the speed rule on the adjusted times with noise = max(the larger half-range, 2 standard errors of the
+  difference from the per-start sd - this comparison's pooled sd, at least the fit's 0.29 % residual -, the 0.3 % floor).
+  THE TWO GUARDS (r24's): (1) acceptance - mean tokens per window, beyond 2 SE with the per-start sd at least 3.15 % ->
+  NOT DECIDED (the trip selects luck; next: a raw-time comparison with more and longer requests); (2) the window-width mix -
+  the mean window width at equal acceptance (width - 0.832 x (t - the base's mean t)), beyond 2 SE with sd at least
+  0.33 % -> JUDGED ON RAW tok/s (the speed rule with a 1.6 % floor). THE WIDTH SOURCE: our engines print no "strata serve:
+  windows (src):" lines (r24-diag's P1 group A); the mean window width is 1 + drafts / windows from the same stats lines,
+  which equals the width lines' mean to 4 decimals in every stored r24 start that has both (the selftest checks it on the
+  stored A3 / A3c / A3p / GBAL / FE starts, and that this gate's comparison reproduces r24_rules.compare_adjusted on GBAL).
+  THE SLOPE RANGE (Karl 11-18, approved): the verdict must hold for every slope in 2.3-4.2 - computed at 2.3, 3.03 and 4.2;
+  the decode decision at each slope is SLOWER (WORSE beyond noise) or NOT SLOWER (WITHIN NOISE or BETTER); the three agree
+  -> that decision (the three-way words are reported beside it); they disagree -> NOT DECIDED. Raw tok/s is reported beside
+  it, with this comparison's own pooled slope (a read-out). Fewer than 4 counted starts on a side -> NOT DECIDED.
+    P AT LEAST AS FAST           NOT SLOWER at every slope (or, the width guard tripped, raw not WORSE)
+    STOP AND REPORT (decode slower)   SLOWER at every slope (or, judged raw, raw WORSE) - Karl 11-18 item 5: the staging
+                                 stops here; bisect v0.2.8 -> v0.2.16 or wait for upstream (Karl decides)
+    NOT DECIDED                  the slopes disagree, the acceptance guard tripped, or too few starts
+  The priors carry over from r24diag2 by Karl's 11-18 rule (keep the base's slope 3.03, require the verdict over 2.3-4.2);
+  the OFF = UNCHANGED condition of r24 is NOT required here (a port's exact7 differs from P028x's by design). r24's net
+  FLAG: adjusted BETTER at 3.03 with the implied net at P's own acceptance not positive (both guards ok) -> a FLAG line.
+  admits_P (REQUIRED): each counted P decode start's "strata serve: fetch: N admissions in W windows" lines sum to N > 0 (the
+  fetch tier exercised); a P start with 0 -> NOT DECIDED (INCOMPLETE). INFO: B's and P's admissions per window and their ratio.
+  WORK PER REQUEST (INFO): per seeded request, B's and P's mean completion tokens, engine passes (the hold / wrap-up legs the
+  client saw), continuation share and thinking limit - so different work (e.g. upstream's hold ending a pass elsewhere) shows.
+7 THE END: the lock sweep, port_gap4.sh end (the daily back), a kernel check; then (CPU) startlines_P (P's first counted
+  decode start: the stage-1 wanted lines - Q8_K doorbell, EXACT sampling, cumulative draft length, the cost gate - and
+  port0211's unwanted ones), lost_answers (#3961's line in no counted P start's server log), lossless (patchtest.sh
+  lossless on P with this gate's P engine-log slices), cont_P (the answer_room continuations in P's decode starts: >= 1,
+  all resumed; work/r22/gap9_verdicts.py cont) - all REQUIRED.
+
+START GATES (every server start; the gate-0213 rule): env_TAG (port0211_rules.py envcheck --ngpu 2 --pins), fenv_TAG (this
+file's armenv: one engine of the arm's binary sha, the fetch and INSTR keys as configured in the engine and its server, the
+parent server.py's --config), line_TAG (switch_rules.py startline: the fetch=2 start line; only when the start served),
+fatal_TAG (no fatal GPU error / stall / engine restart / non-finite line): a FAIL = FAIL (named). foreign_ / void_ / swap_
+(THE STANDING SWAP RULE, Karl 10-26 / 10-27, as work/ds41/tune/tunearm.sh applies it: an engine of this gate with VmSwap > 0,
+or swap-ins in 5 samples in a row (2 s apart) while swap use is not falling adding up to >= 4 MB, or swap-outs in 5 samples
+in a row adding up to >= 4 MB after the step's first swap-out episode (a new episode after >= 30 s without swap-outs; the
+first one - a one-off push-out of other programs' idle pages - is logged only, info_swap_TAG) / rc_ / timeout_ / mem_
+(MemAvailable < 12 GB on 2 polls in a row):
+the start is LEFT OUT -> INCOMPLETE (named) when it was needed. THE KERNEL-ERROR STOP as gate-0213: every gate inside the
+stop's window or of the step it names is "seen at the stop" (INCOMPLETE, stopped first), never a FAIL reason.
+
+THE DECISION (verdict.txt: four lines; decision.txt / .json; result-line.txt). STAGE 1 IS NOT A CORRECTNESS PASS: it does not
+run the sampled-distribution test (sq.py) or the speculative-path fixtures; Karl's plan puts both in stage 2, before any
+switch (verdict.txt's line 4 says so). Line 1, in this order:
+  STAGE 1 FAIL (named)                    a REQUIRED check failed (correctness or a test) - and, when it also holds,
+                                          "- and STOP AND REPORT (decode slower)"
+  STOP AND REPORT (decode slower)         the decode is slower beyond noise (Karl 11-18 item 5), whatever else is open
+  STAGE 1 NOT DECIDED (named)             a REQUIRED check not run / not decided / left out, a stop (kernel error, the
+                                          priority rule), or the decode NOT DECIDED
+  STAGE 1 DONE - decode at least as fast  every REQUIRED check passed and the decode is P AT LEAST AS FAST
+  Line 2: DECODE  P AT LEAST AS FAST / STOP AND REPORT (decode slower) / NOT DECIDED (as 6).
+  PREFILL_V2 (Karl 11-18 item 4): DROP (upstream's prompt kernels pass the KL gate - kl2_p215 AND kl3_p215 PASS - and P is
+  AT LEAST AS FAST at 16K, 128K and 200K) / PORT IT IN STAGE 2 (a KL FAIL or P SLOWER at a size, named) / NOT DECIDED.
+  All three are proposals to Karl; nothing switches, nothing is ported or dropped by this gate.
+NOT COVERED here: STAGE 2, BEFORE ANY SWITCH (Karl's plan): the sampled-distribution test (sq.py) and the speculative-path
+fixtures; stage 2 or Karl's call: the served-output comparison, the live tool-call test, warm prompts, pictures, the mismatch
+guard, fence4 on a served start, the q4 shape parity programs.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  pins CONFIG                          PINS15 and the two keys
+  armenv EXE CONFIG --sha S [--mock-env F]   the arm's engine as it serves
+  servetests PORT_OUT STOCK_OUT        the serve suite against stock's failures
+  namedtests OUT --module M            one test module inside a suite run
+  startlines STARTLOG [SERVERLOG...]   the stage-1 wanted / unwanted start lines
+  e7outs PROF LABEL / e7ref PROF LABEL REPEAT OUT --sha S   exact7's outputs present / the new reference
+  window MINUTES                       Karl's working window AND weekday 07:00-18:00 for MINUTES from now (exit 0 / 2)
+  decode OUTDIR / cold OUTDIR          the decode line / the cold-prompt lines
+  readback OUTDIR [TAG]                the read-back start's line (default PV; print only: decide judges it)
+  rules OUT / decide OUTDIR [--quiet] / selftest SCRATCH        (every gate subcommand also takes --gate --gates)
+
+The files this gate runs, imports or reads as configs (sha256, first 16 hex, at the freeze):
+  work/r25/gate-0216s1/gap-gate0216s1.sh 0bcf916e95ab01ca
+  work/r25/gate-0216s1/gate0216s1_rules.py b4b1ac7025d394ce
+  work/r25/gate-0216s1/make_configs0216s1.py 2f7d8e177e2aec4a
+  work/r25/gate-0216s1/cold_client.py c58500d4a42025fa
+  work/r25/gate-0216s1/gate-start.sh 46a880ff6e765c7b
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r24/gaps/r24_rules.py fd0e6ef0b75b1db7
+  work/r23/confirm-0213/confirm0213_rules.py d256719406fa9da5
+  work/r23/confirm-0213/confirm_client.py ed7535323dbe7c7a
+  work/r23/switch-gap/c2_client.py d846c1338b8efaa9
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/basalt_rules.py 5fb44880d107f797
+  work/r23/basalt_fix_rules.py 57e084be7983d644
+  work/r23/pr-afetch-gap/pr_rules.py d44b80b4c4a7ec5b
+  work/r23/sampled-qwen/sq.py 477ca403318425fe
+  bringup/lib/exact7.sh f00520ecd4cf9a5a
+  bringup/lib/run.sh 310c36dcd1ef3945
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/guard.py 77992eb71027afb5
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/lib/p0_table.py 88895e273abb65e8
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/pf_yardstick.py 2cff17137bcbd5e9
+  work/r22/kernel_rule2.py 9bac97c44a74dd1e
+  work/r22/kernel_rule3.py 02fd08dbe12cbb36
+  work/r22/gap9_verdicts.py 578dd45559432581
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  results/r25/port/build-r25p0216.sh 7fbedf815df630cd
+  results/r25/port/build-v0216stock.sh f9a5d56c118733af
+  configs/P028x.json 88e6f86797e2afc3
+  results/r25/port0216/r25-port0216-s1.json 69cffe2c9ac17fa4
+  configs/x28h.json 328fa021f8bbdf1d

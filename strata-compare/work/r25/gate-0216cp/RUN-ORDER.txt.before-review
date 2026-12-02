@@ -1,0 +1,102 @@
+v0.2.16 COUPLING GAP - run order (written 11-20 by Claude at the desk; Claude runs these; NOTHING here has run for real - only
+gate0216cp_rules.py's selftest, the driver's --dry-run and the --mock test ran). Karl 11-20 ~07:05: "Isolate the coupling source
+first, then pick the rule." The note: results/r25/GATE-CP-1120.md. A DIAGNOSTIC gap on the DIAGNOSTIC engine engine-r25p0216rr
+(never served). NOTHING SWITCHES: 8080 stays the daily.
+
+Files (work/r25/gate-0216cp/):
+  gap-gate0216cp.sh      the driver (exit 0 done, 1 busy - incl. outside the working window, 2 a bad argument, 3 a kernel error,
+                         4 port_gap4 end failed, 5 engines still there after 8080 stopped, 6 hard refusal, 7 signal, 8 the priority
+                         rule, 9 another instance). The fixtures gate's reviewed driver (work/r25/gate-0216fx/gap-gate0216fx.sh)
+                         copied with counted, exact replacements: its machinery verbatim (the refusals, port_gap4.sh begin / end with
+                         PG_MAY_START = the window, the test lock, the kernel-error stop and checks, 8>&- 9>&-, the priority rule, the
+                         watchdog past the worst case, the deadline, the per-run limits, the standing swap rule, MemAvailable, foreign
+                         GPU users, the card map against nvidia-smi, the lock sweep, test_cleanup, the pid file, the signal trap,
+                         critical "Strata gaps" alerts, --dry-run, --mock); changed: the header, the names (gcp labels, the pid /
+                         priority files, the out / log folders), the sources step before the configs, the arm loop without RECL / FIX,
+                         the texts. `diff` against the fixtures driver below the header shows only those lines
+  gate0216cp_rules.py    the rules (docstring = the frozen rule text) and tools: configs make / check, pins, window (gate 2B's window_ok
+                         CALLED through its rules file, not a copy), sources, envchk (the fixtures gate's envchk_problems and
+                         served_args, read only), lines, samework, source, arms, twins (THE RULE per pair + the INFO comparisons),
+                         rules, decide, selftest. IMPORTS read only: work/r25/gate-0216fx/fwfx.py (b80a85fe3387) and
+                         gate0216fx_rules.py (916d62d5af71) - the selftest checks both shas -, gate 2B's gate0216s2b_rules.py and
+                         make_configs0216s2b.py, switch_rules.py (test_form), r24_rules.py (samework), fw_harness.py (through fwfx)
+  gate-start.sh          the starter (a user unit): the fixtures gate's, the .ready keys + "fxr" (the fixtures gate's rules)
+  gap-mock-test.sh       the driver and the starter against stubs (scratch/mock only; a synthetic stored set from fwfx.py's toy
+                         engine, coupled while a true source MOCK_SOURCE is not removed by the arm's switches; fake engines are
+                         copies of sleep named gcpmock-eng, never strata*)
+
+THE SOURCES: the fixtures gate's stored files (its run 2, 11-20 02:06-02:26), sha256 pinned in gate0216cp_rules.py SOURCES:
+  results/r25/gate-0216fx/fw/FX.wrec 923fa709e53d, fw/FXalt.wrec c90676bb00f8, fw/FXalt.changes.json ce2b59065111, rec/FX.wrec
+  ccaba46a17bc, rec/FXalt.wrec c01a3897c9c8, req/RECL/rec.jsonl 8b51b40ab08b. DO NOT RE-RUN THE FIXTURES GATE BEFORE THIS GAP: its
+  driver moves results/r25/gate-0216fx to gate-0216fx-prev-* at its start, and the sources step then refuses (nothing else happens).
+
+0. Before (check again before starting): engine-r25p0216rr (e14b5649ca2b) = its SHA256 file = strata-r25p0216rr/build-rr/strata,
+   SOURCE "v0.2.16 + 44 commits (branch r25-port0216-rr d35067a2b...)"; build-rr's configure log says STRATA_DIAG_FAULTS=ON; the
+   build units build-r25p0216s2 / s2t / rr / rr-tests inactive; 8080 serves the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR; no
+   other gate unit running (gate0217id finished 11-20 ~11:00).
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/):
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/scratch/selftest.log /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/gate0216cp_rules.py selftest /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/scratch/selftest
+        -> "gate0216cp selftest: 56 checks, 0 failure(s)" (11-20 11:02, 6 s). It runs THE RULE on the real stored records: the
+           fixtures gate's FX vs FXalt -> KEPT at request 0 window 1 (pos 24224, T 4, kept 1), row 0 L/X, 5559 of 5606 rows differ
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/scratch/dryrun.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/gap-gate0216cp.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (11-20 11:03 and 11:08 on the final driver); writes only scratch/gate-dry,
+           scratch/gate-dry-logs, scratch/selftest-dry, scratch/rb-cache; no lock, no GPU query, no kernel check, no request to any
+           port; the research-queue hold file is never read
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/scratch/mock.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/gap-mock-test.sh
+        -> "gap-mock-test: 59 checks, ALL CHECKS PASSED" (11-20 11:07:58-11:13:09, 311 s: 5 machinery checks, 31 driver scenarios,
+           13 starter scenarios; writes only scratch/mock)
+
+2. Review, then write the .ready the starter requires (the sha256, first 12 hex, of every file it names). NOT WRITTEN YET:
+     D=/home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp; W=/home/USER/ai-speed-testing/strata-compare
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; sha256 $(s $D/gap-gate0216cp.sh), rules $(s $D/gate0216cp_rules.py), fxr $(s $W/work/r25/gate-0216fx/gate0216fx_rules.py), fwfx $(s $W/work/r25/gate-0216fx/fwfx.py), fwh $(s $W/work/r24/gaps/fw_harness.py), r24 $(s $W/work/r24/gaps/r24_rules.py), s2b $(s $W/work/r25/gate-0216s2b/gate0216s2b_rules.py), s2bmk $(s $W/work/r25/gate-0216s2b/make_configs0216s2b.py), switch $(s $W/work/r23/switch-gap/switch_rules.py), cr $(s $W/work/r23/confirm-0213/confirm0213_rules.py), dclient $(s $W/work/r23/confirm-0213/confirm_client.py), s1 $(s $W/results/r25/port0216/r25-port0216-s1.json), s2 $(s $W/results/r25/port0216/r25-port0216-s2.json), build $(s $W/results/r25/port/build-r25p0216rr.sh), starter $(s $D/gate-start.sh)" > $D/gap-gate0216cp.sh.ready
+   (The other files the gap runs are sha-recorded in rules.txt at the freeze and flagged by decide if they change; the stored
+   sources' sha256 are pinned inside the rules file the .ready names.)
+
+3. Start the starter as a user unit (no argument) - on a weekday between 07:00 and ~17:02 (the driver's first window check wants
+   the pre-gap 5 min + the worst case 53 min before 18:00; begin itself by 17:07), or inside a window Karl opened that the window
+   rule accepts (gate 2B's rule, called: KARL_NIGHT_1119 only, over since 07:00 11-20; any other override keeps the weekday clause):
+     systemd-run --user --unit=gate0216cp --description="v0.2.16 coupling gap" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/gate-start.sh
+   Then confirm it runs: systemctl --user status gate0216cp (active, its pid) and the first line of
+   results/r25/gate-0216cp-starter.log ("start (pid N): ... waiting for the build units ... and for no gap being open").
+   The pre-gap part (8080 serving) takes < 1 min: the rules' selftest, the sources, the configs, the pins, the request plan, the
+   frozen rules. A busy refusal (incl. outside the window) is retried every 15 min for up to 6 h; exits 3, 4, 5, 6, 8 and 9 are
+   final. To stop it before the gap opens: systemctl --user stop gate0216cp (nothing changed).
+
+4. The gap (deadline GCP_MAX_MIN = 36 min for new steps; GAP_MAX_MIN 53 for port_gap4.sh; a critical alert if the gap is still
+   open 22 min past the deadline, i.e. past the worst case + 5). EXPECTED ~24 MIN WITH 8080 DOWN (the eleven required arms; ~26
+   with the optional one); WORST CASE 53 MIN:
+     step                                          expected   per-run limit (worst)   minimum to start
+     open (begin, engines gone)                    ~1         120 s wait              -
+     FX0 (the baseline, no switch)                 ~2         6 min                   3 + 10 x 3 (every later required arm)
+     FXmt FXaltmt FXall FXaltall FXold FXaltold    ~2 each    6 min each              3 + 3 x (the required arms after it)
+       FXatt FXaltatt FXdec FXaltdec (replays)
+     FXallrep (optional, INFO)                     ~2         6 min                   3
+     the lock sweep, port_gap4.sh end              ~1         -                       -
+   (The fixtures gate's run 2 on the same replays, 11-20 02:06-02:26: a start every 1:50-1:54, each with a ~15 s server start. The
+   switches may add ~10-50 % to a replay's decode - STRATA_DEC_BATCH=0 the most, STRATA_OLD_IQ_MMVQ=1 next -: unmeasured.)
+   Worst case = the deadline 36 + the longest overrun of a step started inside its minimum (6 - 3 = 3) + the end ~8 + the open's
+   wait ~2 + ~4 slack = 53 min (WORST_OVER 17, the fixtures gate's). A required arm that does not start (the deadline, a foreign GPU
+   user) ends the GPU steps at once (the pairs that ran are decided). A KERNEL ERROR (kwatch's marker or a failing kernel check)
+   stops it at once: the daily back, a critical alert, exit 3, kwatch NOT cleared; the verdict is NOT AVAILABLE (stopped).
+
+5. Outputs (results/r25/gate-0216cp/): verdict.txt, seven lines:
+     1  COUPLING ISOLATED: <suspect> (...) | COUPLING ISOLATED TO A COMBINATION | COUPLING NOT ISOLATED (...) | COUPLING NOT
+        DECIDED (contradiction | no evidence in this gap) | COUPLING GAP NOT AVAILABLE (named)
+     2  KARL'S QUESTION: PLACEMENT (rounding-level: the divergence rule) | MODEL STATE (suspected: desk) | a combination | not answered
+     3  RULE row 0 of the first changed window: mt / all / old / att / dec REMOVED | KEPT | NA (why)
+     4  THE REST (fwfx twin over each pair)   5  INFO bits   6  INFO determinism (FX0 vs the stored FX, FXall vs FXallrep, base)
+     7  NOTHING SWITCHES
+   decision.txt / .json (the arms, the slots, every pair with its rule, why, the rest and the differing rows, the INFO comparisons,
+   the record gates, the FLAGs), result.txt, result-line.txt, summary.txt, gates.txt, rules.txt, configs/, fw/ + ref/ (the stored
+   sources' copies), rec/ (every arm's own record), twin/ (each pair's and INFO's result), lines/, englog/, req/, foreign/,
+   with_server/. The ntfy note leads with line 1. The starter's log: results/r25/gate-0216cp-starter.log.
+
+6. The priority-rule override (only on Karl's word): a dated reason line in
+     /home/USER/ai-speed-testing/strata-compare/tmp/gate0216cp-priority-done
+
+7. After: tell Karl lines 1-3. ISOLATED mt (expected): the coupling is the CPU pool's group-size rule - PLACEMENT, rounding-level;
+   the rule choice is Karl's: rule (c) again in a mode with STRATA_IQ_MT_MIN=1 added to the frozen form (the exact twin becomes
+   decidable there; the rollback code is the same in every mode), or rule (b). ISOLATED att / dec: MODEL STATE suspected - desk
+   first. NOT ISOLATED / a combination: desk first. NOTHING SWITCHES.

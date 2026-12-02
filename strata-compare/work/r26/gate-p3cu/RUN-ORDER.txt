@@ -1,0 +1,143 @@
+CATCH-UP STEP 1 GATE ON P3 (work/r26/gate-p3cu/) - run order (written 2026-11-23 evening at the desk; nothing here has run but the
+rules' selftest, the config maker into scratch, the driver's --dry-run for all nine parts and the --mock test, each under
+work/r23/nogap-run.sh). NO .ready YET (review first). RESULTS ONLY: nothing is adopted, nothing switches, 8080 stays the daily.
+
+KARL 11-23, verbatim: "Catch-up step 1 on P3, one switch at a time under the 2D rule: the v0.2.17 defaults still pinned off
+(Q80_ROWS1, EXP_MODE=8, CPU prompt share/VNNI, ...), plus any v0.2.19/v0.2.20 sm_120 switch that already exists in P3's code. Exact
+ones get a served A/B; others go through NLL + KL first. Results only; adopt nothing."
+
+THE ARM LIST (P3 = results/r26/port0217/r26-port0217-p3.json 70b7a1133538 on engine-r26p0217s2 f078f2684360; P3's code =
+strata-r26p0217 at 351f41343; upstream's tables read with git show v0.2.19 / v0.2.20:engine/src/core/nv_defaults.cpp - the 12.0
+block is v0.2.19:92-118, v0.2.20:111-135). Each part is ONE change against P3; the order is the desk notes' expected value
+(results/r26/UPSTREAM-0220-DESK-1123.md item 3 / 7, Karl 11-23 14:55's list first):
+  part  arm  the change (P3's value -> the arm's)              P3's code (the reader)                              kind    note
+  c1    PF   STRATA_LFUSE unset -> 1                           engine/src/core/verify.cpp:121 (acts :1502)        decode  "small decode gain" (desk). v0.2.17's 301a45265 changed the gated shared-expert
+                                                                                                                             combine's rounding under LFUSE only: exact7 may say NOT EXACT
+  c2    PC   STRATA_PLE_COMPACT + STRATA_PLE_COPY_STREAM       engine/src/prefill/prefill.cpp:288 / :294          prompt  "worth a part (PLE is a large prompt input here)"; "the same floats as the
+             unset -> 1 (one feature, the pair: Karl 14:55)                                                                 host dequant"; COPY_STREAM acts only with COMPACT
+  c3    PS   STRATA_DEQUANT_SIDE unset -> 1                    engine/src/prefill/gemm.cu:665, gemm.hpp:70-72     prompt  "small prompt gain"; "the products are the serial form's, bit for bit"
+  c4    PQ   STRATA_Q80_ROWS1 0 -> 1 (a v0.2.17 pin)            engine/src/kernels/cuda/native_mmvq.cu:1384        decode  2D-v17-2 on P2: 7/7, -0.1 % (within noise); one Q8_0 dense tensor
+  c5    PU   STRATA_QFUSE unset -> 1                           engine/src/core/verify.cpp:316                     decode  expected NEGATIVE (v0.2.20 #6583: about -5 % on partial-VRAM decode); "only if cheap"
+  c6    PK   STRATA_NO_KQ512 1 -> unset (a v0.2.17 pin: the    engine/src/kernels/cpu/native_expert.cpp:661 /:781 prompt  inert by the pack (no Q4_K / Q5_1 / Q8_0 expert); priced because Karl named it
+             AVX-512 VNNI rows)
+  c7    PT   STRATA_SPLIT_CPU_SHARE 0 -> unset (a v0.2.17 pin) engine/src/program/generate.cpp:11867              prompt  inert (the helper card is no layer split)
+  c8    PJ   STRATA_PF_FUSED_KQ unset -> 1                     engine/src/prefill/moe_fused_iq.cu:2881 / :2924     prompt  inert (no K-quant expert in the pack)
+  c9    PL   STRATA_L2_PF 0 -> 1 (a v0.2.17 pin; in v0.2.19's  engine/src/core/verify.cpp:1531                    decode  RE-RUN LAST: 2D-v17-1 on P2 -4.1 / -4.2 / -4.5 %; v0.2.20 made it opt-in on sm_120
+             table, not in v0.2.20's)                                                                                       (#6431: 8-12 % slower on 5080 / 5090)
+NOT PRICED HERE, each with its reason:
+  STRATA_EXP_MODE=8 (v0.2.17 pin; kernels/cuda/iq_kernels.cu:6190)  SKIPPED: 2D-v17-3 on P2 lost 41 % at every slope (161.9 -> 95.4 tok/s);
+             mode 8 also re-lays the 4060 Ti helper's experts (sm_89), the likely cause; neither P3 change (the fork, POOL_DEP) touches that
+             layout - a re-run costs ~30 min of the night for a known -41 %. (L2_PF, the other loss, is kept as the last part: c9.)
+  the link-aware CPU prompt share (v0.2.17; prefill/prefill.cpp:495 _AUTO, the explicit share 0.4 / 1792)  NOT EXACT by its own code
+             (rows move between the CPU and the GPU; 2D-v17-5 on P2: exact7 3/7) -> the NLL + KL rule first (Karl: "others go through NLL
+             + KL first"). Removing only P3's _AUTO=0 pin is inert beside the explicit share (the rule arms an unset share only).
+  STRATA_PREFILL_CPU_SHARE_NT=32 (v0.2.19 / v0.2.20 table; prefill/prefill.cpp:714 / :716)  NOT EXACT by its own code (rows move; upstream's
+             KL ratio 1.054) -> the NLL + KL rule first.
+  --short-read 16 (v0.2.17's 12.0 default; program/generate.cpp:13335, prefill/staged_fo_rule.hpp:47)  exact7 cannot test it (the CLI never
+             reads --short-read) and 2D-v17-6's served logprobs differed at every length -> the NLL + KL rule first.
+  STRATA_SIDE_MIXER=2 (core/verify.cpp:272), STRATA_HC_UPMIX=1, STRATA_ADAPT_FETCH=2  already P3's values.
+  STRATA_PREFILL_NVFP4=w4a4 (prefill/moe_fused_iq.cu:3506)  present, but the NVFP4 W4A4 path: not this pack (inert).
+ABSENT FROM P3's CODE (grep of strata-r26p0217/engine, every *.c* / *.h* / *.cu): STRATA_VERIFY_DEVICE_HITS (the v0.2.19 / v0.2.20 12.x
+  table's "> 16 GiB" branch: not our card anyway), STRATA_CACHE_PIN_FRAC (v0.2.20's profile pin), STRATA_DENSE_I8_TC (v0.2.20) - the
+  last two are not in item 3's table; they come with the v0.2.20 rebase. #4870's adaptive values are arguments, not a table switch.
+
+THE GATE (the 2D rule, P3 as the base). Each part: exact7 at pin 2500 - FIRST P3H (P3's CLI form, the fork on: the reference, taken
+in the same gap, as no stored exact7 of P3 exists; stage 1's PH form repeated itself with the fork on), THEN the arm's CLI form
+against it, P3H's control only after a difference at matched slots. ONLY IF EXACT: the served A/B - decode parts 2B's 4 v 4 on the
+seeded six (the adjusted metric at 2.3 / 3.03 / 4.2, the strict FASTER rule), prompt parts 2D's cold 16k 4 v 4 + 2B's short 3 v 3.
+NOT EXACT -> no speed part, "NOT EXACT - goes through NLL + KL first". Verdict line 1: CU-cN ARM: EXACT, FASTER ... | EXACT, WITHIN
+NOISE AT ... | EXACT, SLOWER AT ... | NOT EXACT - goes through NLL + KL first (no speed part) | NOT DECIDED (named) | FAIL (named).
+THE ONE RULE CHOICE (said in the rule text): the prompt rows are 2D-v17-5's two rows made SYMMETRIC (one row FASTER, the other FASTER
+or WITHIN NOISE; either SLOWER = SLOWER) - v5's share acted on short chunks only, these switches act on every prompt chunk.
+Each later part refuses (hard) until the part before wrote its verdict. Window: gate 2B's window_ok (46d57e0338cb), verbatim, with
+KARL_NIGHT_1123 (until 06:30 Tue 11-24): a part starts only if its pre-gap 10 min + its worst case end inside the window.
+2D's machinery is kept; 2D's v6 code (the follow-ups, the frozen set) stays in the files, unused (no part has KIND sread).
+
+Files (work/r26/gate-p3cu/; sha256, first 12):
+  gap-gatep3cu.sh       c53e776fc26f  the driver: c1..c9 [--dry-run | --mock] (exits as 2D: 0 done, 1 busy - incl. outside the window,
+                                    2 a bad argument, 3 a kernel error, 4 port_gap4 end failed, 5 engines still there, 6 hard refusal,
+                                    7 signal, 8 the priority rule, 9 another instance)
+  gatep3cu_rules.py     9c8c2eff6219  the rules (docstring = the frozen rule text) and tools
+  make_configsp3cu.py   6025d7ed244e  P3 / P3H (2B's served and the identity gate's CLI recipes, imported, on P3's file; p3_problems from
+                                    work/r26/gate-0217p3f/make_configs0217p3f.py), the arm = its base + the part's change; `check`: THE
+                                    ONLY CHANGE, key by key (written by hand on 2D's form)
+  prompt_client.py      0df9e38709ce  gate 2B's reviewed client, byte for byte
+  sr_client.py          f913a580aa26  2D's v6 client, byte for byte (the driver checks the file; no part runs it)
+  gate-start.sh         cecadc364566  the starter: one part, or THE NIGHT CHAIN (PART --chain-until HH:MM: the next parts in turn; it stops at
+                                    the first "outside the working window" refusal, at HH:MM, or at any other end of a part)
+  gap-mock-test.sh      25c1d8bd3c0f  the driver (all nine parts) and the starter (one part and the chain) against stubs
+  scratch/make_gatep3cu.py  78760ab8faee  the generator (driver, rules, starter, mock, the two clients from 2D's reviewed files - shas
+                                    asserted -, every edit counted: 128; its pieces scratch/rules_doc.txt, rules_selftest_new.txt,
+                                    gen_driver.py, driver_head.txt, gen_starter.py, starter_head.txt, starter_body.txt, gen_mock.py,
+                                    mock_head.txt, mock_scen.txt, mock_starter.txt); `--check`: every file "same"
+
+0. Before (check again before starting): engine-r26p0217s2 = f078f2684360 = its SHA256 file = strata-r26p0217/build-r26/strata, SOURCE
+   "v0.2.17 + 39 commits (branch r26-port0217 351f41343...)"; the tree clean; P3 = 70b7a1133538; no build-* unit active; 8080 serves
+   the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR; workwin status shows Karl's night window until 06:30.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/), each under nogap-run (done 11-23 evening):
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r26/gate-p3cu
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/gatep3cu_rules.py selftest $D/scratch/selftest
+        -> "gatep3cu selftest: 65 checks, 0 failure(s)" (2B's stored decode / short / cold numbers through these rules, GBAL v r24, the
+           strict decode rule, every part's configs made from P3's real file (P3H: the fork on, POOL_DEP 1, no fetch, no reader), the
+           pins incl. P2's file as the negative control (FAIL naming the fork and POOL_DEP), armenv on the new keys, the start lines with
+           the fork ON, the window incl. KARL_NIGHT_1123's cases (Tue 05:21 + 69 ok, 05:22 no, 07:00 the weekday rule) and its source
+           vs 2B's, acted on the identity gate's real exact7 logs, the prompt rows on the real client's records, exactness with the
+           in-gap reference, decide incl. NOT EXACT with no speed part and the symmetric prompt rule)
+     bash $W/work/r23/nogap-run.sh $D/scratch/dryrun-c1.log /bin/bash $D/gap-gatep3cu.sh c1 --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now"; c2..c9 (scratch/dry-all.sh): "1 refusal(s)" each = the part
+           before's verdict missing (right until it exists); CONFIG CHECK OK and every pin gate PASS on all nine
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log /bin/bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 101 checks, ALL CHECKS PASSED" (run 3, 11-24 01:24-01:33, mock 25c1d8bd3c0f). Run 2 (01:12-01:21,
+           b8a5a80788d4) was 100 of 101: FT5's TEST TEXT wanted 'CU-c5 FAIL (fatal_P1, lost_answers)' in that order, but decide
+           lists the REQUIRED failures before the start gates and adds startlines_all (the lost line is an unwanted start line on
+           U6) - 2D's own F3 gives the same 'FAIL (lost_answers, fatal_P1, startlines_all)'; FT5 now checks as 2D's F3 did
+           (the FAIL head + each name). Only the mock changed (scratch/write_mock_only.py; .before-ft5 copies). Earlier: run 1
+           (20:39:57-20:41:37) passed 21 checks and failed 2 - both a TEST-TEXT bug (the
+           control's label "p3c" is also a substring of the folder name gate-p3cu: A9 / SD4 grepped the summary for 'p3c'), fixed in
+           scratch/mock_scen.txt (the label 'exact7 gcu<N><stamp>-p3c ') -; at 20:41:37 the P3 soak's gap opened and nogap-run froze
+           it; stopped by PID (its log: scratch/mock-run1-frozen.log). The corrected mock (b8a5a80788d4, 101 checks) waits for the
+           soak's gap to close (~01:25, worst ~02:15) and takes ~12 min; it MUST END BEFORE THE CHAIN'S FIRST GAP (a gap freezes it:
+           the 900-s per-scenario timeouts would then fail it). Queue it as a user unit (nogap-run waits by itself while a gap is open):
+             systemd-run --user --unit=gatep3cu-mock --description="catch-up gate mock (nogap-run)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r26/gate-p3cu/scratch/mock.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-p3cu/gap-mock-test.sh
+           -> wanted: "gap-mock-test: 101 checks, ALL CHECKS PASSED" as the log's last check line; then the .ready, then the chain.
+   (The selftest 65 / 0 ran on the final rules 9c8c2eff6219 at 20:39; the nine dry runs ran at 20:31-20:32 on rules 8f1dcbe0b123 -
+   the only change since is NEXT_LINE's wording (the double quotes taken out for the mock's string compares). A dry run again after
+   the soak takes ~30 s: bash $W/work/r23/nogap-run.sh $D/scratch/dryrun-c1.log /bin/bash $D/gap-gatep3cu.sh c1 --dry-run)
+
+2. Review, then write THE ONE .ready (every part it may run named "part cN"; the sha256, first 12 hex, of every file):
+     G=/home/USER/ai-speed-testing/strata-compare; D=$G/work/r26/gate-p3cu; s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude <date>: <the review's result>; part c1, part c2, part c3, part c4, part c5, part c6, part c7, part c8, part c9; sha256 $(s $D/gap-gatep3cu.sh), rules $(s $D/gatep3cu_rules.py), mkcfg $(s $D/make_configsp3cu.py), client $(s $D/prompt_client.py), mkid $(s $G/work/r26/gate-0217id/make_configs0217id.py), mk2b $(s $G/work/r25/gate-0216s2b/make_configs0216s2b.py), rules2b $(s $G/work/r25/gate-0216s2b/gate0216s2b_rules.py), rules2d $(s $G/work/r25/gate-0216s2d/gate0216s2d_rules.py), switch $(s $G/work/r23/switch-gap/switch_rules.py), ru $(s $G/work/r23/port0211_rules.py), g17 $(s $G/work/r22/g17_rules.py), sq $(s $G/work/r23/sampled-qwen/sq.py), r24 $(s $G/work/r24/gaps/r24_rules.py), br $(s $G/work/r23/basalt_rules.py), cr $(s $G/work/r23/confirm-0213/confirm0213_rules.py), dclient $(s $G/work/r23/confirm-0213/confirm_client.py), s2a $(s $G/results/r25/port0216/r25-port0216-s2.json), s2 $(s $G/results/r26/port0217/r26-port0217-s2.json), p3 $(s $G/results/r26/port0217/r26-port0217-p3.json), mkp3f $(s $G/work/r26/gate-0217p3f/make_configs0217p3f.py), mkp3 $(s $G/work/r26/p3/make_p3.py), s1plan $(s $G/results/r25/gate-0216s1/coldplan.json), starter $(s $D/gate-start.sh)" > $D/gap-gatep3cu.ready
+   (The other files the gap runs - exact7.sh, run.sh, with_server.sh, port_gap4.sh, the switches' source files (nv_defaults.cpp,
+   verify.cpp, native_mmvq.cu, prefill.cpp, gemm.cu, gemm.hpp, native_expert.cpp, generate.cpp, share_rules.hpp, moe_fused_iq.cu) ...
+   - are sha-recorded in rules.txt at the freeze and flagged by decide if they change.)
+
+3. Start (a user unit; tonight in Karl's night window, after the soak). THE NIGHT CHAIN, c1 first:
+     systemd-run --user --unit=gatep3cu-chain --description="catch-up gate CU chain" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-p3cu/gate-start.sh c1 --chain-until 06:30
+   It waits for no gap being open (the soak, if it is a gap) and no build unit; a busy refusal (a lock, another server) is retried
+   every 5 min; it stops at the first part that does not fit before 06:30 (no alert; a line in that part's starter log), and nothing
+   of it starts after 06:30 - so it never rolls into Tuesday's weekday window. Confirm it runs: systemctl --user status
+   gatep3cu-chain (active, its pid) and results/r26/gate-p3cu-c1-starter.log's first line. To stop it before a gap opens:
+   systemctl --user stop gatep3cu-chain. ONE PART instead: the same with gate-start.sh cN (no --chain-until; the unit gatep3cu-cN).
+
+4. MINUTES (8080 down; 2A's exact7 3.4 min a set, 2B's decode start 2.1 min, 16K cold start ~62 s, short start ~66 s):
+     decode part (c1 c4 c5 c9): EXACT ~26 (open 1, P3H 3.5, the arm 3.5, 8 decode starts 17, the end 1); NOT EXACT ~12.5 (+ the control,
+       no speed part); deadline 44 (GCU_MAX_MIN); WORST CASE 59; the window check wants 10 + 59 = 69 min (tonight: start by 05:21)
+     prompt part (c2 c3 c6 c7 c8): EXACT ~24 (open 1, 3.5 + 3.5, 8 cold 16k 8.3, 6 short 6.6, the end 1); NOT EXACT ~12.5; deadline 49;
+       WORST CASE 64; the window check wants 74 min (tonight: start by 05:16)
+     pre-gap work ~1 min a part (8080 serving), the starter's settle 30 s.
+   TONIGHT from ~03:30 (if every part is EXACT): c1 03:30-03:58, c2 -04:23, c3 -04:49, c4 -05:16, c5 05:17-05:44 (a decode part may
+   start until 05:21); c6 (a prompt part, ~05:45 > 05:16) does not fit -> the chain ends. With non-exact parts (~13 min each) the same
+   five, or six if two of c1-c5 are not exact. So tonight: c1-c5 (LFUSE, PLE, DEQUANT_SIDE, Q80_ROWS1, QFUSE); c6-c9 (VNNI, the split
+   share, PF_FUSED_KQ - all three inert by the code - and L2_PF, a known loss) wait for a later window, the same chain from c6.
+   All nine: ~225 min of 8080 down if all EXACT (~110 if none is).
+
+5. Outputs (results/r26/gate-p3cu-PART/): verdict.txt (six lines), decision.txt / .json, result.txt, result-line.txt, summary.txt,
+   gates.txt, rules.txt, part.txt, configs/, englog/, req/ (decode), cold/ + short/ (prompt), foreign/, with_server/, lossless-*.txt,
+   cont-*.txt (decode), reqplan.json / promptplan.json. The exact7 items: bringup/out/logs/prof/gcuN<stamp>-{p3r,XL,p3c}-*. The
+   starter's log: results/r26/gate-p3cu-PART-starter.log.
+
+6. The priority-rule override (only on Karl's word): a dated reason line in tmp/gatep3cu-PART-priority-done.
+
+7. After the chain: the verdict lines of every part that ran, to Karl. RESULTS ONLY: nothing is adopted, nothing switches. The
+   NOT EXACT ones (and the not-priced share / CPU_SHARE_NT / --short-read) go to the NLL + KL rule next.

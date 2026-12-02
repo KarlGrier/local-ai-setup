@@ -327,3 +327,38 @@ No kernel error in the rerun or the follow-up; the kernel check after each passe
   - Kept: the engine copies (0.22 GB each; engine-r23p0213-{q4_mid,q4_big,q4_deep}[-4l]),
     work/r23/shape-gap/q4geo-commands.txt and geo/*.hpp, so the models can be remade.
 - **Issue draft (not posted):** ISSUE-DRAFT-geometry-tests-1109.md.
+
+## BASELINE GATE RESULT, the hunt and Karl's decisions (2026-11-10)
+
+- **Gate** (`work/r23/gate-0213/`, 18:05-19:19, 8080 down 73 min): BASELINE FAIL (speed screen) on the per-workload decode
+  rule only (R1-verify20k -1.7 %, R4-agent33k -4.3 %); exactness 7/7 = P028x, KL, prompt, save and Basalt all PASS;
+  aggregate decode -1.69 % within its 3.26 % noise. `results/r23/port-0213/gate/decision.txt`.
+- **Hunt** (desk, `HUNT-1110.txt`): the R1/R4 loss is draft-acceptance sampling noise; a small real +0.1-0.3 % per decode
+  window, probably the unpinned CPU-row changes (6368dc68a, 55dc17697 `STRATA_NO_IQ4XS512`, dispatch counters).
+- **Karl 11-10:** run the ~20-min seeded confirmation gap (both builds with decode timing, plus the port with
+  `STRATA_NO_IQ4XS512=1` and `STRATA_DISPATCH_STATS=0`); the decode verdict is recorded from that gap, not from the desk.
+- **AMENDMENT 2026-11-10 (Karl; future gates only; recorded before the next gate):** "Per-workload decode rule ... when
+  the two arms give identical outputs (exact), judge on seeded requests. When outputs may differ (rounding-level
+  switches), judge on time per decode window at matched work. The overall geomean rule stays." Text:
+  `AMENDMENT_1110` in `work/r22/g17_rules.py`; the Qwen4 kit's `q4_rules.py` must implement it before its first gate.
+- **Qwen4 release-day list:** measure `STRATA_NO_IQ4XS512` and `STRATA_NO_Q50_512` (items 24-25 of
+  `results/qwen4-kit/dayone-dryrun/RELEASE-DAY-ONLY.md`).
+- **Confirmation gap** (`work/r23/confirm-0213/`, 21:42-22:09, 8080 down 26 min): **DECODE WITHIN NOISE**
+  (P -0.44 % vs B overall, noise 5.95 %; every request within its noise; judged on ms per decode window at matched
+  work because outputs differed). The identity proof failed on the reference itself: seeded requests did not reproduce
+  on B (even the short anchors), nor on the fetch-off fallback. P-x vs P +0.11 % within 1.25 %: no pin.
+  `results/r23/port-0213/confirm/decision.txt`.
+- **BASELINE PASS (Karl 11-10)**, recorded on the confirmation, as v0.2.11 passed on 11-07: overall -0.44 % within
+  5.95 %, every request within its noise. Nothing switches; r23-port0213 stays the Qwen4 base.
+  `results/r23/port-0213/gate/BASELINE-VERDICT-1110.txt`.
+- **Reproducibility (11-11):** `REPRO-1111.txt`. The served daily cannot repeat seeded outputs by design: per-start
+  PCIe share from timing, serving history, timing-based lookup-drafter windows. **Karl's rule clarified (2026-11-11):**
+  the test form must repeat exactly (exact7, long40); served-mode differences must stay rounding-level /
+  distribution-preserving (the sampled tests and the placement band); identical outputs on the live 8080 are NOT
+  required. Nothing pinned on the daily. Gap design B (low priority, when convenient) confirms the explanation.
+  The confirmation's wrong anchor line is corrected in `confirm/NOTE-anchor-1111.txt`.
+- **Repro gap, design B** (11-11 11:29-11:44, `results/r23/port-0213/repro/`): the daily as served did not repeat
+  on its long requests; with the share fixed at 0.40 even a short request still differed; with the share fixed and
+  `--suffix-draft 0` all four requests repeated, ids and work. So the prompt-lookup drafter is involved (confirmed),
+  while the per-start share alone does not explain it. Nothing changes on the daily (Karl: keep it adaptive; the
+  fixed-table idea stays parked in BACKLOG K).

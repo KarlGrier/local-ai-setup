@@ -1,0 +1,18 @@
+# owui-gateway.service - Karl 2026-12-01: Open WebUI (the iPhone app Conduit's backend) -> Strata 127.0.0.1:8080
+# through the LAN gateway's loopback-only instance (lan-gateway.py serve-local): 127.0.0.1:8461, only 127.0.0.1, its own
+# key (~/.config/open-webui/gateway.key). An idle-stopped daily starts on the first request (strata-ensure.sh
+# "Open WebUI"); gaps, Steam, a DeepSeek session or Stop model get a clear refusal, as on the second PC.
+# Installed as ~/.config/systemd/user/owui-gateway.service and enabled (lingering is on).
+# Stop it with: systemctl --user disable --now owui-gateway.service
+[Unit]
+Description=Open WebUI's gateway (127.0.0.1:8461 -> Strata 127.0.0.1:8080, starts the daily on demand)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I /home/USER/ai-speed-testing/strata-compare/configs/usability/lan-gateway/lan-gateway.py serve-local
+Restart=always
+RestartSec=15
+# (as lan-gateway.service: no UMask / NoNewPrivileges - a daily it starts through strata-ensure.sh inherits them)
+
+[Install]
+WantedBy=default.target

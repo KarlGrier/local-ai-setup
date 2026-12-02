@@ -1,0 +1,14 @@
+THE FIXTURES GATE (rule (c), the coordinator's 11-20 decisions): FIXTURES NOT AVAILABLE (RECL: env_RECL, line_RECL, rec_RECL, rc_RECL FAIL; FO: skipped; CTL: skipped; FX: skipped; FXalt: skipped; FXf: skipped; FXbroken: skipped; FXrep: skipped; fix_FIX FAIL: not built: RECL did not run clean (env FAIL, line FAIL, rec FAIL); twin det (FX vs FXrep) not compared; twin ctl (FO vs CTL) not compared; twin fx (FX vs FXalt) not compared; twin blind (FXf vs FXbroken) not compared)
+
+ARMS: RECL env_RECL, line_RECL, rec_RECL, rc_RECL FAIL; FO skipped; CTL skipped; FX skipped; FXalt skipped; FXf skipped; FXbroken skipped; FXrep skipped; FXdf env_FXdf not written, line_FXdf not written, rec_FXdf not written, fault_FXdf not written, fid_FXdf not written, rows_FXdf not written, same_FXdf not written; FXdb env_FXdb not written, line_FXdb not written, rec_FXdb not written, fault_FXdb not written, fid_FXdb not written, rows_FXdb not written, same_FXdb not written
+SLOTS: none read
+PAIR det (FX vs FXrep): not compared
+PAIR ctl (FO vs CTL, masked by CTLalt.changes.json): not compared
+PAIR fx (FX vs FXalt, masked by FXalt.changes.json): not compared
+PAIR blind (FXf vs FXbroken, masked by FXalt.changes.json): not compared
+PAIR info_broken (FX vs FXbroken, masked by FXalt.changes.json) INFO: not compared
+PAIR info_depth (FXdf vs FXdb, masked by FXalt.changes.json) INFO: not compared
+GATE fix_FIX FAIL not built: RECL did not run clean (env FAIL, line FAIL, rec FAIL)
+GATE rec_RECL FAIL RECORD INVALID: no request
+GATE fault_RECL PASS H line fault=absent (want absent); replay=0
+NOTHING SWITCHES: the fixtures gate checks the port's rollback on the diagnostic engine engine-r25p0216rr, which is never served; the daily stays P028x; a switch needs every stage-2 gate and Karl's OK

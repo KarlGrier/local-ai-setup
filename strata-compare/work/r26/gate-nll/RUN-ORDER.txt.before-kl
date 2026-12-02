@@ -1,0 +1,92 @@
+THE LONG-TEXT NLL GATE - run order (written 2026-11-20 at the desk; nothing here has run on the GPU: only the corpus build, the
+secret scan, the rules' selftest, the --mock test and the --dry-run, each under work/r23/nogap-run.sh). Karl 11-20: "Fork text
+rule: (b). Add the long-text NLL check ... Calibrate it first ... Make it the rule for every future change". The design and the
+open questions: results/r26/NLL-GATE-DESIGN.md. NOTHING SWITCHES: 8080 stays the daily (P028x). Every verdict is a proposal to
+Karl. NO .ready YET (Claude writes each after a review; cand's only after cal's verdict CALIBRATED).
+
+TWO PARTS, one gap each (cand refuses - hard - until cal's decision.json says CALIBRATED under the same frozen rules):
+  cal   REF (P021n, configs/r21n1.json, engine-r22p021n - the reference), ST (stock v0.2.17 = P2 minus our five switches),
+        B (the daily, configs/P028x.json), POS (P2 + STRATA_GR_V3=0, must PASS), NEG (P2 + STRATA_ROUTE_TAIL_SKIP=4, must FAIL)
+  cand  ANCHOR (REF again on documents 1, 7, 13, 19: byte-identical with cal's REF rows), CAND (P2 + STRATA_GR_FORK=1, judged),
+        P2 (results/r26/port0217/r26-port0217-s2.json: INFO, the fork's own effect)
+
+Files (work/r26/gate-nll/):
+  gap-gatenll.sh       the driver: gap-gatenll.sh cal|cand [--dry-run | --mock] (exit 0 done, 1 busy - incl. outside the working
+                       window, 2 a bad argument, 3 a kernel error, 4 port_gap4 end failed, 5 engines still there after 8080
+                       stopped, 6 hard refusal, 7 signal, 8 the priority rule, 9 another instance). Written by
+                       scratch/make_gatenll.py from the identity gate's reviewed driver (work/r26/gate-0217id/gap-gate0217id.sh,
+                       30 counted edits incl. the name map): its machinery kept verbatim (the refusals, port_gap4.sh begin / end
+                       with PG_MAY_START = the window, the test lock, the kernel-error stop and checks, 8>&- 9>&-, the priority
+                       rule, the watchdog, the deadline, the per-run limits, the standing swap rule, MemAvailable, foreign GPU
+                       users, the card map, the lock sweep, test_cleanup, the pid file, the signal trap, critical "Strata gaps"
+                       alerts, --dry-run, --mock); the identity gate's steps replaced by arm_run (guard.py + the runner, envwatch
+                       --kill, fatalchk, kcheck, armcheck)
+  gatenll_rules.py     the rules (docstring = the frozen rule text) and tools: mkcfg / mkcfg-check (the 8 arm configs = their
+                       recipes), corpus, run (the runner), envwatch, armcheck, window (gate 2B's window_ok, IMPORTED from
+                       work/r25/gate-0216s2b/gate0216s2b_rules.py), rules, decide, selftest; MOCK_ENGINE (selftest / mock only)
+  make_corpus.py       the corpus builder / checker; corpus/ = the frozen corpus (docs/, ids.json, manifest.json, SHA256SUMS)
+  gate-start.sh        the starter (a user unit, one part): checks gap-gatenll-PART.ready, waits for the build units and any open
+                       gap, runs a snapshot of the driver with the part, retries a busy refusal every 15 min for up to 6 h
+  gap-mock-test.sh     the driver (both parts, the refusals, a kernel error) and the starter against stubs (scratch/mock only)
+
+0. Before (check again before each part): 8080 serves the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR; no build unit active;
+   engine-r22p021n = 68befe4e03bf, engine-r26p0217s2 = f078f2684360 = its SHA256 file, engine-v0217stock = b5efdd8b73c2 = its
+   SHA256 file; >= 100 GB free on results/.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/), each under nogap-run:
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r26/gate-nll
+     bash $W/work/r23/nogap-run.sh $D/scratch/corpus-check.log $W/.venv/bin/python -I -B $D/make_corpus.py check $D/corpus
+        -> "CORPUS CHECK OK" (24 documents, 98,354 tokens; secret scan backup/tools/scan.py tree corpus/docs: 0 / 0 / 0)
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/gatenll_rules.py selftest $D/scratch/selftest
+        -> "gatenll selftest: 28 checks, 0 failure(s)" (11-20 14:32; ~16 s)
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log /bin/bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 19 checks, ALL CHECKS PASSED" (11-20 14:33; its first run, scratch/mock.log, was 18 / 19: the mock
+           engine finished the 4-document ANCHOR before the env watch saw it - the mock engine now waits 1 s before READY, as the
+           real one loads ~12 s)
+     bash $W/work/r23/nogap-run.sh $D/scratch/dryrun-cal.log /bin/bash $D/gap-gatenll.sh cal --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (11-20 14:34; cand's dry run: 2 refusals = cal's verdict and
+           its rules.txt missing - right until cal has run)
+
+2. Review, then write the part's .ready the starter requires ("part PART" and the sha256, first 12 hex, of every file it names);
+   cal first; cand's .ready only after cal's verdict line 1 says CALIBRATED (the same files - write it then, so a change shows):
+     D=/home/USER/ai-speed-testing/strata-compare/work/r26/gate-nll; W=/home/USER/ai-speed-testing/strata-compare; PART=cal
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; part $PART; sha256 $(s $D/gap-gatenll.sh), rules $(s $D/gatenll_rules.py), corpus $(s $D/make_corpus.py), sums $(s $D/corpus/SHA256SUMS), rules2b $(s $W/work/r25/gate-0216s2b/gate0216s2b_rules.py), afr $(s $W/work/r23/afetch-gap/afetch_rules.py), ref $(s $W/configs/r21n1.json), daily $(s $W/configs/P028x.json), s2 $(s $W/results/r26/port0217/r26-port0217-s2.json), starter $(s $D/gate-start.sh)" > $D/gap-gatenll-$PART.ready
+   (ids.json and the engines are checked by the driver itself: the corpus check, the engines' shas, the frozen rules.txt.)
+
+3. Start the starter as a user unit, ONE PART, on a weekday from 07:00 and NO LATER THAN THE LATEST START (the driver's first
+   window check wants the pre-gap 10 min + the part's worst case before 18:00; started later in a day the starter retries its busy
+   refusal every 15 min for up to 6 h, into the night, then alerts - so never start it after these times):
+     cal:  LATEST START 15:00 (10 + 170 min; begin itself by 15:10)
+     cand: LATEST START 16:10 (10 + 100 min; begin itself by 16:20)
+     systemd-run --user --unit=gatenll-cal --description="the NLL gate cal" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-nll/gate-start.sh cal
+   and, after cal's CALIBRATED verdict and cand's .ready: the same with cand. Then confirm it runs: systemctl --user status
+   gatenll-PART (active, its pid) and the first line of results/r26/gate-nll-PART-starter.log. To stop it before the gap opens:
+   systemctl --user stop gatenll-PART (nothing changed).
+
+4. The gap, EACH PART (planned at ~80 tok/s through 7-row windows with every expert on the CPU: 98,354 tokens = ~21 min an arm,
+   + ~0.5 min its start; the anchor's 14,550 tokens ~3.5 min):
+     cal:  open ~1, REF ~21.5, ST ~21.5, B ~21.5, POS ~21.5, NEG ~21.5, the lock sweep + end ~1 -> EXPECTED ~110-113 MIN WITH 8080
+           DOWN; an arm starts only if 24 min fit before the deadline GNLL_MAX_MIN 130; each arm's limit 35 min; WORST CASE 170
+     cand: open ~1, ANCHOR ~4, CAND ~21.5, P2 ~21.5, the end ~1 -> EXPECTED ~50 MIN; deadline 60 (the anchor needs 5 min); WORST
+           CASE 100
+   (the decode-path gap's measured 2-row rate 67-74 tok/s at 4K-32K, 11-05; the r21 yardstick's 4-row rate 80-85 tok/s at 1K;
+   the engine's start ~12 s; decide after the end, CPU, ~5 min.) Later changes: one cand-type gap each while the calibration
+   stands (ANCHOR + the change's arm, ~27 min); a new daily re-runs cal.
+   A KERNEL ERROR (kwatch's marker or a failing kernel check) stops it at once: the daily back, a critical alert, exit 3, kwatch
+   NOT cleared; the part is NOT DECIDED (stopped).
+
+5. Outputs (results/r26/gate-nll-PART/): verdict.txt, six lines:
+     cal:  1 NLL GATE CALIBRATION: CALIBRATED | NOT CALIBRATED - TOO TIGHT | NOT DECIDED - BLIND | NOT DECIDED (named)
+           2 BAND max(|d_ST|, |d_B|) and the minimum detectable excess   3 POS / NEG: d, the band, the excess, the documents
+           4 INFO leave-one-out   5 INFO KL (top 64) / top-1   6 NOTHING SWITCHES
+     cand: 1 NLL GATE: CAND PASS | CAND FAIL (named) | NOT DECIDED (named)   2 BAND   3 CAND / P2
+           4 INFO the fork's own effect d(CAND) - d(P2) beside d(POS) - d(P2); the ANCHOR   5 INFO KL   6 NOTHING SWITCHES
+   decision.txt / .json, result.txt, result-line.txt, summary.txt, gates.txt, rules.txt, configs/, arms/ARM/ (score.tsv,
+   index.json, stderr.txt), foreign/. The starter's log: results/r26/gate-nll-PART-starter.log.
+
+6. The priority-rule override (only on Karl's word): a dated reason line in
+     /home/USER/ai-speed-testing/strata-compare/tmp/gatenll-priority-done
+
+7. After each part: tell Karl the verdict lines. After cand: the fork decision is Karl's (every other rule must pass too).
+   NOTHING SWITCHES.

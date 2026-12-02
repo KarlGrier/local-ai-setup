@@ -12,7 +12,10 @@
 # e7gate / e7cmp, afetch_rules.py priority (on a mock state file). Fake engines are copies of sleep named g13mock-eng
 # (never strata*), stopped by the test. Nothing outside scratch/mock is written (the configs, the stored results and the
 # trees are only read). Exit 0 = every check passed. (11-10 review fixes: the swap rule SW / SWE, the kernel stop's fatal line
-# KF, Basalt's short passes BS1 / BS2, fence4 in A, the INFO pair off by default in AF.)
+# KF, Basalt's short passes BS1 / BS2, fence4 in A, the INFO pair off by default in AF; review 2: guards after a stop KX,
+# lost answers of a left-out start LL, the after-check / the end's kernel error KA / KAE, a dying screen client SS, a job
+# with no engine NE, the per-run limits TO; review 3: never-served starts NS1 / NS2, an exact7 item without output EO, the
+# signal after the gap closed T3, the 8080 wording after a late kernel error KA / KAE.)
 set -u -o pipefail
 WS=/home/USER/ai-speed-testing/strata-compare; GD=$WS/work/r23/gate-0213; M=$GD/scratch/mock
 P=$WS/.venv/bin/python; PY="$P -I -B"
@@ -53,6 +56,8 @@ if cmd == "screen":                     # screen R N OFF0: the v0.2.11 gate's st
         recs = [json.loads(x) for x in (SRC / "speed" / f"B{k}{s}.jsonl").read_text().splitlines() if x.strip()]
         for x in recs:
             x["decode_tps"] = round(x["decode_tps"] * f, 2)
+        if s == "a" and os.environ.get("MOCK_SCREEN_SHORT_AT") and lab.endswith(os.environ["MOCK_SCREEN_SHORT_AT"]):
+            recs = recs[:1]   # (the client died after the first agent turn; abarm.sh still exits 0)
         (r / f"{n}{s}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in recs))
         total += len(recs)
     (r / f"{n}.wu.jsonl").write_text(json.dumps({"id": "warmup"}) + "\n")
@@ -147,7 +152,9 @@ cat > $M/lib/exact7.sh <<'EOF'
 # driver reads (x-math with the patch-guard line, x-112k); MOCK_KERR_E7=<name>: a kernel error with a fake engine running
 M=$(dirname $(dirname $(readlink -f $0)))
 L=$1; n=${L##*-}; v=MOCK_E7_$n; k=${!v:-7}
+[ "${MOCK_E7_SLEEP_AT:-}" = "$n" ] && sleep ${MOCK_E7_SLEEP_S:-20}   # (a run past its limit)
 if [ "${MOCK_KERR_E7:-}" = "$n" ]; then
+  : > $M/prof/$L-x-math.out   # (the item started, its engine killed before it printed the patch-guard line)
   $M/engines/engine-r23p0213/g13mock-eng 600 > /dev/null 2>&1 < /dev/null & echo $! >> $M/fake.pids; echo $! > $M/kerr-engine.pid
   echo "Xid 79 (mock): during exact7 $n" > $M/kernel_error; sleep 3
 fi
@@ -157,7 +164,11 @@ if [ "${MOCK_SWAP_E7:-}" = "$n" ]; then   # an engine of this run with VmSwap 20
 fi
 g="strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn gr_fork draft_cum prefill_v2]"
 [ "${MOCK_GUARDS_OFF:-0}" = 1 ] && g="strata patch guards: 7 checked, 1 off [gr_fork: off]"
-echo "$g" > $M/prof/$L-x-math.out; echo "output : 1 2 3" > $M/prof/$L-x-112k.out
+for it in x-math s-math x-code s-code x-p2000 x-32k x-112k; do   # every item's output (MOCK_E7_NOOUT=<name>:<item>: none)
+  if [ "${MOCK_E7_NOOUT:-}" = "$n:$it" ]; then echo "decode 64 tokens (mock, no output line)" > $M/prof/$L-$it.out
+  else echo "output : 1 2 3 $it" > $M/prof/$L-$it.out; fi
+done
+printf '%s\noutput : 1 2 3\n' "$g" > $M/prof/$L-x-math.out
 echo "$L-x-math out abcd1234 (${REF:-C*13} abcd1234) =  ms/round 10.00  prompt ms 100"
 echo "exact7 $L: $k/7 identical to ${REF:-C*13}"
 echo "exact7-slots $L: 3238+3300 slots (5080 + 4060 Ti); ${REF:-C*13}: 3238+3300 -> MATCHED"
@@ -193,6 +204,7 @@ case $1 in
   begin) echo "begin $2" >> $M/pg4.log; echo "phase 4 gap: $2 (since mock)" > $M/hold
          sleep 600 > /dev/null 2>&1 < /dev/null & echo $! > $M/lockpid; echo "mock port_gap4: gap open";;
   end) echo "end" >> $M/pg4.log; [ -n "${MOCK_END_SLEEP:-}" ] && sleep $MOCK_END_SLEEP
+       [ "${MOCK_KERR_END:-0}" = 1 ] && echo "Xid 79 (mock): during port_gap4.sh end" > $M/kernel_error
        [ "${MOCK_END_FAIL:-0}" = 1 ] && { echo "mock port_gap4: the daily did not start"; exit 1; }
        kill $(cat $M/lockpid) 2> /dev/null; rm -f $M/lockpid $M/hold; echo "mock port_gap4: served build back";;
 esac
@@ -257,6 +269,9 @@ if a[0] == "envcli":
     job = int(opt("--job"))
     while alive(job):
         time.sleep(0.1)
+    if os.environ.get("MOCK_ENVCLI_NOENG") == Path(a[2]).name:
+        print(f"ENV CHECK FAILED - the arm is void: no engine {a[1]} started in job {job}")
+        gate("FAIL", f"no engine {a[1]} started in job {job}"); sys.exit(1)
     if os.environ.get("MOCK_ENVCLI_BAD") == Path(a[2]).name:
         print("ENV CHECK FAILED - the arm is void: mock"); gate("FAIL", "mock envcli mismatch"); sys.exit(1)
     print(f"ENV CHECK OK: 7 engine start(s) ({opt('--mode')}), mock"); gate("PASS", "mock envcli"); sys.exit(0)
@@ -361,7 +376,7 @@ chk "A switchref PASS on the copy of the switch gap; the rules' selftest ran; th
 chk "A rules.txt frozen and the single-card plan made before the gap opened" "[ -s $O/rules.txt ] && [ \$(line_of $O/summary.txt 'rules frozen') -lt \$(line_of $O/summary.txt 'mock port_gap4: gap open') ] && grep -q '\"max_tokens\": 512' $O/single/single-plan.json"
 chk "A port_gap4 begin once, end once; the gap closed" "[ \$(nbeg) = 1 ] && [ \$(nend) = 1 ] && [ ! -e $M/lockpid ] && [ ! -e $M/hold ]"
 chk "A the order: exact7 s213 p213off x28h p213a p213b nov2 da2 pa2; long40; screen B1 P1 P2 B2 B3 P3; Basalt M H / H M / M H; the single card" "grep -oE 'exact7 g13[0-9]+-[a-z0-9]+ \(|3 KL: pf_yardstick|server g13[0-9]+-[A-Za-z0-9-]+ ' $O/summary.txt | sed -E 's/^exact7 g13[0-9]+-([a-z0-9]+) \(/\1/; s/^server g13[0-9]+-//; s/ \$//; s/^3 KL.*/pfy/' | tr '\n' ',' | grep -qx 's213,p213off,x28h,p213a,p213b,nov2,da2,pa2,pfy,B1,P1,P2,B2,B3,P3,bpM-decode-1,bpM-pp16k-1,bpM-pp64k-1,bpH-decode-1,bpH-pp16k-1,bpH-pp64k-1,bpH-decode-2,bpH-pp16k-2,bpH-pp64k-2,bpM-decode-2,bpM-pp16k-2,bpM-pp64k-2,bpM-decode-3,bpM-pp16k-3,bpM-pp64k-3,bpH-decode-3,bpH-pp16k-3,bpH-pp64k-3,SG,'"
-chk "A exactness: e7_release, e7_vs_p028x, guards, e7_repeat, e7_v2 PASS; every exact7 item's env checked (6 required + 2 INFO); e7_af2 INFO; no s028 (7/7)" "for k in e7_release e7_vs_p028x guards e7_repeat e7_v2; do grep -q \"^\$k PASS\" $O/gates.txt || exit 1; done; [ \$(grep -cE '^env_(s213|p213off|x28h|p213a|p213b|nov2)_e7 PASS' $O/gates.txt) = 6 ] && [ \$(grep -cE '^infoenv_(da2|pa2)_e7 PASS' $O/gates.txt) = 2 ] && grep -q '^e7_af2 INFO exact7 g13[0-9]*-pa2: 7/7, slots MATCHED' $O/gates.txt && ! grep -q 's028' $O/summary.txt"
+chk "A exactness: e7_release, e7_vs_p028x, guards, e7_repeat, e7_v2 PASS; every exact7 item's env checked (6 required + 2 INFO); e7_af2 INFO; no s028 (7/7)" "for k in e7_release e7_vs_p028x guards e7_repeat e7_v2; do grep -q \"^\$k PASS\" $O/gates.txt || exit 1; done; [ \$(grep -cE '^env_(s213|p213off|x28h|p213a|p213b|nov2)_e7 PASS' $O/gates.txt) = 6 ] && [ \$(grep -cE '^infoenv_(da2|pa2)_e7 PASS' $O/gates.txt) = 2 ] && grep -q '^e7_af2 INFO exact7 g13[0-9]*-pa2: 7/7, slots MATCHED' $O/gates.txt && ! grep -q 'exact7 g13[0-9]*-s028 (' $O/summary.txt"
 chk "A KL: env_pfy, kl2_p213, kl3_p213 PASS; logits INFO (0 of 40 vs x28h and p211)" "grep -q '^env_pfy PASS' $O/gates.txt && grep -q '^kl2_p213 PASS' $O/gates.txt && grep -q '^kl3_p213 PASS' $O/gates.txt && grep -q '^logits_vs_p028x INFO 0 of 40' $O/gates.txt && grep -q '^logits_vs_p0211 INFO 0 of 40' $O/gates.txt"
 chk "A every server start's env (engine + server.py), armenv and fetch start line PASS: 6 screen + 18 Basalt starts = 72 gates; no void / foreign / fatal" "[ \$(grep -cE '^(env|fenv|line)_(B[123]|P[123]|bp[MH]-(decode|pp16k|pp64k)-[123]) PASS' $O/gates.txt) = 72 ] && ! grep -qE '^(void|foreign|fatal|rc|swap)_' $O/gates.txt"
 chk "A after the gap: lossless, lost_answers, startlines_P (v0.2.13's wanted lines), cont_P PASS; the speed lines and Basalt PASS" "for k in lossless lost_answers startlines_P cont_P; do grep -q \"^\$k PASS\" $O/gates.txt || exit 1; done; grep -q 'speed screen decode: P +0.00 % vs B' $O/decision.txt && grep -q 'Basalt struct decode: P .* -> PASS' $O/decision.txt && [ \$(line_of $O/summary.txt 'port_gap4.sh end: the daily back') -lt \$(line_of $O/summary.txt 'gate lossless PASS') ]"
@@ -438,9 +453,29 @@ setup; run H2 MOCK_PRIO_AT=-B2
 chk "H2 a find during the gap (during screen B2): exit 8, no later start, the gap ended cleanly, INCOMPLETE (stopped)" "[ $RC = 8 ] && [ \$(nbeg) = 1 ] && [ \$(nend) = 1 ] && ! grep -q 'server g13[0-9]*-B3 ' $O/summary.txt && grep -q '^STOPPED: the priority rule stopped the gap' $O/decision.txt && [[ \"\$(V)\" == 'BASELINE INCOMPLETE ('*'stopped'* ]] && grep -q '^STOPPED by the priority rule' $O/result.txt"
 
 setup; run KE MOCK_KERR_AT=-P1
-chk "KE a kernel error during screen P1: the engine killed at once, exit 3, no later start, the daily back, the marker kept" "[ $RC = 3 ] && ! alive $M/kerr-engine.pid && [ -e $M/out-KE/kerr.seen ] && ! grep -q 'server g13[0-9]*-P2 ' $O/summary.txt && [ \$(nend) = 1 ] && [ -s $M/kernel_error ] && grep -q '^KERNEL ERROR during the gap - stopped at once, the daily back on 8080; kwatch not cleared' $O/result.txt"
+chk "KE a kernel error during screen P1: the engine killed at once, exit 3, no later start, the daily back, the marker kept" "[ $RC = 3 ] && ! alive $M/kerr-engine.pid && [ -e $M/out-KE/kerr.seen ] && ! grep -q 'server g13[0-9]*-P2 ' $O/summary.txt && [ \$(nend) = 1 ] && [ -s $M/kernel_error ] && grep -q '^KERNEL ERROR during the gap - stopped at once, the daily back on 8080 (it answers now); kwatch not cleared' $O/result.txt"
 setup; run KX MOCK_KERR_E7=p213a
-chk "KX a kernel error during exact7 p213a: its engine killed at once, exit 3, no long40 / screen, INCOMPLETE" "[ $RC = 3 ] && ! alive $M/kerr-engine.pid && ! grep -q '3 KL: pf_yardstick' $O/summary.txt && ! grep -q 'server g13' $O/summary.txt && [ \$(nend) = 1 ] && [[ \"\$(V)\" == 'BASELINE INCOMPLETE ('* ]]"
+chk "KX a kernel error during exact7 p213a (its x-math .out left empty): its engine killed at once, exit 3, no long40 / screen, guards NOT written, INCOMPLETE (stopped)" "[ $RC = 3 ] && ! grep -q '^guards ' $O/gates.txt && [[ \"\$(V)\" == 'BASELINE INCOMPLETE (stopped'* ]] && ! alive $M/kerr-engine.pid && ! grep -q '3 KL: pf_yardstick' $O/summary.txt && ! grep -q 'server g13' $O/summary.txt && [ \$(nend) = 1 ] && [[ \"\$(V)\" == 'BASELINE INCOMPLETE ('* ]]"
+setup; run LL MOCK_FOREIGN_AT=-P2 MOCK_LOST_AT=-P2
+chk "LL #3961's line only in a left-out start's server log (P2, a foreign GPU user): not read - lost_answers PASS; INCOMPLETE (foreign_P2 ...)" "grep -q '^lost_answers PASS' $O/gates.txt && grep -q '^foreign_P2 FAIL' $O/gates.txt && [[ \"\$(V)\" == 'BASELINE INCOMPLETE ('*'foreign_P2'* ]]"
+setup; run KA MOCK_KFAIL_AT=g13-after
+chk "KA the kernel check after the daily came back fails: the daily back (end once), the CPU checks and decide ran, exit 3, INCOMPLETE (stopped)" "[ $RC = 3 ] && [ \$(nend) = 1 ] && grep -q '^KERNEL ERROR after the gap.*the daily back on 8080 (it answers now)' $O/result.txt && [ \"\$(V)\" = 'BASELINE INCOMPLETE (stopped)' ] && grep -q '^lossless PASS' $O/gates.txt"
+setup; run KAE MOCK_KERR_END=1 MOCK_8080_DOWN=1
+chk "KAE kwatch's marker appears during port_gap4.sh end and 8080 does not answer: kcheck_after FAIL naming it, exit 3, INCOMPLETE (stopped), the result says 8080 may be down (not 'the daily back')" "[ $RC = 3 ] && grep -q \"^kcheck_after FAIL kwatch's marker appeared during port_gap4.sh end\" $O/gates.txt && [ \"\$(V)\" = 'BASELINE INCOMPLETE (stopped)' ] && grep -q '8080 may be down (kwatch stops every engine on a kernel error): check 8080' $O/result.txt && ! grep -q 'the daily back' $O/result.txt"
+setup; run SS MOCK_SCREEN_SHORT_AT=-B3
+chk "SS the screen client died in B3 (8 of 9 records, abarm.sh rc 0): void_B3 FAIL, B3 moved to speed/void, INCOMPLETE (void_B3, speed screen)" "grep -q '^void_B3 FAIL screen pass B3: 8 of 9 workload records' $O/gates.txt && [ -e $O/speed/void/B3a.jsonl ] && [ ! -e $O/speed/B3n.jsonl ] && [[ \"\$(V)\" == 'BASELINE INCOMPLETE ('*'void_B3'*'speed screen'* ]]"
+setup; run NE MOCK_ENVCLI_NOENG=PH.json
+chk "NE PH's CLI jobs start no engine: env_p213a_e7 / env_pfy left out -> INCOMPLETE naming them, not FAIL" "[[ \"\$(V)\" == 'BASELINE INCOMPLETE ('* ]] && [[ \"\$(V)\" == *'env_p213a_e7'* ]] && [[ \"\$(V)\" == *'env_pfy'* ]] && ! grep -q 'BASELINE FAIL' $O/decision.txt"
+setup; run TO MOCK_LIMIT_S=6 MOCK_SLEEP_AT=-B2 MOCK_SLEEP_S=20 MOCK_E7_SLEEP_AT=nov2 MOCK_E7_SLEEP_S=20
+chk "TO B2's server run and exact7 nov2 pass their limits (6 s in the mock): their trees stopped, timeout_B2 / timeout_e7nov2 FAIL, the gap went on (B3 ran), INCOMPLETE naming both, exit 0" "[ $RC = 0 ] && grep -q '^timeout_B2 FAIL .*ran past its limit of 6 s' $O/gates.txt && grep -q '^timeout_e7nov2 FAIL' $O/gates.txt && grep -q 'server g13[0-9]*-B3 ' $O/summary.txt && [[ \"\$(V)\" == 'BASELINE INCOMPLETE ('*'timeout_B2'* ]] && [[ \"\$(V)\" == *'timeout_e7nov2'* ]] && ! grep -q '^e7_v2' $O/gates.txt"
+setup; run NS1 MOCK_FAIL_AT=-P2
+chk "NS1 (review 3) P2's server never served (server exited): no line_P2 gate, rc_P2 FAIL, INCOMPLETE (rc_P2, speed screen), no FAIL" "! grep -q '^line_P2' $O/gates.txt && grep -q '^rc_P2 FAIL the client chain wrote no rc line' $O/gates.txt && [[ \"\$(V)\" == 'BASELINE INCOMPLETE ('*'rc_P2'*'speed screen'* ]]"
+setup; run NS2 MOCK_FAIL_AT=-bpM-pp64k-2
+chk "NS2 (review 3) the daily's Basalt run bpM-pp64k-2 never served: no line_ gate, rc_ FAIL, M pp64k 2 of 3 -> INCOMPLETE (rc_bpM-pp64k-2, Basalt fixtures), no FAIL" "! grep -q '^line_bpM-pp64k-2' $O/gates.txt && grep -q 'B (M) pp64k 2 of 3' $O/decision.txt && [[ \"\$(V)\" == 'BASELINE INCOMPLETE ('*'rc_bpM-pp64k-2'*'Basalt fixtures'* ]]"
+setup; run EO MOCK_E7_NOOUT=p213a:x-112k
+chk "EO (review 3) exact7 p213a's x-112k wrote no output: rc_e7p213a FAIL naming it, the pair not judged, no repeat / v2 against it, INCOMPLETE (rc_e7p213a ...)" "grep -q '^rc_e7p213a FAIL exact7 g13[0-9]*-p213a: item x-112k wrote no output' $O/gates.txt && ! grep -q '^e7_vs_p028x' $O/gates.txt && ! grep -qE 'exact7 g13[0-9]*-(p213b|nov2) \(' $O/summary.txt && [[ \"\$(V)\" == 'BASELINE INCOMPLETE ('*'rc_e7p213a'* ]]"
+setup; bgrun T3 $O/summary.txt '\(mock\) after_gap sleeps' MOCK_AFTER_SLEEP=3
+chk "T3 (review 3) a signal during the CPU checks after port_gap4.sh end: exit 7, 'the gap had already closed', end once" "[ $RC = 7 ] && grep -q '^INTERRUPTED: the gap had already closed (port_gap4.sh end had run' $O/result.txt && [ \$(nend) = 1 ] && grep -q 'would alert: v0.2.13 baseline gate interrupted - the driver was stopped; the gap had already closed' $O/summary.txt"
 setup; run N MOCK_ENGINES_LEFT=1
 chk "N engines left after 8080 stopped: exit 5, the gap closed, nothing measured" "[ $RC = 5 ] && [ \$(nbeg) = 1 ] && [ \$(nend) = 1 ] && grep -q '^not run: engines still running after 8080 stopped' $O/result.txt && ! grep -q 'exact7 g13' $O/summary.txt"
 setup; run K2 MOCK_END_FAIL=1

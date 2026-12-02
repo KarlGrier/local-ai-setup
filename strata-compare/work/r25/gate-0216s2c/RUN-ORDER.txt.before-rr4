@@ -1,0 +1,46 @@
+v0.2.16 GATE 2C-SERVE - run order (written 2026-11-20 02:xx at the desk; nothing here has run but the selftests, the mock and
+--dry-run). Parts 1-6 of results/r25/GATE-2C-PLAN-1120.md; part 7 (the Qwen4 shapes) is its own gate: work/r25/gate-0216s2s/.
+The note: results/r25/GATE-2C-1120.md. NOTHING SWITCHES: 8080 stays the daily (P028x).
+
+TIME
+  before the gap (8080 serving, CPU, nice 19): ~30 min (the serve suite ~15 (1,997 tests at the desk 11-19), fence4 seconds, the
+    launcher desk check seconds, the CPU readers ~3, the selftest / configs / plans ~1)
+  with 8080 DOWN: expected ~22 min (open 1, TB 6, TP 6, SP 5, SV 3, end 1; run 1 11-20: 03:58-04:28 in all) + (run 1's
+    fixes) ~1 min a LOST / LOST? case inside TB / TP (4 repeats each) and TR ~3 min after SV only when the port lost a case
+    the daily has not asked (INFO only); deadline 40 min for new steps (G2C_MAX_MIN);
+    WORST CASE 60 min (GAP_MAX_MIN = the deadline 40 + 20: a 14-min start limit begun at minute 39, the lock sweep and
+    port_gap4.sh end, the open's wait)
+  the window: the first check wants 90 min inside the window (a weekday: start by 16:30), right before begin 60 min (begin by
+  17:00); Karl's 11-19 open night (KARL_NIGHT_1119) is the only override that stands in for the weekday clause (gate 2B's
+  rule, verbatim). Without the port's reader (see 0) SV does not start: ~3 min less, pictures NOT DECIDED.
+
+0. DONE 11-20 03:26-03:27 (the coordinator's word): v0.2.16's own picture reader, rc 0, engine-r25p0216vision/strata-vision
+   5f99ff778671 (16 steps, CPU). For a rebuild, ONE BUILD AT A TIME (not beside another build), nogap-run's log apart from the
+   build's own build-vision.log:
+     mkdir -p /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2c-prep
+     systemd-run --user --unit=build-vision0216 /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh \
+       /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2c-prep/build-vision-run.log \
+       /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2c/build-vision0216.sh
+   Done = engine-r25p0216vision/{strata-vision, strata-vision.SHA256, SOURCE}. Without it the gate still runs; its pictures part
+   is NOT DECIDED (the verdict says so).
+1. Checks (no GPU, writes only under work/r25/gate-0216s2c/scratch/):
+     .venv/bin/python -I -B work/r25/gate-0216s2c/gate0216s2c_rules.py selftest work/r25/gate-0216s2c/scratch/selftest   (62 / 0)
+     .venv/bin/python -I -B work/r25/gate-0216s2c/serve_client.py selftest work/r25/gate-0216s2c/scratch/client-selftest   (22 / 0)
+     .venv/bin/python -I -B work/r25/gate-0216s2c/pic_client.py selftest work/r25/gate-0216s2c/scratch/pic-selftest        (8 / 0)
+     bash work/r25/gate-0216s2c/gap-mock-test.sh        (78 checks: every scenario + the starter; ALL CHECKS PASSED)
+     bash work/r25/gate-0216s2c/gap-gate0216s2c.sh --dry-run   -> "DRY RUN done: 0 refusal(s)" once the shape prep has ended
+     (while shape-prep0216 runs it says 2: the build unit and its ninja in the port's tree)
+2. The review (one, as for 2A / 2B), then the .ready file (Claude writes it after the review; the starter refuses without it):
+     cd-free form, every path absolute:
+     G=/home/USER/ai-speed-testing/strata-compare; s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude <date>: <the review's result>; sha256 $(s $G/work/r25/gate-0216s2c/gap-gate0216s2c.sh), rules $(s $G/work/r25/gate-0216s2c/gate0216s2c_rules.py), mkcfg $(s $G/work/r25/gate-0216s2c/make_configs0216s2c.py), sclient $(s $G/work/r25/gate-0216s2c/serve_client.py), pclient $(s $G/work/r25/gate-0216s2c/pic_client.py), tclient $(s $G/work/r22/toolrecovery/toolrecovery_live.py), cr $(s $G/work/r23/confirm-0213/confirm0213_rules.py), dclient $(s $G/work/r23/confirm-0213/confirm_client.py), switch $(s $G/work/r23/switch-gap/switch_rules.py), ru $(s $G/work/r23/port0211_rules.py), g17 $(s $G/work/r22/g17_rules.py), sq $(s $G/work/r23/sampled-qwen/sq.py), mk2b $(s $G/work/r25/gate-0216s2b/make_configs0216s2b.py), pb $(s $G/work/r22/pic_budget.py), s1 $(s $G/results/r25/port0216/r25-port0216-s1.json), s2 $(s $G/results/r25/port0216/r25-port0216-s2.json), starter $(s $G/work/r25/gate-0216s2c/gate-start.sh)" > $G/work/r25/gate-0216s2c/gap-gate0216s2c.sh.ready
+3. The gate (a user unit; the starter waits for the build units - shape-prep0216 among them - and for no open gap, retries a busy
+   refusal every 15 min for up to 6 h, then alerts):
+     systemd-run --user --unit=gate0216s2c --description="v0.2.16 gate 2C-serve" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2c/gate-start.sh
+   Exit 1 = busy (retried), 6 = hard refusal (alert), 8 = the priority rule (final), 0 = done, 3 = kernel error, 7 = signal.
+   Results: results/r25/gate-0216s2c/{verdict.txt, decision.txt, decision.json, result.txt, summary.txt, gates.txt};
+   the starter's log results/r25/gate-0216s2c-starter.log.
+4. After: the result note (results/r25/GATE-2C-RESULT-...md) from decision.txt; nothing to clean (no models, no builds).
+
+Open (named in the note): the jan shape of toolrecovery_live.py reads Jan's assistant file and its MCP servers' source files
+(~/.local/share/Jan, ~/ai/deep-research/tools) at run time, exactly as gap 16 and the v0.2.11 gate did - not read here.

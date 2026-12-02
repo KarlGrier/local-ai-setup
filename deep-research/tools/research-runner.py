@@ -239,9 +239,30 @@ def strata_idle_for_us() -> tuple[bool, str]:
     return True, ""
 
 
+STEAM_GUARD = rc.SC / "bringup" / "lib" / "steam-guard.sh"
+
+
+def steam_refusal() -> str:
+    """2026-11-13 (Karl, "Close Steam first"): '' when Steam is not running, else the refusal line. strata-compare's
+    bringup/lib/steam-guard.sh check (exact process names): exit 3 + the line = Steam runs; anything else (exit 0, the
+    file missing, the check failing) goes on, as strata-ensure.sh's other gates do."""
+    try:
+        r = subprocess.run(["/bin/bash", str(STEAM_GUARD), "check"], capture_output=True, text=True, timeout=30,
+                           stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return (r.stdout.strip() or "Close Steam first") if r.returncode == 3 else ""
+
+
 def restart_strata(reason: str) -> bool:
     """Free Strata's chat cache: hold research at the gate, wait for the call in progress, stop Strata, start it again
-    (strata-ensure.sh), release. Same config (C*18t); takes ~15 s plus the wait."""
+    (strata-ensure.sh), release. Same config (C*18t); takes ~15 s plus the wait.
+    2026-11-13 (Karl): not while Steam runs (its start would be refused and leave Strata down): Strata keeps serving,
+    nothing is stopped; asked before the hold and again after the wait (False = not restarted)."""
+    steam = steam_refusal()
+    if steam:
+        log(f"restart_strata ({reason}): not restarting - {steam}")
+        return False
     ctl = json.loads(rc.CONTROL_FILE.read_text()) if rc.CONTROL_FILE.exists() else {}
     ctl.update(pause=True, reason=reason)
     rc.CONTROL_FILE.write_text(json.dumps(ctl))
@@ -253,6 +274,10 @@ def restart_strata(reason: str) -> bool:
             return False
     except (requests.RequestException, ValueError):
         pass                                       # no proxy: nothing of ours can be running
+    steam = steam_refusal()                        # (Steam may have opened during the wait; the next tick rewrites the control)
+    if steam:
+        log(f"restart_strata ({reason}): not restarting - {steam}")
+        return False
     stop = subprocess.run([str(rc.SC / "run-strata.sh"), "stop"], cwd=rc.SC, env={**clean_env(), "STRATA_PORT": "8080"},
                           capture_output=True, text=True, timeout=180)
     for _ in range(60):                            # the old server must be gone, or strata-ensure.sh says "busy"

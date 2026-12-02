@@ -1,0 +1,6 @@
+2D-2 PK: NOT ADOPTABLE - WITHIN NOISE AT 128K, 200K (EXACT; Karl 11-19 wants faster beyond the 1 % noise)
+EXACTNESS EXACT - exact7 7/7 vs 2A's reference (exact7 g2d211200817-pk216: 7/7, slots MATCHED); long40 0 of 40 logit files differ from 2A's p216; kl2 PASS, kl3 PASS (the bytes rule) | exactness rests on exact7's x-32k / x-112k items + the cold needles (long40 cannot see either switch: pf_yardstick runs without --kv-resident)
+COLD 128K WITHIN NOISE, 200K WITHIN NOISE
+NEEDLES cold P2 8/8, PK 8/8; warm P2 32/32, PK 32/32 (INFO)
+DECODE NOT MEASURED: neither switch is read on the decode or verify path (prefill.cpp only); the warm follow-ups (read through the decode windows) are INFO
+NOTHING SWITCHES: 2D measures one switch against P2; adoption is Karl's call, and before any switch the final port-vs-daily comparison runs on exactly the config that would be served (Karl 11-19)

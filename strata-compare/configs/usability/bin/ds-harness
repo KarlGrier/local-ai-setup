@@ -9,6 +9,9 @@
 # The unit has no [Install] section: it never starts by itself, after a reboot only the icon starts it. A systemd service
 # belongs to no window, and no model switch touches it. If nothing is on 8080 (the idle stop) the icon starts Qwen, as
 # every other app icon does; it never changes a model that is running, and starts nothing while a test holds the GPUs.
+# 11-13 (Karl, "Close Steam first"; bringup/lib/steam-guard.sh): nor while Steam runs - the page still opens (its Qwen
+# Cloud model works), the model is not started, a notice "Close Steam first" says why, and `open` exits 3. A model that
+# already serves 8080 is used as before.
 # dsh-strata (port 3080, ~/.dsh) is a separate setup and is not touched by this.
 #
 # The page's URL carries a token that is new for each start, printed only on DS Harness's output. That output goes to a
@@ -20,7 +23,12 @@ HOME_DS=${DS_HARNESS_HOME:-$HOME/.dsh-deepseek}; PORT=${DS_HARNESS_PORT:-3081}; 
 LOG=$HOME_DS/service.log; PATCH=$HOME_DS/profiles/web/cordis.patch.yml; TEMPLATE=$SC/configs/usability/dsh/web.deepseek.patch.yml
 NODE_DIR=$HOME/.local/opt/node-v24.22.0/bin; DSH=$HOME/.local/opt/dsh-0.2.0-rc.2/node_modules/.bin/dsh
 OPEN=${DS_HARNESS_OPEN:-xdg-open}; WAIT_S=${DS_HARNESS_WAIT_S:-120}
+ENSURE=${DS_HARNESS_ENSURE:-$BIN/strata-ensure.sh}; OPEN_LOCK=${DS_HARNESS_OPEN_LOCK:-$SC/tmp/ds-harness-open.lock}   # (tests override both)
 ICONS="ds-harness ds-harness-stop switch-to-deepseek back-to-qwen stop-model"
+STEAM_GUARD=$SC/bringup/lib/steam-guard.sh   # 11-13: the shared read-only check (exact process names)
+[ -r "$STEAM_GUARD" ] && source "$STEAM_GUARD"
+steam_up() { declare -F steam_running > /dev/null && steam_running > /dev/null; }   # (the guard missing: go on, fail-open)
+stopped_model() { grep -qsF "boot $(cat /proc/sys/kernel/random/boot_id)" "$SC/tmp/ds-session" && grep -qsx 'state stopped' "$SC/tmp/ds-session"; }
 
 notify() { notify-send -a "DS Harness" -i "${3:-applications-internet}" -u "${4:-normal}" "$1" "$2" 7>&- 2> /dev/null || true; }
 active() { systemctl --user is-active -q "$UNIT"; }
@@ -31,17 +39,23 @@ lock_free() { [ ! -e "$1" ] || flock -n "$2" "$1" true 2> /dev/null; }
 
 model_if_none() {   # as the other app icons: nothing on 8080 -> Qwen. Quietly nothing while a test holds the GPUs
   model_up && return 0
+  # 11-13 (Karl, Close Steam first): not while Steam runs - the notice, nothing started (3); the page opens anyway
+  if steam_up; then   # (review 11-13: what brings the model back - Back to Qwen only from Stop model's state)
+    if stopped_model; then notify "$STEAM_GATE_TITLE" "$(steam_body "click Back to Qwen (or open DS Harness again)")"
+    else notify "$STEAM_GATE_TITLE" "$(steam_body "open DS Harness again")"; fi
+    return "$STEAM_GATE_RC"
+  fi
   # (Karl 11-09, Stop model) the model is stopped: its test lock is held, but opening DS Harness brings Qwen back -
   # strata-ensure.sh runs the full Back to Qwen path (P028x checked, the lock and the research hold released)
   if grep -qsF "boot $(cat /proc/sys/kernel/random/boot_id)" "$SC/tmp/ds-session" && grep -qsx 'state stopped' "$SC/tmp/ds-session"; then
-    setsid -f env -u HTTP_PROXY -u HTTPS_PROXY "$BIN/strata-ensure.sh" "DS Harness" > /dev/null 2>&1 < /dev/null 7>&-; return 0
+    setsid -f env -u HTTP_PROXY -u HTTPS_PROXY "$ENSURE" "DS Harness" > /dev/null 2>&1 < /dev/null 7>&-; return 0
   fi
   lock_free "$SC/tmp/gpu-test.lock" -x && lock_free "$SC/tmp/suite/heavy.lock" -s || return 0
-  setsid -f env -u HTTP_PROXY -u HTTPS_PROXY "$BIN/strata-ensure.sh" "DS Harness" > /dev/null 2>&1 < /dev/null 7>&-
+  setsid -f env -u HTTP_PROXY -u HTTPS_PROXY "$ENSURE" "DS Harness" > /dev/null 2>&1 < /dev/null 7>&-
 }
 
 open_it() {
-  mkdir -p "$SC/tmp"; exec 7> "$SC/tmp/ds-harness-open.lock"
+  mkdir -p "$(dirname "$OPEN_LOCK")"; exec 7> "$OPEN_LOCK"
   flock -n 7 || exit 0                   # a second click while the first is still starting it
   if ! active; then
     notify "Starting DS Harness" "It opens in your browser in a few seconds."
@@ -55,8 +69,11 @@ open_it() {
     sleep 0.5
   done
   [ -n "$u" ] || { notify "DS Harness did not answer" "No page on 127.0.0.1:$PORT after $WAIT_S s. The service keeps running; click again, or use Stop DS Harness." dialog-error critical; exit 1; }
-  model_if_none
+  local mrc=0; model_if_none || mrc=$?
   setsid -f "$OPEN" "$u" > /dev/null 2>&1 < /dev/null 7>&-
+  local orc=$?
+  [ "$mrc" = "${STEAM_GATE_RC:-3}" ] && exit "$mrc"   # (Steam: the page opened, the model was not started)
+  return $orc
 }
 
 stop_it() {
@@ -71,7 +88,12 @@ serve() {
   install -m 600 /dev/null "$LOG"        # a fresh file for this start's token, readable by Karl's user only
   exec >> "$LOG" 2>&1 < /dev/null
   source "$BIN/offline-env.sh"
-  export PATH="$NODE_DIR:$PATH" DSH_HOME=$HOME_DS STRATA_API_KEY=local-no-key      # not a secret: Strata on 127.0.0.1 takes any key
+  # 2026-11-10 (Karl): the model connection may reach this one outside host (the Qwen Cloud Token Plan provider);
+  # every other outside host stays behind offline-env.sh's refusing proxy. The agent's shell commands get no network
+  # at all: dsh/sandbox-shim/bwrap (first in PATH) adds --unshare-net to DS Harness's own bwrap sandbox and masks the
+  # credentials file and this log from them. Backup: ds-harness.before-tokenplan1110.
+  export NO_PROXY="$NO_PROXY,token-plan.maas.qwencloudapi.com" no_proxy="$no_proxy,token-plan.maas.qwencloudapi.com"
+  export PATH="$SC/configs/usability/dsh/sandbox-shim:$NODE_DIR:$PATH" DSH_HOME=$HOME_DS STRATA_API_KEY=local-no-key      # not a secret: Strata on 127.0.0.1 takes any key
   export DSH_TELEMETRY_MODE=OFF DSH_TELEMETRY_OTLP_URL=http://127.0.0.1:9/         # the same settings as dsh-strata
   exec "$DSH" --profile web --host 127.0.0.1 --port "$PORT" --no-open
 }

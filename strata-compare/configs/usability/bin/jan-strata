@@ -8,6 +8,9 @@ HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 # 11-06 (Karl): the DeepSeek model entry, added once while Jan is closed (jan-add-deepseek.py; silent otherwise)
 "$HERE/jan-add-deepseek.py" --if-pending 2> /dev/null || true
 source "$HERE/offline-env.sh"
+# 2026-11-10 (Karl): Jan may reach this one outside host (the Qwen Cloud Token Plan provider); every other outside
+# host stays blocked by offline-env.sh's refusing proxy. Backup: jan-strata.before-tokenplan1110.
+export NO_PROXY="$NO_PROXY,token-plan.maas.qwencloudapi.com" no_proxy="$no_proxy,token-plan.maas.qwencloudapi.com"
 # Strata keeps the RTX 5080's memory nearly full: Jan's window is drawn in software, so it takes no VRAM from the model
 # (with the monitor on the iGPU this changes nothing visible).
 export WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 LIBGL_ALWAYS_SOFTWARE=1

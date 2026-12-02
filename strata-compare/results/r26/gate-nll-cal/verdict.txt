@@ -1,0 +1,6 @@
+NLL GATE CALIBRATION: CALIBRATED - the positive control passes, the negative control fails
+BAND max(|d_ST| 0.0040, |d_B| 0.0000) = 0.0040 nats/token; minimum detectable excess ~0.0136 (band + 1.645 x sd 0.0058)
+POS PASS: d -0.0080 (90 % -0.0136..-0.0023), band 0.0040, excess -0.0120 (5th pct -0.0226) -> aggregate PASS; documents standing out (tau 0.0185): none | NEG FAIL: d -0.0234 (90 % -0.0414..-0.0054), band 0.0040, excess -0.0273 (5th pct -0.0458) -> aggregate PASS; documents standing out (tau 0.0185): doc 13 +0.0702 > 2.865 x 0.0202
+INFO leave-one-out: ST against the other alone PASS (d -0.0040, band 0.0000); B against the other alone PASS (d +0.0000, band 0.0040)
+INFO KL (top 64) / top-1: ST KL mean 0.0132 p90 0.0229 >1 134 top-1 changed 3750/98330; B KL mean 0.0000 p90 0.0000 >1 0 top-1 changed 0/98330; POS KL mean 0.0141 p90 0.0234 >1 126 top-1 changed 3636/98330; NEG KL mean 0.1517 p90 0.3268 >1 2352 top-1 changed 12969/98330
+NOTHING SWITCHES: every verdict is a proposal to Karl

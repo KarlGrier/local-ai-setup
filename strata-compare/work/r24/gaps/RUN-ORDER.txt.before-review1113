@@ -1,0 +1,158 @@
+r24 GAPS (engine-speed round 1111) - run order (written 2026-11-13 by a helper; Claude reviews it - ONE full fresh review of
+the driver + a short check of each gap's arm file (GAP-SCHEDULE-1113.md P3) - and starts it; NOTHING HERE HAS RUN FOR REAL:
+only the two selftests, every arm file's --dry-run and the --mock test ran). Inputs (binding): results/r24/PLAN-MAIN-1113.md
+(testing rules), PLAN-EXPERIMENTAL-1113.md (ground rules, X5 X6 X7 X9 X14), GAP-SCHEDULE-1113.md (P2, P3, the gap table and
+Karl's answers of 11-13), A0/DESK-A0.md. Karl 11-13: "Schedule OK as written, main-plan gaps first; ... then run the gaps
+whenever they fit." NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json, engine-r23afetch 153ce47d3ef0).
+
+FILES (work/r24/gaps/)
+  gap-r24.sh        THE DRIVER, one for every gap: gap-r24.sh ARMFILE [--dry-run | --mock]. Exit 0 done, 1 busy, 2 a bad
+                    argument / arm file, 3 a kernel error (stopped at once, the daily back, kwatch not cleared), 4
+                    port_gap4.sh end failed, 5 engines left after 8080 stopped, 6 hard refusal (alert), 7 a signal, 8 the
+                    priority rule, 9 another instance. The confirmation gap's machinery (work/r23/confirm-0213, reviewed
+                    11-10) + the PR gap's 12 GB floor (review 11-11): port_gap4.sh begin / end (research hold, never over a
+                    Jan job, DeepSeek-session and quiet-window waits), the kernel-error stop, the Qwen4 priority rule, the
+                    deadline + per-step limits, MemAvailable >= 12 GB during every step (2 polls in a row under it: the
+                    step's programs killed by PID and its job tree, mem_TAG FAIL; no step starts under it), the VmSwap
+                    rule, the foreign-GPU-user check, the lock sweep, the pid file, the signal trap, the watchdog; children
+                    get 8>&- 9>&-; engines found by /proc/PID/exe or exact comm names only (no pattern text on a command
+                    line); 127.0.0.1 only; PAID_SEARCH_KIND=test; the standard sampling (T 1.0 / 0.95 / 20 / min-p 0.05,
+                    checked in every config and every request body); one model server at a time (gpu_clear before each
+                    step); after port_gap4.sh end the daily is CHECKED (8080 answers /health loaded, its engine = the
+                    binary configs/P028x.json names, configs/P028x.json unchanged since the start: gates daily_back,
+                    served_cfg; a FAIL alerts).
+  r24_rules.py      the rules (its docstring = the frozen rules, with the arm file, P1_IFACE, PINS and the sha256 of every
+                    file the gap runs or reads, in the gap's rules.txt) and the tools: armcheck (shape + HARD / SOFT needs),
+                    configs (one config per step: configs/P028x.json's test form + the step's FORM - free / record /
+                    replay, placement held / adaptive - + its arm + its P1 groups), plan, when, readykeys, envchk (the
+                    serving engine: binary sha, env exactly, argv, 2 GPUs, its server.py's --config), lines (start lines,
+                    the arm's engagement lines, slots, read-back lines), samework, e7gate, pingate, pininfo, speedcheck,
+                    decide, rules, estimate, synth (the mock), selftest. ENGINES, P1_IFACE and PINS are the three tables
+                    to fill (below).
+  fw_harness.py     P2, THE FIXED-WORK HARNESS (its docstring): the record adapter (read_windows / write_windows: the only
+                    file-form code), validate (V1-V6), counts (widths, acceptance per depth, MTP and lookup apart),
+                    fixtures (ONE record FX with a forced rejection at every covered depth - MTP 1-6, lookup 7 - and its
+                    own-windows reference FR, both consuming the recorded committed sequence), resplit (the narrow path:
+                    every token in a 1-row window = X2's width-to-width reference), fidelity (the replay did the recorded
+                    work), compare (Karl's X2 rule: FX against FR, bounded by today's width-to-width O-FR), formats.
+  arms/A1.json A2 A3 A4 A5 B1 X9 X14ref.json   one ARM FILE per gap (arms, steps with min / limit minutes and `when`,
+                    the decision's comparisons, contracts, read-outs, limits and its wording)
+  specs/sq-A5.json  A5's sampled-distribution test (work/r23/sampled-qwen/sq.py's spec form: R1 the served policy, X1
+                    SPEC_COST=1 alone, R2 the noise twin, the decode-path scorer as on 11-09 / 11-10)
+  r24-start.sh      the starter (a user unit, one per gap): checks ready/GAP.ready, waits for no open gap, no build unit,
+                    no other r24 gap unit, then runs SNAPSHOTS of the driver and the arm file; retries busy for 6 h
+  gap-mock-test.sh  the driver on stubs (scratch/mock only) on the real arm files + a small one, and the starter on a stub
+  RUN-ORDER.txt     this file.   ready/   the review files (none written: no .ready exists).   scratch/   selftests, dry runs, mock
+REUSED BY PATH, read only (pinned in the .ready): work/r23/confirm-0213/confirm_client.py + confirm0213_rules.py (the 6
+seeded requests and their client), work/r23/switch-gap/c2_client.py (imported by the client), work/r23/afetch-gap/
+afetch_rules.py (the priority rule), work/r23/basalt_fix_rules.py + basalt_rules.py (envcli e7 / pfy, envcheck, the KL
+rule), work/r23/sampled-qwen/sq.py + sq_client.py + sq_stat.py (A5). Recorded in rules.txt: with_server.sh, srv.sh,
+guard.py, kcheck.sh, env.sh, exact7.sh, run.sh, p0_table.py, port_gap4.sh, stopmon.sh, monitor.py, evict.py,
+pf_yardstick.py, kernel_rule2/3.py, quant_quality.py, configs/P028x.json, abrun.py, workloads.json, server.py, the engine.
+No file outside work/r24/gaps/ was created or changed.
+
+WHAT WAITS / WHAT WAS ADAPTED (11-13 12:20; the dry runs name every item; a gap refuses HARD until its items are met)
+  (a) PINNED, FINAL: engine-r24diag2 in r24_rules.py ENGINES (sha256 6a23e896f195, branch r24-diag2 c23e7884bc8e; the P1
+      helper finished, no rebuild).
+  (b) ADAPTED: results/r24/P1/FORMATS.md (sha256 00355e1c4ef8, 12:16; a copy in scratch/FORMATS-00355e1c4ef8.md for the
+      next diff). fw_harness.py's adapter reads / writes the real text record (H / R / P / W / L / E, `first` windows,
+      bonus / emit, `| g` picks, top-K L lines), validates by the engine's own rules (wrec::validate, the FNV-1a prompt
+      hash), builds the fixtures in that form, compares FX / FR / O on the greedy picks and the top-1 logits
+      (STRATA_WINDOW_RECORD_LOGITS=8 on the correctness starts only), reads the v2 trace back (tracecheck). r24_rules.py
+      P1_IFACE has FORMATS.md's switch names (A STRATA_SPEC_DEPTH; B C E STRATA_DECODE_TIMING; D STRATA_POOL_WAKE; F
+      STRATA_PCIE_STAMPS=1; G --dump-routing-v2 + GX6 STRATA_ROUTE_TRACE_CAND=32 / _NEXT=4; H the BALANCE / MIN1 lines; I
+      STRATA_CLOCK_PAIR), the replay lines ("replayed recorded request", the ERR / STOPPED refusals), the section-5
+      parsers. If FORMATS.md changes again (it changed once while this was written), every record / replay gap refuses
+      (exit 6) until both pins (fw_harness.py ADAPTED_TO, P1_IFACE formats_sha) are re-checked against it.
+      NOT IN engine-r24diag2 (FORMATS.md has no switch): the VERIFY_TRACE host ring (X9 uses F + I + the trace's LAYER host
+      stamps instead), X7's zero census (B1: X7 NOT RUN), a fixed lookup window choice (A1's timed record runs
+      --suffix-draft 0; its fixture record RECL keeps the lookup drafter as served - its windows are then fixed for every
+      replay - so the lookup depth-7 fixture is covered).
+      FORMATS.md section 6 ("gap A1's list") is in A1: the greedy picks with the switches on vs off (PICK1 / PICK2), the
+      trace read back (TRC), the stamps / clock-pair sanity, the record -> replay round trip (fidelity, samework, the
+      replay lines) and the fixtures; "off = unchanged" is A2's exact7 B against P028x's stored g1311101804-x28h (pin
+      2500; MATCHED slots required); the replay's refusals (another prompt / max_new) are left to the engine's unit tests.
+  (c) PINNED (11-13): PINS["x8"] = work/r24/x8/bin/x8_gputest (sha256 396b0f94410b; --manifest work/r24/x8/pack/
+      x8_manifest.tsv, --out results/r24/gaps/A2/X8/x8-result.txt); its last line "X8 RESULT: PASS (exit 0)" -> PASS,
+      "FAIL (exit 1)" -> KILL, ERROR / REFUSED -> NOT DECIDED. It runs alone in its own step (it reads 2.3 GB). NOTE: its
+      PASS is bit equality only; the X8 grade also needs the timing ratio in its result file (the pingate line's
+      "SCREEN PASS" wording is not changed here).
+  (d) PINNED (11-13): PINS["x14"] = work/r24/x14-i7bench, the command `./x14bench --dir . --mem-floor-gib 12 --out
+      ../../../results/r24/gaps/X14ref/x14-result.txt` (nice 19, --chdir, 8>&- 9>&- by the driver, inside the gap with the
+      test lock, not through nogap-run), preceded by a sha256 check of x14bench (da9e962cfd78) in the same command.
+  (e) B1's corpus: no "coding-session replay corpus" file exists here (searched 11-13). B1 runs on the confirmation plan's 6
+      seeded requests as a STAND-IN (R1-verify20k is the long-research request, R4-agent33k an agent transcript) and says so
+      in its decision; Karl names the real corpus or accepts the stand-in.
+  (f) X9 runs only after B1 (it replays B1's OFF1 record; its rec_OFF1 gate must be PASS).
+  (g) RIGHT NOW (11-13) the research queue is held by a failed boot check (deep-research tmp/bench2.hold: "boot check FAILED
+      (kernel check) - the research queue is held until Karl checks"): every gap refuses busy (exit 1) until Karl clears it.
+      Not this helper's to touch.
+
+1. DESK CHECKS (CPU only, no lock, no GPU, write only scratch/; through nogap-run.sh):
+     W=/home/USER/ai-speed-testing/strata-compare; G=$W/work/r24/gaps
+     bash $W/work/r23/nogap-run.sh $G/scratch/selftest.log $W/.venv/bin/python -I -B $G/r24_rules.py selftest $G/scratch/selftest
+        -> "r24 selftest: 60 checks, 0 failure(s)" (the 8 arm files' shapes and step configs; arm_problems on a bad arm file;
+           envchk / lines (the replay lines, a duplicated engine.out) / samework / the speed rule / verdicts / e7gate /
+           contracts / when / nvsmi on synthetic data)
+     bash $W/work/r23/nogap-run.sh $G/scratch/fw-selftest.log $W/.venv/bin/python -I -B $G/fw_harness.py selftest $G/scratch/fw-selftest
+        -> "fw_harness selftest: 36 checks, 0 failure(s)" (FORMATS.md's FNV-1a vector; the text form written and read back; the
+           engine's validate rules on 7 broken records; fixtures (7 depths) / resplit / fidelity / compare / widthcmp /
+           tracecheck on synthetic records and traces; the formats pin)
+     for a in A1 A2 A3 A4 A5 B1 X9 X14ref; do bash $W/work/r23/nogap-run.sh $G/scratch/dry-$a.log bash $G/gap-r24.sh $G/arms/$a.json --dry-run; done
+        -> each ends "DRY RUN done: N refusal(s) would stop the real run now"; on 11-13 12:20: A1 A2 A3 A4 A5 B1 1 each (the
+           held research queue, (g)), X9 2 ((f) + (g)); after the pins (12:46): A2 and X14ref 1 each ((g))
+     bash $W/work/r23/nogap-run.sh $G/scratch/mock.log bash $G/gap-mock-test.sh
+        -> "gap-mock-test: 77 checks, ALL CHECKS PASSED" (~10 min; the real arm files A1 A2 A4 A5 B1 X9 X14ref on the mock +
+           a small arm file for 33 failure cases + 11 starter cases; writes only scratch/mock; fake engines are a compiled
+           sleeper named r24mock-eng, never strata*, stopped by the test)
+
+2. REVIEW, then write the .ready of ONE gap (after its pending items are filled and step 1 reruns clean):
+     G=/home/USER/ai-speed-testing/strata-compare/work/r24/gaps; P=/home/USER/ai-speed-testing/strata-compare/.venv/bin/python; GAP=A5
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M') (<review notes>): rules $(s $G/r24_rules.py), $($P -I -B $G/r24_rules.py readykeys $G/arms/$GAP.json | while read -r k f; do printf '%s %s, ' $k $(s $f); done)" > $G/ready/$GAP.ready
+   The starter refuses (exit 6, an alert) if any listed file changed, or the snapshot it copied is not the reviewed file.
+
+3. START (one gap at a time; the starter waits for no open gap / build unit / other r24 gap):
+     systemd-run --user --unit=r24-A1 --description="r24 gap A1 (baseline diagnostic)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24-start.sh A1
+     systemd-run --user --unit=r24-A2 --description="r24 gap A2 (QIL + HC_PERSIST + X8)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24-start.sh A2
+     systemd-run --user --unit=r24-A3 --description="r24 gap A3 (MIN1, BALANCE, PLE cache)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24-start.sh A3
+     systemd-run --user --unit=r24-A4 --description="r24 gap A4 (pool screen + X5)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24-start.sh A4
+     systemd-run --user --unit=r24-A5 --description="r24 gap A5 (SPEC_COST)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24-start.sh A5
+     systemd-run --user --unit=r24-B1 --description="r24 gap B1 (trace capture + X6 X7)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24-start.sh B1
+     systemd-run --user --unit=r24-X9 --description="r24 gap X9 (deadline map)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24-start.sh X9
+     systemd-run --user --unit=r24-X14ref --description="r24 gap X14ref (CPU-only)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24-start.sh X14ref
+   Then confirm it runs: systemctl --user status r24-GAP (active, its pid) and the first line of
+   results/r24/gaps/GAP-starter.log ("start (pid N): ... waiting for no gap being open ..."). Order: the main-plan gaps first
+   (A1 A2 A3 A4 A5 B1), then X9 (after B1), then X14ref; nights allowed; never over a Jan job (port_gap4.sh waits).
+   To stop it before the gap opens: systemctl --user stop r24-GAP (nothing changed). After the gap opened a stop leaves
+   "INTERRUPTED" in result.txt with what to check (as every r23 gap).
+
+4. THE GAPS (estimates of 8080-down minutes from the 11-10 / 11-11 timings: a fresh start ~51 s of load / eviction / checks
+   + its requests: the main set's 6 requests ~75 s = ~2.1 min a start, the fallback set's 3 long ones ~1.6; exact7 ~4;
+   long40 ~10; open ~1-2, end ~2; replays skip the drafter unless replay_draft)
+   | gap | steps | ~min (schedule) | decides |
+   | A1 | REC (record, held, --suffix-draft 0); F0a F1a F0b F1b (replay: off / A-E+H), F2 (F+G+I); PICK1 PICK2 (greedy picks on vs off), TRC (F2's trace read back); RECL (record, held, lookup as served) -> FIX -> FO FX FR (logits 8: forced rejection at MTP 1-6 + lookup 7, the own-windows reference, the plain replay), FCMP; AV (adaptive replay + the admission read-back); S1-S3 (free, A-E+H); RSP1 -> N1R (the 1-row narrow path, logits) -> WCMP | 35 (30-35; N1R only if it fits) | READ-OUTs only: the logging overhead (FLAG > 1 %), F+G+I's time distortion (FLAG > 3 %), the width histogram and per-depth acceptance (the record), the P1 read-outs (parsers wait on FORMATS.md), FIXTURE STATE (PASS / FAIL / NOT AVAILABLE), the admission read-back (HOLDS / BROKEN) |
+   | A2 | REC; 3 rounds B / QIL / B / HC_PERSIST / B (replay, held, slots matched); E7B (exact7 vs P028x's stored run: off = unchanged) E7Q (exact7 vs E7B: QIL's byte equality); L40H + KL (the yardstick KL rule on long40); X8 (P4's binary, if pinned) | 51 (40-50: over by the exact7 pair + long40 the schedule did not price; X8 adds ~3) | QIL: KEEP CANDIDATE only BYTE-IDENTICAL (exact7 7/7, slots MATCHED) and faster beyond noise; HC_PERSIST: only ROUNDING-LEVEL ON LONG40 (the prompt path; the decode path is not checked at the token level until FORMATS.md) with its start line; X8 SCREEN PASS / KILL THIS ROUND / NOT DECIDED |
+   | A3 | REC (adaptive); PB/PM x2 (MIN1 at the same demand, adaptation on); AVM (MIN1's admission read-back); FB/FM/FL x2 (free: B / MIN1 / BALANCE); K1 K4 K8 x2 (the PLE row cache 1M / 4M / 8M, held) | 39 (35-40) | MIN1 fixed + free (with the read-back clean), BALANCE free-running only (its P1 engagement line or NOT DECIDED), the PLE size on exposed wait (P1 E) against RSS |
+   | A4 | REC; W15 W12 W8 CCD AUX x2 + W15c (replay, held; --pool-workers / --pool-cores / --aux-cpus auto; each start's pool line checked = the mapping); nvidia-smi clocks / power / temperature every 500 ms | 26 (30-35) | X5's "where's the wall" READ-OUT (a clue, not proof), keep / drop each worker change; the root-only arms (memory clock, UMC) are recorded LIMITS |
+   | A5 | SB SC x3 (free: the served policy / SPEC_COST=1 alone); SPD (would it be adopted?); only then the sampled test (R1 X1 R2, ids, the scorer, decide) | 19 not faster / 43 faster (20-25) | SPEC_COST KEEP CANDIDATE only faster beyond noise AND the sampled test PASS (Karl 11-13); faster + FAIL = DROP (CORRECTNESS); not faster = DROP, no sampled test |
+   | B1 | OFF1 CAP OFF2 (record, adaptive, the share pinned 0.40, the lookup drafter as served; CAP + G + GX6 + I); TRC (CAP's trace read back) | 17 on the stand-in corpus (35-45 assumed the real one) | a CAPTURE: its overhead (FLAG > 3 %), three validated records; OFF1 = X9's fixed slice |
+   | X9 | XOFF XT XOFF2 (B1's OFF1 replayed; XT + F + I + G); TRC | 12 (15) | a DIAGNOSTIC: candidate low-traffic intervals (never "idle RAM": no UMC counters here), the alignment uncertainty, the trace's distortion; the deadline map's parsers wait on FORMATS.md |
+   | X14ref | X14 (8080 stopped, CPU only, nice 19, the layout sampled) | 12 (10-15) | a harness check only (not the AVX-512 daily baseline) |
+   Every gap: a deadline (the arm file's max_min) for new steps, each step its limit; 8080 down at most max_min + worst_over
+   (A1 50, A2 66, A3 53, A4 40, A5 58, B1 33, X9 24, X14ref 22 min) before the watchdog's alert at deadline + 20 min.
+
+5. OUTPUTS (results/r24/gaps/GAP/): decision.txt / .json (one line per comparison: its verdict, the speed numbers with the
+   starts used and their noise, the contract, the engagement, what is left out and why; the checks, read-outs, LIMITS, the
+   frozen decision text), result.txt, result-line.txt, summary.txt, gates.txt, rules.txt, plan.tsv, reqplan.json, configs/,
+   req/TAG/ (rec.jsonl, server.out, engine.out), rec/ (the window records + their counts), fw/ (FX FR N1, fixtures.json),
+   englog/, lines/, foreign/, nvsmi/ (A4), e7/, pfy40/, sq/ (A5), x14/ (X14ref), trace/ (B1, X9). Engine logs:
+   logs/r24/gaps/GAP/. The starter's log: results/r24/gaps/GAP-starter.log.
+
+6. The priority-rule override, per gap (only on Karl's word that the Qwen4 day-one work is done):
+     echo "2026-11-1X: Karl: the Qwen4 day-one work is done (<what>)" > /home/USER/ai-speed-testing/strata-compare/tmp/r24-GAP-priority-done
+
+7. AFTER each gap: tell Karl decision.txt's lines as written - KEEP CANDIDATE is a proposal (the one-page proposal of the
+   experimental ground rules for a SCREEN PASS), DROP / KILL THIS ROUND name their reason, NOT DECIDED names what is
+   missing; a READ-OUT is a diagnostic, never a verdict. With 2-3 starts a side a speed line is a screen (~10-15 % no-change
+   false alarms at 3 v 3). NOTHING SWITCHES.

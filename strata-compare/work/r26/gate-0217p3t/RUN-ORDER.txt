@@ -1,0 +1,123 @@
+v0.2.17 P3 TOOL-CALL GATE (the more tool-call requests on P3, combined with p3c's run of the same build) - run order (written
+2026-11-23 at the desk; nothing here has run but the rules' selftest, the mock and --dry-run, each under work/r23/nogap-run.sh).
+From work/r26/gate-0217p3c/ (gate 2C-serve on P3; driver 52c17fc3eecb, rules 2fe198c9df45, config maker 4ee35d70b1e9, starter
+bc140fa652f6, mock 23e54bd4f864 - only read, its shas asserted first) by work/r26/gate-0217p3t/scratch/make_gate0217p3t.py, every
+change an edit counted there (55 counted edits + the common renames; --check says what differs). serve_client.py,
+pic_client.py and fixtures/ are byte-for-byte copies (the inherited selftest reads them). NOTHING SWITCHES: 8080 stays the daily
+(P028x). NO .ready YET (Claude writes it after one review).
+
+WHY (the coordinator 11-23; Karl 11-21, verbatim: "Spurious tool calls: judge only the build under test, with a paired per-request
+test against the daily (same requests and seeds). If it lacks power, add requests; don't pool across builds."): p3c's 150 pairs
+give the paired test 51 % / 66 % power for a doubled port rate; this gate adds 204 pairs of THE SAME BUILD and `combine` judges
+both runs' pairs together: 354 pairs, 94 % at the 11-20 per-kind rates (the target >= 80 %), 86 % at the uniform 6.2 %.
+
+WHAT CHANGED FROM p3c:
+  - THE ARMS: TB (the daily's test form) and TP (P3's test form) only. No serve suite, no CPU readers, no probes (undecl / undrep /
+    guard), no SP / SV start, no LOST-case repeat (TRB / TRP), no request plan, no picture set. The config maker is p3c's (names
+    only): it still makes and checks SP / SV - P3's recipe check covers its served form - but no start uses them.
+  - THE REQUESTS (toolrecovery_live.py, the same seeds on both arms; the plan: gate0217p3t_rules.py tcplant):
+      the 16 must-not prompts x 10 more, reps 8-17 (--only <16> --reps 10 --seed-base 2810008: after p3c's 0-1 and 2-7;
+        toolcalls/TBN, TPN) = 160 a side;
+      the 11 must-call prompts x 4 more, reps 2-5 (--only <11> --reps 4 --seed-base 2810002: after p3c's 0-1; TBC, TPC) = 44 a
+        side (LOST power: a port loss in 1 % of must-call responses is seen with 1 - 0.99^66 = 49 % over p3c's 22 + these 44, 2 %
+        with 74 %, 5 % with 97 %);
+      no seed repeats: the selftest checks that no two (prompt, rep) of the 27 prompts' reps 0-17 / 0-5 share a seed.
+  - THE JUDGEMENT (PART "tool calls"):
+      toolcalls - THIS run: (a) LOST as merged (p3c's (a), moved VERBATIM into lost_part; a must-call record's rep is counted from
+        its set's first rep, so it rebuilds with the client's own seed rule: the selftest replays the real stored LOST? reasoning as
+        TPC's rep 2 -> NO CALL, and with a complete write call -> CONFIRMED LOST -> FAIL); (c) one result file a set, the same
+        requests and seeds on both arms, no ERROR (else FAIL); this run's own paired test is INFO only;
+      spurious_combined - `combine P3C_OUTDIR OUTDIR`: p3c's run + this run, THE SAME BUILD ONLY. REFUSED (NOT DECIDED, "would pool
+        across builds") unless both runs' TB.json / TP.json are the same apart from the log and the comment, both manifests carry
+        the same sha256 of P3, P2, 2A's P2, P028x and make_p3.py, the engines that served (armenv's dumps) have the same sha,
+        build_p2 passed with the same detail (the engine's sha + its SOURCE: branch and HEAD), every TB / TP start of both runs
+        counted and neither run was stopped. Then all pairs of both runs by (prompt, rep, seed) - a request on one arm only, in
+        both runs, a seed twice, an ERROR -> NOT DECIDED -; the one-sided exact sign test (McNemar exact) p = P(X >= b | n = b + c,
+        1/2): p < 0.05 -> FAIL; else PASS only when the power for a doubled port rate at the combined count (per kind, the 11-20
+        rates) is >= 80 %, else NOT DECIDED ("lacks power: add requests"). The power at the uniform rate and at the runs' own daily
+        rates: INFO.
+      combine_pre (before the gap) - when p3c's run is there, its TB / TP configs and the manifest's shas must be this run's: else
+        a hard refusal (this gap could never be combined); not there yet -> INFO. (The dry run at 09:28 already compared this
+        gate's configs with p3c's live run folder: PASS.)
+  - p3c's OWN UNIT (gate0217p3c) joins the build units both the driver and the starter wait for: the two gates never overlap, and
+    this gate's gap follows p3c's. The verdict: P3-TOOLCALLS PASS IN EVERY PART / FAIL (parts) / NOT DECIDED (parts); parts "tool
+    calls" (toolcalls, spurious_combined) and "build / config / start checks" (build_p2, build8, buildopts, cfg, pins, pins_tp,
+    lossless on TP's config, lost_answers, startlines_P3 on TP).
+  - Names: gate0217p3t, the tag g3t, results/r26/gate-0217p3t, logs/r26/gate0217p3t, tmp/gate0217p3t.driver.pid, the unit
+    gate0217p3t, the alerts' title "v0.2.17 P3 tool-call gate" (-a "Strata gaps" -u critical, as before). Every other line of the
+    safety machinery is p3c's verbatim (refusals, port_gap4, lock-fd, kernel checks, watchdog, the swap rule, MemAvailable, the
+    foreign-GPU check, the card map, the pid file, the trap, the lock sweep, the alerts, --dry-run, --mock); window_ok copied
+    (weekday 07:00-18:00; its two named overrides expired). p3c's rule functions this gate does not call stay in the rules file,
+    selftested as in p3c (the driver calls only the subcommands the docstring names).
+
+Files (work/r26/gate-0217p3t/; sha256, first 12):
+  gap-gate0217p3t.sh      c1a0c01d33a0  the driver (exits as p3c: 0 done, 1 busy, 2 a bad argument, 3 a kernel error, 4 port_gap4
+                                       end failed, 5 engines still there, 6 hard refusal, 7 signal, 8 the priority rule, 9 another
+                                       instance)
+  gate0217p3t_rules.py    f3578298db65  the rules (docstring = the frozen rule text) + tcplant, toolcallst, combinepre, combine
+  make_configs0217p3t.py  407d9085fbe7  p3c's maker, the names only
+  serve_client.py         f34e5c378091  byte for byte p3c's
+  pic_client.py           e2add73e6d62  byte for byte p3c's
+  gate-start.sh           53b85420254a  the starter (p3c's, the names + p3c's unit among the units it waits for)
+  gap-mock-test.sh        c9048152b7df  the driver and the starter against stubs (scratch/mock only; a synthetic p3c run there)
+  fixtures/run1/          byte for byte p3c's
+  scratch/make_gate0217p3t.py  fed9abb1b819  the generator
+
+0. Before (check again before starting): p3c's run is DONE (results/r26/gate-0217p3c/verdict.txt written, the gate0217p3c unit
+   inactive; the driver also waits for that unit); engine-r26p0217s2 = f078f2684360 = its SHA256 file, the tree clean; P3 =
+   70b7a1133538 and `make_p3.py check` says P3 CHECK OK; no build-* unit active; 8080 serves the daily (153ce47d3ef0); no
+   tmp/r19/KERNEL_ERROR.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/), each under nogap-run:
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r26/gate-0217p3t
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/gate0217p3t_rules.py selftest $D/scratch/selftest
+        -> "gate0217p3t selftest: 100 checks, 0 failure(s)" (11-23 09:32)
+     bash $W/work/r23/nogap-run.sh $D/scratch/dryrun.log /bin/bash $D/gap-gate0217p3t.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (11-23 10:11, after p3c's unit ended: combine_pre PASS against
+           p3c's finished run; 09:32, while gate0217p3c ran: 1 busy refusal - exactly the wait it should make)
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log /bin/bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 66 checks, ALL CHECKS PASSED" (11-23 10:08-10:11, after p3c's gap closed; also 66 / 66 at 09:29 on the
+           files before the unit wait and the combine line's pipe fix. A 09:32 run was frozen by p3c's gap - nogap-run, as built -
+           and stopped by its PIDs; its timeouts would not have survived the freeze)
+
+2. Review, then write the .ready the starter requires (the same keys as p3c's):
+     G=/home/USER/ai-speed-testing/strata-compare; D=$G/work/r26/gate-0217p3t; s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude <date>: <the review's result>; sha256 $(s $D/gap-gate0217p3t.sh), rules $(s $D/gate0217p3t_rules.py), mkcfg $(s $D/make_configs0217p3t.py), sclient $(s $D/serve_client.py), pclient $(s $D/pic_client.py), tclient $(s $G/work/r22/toolrecovery/toolrecovery_live.py), cr $(s $G/work/r23/confirm-0213/confirm0213_rules.py), dclient $(s $G/work/r23/confirm-0213/confirm_client.py), switch $(s $G/work/r23/switch-gap/switch_rules.py), ru $(s $G/work/r23/port0211_rules.py), g17 $(s $G/work/r22/g17_rules.py), sq $(s $G/work/r23/sampled-qwen/sq.py), mkid $(s $G/work/r26/gate-0217id/make_configs0217id.py), pb $(s $G/work/r22/pic_budget.py), s2a $(s $G/results/r25/port0216/r25-port0216-s2.json), s2 $(s $G/results/r26/port0217/r26-port0217-s2.json), p3 $(s $G/results/r26/port0217/r26-port0217-p3.json), mkp3 $(s $G/work/r26/p3/make_p3.py), starter $(s $D/gate-start.sh)" > $D/gap-gate0217p3t.sh.ready
+
+3. The gate (a user unit; on a weekday, START BY 16:50 - the first window check wants the pre-gap 10 min + the worst case 60 = 70
+   min before 18:00; the gap itself begins by ~17:00 and ends by 18:00 in the worst case):
+     systemd-run --user --unit=gate0217p3t --description="v0.2.17 P3 tool-call gate" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217p3t/gate-start.sh
+   Then confirm it runs: systemctl --user status gate0217p3t (active, its pid) and the first line of
+   results/r26/gate-0217p3t-starter.log. It waits while gate0217p3c (or a build unit, or a gap) is active; a busy refusal is
+   retried every 15 min for up to 6 h; exits 3, 5, 6, 8 and 9 are final.
+   (If p3c's run is redone later, the combine can be rerun at the desk, CPU only, writing one file:
+     bash $W/work/r23/nogap-run.sh $D/scratch/combine.log $W/.venv/bin/python -I -B $D/gate0217p3t_rules.py combine $W/results/r26/gate-0217p3c $W/results/r26/gate-0217p3t --out $W/results/r26/gate-0217p3t/combine-desk.txt )
+
+4. TIME (minutes; the 11-20 runs' means: the 16 must-not prompts 78 s a round per arm, the 11 must-call 21 s; slowest seen 128 s /
+   44 s; a start's server ~1):
+     before the gap (8080 serving, CPU): ~3, budgeted 10 (no CPU test suite);
+     with 8080 DOWN, EXPECTED ~32 at 2C run 1's times (TB / TP 1 + 13.0 + 1.4 = 15.4 each, open / end ~1), ~37 at the plan's
+       estimates (open 1, TB 17.5, TP 17.5, the end 1);
+     DEADLINE 40 for new steps; TP's minimum 18, so TP must begin by 22 (at the estimates TB ends at ~18.5);
+     WORST CASE 60 with 8080 down (40 + the overrun 26 - 18 = 8 + the lock sweep and port_gap4.sh end ~8 + the open ~2 + slack);
+       a start with every prompt at its slowest seen time is ~25.2, under its 26-min limit;
+     LATEST START of the unit 16:50 (the window check: 10 + 60 = 70 min); the gap begins by ~17:00, ends by 18:00.
+
+5. Outputs (results/r26/gate-0217p3t/): verdict.txt, decision.txt / .json, result.txt, result-line.txt, summary.txt, gates.txt,
+   rules.txt, tcplan.json, combine.txt, configs/, englog/, toolcalls/ (TBN, TPN, TBC, TPC, compare.txt). The starter's log:
+   results/r26/gate-0217p3t-starter.log.
+
+p3c's RUN (11-23 09:16-10:09, read here only): verdict 2C-SERVE PASS IN EVERY PART. Its TB / TP starts took 13.3 min each (54 +
+96 requests + the probes), at the estimates (12.5 / 14.5): this gate's 204 requests a side are ~16.8 min a start by that rate,
+under the 18-min minimum. The combine's loaders read it cleanly (scratch/p3c_read.py, CPU, writes nothing): 150 pairs, the same
+requests on both arms, its TB / TP starts counted, engines 153ce47d3ef0 / f078f2684360, build_p2 PASS; alone: the port only 7,
+the daily only 5, both 6, one-sided p 0.387 (51 % / 66 % power, as planned).
+
+OPEN (for the review / Karl):
+  - the combined test pools two runs of ONE build (the same binary, configs and sources, checked) - "the build under test"
+    pooled with itself, never across builds, as the coordinator read Karl's rule.
+  - the gate needs p3c's run first; if p3c's gap is NOT DECIDED for other parts, its tool-call records still count here as long as
+    its TB / TP starts counted (the combine checks exactly that).
+  - p3c (in review, running now) has a cosmetic defect found here: its GATE_TAG_RE still strips only the tags g17c / g2b / g15, so
+    its decision.txt lines keep their "[g3c ...]" tags. This gate's regex strips g3t and g3c (the combine compares p3c's gate lines
+    with its own). Nothing in p3c's verdict logic depends on it (its mock passed 93 / 93).

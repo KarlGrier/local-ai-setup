@@ -1,0 +1,29 @@
+v0.2.17 PORT GATE 2D-v17-3 (work/r26/gate-0217s2d/gap-gate0217s2d.sh v3; rules gate0217s2d_rules.py, frozen a0a45dbcc366): PE = P2 with STRATA_EXP_MODE=8 (the only change) vs P2 (r26-port0217-s2.json on engine-r26p0217s2); one arm on its own - nothing switches
+VERDICT: 2D-v17-3 PE: NOT ADOPTABLE - SLOWER AT DECODE
+ADOPTABLE: NO (slower)
+EXACTNESS EXACT - exact7 7/7 vs the identity gate's reference (exact7 g17d311201458-e217: 7/7, slots MATCHED) | exactness = exact7's seven items at pin 2500 vs the identity gate's reference (bit-exact required, Karl 11-20); no long40
+DECODE (gate 2B's method: the adjusted metric, 4 v 4 on the seeded six, the verdict at slopes 2.3 / 3.03 / 4.2; P2 vs PE; FASTER = beyond noise at every slope): SLOWER - JUDGED ON RAW tok/s: the window-width guard tripped (the 4 v 4 raw method resolves about 3.7 %)
+  adjusted (at P2's 3.483 tokens/window): slope 2.30: 161.91 -> 95.38 (-41.09 %, noise 1.86 %) SLOWER; slope 3.03: 161.91 -> 95.43 (-41.06 %, noise 1.48 %) SLOWER; slope 4.20: 161.91 -> 95.53 (-41.00 %, noise 0.87 %) SLOWER; this comparison's own pooled slope 5.55 (a read-out)
+  raw tok/s 161.90 -> 96.00 (-40.70 %, noise 1.60 %) SLOWER; guards: tokens/window 3.483 v 3.512 (+0.86 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.294 v 4.346, at equal acceptance +0.61 % (limit 0.47 %) DIFFERS; implied net at PE's own acceptance (slope 3.03) -40.63 %
+  starts: P1 162.19 tok/s, 3.518 tok/window, 21.692 ms/window, width 4.314, P4 162.70 tok/s, 3.542 tok/window, 21.770 ms/window, width 4.368, P5 161.76 tok/s, 3.433 tok/window, 21.222 ms/window, width 4.240, P8 160.96 tok/s, 3.437 tok/window, 21.354 ms/window, width 4.257, E2 97.25 tok/s, 3.617 tok/window, 37.189 ms/window, width 4.437, E3 94.59 tok/s, 3.394 tok/window, 35.877 ms/window, width 4.238, E6 96.20 tok/s, 3.520 tok/window, 36.586 ms/window, width 4.354, E7 95.97 tok/s, 3.520 tok/window, 36.676 ms/window, width 4.354
+FETCH ADMISSIONS (each counted decode start must admit, both arms): PASS - admits: every counted decode start admitted (the fetch tier exercised, both arms); admissions per window P2 80.497 v PE 108.809 (PE / P2 1.35, INFO); P1 201710 in 2428 windows; P4 195712 in 2373 windows; P5 199458 in 2571 windows; P8 203901 in 2576 windows; E2 261694 in 2320 windows; E3 268124 in 2571 windows; E6 268962 in 2461 windows; E7 268962 in 2461 windows
+  (info) WORK PER REQUEST (INFO, P2 v PE, means over the counted starts): think-s1: tokens 1536 v 1536, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 1024 v 1024; code-s1: tokens 512 v 512, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit None v None; W3-s1: tokens 2048 v 2048, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R1-s1: tokens 3856 v 3720, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 3072 v 3072; R4-s1: tokens 404 v 436, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R4-s2: tokens 337 v 394, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536
+PROMPTS NOT MEASURED: a decode default (Karl 11-20: decode 4 v 4); its prompt side goes to the final served-config comparison
+START LINES AND THE PART'S KEYS ON EVERY COUNTED START: PASS - startlines_all: 8 of 8 counted starts - 5/5 wanted lines, none unwanted, the fork off and v2 on, the part's keys as each arm's
+2D-v17-3 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers, the admissions and continuations): PASS
+  (info) gapend: INFO the gap's steps ended 23 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) acted_e7_info: INFO {'STRATA_EXP_MODE': '8'} prints no line of its own: the proof is the engine's environment (envcli on every item, armenv on every served start)
+  (exactness) e7_arm: PASS exact7 g17d311201458-e217: 7/7, slots MATCHED
+  (exactness) guards: PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+  (decode) cont_P: PASS continuations (P): 8 hits, 0 misses
+  (decode) cont_X: PASS continuations (E): 8 hits, 0 misses
+  (info) pcie_E2: E2.englog: 0.60
+  (info) pcie_E3: E3.englog: 0.60
+  (info) pcie_E6: E6.englog: 0.60
+  (info) pcie_E7: E7.englog: 0.60
+  (info) pcie_P1: P1.englog: 0.40
+  (info) pcie_P4: P4.englog: 0.40
+  (info) pcie_P5: P5.englog: 0.40
+  (info) pcie_P8: P8.englog: 0.40
+NOT COVERED here: the defaults together (each is judged alone against P2), the other side of each (decode for the share, prompts for the decode defaults), long40 - all go to the final port-vs-daily comparison on exactly the served config (Karl 11-19); KV host DMA / KV prefetch (2D on v0.2.16) and the other pinned defaults.
+NEXT: 2D-v17-4 is next on its own .ready; Karl decides. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

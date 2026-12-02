@@ -1,0 +1,15 @@
+#!/bin/bash
+# X14: ggml-base + ggml-cpu, static, AVX2 baseline (the engine's STRATA_PORTABLE set: AVX AVX2 FMA F16C BMI2), no AVX-512,
+# no native tuning, no OpenMP, no repack/llamafile paths. Source = the served engine's llama.cpp checkout (read only).
+set -eu
+W=/home/USER/ai-speed-testing/strata-compare
+L=$W/strata/third_party/llama.cpp
+B=$W/work/r24/x14-build/ggml
+cmake -S $W/work/r24/x14-build/ggml-wrap -B $B -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
+  -DBUILD_SHARED_LIBS=OFF -DGGML_STATIC=ON -DGGML_NATIVE=OFF -DGGML_CPU_ALL_VARIANTS=OFF -DGGML_BACKEND_DL=OFF \
+  -DGGML_SSE42=ON -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON -DGGML_AVX_VNNI=OFF \
+  -DGGML_AVX512=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX512_BF16=OFF \
+  -DGGML_AMX_TILE=OFF -DGGML_AMX_INT8=OFF -DGGML_AMX_BF16=OFF -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF \
+  -DGGML_CPU_REPACK=OFF -DGGML_CPU_KLEIDIAI=OFF -DGGML_CPU_HBM=OFF -DGGML_CUDA=OFF -DGGML_METAL=OFF -DGGML_VULKAN=OFF \
+  -DGGML_RPC=OFF -DGGML_BUILD_TESTS=OFF -DGGML_BUILD_EXAMPLES=OFF -DGGML_CCACHE=OFF -DGGML_LTO=OFF
+ninja -C $B -j 6 ggml-base ggml-cpu

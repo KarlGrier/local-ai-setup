@@ -1,0 +1,40 @@
+=== 2026-11-23 20:40:49 v0.2.17 P3 SOAK (work/r26/gate-p3soak/gap-soak.sh; Karl 11-23 20:00): P3 as served + STRATA_DEBUG=1 (the one named deviation) under 270 min of replayed real traffic on 8081 (the B1 corpus + the seeded six + R2, pictures, cold prompts to 200K + follow-ups, tool calls), the minute watcher stopping at the first failure; private outputs under /home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/soak-1123; measurements only, nothing switches
+=== 2026-11-23 20:40:49   the working window: a 335-min run from Mon 20:40 ends 02:15, inside a window Karl opened (ok: work window (Karl 11-23 20:00: open night until 06:30 Tue 11-24 (P3 soak, catch-up step 1 on P3, OWN_CPU_QUANT exactness; no switch toni)
+=== 2026-11-23 20:40:49   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-23 20:31)
+=== 2026-11-23 20:40:49   files, engines (the daily 153ce47d3ef0, P3's f078f2684360), P3's file and port_gap4.sh checked
+=== 2026-11-23 20:40:49   soak_rules selftest: 0 failure(s)
+=== 2026-11-23 20:40:49   CONFIGS OK: /home/USER/ai-speed-testing/strata-compare/results/r26/gate-p3soak/configs/P3.json = P028x.json.p3-1123 + log /home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/soak-1123/engine-soak.log + STRATA_DEBUG=1 (0436e086dba5)
+CONFIG OK: the arm = P3's served file (70b7a1133538) + its own private engine log + STRATA_DEBUG=1 (the one named deviation; read only by the server)
+=== 2026-11-23 20:40:50   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+=== 2026-11-23 20:40:50   corpus plan: CORPUS PLAN OK (full): 265 corpus request(s) (session 0: 263, others: 2) after the 6 seeded ones + R2-s1 (R2-report54k, limit 600 s), recorded model time 50.0 min, per-request limits 180-1507 s
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r26/gate-p3soak/rules.txt sha aa95b120dbd4
+=== 2026-11-23 20:40:50   estimate: ~4.7 h with 8080 down (open ~2, the soak 270 min - a step still running at its end is cut -, the end ~2); deadline 285 min; 8080 down 330 min at most
+=== 2026-11-23 20:40:50   the working window: a 330-min run from Mon 20:40 ends 02:10, inside a window Karl opened (ok: work window (Karl 11-23 20:00: open night until 06:30 Tue 11-24 (P3 soak, catch-up step 1 on P3, OWN_CPU_QUANT exactness; no switch toni)
+2026-11-23 20:40:50 port_gap4: hold set; waiting for the running research run to finish
+run-strata: not running
+2026-11-23 20:41:36 port_gap4: gap open: test lock held (pid 1996363), 8080 stopped
+=== 2026-11-23 20:41:36 8080 down: engines left: none MemAvailable 87 GB; deadline 01:26 (285 min)
+=== 2026-11-23 20:41:36 2 THE SOAK: P3 (+ STRATA_DEBUG=1) for 270 min of traffic (limit 290 min), the minute watcher on
+=== 2026-11-23 20:41:37 server gsk11232040-SOAK (P3.json)
+SOAK.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-24 01:12:31   gate start_SOAK INFO SOAK chain rc 0; 21 client record(s)
+=== 2026-11-24 01:12:32   gate pcie_SOAK INFO SOAK.englog: 0.40
+=== 2026-11-24 01:12:32   gate soak_end INFO 6 cycle(s), 270.0 of 270.0 min, 271 polls
+=== 2026-11-24 01:12:32 the gap's work took 270 min (deadline 285)
+=== 2026-11-24 01:12:32   gate gapend INFO the gap's steps ended 270 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-24 01:12:32   lock sweep before the end
+=== 2026-11-24 01:12:32 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-24 01:12:37 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-24 01:12:52 port_gap4: WARNING: 0 MB swapped out while P028x started
+2026-11-24 01:12:52 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-24 01:12:52   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-24 01:12:52 8080 was down for about 271 min; kernel check after the gap: ok
+=== 2026-11-24 01:12:52   gate nf_SOAK PASS no #879 / non-finite status line in the engine-log slice and the server log
+SOAK PASS: no failure in the replayed traffic, no growth, no cache aging
+the arm: P3's served file + STRATA_DEBUG=1 (the one named deviation, read by the server only) + its own private engine log; 270 min of traffic (~4.7 h with 8080 down), shortened to fit the night (Karl asked ~5-6 h)
+INFO cache aging: cycle 5 v cycle 1, 262 paired corpus requests (same body, same seed): median decode ratio 1.002 (fail under 0.92), median acceptance ratio 1.002 (fail under 0.95)
+INFO first v last hour (INFO): 373 last-hour requests in 32 cells of the first hour's: relative decode +0.9 %; acceptance median 0.697 -> 0.700
+INFO resources over 271 polls (270 min): engine RSS 51.7-64.8 GiB, VmSwap max 0 kB, MemAvailable min 21.1 GB, gpu0 15413-15471 MiB, gpu1 6605-6607 MiB
+INFO traffic: 6 cycle(s), 21 steps (corpus 6, pictures 5, cold 5, tools 5)
+=== 2026-11-24 01:12:52 RESULT: DONE (measurements only, nothing switched; 8080 down 271 min; kernel check after: ok): SOAK PASS: no failure in the replayed traffic, no growth, no cache aging

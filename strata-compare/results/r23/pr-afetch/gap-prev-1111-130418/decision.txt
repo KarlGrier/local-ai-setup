@@ -1,0 +1,10 @@
+PR GAP (work/r23/pr-afetch-gap/gap-pr-afetch.sh; rules pr_rules.py): upstream main + the PR's patch (engine-pr-afetch) on the helper-cache config (configs/FC.json); information for the PR, nothing switches
+G upstream's GPU ctest entries: FAIL - gpu: 167 pass / 2 skip / 1 fail / 0 not run of 170; failed: ple_parity
+E exact7, STRATA_ADAPT_FETCH unset (INFO): bit-identical to stock v0.2.13 (exact7 pra11111218-pr: 7/7, slots MATCHED; against g1311101804-s213)
+FC F1 (STRATA_ADAPT_FETCH=1): NOT DECIDED - left out or not run: gen (set_gen FAIL), U1 (rc_U1 not written; env_U1 not written; line_U1 not written), U2 (rc_U2 not written; env_U2 not written; line_U2 not written), F1 (rc_F1 not written; env_F1 not written; line_F1 not written)
+FC F2 (STRATA_ADAPT_FETCH=2): NOT DECIDED - left out or not run: gen (set_gen FAIL), U1 (rc_U1 not written; env_U1 not written; line_U1 not written), U2 (rc_U2 not written; env_U2 not written; line_U2 not written), F2 (rc_F2 not written; env_F2 not written; line_F2 not written)
+FC harness (unset + STRATA_FORCE_FAULT=7:0.3 must be REJECTED): NOT RUN - left out or not run: gen (set_gen FAIL), U1 (rc_U1 not written; env_U1 not written; line_U1 not written), U2 (rc_U2 not written; env_U2 not written; line_U2 not written), FAULT (rc_FAULT not written; env_FAULT not written; line_FAULT not written)
+  (info) U1: LEFT OUT (rc_U1 not written; env_U1 not written; line_U1 not written) | 
+  (info) U2: LEFT OUT (rc_U2 not written; env_U2 not written; line_U2 not written) | 
+VF read-back (STRATA_ADAPT_FETCH=2 + STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1, first 10 items): NOT DECIDED (not run; rc_VF not written; env_VF not written; line_VF not written)
+NOTHING SWITCHES: information for the PR text (results/r23/pr-afetch/PR-TEXT.txt's placeholder).

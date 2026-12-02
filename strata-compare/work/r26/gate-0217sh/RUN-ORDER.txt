@@ -1,0 +1,130 @@
+v0.2.17 GATE 2C-SHAPES (the Qwen4 shape checks: the last correctness item before the switch; the port replaces r23-port0213
+as the Qwen4 base) - run order (written 2026-11-23 at the desk; nothing here has run but the rules' selftest, the prep's dry
+step, the mock and the gap's --dry-run, each under work/r23/nogap-run.sh). From the reviewed work/r25/gate-0216s2s/ (v0.2.16's
+2C-shapes, run 11-20 04:30-05:32: FAIL at q4_mid / q4_big on prefill_fused_iq_test_q2n, q4_deep NOT DECIDED by a deadline cut;
+results/r25/GATE-2C-SHAPES-RESULT-1120.md) and results/r25/port/build-v0216stock-q4mid.sh (r25's stock q2n build) by
+work/r26/gate-0217sh/scratch/make_gate0217sh.py - every change is an edit counted there (130 counted edits + the common
+renames; the r25 files are only read and their shas asserted first; gate 2B's window block is copied as it is now; run the
+generator again after any change, --check says what differs). NOTHING SWITCHES: 8080 stays the daily (P028x). NO .ready YET
+(Claude writes it after one review). NO BUILD HAS BEEN STARTED.
+
+FILES (sha256, first 12):
+  gap-shape0217.sh      5f285d20403e   the driver (from r25's 3fa42de9b1c6)
+  shape_rules0217.py    fb39234c804c   the rules + the q2n rule (from 9739ffe86154; the window block = gate 2B's 16b59b5eb6e4, as it is now)
+  shape_prep0217.sh     efe4ba4c9d16   the desk prep (from aee9bf7de93f)
+  build-shapes0217.sh   0075381fad3c   the port's shape builds (from 28dbf00cc61d)
+  build-stock0217.sh    5ebf42dc6580   the stock v0.2.17 test builds (from results/r25/port/build-v0216stock-q4mid.sh 956877ee516a)
+  gate-start.sh         502dbbe3ce05   the starter (from 3c15af5a8551)
+  gap-mock-test.sh      4af90a27b68b   the mock test (from c3f6c54873dc)
+  scratch/make_gate0217sh.py  b8ec459d831d   the generator (130 counted edits)
+  scratch/q2n_real_check.py   2608fd4f8c76   a desk check: the q2n mask on the REAL v0.2.16 outputs (read only)
+  inputs read: P3 70b7a1133538; strata-r26p0217 HEAD 351f41343936 (= engine-r26p0217s2's SOURCE); strata-v0217stock HEAD
+  12d491da4a69 = v0.2.17, clean; q4geo_synth.py 2f1513ec3267 (= r25's); numpy 2.5.3 (= r25's)
+
+WHAT CHANGED FROM v0.2.16's 2C-SHAPES:
+  - THE TREE: r26-port0217 (strata-r26p0217 at 351f41343936, v0.2.17 + 39 commits = engine-r26p0217s2's SOURCE); the engine
+    copies engine-r26p0217-<shape>[-4l]; the smoke configs derived from P3 (results/r26/port0217/r26-port0217-p3.json,
+    70b7a1133538: the fork ON, STRATA_POOL_DEP=1, v2 on, the GDN pins 0 / 0; cfg_problems wants exactly that). The guard
+    expectations are r25's (the fork guard's text does not read the env: gr_fork off at q4_mid / q4_big, on at q4_deep).
+  - THE q2n RULE (Karl 11-20: "confirm it on stock v0.2.16 (and on v0.2.17 once rebased)"; the coordinator 11-23): a FAIL of
+    prefill_fused_iq_test_q2n at a q4 row counts as UPSTREAM'S only if stock v0.2.17 fails it IDENTICALLY IN THE SAME GAP.
+    Stock v0.2.17 (the detached worktree strata-v0217stock at 12d491da4a69, clean) is built at q4_mid / q4_big / q4_deep
+    (prefill_fused_iq_test only; its registered q2n entry must equal the port's: q2n-entry-<shape>.txt "SAME entry"). In the
+    gap, right after each q4 row's parity programs and inside the same watched job: `ctest -R '^prefill_fused_iq_test_q2n$'
+    -E qsa_rows_bench --output-on-failure` on the port's build-<shape>, then on stock's (each capped at 3 min). IDENTICAL =
+    both FAIL and three outputs (the gate run's junit system-out, the port's re-run, stock's) equal line for line with ONLY
+    the timings masked (a number before "ms", after "min", a "(N.NNx)" ratio): failure line, rel RMS / worst lines, rows per
+    expert, bits hash. On v0.2.16 they were (the port's q4_mid junit and results/r25/gate-0216fk/q2n/ctest.log differ only in
+    the timings). Stock passes / any other line differs / the re-run passes or differs -> FAIL (the port's); the pair not run
+    or cut, or no junit output -> NOT DECIDED. At flash_next q2n must pass (no stock build there). Its result per row:
+    parity/<row>/q2n.json + a q2n_<row> INFO gate.
+  - THE DEADLINE CUT FIXED: the deadline 80 min (was 60) after 8080 stops, and each parity row starts only with ITS OWN minimum
+    (was 5 min for every row): flash_next 12, q4_mid 19, q4_big 26 (its v0.2.16 ctest + direct programs + the q2n pair,
+    + 15 %), q4_deep 19 (its v0.2.16 ctest 8.4 min + the --edge program's FULL 10-min cap - it was cut at 60 s on v0.2.16, so
+    never measured there - + the rest). At the plan q4_deep's parity begins ~51 min after 8080 stops (it may begin up to 61).
+    The parity job's limit is CTEST_CAP + 24 min (was + 17: + the q2n pair's two 3-min caps and their kills).
+  - qsa_rows_bench NEVER (Karl 11-18): no GEO program; geo_tests() drops any entry named for it or running it; ctestlist
+    refuses a list naming it; both build scripts refuse it as a target; every ctest call in the gap carries -E qsa_rows_bench
+    (the mock checks all 10 run calls); it is EXCLUDE_FROM_ALL in engine/cmake/strata_gpu_engine.cmake with no add_test, so no
+    build here makes it and no ctest list has it.
+  - THE SYNTHETIC FILES REUSED: q4geo_synth.py is byte-identical to r25's (2f1513ec3267) and numpy is the same (2.5.3), so
+    models/q4geo/<shape>-4l.gguf are KEPT when their size = the plan and their sha256 = r25's record (prep synth computes it;
+    else it rewrites them). THE PACKS ARE NEW (this tree's iq_pack.py: + the exit-with-parent hook only): models/q4geo/
+    pack0217-<shape>-4l (r25's pack-<shape>-4l are left alone).
+  - Starter: the .ready also names build-stock0217.sh ("stock <12>") and P3 ("p3 <12>", for r25's "s2").
+
+MINUTES (the gap): expected ~67 with 8080 down (v0.2.16's rows 10.2 / 15.6 / 22.2 / ~13 + the smokes ~1 each + the q2n pairs
+~0.3 each + begin / end ~3.5), the whole run ~70; WORST 115 with 8080 down (GAP_MAX_MIN = the deadline 80 + WORST_OVER 35, r25's
+margin); the window wants 120 at the first check (PRE_MIN 5 + 115) and 115 right before begin: LATEST START 16:00 on a weekday
+(07:00-16:00; the starter retries a busy refusal every 15 min for 6 h). Weekends refused (no window open).
+
+DISK (519 GB free on / at 10:40; the prep's floor is 150 GB, the gap's FREE_GB 100): models 0 GB new if the three r25 synthetic
+files are reused (they stay: 28.6 GB allocated, 29.8 GB apparent; if not byte-identical, synth rewrites them in place: net 0, it
+deletes each before writing); packs ~0.72 GB; the port's build trees ~4.6 GB (4 full shapes ~0.8 GB each, 3 four-layer ~0.43 GB
+each, r25's sizes) + 6 engine copies ~0.75 GB; the stock test trees ~0.05 GB each; logs and records < 0.1 GB. In all ~6.2 GB.
+
+THE BUILD STEPS - for the coordinator to start, ONE AT A TIME, in this order: start one, wait until it is inactive
+(systemctl --user is-active <unit> says inactive / failed) and its log ends "nogap-run: end: rc 0", then the next. Each runs
+under work/r23/nogap-run.sh (nice 19; frozen while a gap is open; children get 8>&- 9>&-); the builds keep BUILD_JOBS 2 and their
+own memory guard and also wait while any other ninja runs (the 12 GB MemAvailable floor). None of the units is named build-*
+(the build scripts' wait would wait for itself). Logs: results/r26/gate-0217sh-prep/run-<step>.log (+ the scripts' own logs there).
+
+  0. (once) the log folder:
+     mkdir -p /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep
+  1. prep 1 - headers, synth (reuse check: sha256 of 29.8 GB), packs (CPU, ~3 min; disk ~0.72 GB):
+     systemd-run --user --unit=sh0217-prep1 --description="v0.2.17 2C-shapes prep 1" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-prep1.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/shape_prep0217.sh headers synth pack
+  2. the reference row's build (~6 min; ~0.85 GB):
+     systemd-run --user --unit=sh0217-b-flash_next --description="v0.2.17 2C-shapes build flash_next" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-b-flash_next.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geo flash_next
+  3. q4_mid, the full shape (~6 min; ~0.8 GB + its engine copy 0.12 GB):
+     systemd-run --user --unit=sh0217-b-q4_mid --description="v0.2.17 2C-shapes build q4_mid" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-b-q4_mid.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geo q4_mid
+  4. q4_big, the full shape (~6 min; ~0.8 GB + 0.12 GB):
+     systemd-run --user --unit=sh0217-b-q4_big --description="v0.2.17 2C-shapes build q4_big" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-b-q4_big.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geo q4_big
+  5. q4_deep, the full shape (~6 min; ~0.85 GB + 0.13 GB):
+     systemd-run --user --unit=sh0217-b-q4_deep --description="v0.2.17 2C-shapes build q4_deep" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-b-q4_deep.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geo q4_deep
+  6. q4_mid, 4 layers (needs step 1's header; ~6 min; ~0.42 GB + 0.12 GB):
+     systemd-run --user --unit=sh0217-b-q4_mid-4l --description="v0.2.17 2C-shapes build q4_mid-4l" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-b-q4_mid-4l.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geofile q4_mid-4l /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/geo/q4_mid_4l.hpp
+  7. q4_big, 4 layers (~6 min; ~0.42 GB + 0.12 GB):
+     systemd-run --user --unit=sh0217-b-q4_big-4l --description="v0.2.17 2C-shapes build q4_big-4l" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-b-q4_big-4l.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geofile q4_big-4l /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/geo/q4_big_4l.hpp
+  8. q4_deep, 4 layers (~6 min; ~0.44 GB + 0.13 GB):
+     systemd-run --user --unit=sh0217-b-q4_deep-4l --description="v0.2.17 2C-shapes build q4_deep-4l" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-b-q4_deep-4l.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geofile q4_deep-4l /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/geo/q4_deep_4l.hpp
+  9. stock v0.2.17 at q4_mid, prefill_fused_iq_test only (after step 3: its entry check reads the port's build-q4_mid; ~6 min;
+     ~0.05 GB):
+     systemd-run --user --unit=sh0217-s-q4_mid --description="v0.2.17 2C-shapes stock q4_mid" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-s-q4_mid.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-stock0217.sh q4_mid
+ 10. stock v0.2.17 at q4_big (after step 4; ~6 min; ~0.05 GB):
+     systemd-run --user --unit=sh0217-s-q4_big --description="v0.2.17 2C-shapes stock q4_big" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-s-q4_big.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-stock0217.sh q4_big
+ 11. stock v0.2.17 at q4_deep (after step 5; ~6 min; ~0.05 GB):
+     systemd-run --user --unit=sh0217-s-q4_deep --description="v0.2.17 2C-shapes stock q4_deep" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-s-q4_deep.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-stock0217.sh q4_deep
+ 12. prep 2 - patch_guard_test with the GPUs hidden (CPU), the ctest lists (a listing; qsa_rows_bench never in them), the
+     records + READY.json (sha256 of ~30 GB; ~3 min; disk ~0):
+     systemd-run --user --unit=sh0217-prep2 --description="v0.2.17 2C-shapes prep 2" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217sh-prep/run-prep2.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/shape_prep0217.sh guard lists record
+     -> its last line "shape_prep0217.sh guard lists record: OK" and results/r26/gate-0217sh-prep/READY.json; builds.txt shows
+        "build rc 0" for every row (full shape, 4-layer, stock).
+  Builds in all ~60 min of CPU (r25: 6.2 min a build at BUILD_JOBS 2). A failed step: read its run-<step>.log and the build's
+  record (geo-*.txt / geofile-*.txt / stock-*.txt in the prep folder); a step re-run skips what is done and checked.
+
+THEN (not before steps 0-12 passed): Claude's review -> work/r26/gate-0217sh/gap-shape0217.sh.ready naming sha256 (driver),
+rules, prep, build, stock, synth (strata-r26p0217/terminal/tools/q4geo_synth.py), p3, ready (READY.json), starter; then the gate,
+inside 07:00-16:00 of a weekday, one unit:
+     systemd-run --user --unit=gate0217sh --description="v0.2.17 gate 2C-shapes" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/gate-start.sh
+  The starter waits while any build unit (the r26 builds and the sh0217-* units) is active or a gap is open. Result:
+  results/r26/gate-0217sh/{result.txt, verdict.txt, decision.txt, summary.txt}; NOTES.md line; ntfy note.
+
+AFTER THE GATE (Karl's OK, as r25): the build trees strata-r26p0217/build-{flash_next,q4_*}, strata-v0217stock/build-q4_*, the
+engine copies engine-r26p0217-q4_*, the packs models/q4geo/pack0217-* (and the synthetic files, when no later gate needs them)
+can go; work/r26/gate-0217sh/geo/ and q4geo-commands.txt are kept.
+
+TESTS RUN AT THE DESK (each under work/r23/nogap-run.sh, no gap open):
+  shape_rules0217.py selftest: 71 checks, 0 failures (11:10; r25's 60 + the q2n rule on fixtures copied from the real v0.2.16
+    outputs: identical / timings only -> UPSTREAM; stock passes, another worst, another bits hash, the re-run passes, the gate
+    run differs, an extra line -> OURS; no stock run, cut, no junit output -> NOT DECIDED; decide with q2n at q4_mid / q4_big;
+    geo_tests never selects qsa_rows_bench; the P3 cfg checks). Log scratch/selftest.log.
+  gap-mock-test.sh: 53 checks, ALL PASSED (11:10-11:14; r25's 43 + A: the q2n pair at every q4 row, both q2n FAILs named
+    UPSTREAM'S, 10 ctest run calls all with -E qsa_rows_bench; Q1 stock passes -> FAIL; Q2 differs -> FAIL; Q3 no stock run
+    -> NOT DECIDED; Q4 q2n at the reference row -> FAIL; Q5 the re-run passes -> FAIL; PM an 18-min deadline skips the rows
+    whose own minimum does not fit, no cut; S1c / S1d the .ready without p3 / stock -> exit 6). Log scratch/mock.log.
+  shape_prep0217.sh dry: OK (11:14; the plan's sizes = r25's files byte for byte: 7117779680 / 15890701216 / 6832217344).
+  gap-shape0217.sh --dry-run: rc 0, 34 refusals, all the expected "not prepared / not built" ones (no READY.json, no build
+    records, no ctest lists, no engine copies, no stock records) - none about the window, the priority rule, the stock tree,
+    the configs (CFG OK at q4_mid / q4_big / q4_deep from P3) or the selftest. Log scratch/gap-dry-run.log.
+  desk: scratch/q2n_real_check.py - the port's v0.2.16 q4_mid junit output vs stock v0.2.16's (gate 0216fk): 11 lines each,
+    IDENTICAL under the mask (so the rule would have excused v0.2.16's q4_mid failure).

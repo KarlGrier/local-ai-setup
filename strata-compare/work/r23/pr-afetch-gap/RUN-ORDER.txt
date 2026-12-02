@@ -1,0 +1,98 @@
+PR GAP (ADAPT_FETCH beside the helper cache) - run order (written 11-11 by a helper; Claude reviews and runs it; nothing here
+has run for real - only pr_rules.py's selftest, the driver's --dry-run and the --mock test ran). Karl 11-11: "Run upstream's
+tests, plus force_check.py (token forcing) on the patched engine with STRATA_ADAPT_FETCH=1 and =2 and the helper cache on,
+alongside unset, in a short gap I'll OK." NEEDS KARL'S OK BEFORE THE .ready IS WRITTEN. NOTHING SWITCHES: 8080 stays the
+daily (engine-r23afetch 153ce47d3ef0); nothing is posted or pushed.
+
+Files (work/r23/pr-afetch-gap/):
+  gap-pr-afetch.sh   the driver (exit 0 done, 1 busy, 2 a bad argument, 3 a kernel error / kernel check failure, 4
+                     port_gap4.sh end failed, 5 engines still running after 8080 stopped, 6 hard refusal, 7 signal, 8 the
+                     priority rule, 9 another instance). The decode confirmation gap's machinery (work/r23/confirm-0213/
+                     gap-confirm0213.sh: the kernel-error stop, the Qwen4 priority rule, port_gap4.sh begin / end, the lock
+                     sweep, the per-run limits, the VmSwap watch, the foreign-GPU-user check, the pid file, the signal trap,
+                     the watchdog, --dry-run, --mock); its server starts replaced by force_check.py jobs, plus upstream's GPU
+                     ctest entries and one exact7 set. PR_SHA / PR_HEAD are filled in (engine-pr-afetch 4e4bd70e6821 at
+                     adapt-fetch-beside-helper c6b3f3971 on main c1ff07f1a; the narrow async form of 11-11)
+  pr_rules.py        the rules (its docstring, frozen into results/r23/pr-afetch/gap/rules.txt with the sha256 of every file the
+                     gap runs) and the tools the driver calls: cfg, envfc, lines, verify, subset, setcheck, ctestsplit, parity,
+                     servetests, nodecheck, rules, decide, genargs, corpus, selftest. IMPORTS (by path, read only) the PR
+                     tree's tools/force_check.py (its check() and load_arm() in decide)
+  corpus.jsonl       the force_check corpus (pr_rules.py corpus, rebuilt 11-11 after the first gap): 14 prompts, all ending in
+                     an assistant turn - 11 chat prompts (the 11-09 sampled test's 4 rendered prompts, math, code, puzzle,
+                     1K / 4K / 8K / 32K chat) and 3 long ones (long16k / 24k / 28k: the user text of tf-long16k / 24k / 28k
+                     through its last complete file + a file-by-file summary task, thinking off; 14.4K / 20.3K / 28.6K
+                     tokens); 110K prompt tokens. The 8 raw slices of the first gap stopped after 1-29 tokens and are gone
+  pr-start.sh        the starter (a user unit): checks the .ready, waits for no gap open and the build unit build-pr-afetch
+                     inactive, runs a snapshot of the driver, retries a busy refusal every 15 min for up to 6 h
+  gap-mock-test.sh   the driver and the starter against stubs (scratch/mock only)
+  build-pr-afetch.sh the builds (engine: build/ -> engine-pr-afetch; tests: build-tests, tests ON, every target)
+  cpu-tests.sh       upstream's CPU tests (serve: the server suite + node --check; ctest: the CPU ctest entries), before the gap
+
+0. Before (Claude checks; the driver refuses busy / hard otherwise):
+   - Karl's OK for this gap;
+   - the builds are done: logs/r23/build-pr-afetch.log and build-pr-afetch-tests.log end "nogap-run: end: rc 0", the unit
+     build-pr-afetch inactive; engine-pr-afetch/strata 4e4bd70e6821 = its SHA256 file, SOURCE names
+     adapt-fetch-beside-helper c6b3f3971f9f3a4c8b33249ccba3a8001ce15771; build-tests up to date (ninja -n: no work);
+   - the CPU tests ran (results/r23/pr-afetch/cpu/gates.txt: cpu_tests, servetests, node);
+   - 8080 serves the daily (engine-r23afetch 153ce47d3ef0).
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/; through nogap-run.sh):
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r23/pr-afetch-gap
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/pr_rules.py selftest $D/scratch/selftest
+        -> "pr_rules selftest: 63 checks, 0 failure(s)"
+     bash $W/work/r23/nogap-run.sh $D/scratch/dry.log bash $D/gap-pr-afetch.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now"
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 59 checks, ALL CHECKS PASSED" (~10-25 min; writes only scratch/mock; its fake engine is a compiled
+           sleeper named prmock-eng, never strata*, stopped by the test)
+
+2. Review, then write the .ready the starter requires: the sha256 (first 12 hex) of the driver, the rules, the corpus, the PR
+   tree's force_check.py, the five imported rules files and the starter itself:
+     D=/home/USER/ai-speed-testing/strata-compare/work/r23/pr-afetch-gap; W=/home/USER/ai-speed-testing/strata-compare
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M') (Karl's OK: <quote>): <notes>; sha256 $(s $D/gap-pr-afetch.sh), rules $(s $D/pr_rules.py), corpus $(s $D/corpus.jsonl), fct $(s $W/strata-pr-afetch/tools/force_check.py), fr $(s $W/work/r23/basalt_fix_rules.py), br $(s $W/work/r23/basalt_rules.py), gr $(s $W/work/r23/gate-0213/gate0213_rules.py), ru $(s $W/work/r23/port0211_rules.py), afr $(s $W/work/r23/afetch-gap/afetch_rules.py), starter $(s $D/pr-start.sh)" > $D/gap-pr-afetch.sh.ready
+   (The other files the gap runs - exact7.sh, run.sh, guard.py, kcheck.sh, p0_table.py, port_gap4.sh, g17_rules.py, the
+   gate's ST.json, the engine binary - are sha-recorded in rules.txt at the freeze and flagged by decide if they change.)
+
+3. Start the starter as a user unit (no argument):
+     systemd-run --user --unit=prafetch-gap --description="PR gap (ADAPT_FETCH beside helper)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/pr-afetch-gap/pr-start.sh
+   Then confirm it runs: systemctl --user status prafetch-gap (active, its pid) and the first line of
+   results/r23/pr-afetch/gap-starter.log. The pre-gap part (8080 serving) takes ~1 min (the selftest, the config, the GPU
+   list: ctestsplit reads every test binary, the freeze). To stop it before the gap opens: systemctl --user stop
+   prafetch-gap (nothing changed).
+
+4. The gap (deadline PRG_MAX_MIN = 50 min for new runs; GAP_MAX_MIN 65 for port_gap4.sh). Expected ~40 min with 8080
+   down, the driver prints ~45 (its estimate line takes the GPU list at 10 entries a minute; the switch gap ran ~15):
+   - open ~2;
+   - force_check.py on FC.json (the v0.2.13 gate's ST.json on engine-pr-afetch: two GPUs, the helper cache 3300 slots,
+     STRATA_DISJOINT_ADAPT=1, STRATA_ADAPT_ASYNC=0, the adaptive tier and the PCIe share at their defaults, --spec 7):
+     gen (unset; 14 prompts x 800 forced tokens = 11,200 positions) ~2.5, VF (=2 + STRATA_ADAPT_FETCH_VERIFY=1 +
+     STRATA_ADAPT_CHECKRES=1, the first 10 items) ~2, U1 F1 F2 U2 (score --path decode: unset, =1, =2, unset) ~3 each,
+     FAULT (unset + STRATA_FORCE_FAULT=7:0.3, must be rejected) ~3 -> ~20;
+     (the narrow async off-condition of 11-11 does not act on FC: STRATA_ADAPT_ASYNC=0 makes o.adapt_async_self false, so
+     F1 / F2 / VF must print "STRATA_ADAPT_FETCH=N: the PCIe share takes ..." and no "STRATA_ADAPT_FETCH is off" line;
+     pr_rules.py lines leaves a run out otherwise);
+   - upstream's 170 GPU ctest entries of build-tests (both GPUs, cut at 20 min) ~12-17;
+   - exact7 of FC unset against the gate's stored stock v0.2.13 run g1311101804-s213 (INFO) ~3.5;
+   - the lock sweep, port_gap4.sh end (the daily back), a kernel check ~2; then (CPU) pr_rules.py decide.
+   EVERY RUN has a time limit (a force_check run 7 min, exact7 8, the GPU tests their cap); every run's engine environment
+   is checked as it starts (pr_rules.py envfc / basalt_rules envcli --kill), its start lines and exercise (lines), fatal
+   lines, a foreign GPU user, THE SWAP RULE (VmSwap > 0 of an engine of this gap), THE 12 GB FLOOR (review 11-11:
+   MemAvailable polled every 2 s while a run is on - force_check, the GPU ctest and exact7; under 12 GB on 2 polls in a
+   row its programs are killed by PID and its job tree with them, mem_TAG FAIL; no run starts under it), its exit, a
+   kernel check; a FAIL leaves the run out (named in the decision). The six score runs start only when gen counts
+   (pr_rules.py counts: rc / env / line / set and no foreign / swap / timeout / fatal / mem FAIL). The GPU tests are counted
+   from junit.xml, or from ctest.log's status lines when the cap cut ctest first; the watch's foreign / swap / mem FAIL
+   makes that line NOT DECIDED. exact7 says "differs" only with slots MATCHED (else NOT DECIDED). A KERNEL ERROR stops it
+   at once (the daily back, an alert, exit 3; kwatch not cleared).
+
+5. Outputs (results/r23/pr-afetch/gap/): decision.txt / .json, result-line.txt, result.txt, summary.txt, gates.txt,
+   rules.txt, configs/FC.json, fc/ (SET.json, the arms' TSVs, meta, engine logs, verify-VF.json), gpu/ (names, junit,
+   ctest.log, counts.json), foreign/. The starter's log: results/r23/pr-afetch/gap-starter.log.
+
+6. The priority-rule override (only when Karl says the Qwen4 day-one work is done): a dated reason line, e.g.
+     echo "2026-11-1X: Karl: the Qwen4 day-one work is done (<what>)" > /home/USER/ai-speed-testing/strata-compare/tmp/prafetch-priority-done
+
+7. After: fill the PR text's placeholders (results/r23/pr-afetch/PR-TEXT.txt, the <<...>> lines) from decision.txt;
+   force_check's verdict is reported as it gives it (PASS / REJECT / INCONCLUSIVE, with its numbers), never re-judged.
+   NOTHING SWITCHES; nothing is posted (Karl posts the PR himself).

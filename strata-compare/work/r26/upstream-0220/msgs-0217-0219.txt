@@ -1,0 +1,956 @@
+===c6f6427d9 engine: fix sm_60 dp4a fallback in vhead_bitplane and libstdc++-11 JVal map
+
+===26350e438 Release Strata 0.2.19 (Control and engines 0.1.65)
+
+===00dd0cdc6 hip: fix unified CI build for dflash2, nvfp4_decode_sm120 stub, and strata-inkling Win CRT
+
+===c573b4e6c build(metal): add 0.2.19 CUDA/HIP stubs and fix Ninja/OBJCXX build in inkling2 Metal CMake
+Add engine/metal/src/engine/stubs_0219.cpp for vhead_bitplane, megakernel, df2_iota_pos, and Gemm::init (warm_gemm_libraries) so root engine/metal links cleanly on macOS. Move inline multi-line Python shader embedding out of engine/src/inkling2/metal/CMakeLists.txt into embed_shaders.py (fixing Ninja generator lexing errors) and enable OBJCXX language for standalone strata-inkling Metal builds.
+
+===d1f409140 Merge f-0219-sm120: Blackwell sm_120, Ada sm_89, and Ampere sm_86 Flash-Next optimizations
+
+===5462a7923 perf(inkling2/cuda): Wave A-D loop fusions, W=4 adaptive Beam Tree DSpark, and zero-D2H serve hook
+- Wave A loop fusions (-120 launches & -96 DRAM round-trips per 48-visit step): fused k_ink_attn_res_3x_cat_rms, k_ink_mlp_res_cat_rms, and k_ink_moe_reduce8_sconv_{m1,batched,tree}; unified tree+prefix split-K Flash-GQA for bit-exact attention parity; tuned sparse-MoE TC crossover (M>=24: keeps M<=16 spec trees on decode kernels while doubling c=32 throughput via sm_120a/INT8 TC).
+- Wave B-D on-GPU W=4 multi-branch Markov Beam Tree DSpark: pre-packed BF16 Markov weights, shared-row dp4a_i8 batched candidate scorer, CUDA-Graph captured beam expansion, and Sparse-MoE Bayes-optimal dynamic tree sizing (M* in {3,4,5,6,8,10,12} maximizing expected emitted tokens per unique active expert cost).
+- Wired InkCudaBackend::dspark_spec_step_greedy(...) for zero-logits-D2H greedy speculative steps in strata-inkling --serve and --bench with exact O(1) mid-tree EOS/stop rollback_slot rewind.
+
+===b44b21f57 Merge f-0219-ink-hip: AMD HIP Wave-6/7 decode fusions and W=4 Adaptive Beam Tree DSpark
+
+===9a09d1eef Merge f-0219-ink-msycl: Metal 4 W=4 Beam Tree DSpark, barrier-free GEMV, and zero-D2H serve hook
+
+===a6adfb9d9 inkling2(hip): Wave-6/7 decode fusions & W=4 adaptive beam-tree DSpark
+- Wave-6 decode/multi-request fusions (-900+ launches/tok): LDS BF16 GEMV
+  (k_bf16_gemv1_lds/qkvrg/wo_sconv), paired KV ShortConv, super-fused
+  k2_qrkv_kvstore_relpos_fused, LDS-cached direct MoE (k_moe_direct_w13_situ,
+  2-stage k_moe_direct_w2_par + k_moe_reduce_sconv_add), fused AttnRes+Norm,
+  k4_moe_router_topk_f16, batched 3-channel loop controllers + hiocc FP32
+  GEMV (M<=12), exact FP16 WMMA grouped MoE (B<64), and HIP-graphed DSpark.
+- Wave-7 on-GPU W=4 Markov beam tree (ink_hip_tree.hip.h) wired to
+  InkBackend::dspark_spec_step_greedy: 1-graph W=4 6-step beam drafter,
+  Sparse-MoE Bayes dynamic tree sizing with realized-gain cooldown, exact
+  HIP-graphed tree verify + zero-logits-D2H templated on-GPU argmax
+  (<=64 B D2H), and 1-launch ShortConv/KV/DSpark commit with exact rollback.
+- Upgraded zero-WMMA k_moe_grouped_w13_situ/w2 for RDNA2 with uniform m_e==1
+  LDS fast path, zero-switch S2_K/S3_K, and 1 KB SF4 LUT.
+- Verified with 0 warnings across 11 Windows + 7 Linux AMD HIP targets and
+  live-benchmarked on RDNA4 R9700 (p620) and Strix Halo (gfx1151).
+
+===22cea1178 feat(inkling2/metal): wire dspark_spec_step_greedy adaptive Beam Tree + realized-gain cooldown into strata-inkling
+Wire the InkBackend::dspark_spec_step_greedy virtual hook into ink_serve.h, ink_main.cpp, and MetalInkBackend with zero-logits-D2H fused argmax, O(1) early-stop rollback for both linear and tree commits, realized-gain adaptive cooldown for zero chat regression, and automatic micro-batch slicing for oversized multi-slot prefill batches.
+
+===361a13adf perf(inkling2/metal): add W=4 parallel GPU Beam Tree DSpark, Bayes Sparse-MoE sizing, and M<=8 verify kernels
+Add single-pass barrier-free M<=8 BF16/Q8_ROW GEMV, fused multi-row unembed argmax (M=2..4), exact 0.00000 KLD multi-branch tree ShortConv/KV/RelPos-GQA verification with O(1) GPU path commit, and single-command-buffer W=4 parallel on-GPU Markov Beam Tree DSpark with hardware-calibrated Apple10/Apple9 crossovers and Sparse-MoE Bayes-optimal tree sizing.
+
+===c0e616850 Merge f-0219-rdna3 Wave-2: NVFP4 WMMA prefill, em0=8 LDS decode, and gfx1151 Windows defaults
+
+===168dcb093 cuda/defaults: keep STRATA_HC_Q8 opt-in for 0.000 pts force_check parity
+
+===a2ca43e53 cuda: sm_120/121/89/86 Wave-2+3 decode/prefill multipliers, partial-cache fix, and defaults
+
+===ce2a51b2e cuda/prefill: add MIT sm_120a/121a dense_fp4_tc and upgrade moe_fp4_tc v4
+
+===7c3f971e1 rdna3: Wave-2 NVFP4 WMMA prefill, IQ2_XS/NVFP4 LDS decode, staged h11p, and gfx1151 Win defaults
+
+===575a752a2 inkling2: discard raw thinking channel and strip remaining thinking leaks in host
+
+===5d84abe07 inkling2: enforce no-thinking mode (off only), wire --gpus 2 EP, fix cross-OS packaging entrypoint
+
+===fea568331 inkling2: fix MSVC atomic fence in ep_dual_gpu and set portable CUDA_ARCHITECTURES
+
+===d3b59978e Merge f-0219-rdna3: RDNA3 gfx1100-1151 WMMA, PF_F16=2, WDDM coherent, and OCuLink optimizations
+
+===6d355890f Merge f-0219-ink-app: Inkling-2-Mini TUI, Desktop GUI, serve dialect, and packaging
+
+===f8ebab617 rdna3: keep STRATA_GDN_CHUNKED opt-in on discrete gfx11 (32.6x lower 4K KL)
+
+===9145ea30e Merge branch 'f-0219-ink-gguf' into f-0219-int
+
+===c0e8cfa04 Merge branch 'f-0219-ink-hip' into f-0219-int
+
+===d52480efe Update 4 stale Hy4-Flash assertions in serve and tools tests
+
+===5e162c0c3 hy4flash/sycl: fix SB_FP16_LD stride in Battlemage SG16 XMX & SG32 SIMT kernels
+
+===561d50e80 Merge branch 'f-0219-ink-msycl' into f-0219-int
+
+===145dc302e inkling2/hip: Wave-5 prefill WMMA/MoE/FlashAttn/ShortConv optimizations across RDNA2-4 and iGPUs
+
+===c8f842343 fix(inkling2/sycl): fix compile errors, VRAM cache eviction race, and OpenCL async/XMX paths
+
+===c2b285b27 perf(inkling2/metal): add S2..S6 LUTs, 2-pair coalesced sk23 MoE, sk5_mm8 DSpark, and 4-bucket tile planner
+
+===6e546d0a1 inkling2: reserve full multi-slot SWA/FP8 KV headroom before pinning experts
+Include FP8 KV scale bytes and 1.5 GiB workspace pad in multi-slot (parallel>=8) reserve before expert placement in ink_cuda_backend.cu and ink_cuda_main.cu, auto-enable FP8 KV at parallel>=16 on <40 GiB GPUs, and add fallback max_ctx clamp in InkCudaRunner::init so c=64 never OOMs on 12/16/24 GB GPUs while keeping 25k+ ctx at c=1 on 12 GB GPUs.
+
+===c8c82e300 rdna3: fix STRATA_VERIFY_DEVICE_HITS alias in expert_source and keep opt-in on discrete gfx11
+
+===618e4f511 inkling2: optimize sm_70 WMMA 4-CTA/SM, 12 GB VRAM fit, AVX2/NEON hybrid SIMD, and GB10 UMA MemAvailable
+Add zero-spill 4-CTA/SM BK=64 split SF4/MX8 vs S_K WMMA FP16 TC prefill kernel (V100 2,286.6 ppts SQ-20 / 2,265.3 ppts SQ-10) and V_pad-aligned FP16 TC DSpark unembed screening; tighten 12 GB GPU VRAM reserve + auto-FP8 KV + 512 WDDM batch cap (SQ-10 3,072/0 100% VRAM on Win11 RTX 5070); add AVX2+FMA and ARM64 NEON host SIMD in ink_hybrid.cuh; add Linux integrated-GPU /proc/meminfo MemAvailable query for DGX Spark GB10 sm_121a 128 GB UMA.
+
+===cd606e41d inkling2: ensure DGX Spark GB10 (sm_121, linux-aarch64) auto-selects SQ-20 UMA
+
+===0080d9f24 inkling2: add 16-byte hardware P2P roundtrip probe in ep_dual_gpu
+
+===1dc24778f inkling2: add CUDA hybrid engine, sm_60..sm_121a TC/WMMA kernels, and DSpark/QA fixes
+Add Strata Hyper-Inference Hybrid Engine (ink_hybrid.cuh: CUDA-Graph mapped-memory doorbell + AVX2 CPU expert pool, dynamic VRAM promotion ring, race-free double-buffered async DMA prefill), Volta/Turing sm_70/sm_75 2x2-tiled WMMA FP16 Tensor Core MoE and FP16 trunk attention/unembed paths, Pascal sm_60/sm_61 FP32 + 45 TOPS INT8 Q8_ROW support, tight VRAM reserve for 12/16 GB GPUs, vendored zstd-dec standalone builds, and fix auto-FP8 KV / multi-slot BGEN parity bugs.
+
+===c33083fe9 feat(inkling2/sycl): integrate SG16 predictive hybrid MoE, XMX DPAS acceleration, and 8GB Arc fixes
+
+===a3cdbc542 feat(inkling2/metal): add Metal 4 matmul2d Neural Accelerator, Split-K GQA, and exact low-rank M_eff DSpark
+
+===8e72886ca inkling2(hip): Wave-3/4 WMMA prefill, RDNA4 iu8 MoE, hipBLASLt, Split-KV & Predictive CPU/RAM Hybrid
+Implements the Wave-3/4 AMD HIP throughput pass and Strata Predictive CPU/RAM Hybrid engine for Inkling-2-Mini across RDNA4 (gfx120x), RDNA3/3.5 (gfx110x/1150/1151), and RDNA2 (gfx103x):
+
+- Dynamic hipBLASLt (ink_hip_blaslt.hpp): zero-link-dependency dlopen/LoadLibrary wrapper with init() warmup and concatenated QKV+R+G trunk GEMM (RDNA4 default ON; RDNA3/3.5 native Wave32 BF16 WMMA default; STRATA_HIPBLASLT=0/1 override).
+- 2x-rate RDNA4 iu8 WMMA Grouped-MoE (ink_hip_codecs.hip.h): direct zero-DRAM-write 16x16x32 iu8 S_K and 16x16x16 iu8 SF4 kernels (15.75 KB LDS, 4 WG/CU) plus optional L3 unpack-once kernels.
+- Wave32 WMMA FlashAttention-2 Prefill (BQ=64, BK=64), 100% parallel 4-tap ShortConv prefill (k2_shortconv4_prefill_par), 2-stage FlashDecoding Split-KV attention for B<=4, and BF16 DSpark Markov RNN kernels (ink_hip_ops.hip.h).
+- Strata Predictive CPU/RAM Hybrid (ink_hip_hybrid.hpp): spin-wait AVX-512/AVX2 CPU expert pool (HybridCpuExpertPool), elastic 256 MiB VRAM cache with 3x-loop async DMA prefetcher, and double-buffered GPU prefill streaming (--vram-experts-gb).
+- Verified clean (0 warnings) across all 11 Windows + 7 Linux AMD HIP targets; verified live on p620 (gfx1201) and strix (gfx1151) with 8/8 Vision parity and 64/64 + 106/106 DSpark parity.
+
+===431a26db1 cuda/cpu: sm_120 & sm_86 prefill, decode, DFlash2 TC, and default stack optimizations
+Add clean-room MIT Blackwell (sm_120) and Ampere (sm_86) speedups for Qwen3.8-Flash-Next across IQ3_S, UD-Q4_K_XL, and NVFP4 with zero quality loss (STRATA_ROUTE_TAIL_SKIP=0; force_check.py PASS -0.042 pts, 0 events):
+
+- Prefill pipeline & CPU pool:
+  - Warm CUDA GEMM libraries at init to remove cold cuBLAS stall (2.4-3.8x faster TTFT).
+  - Pre-pin cpu_x/cpu_rows/cpu_ones + dedicated async cpu_x_stream D2H and ExpertPool::run_range parallel native_quant_act (host grouping 81->7 ms on RTX 5090, 114->16 ms on RTX 3090).
+  - Parallelize in-memory PleTable::gather_batch across up to 8 threads and skip per-row madvise syscalls when --ple-io ram already faulted pages (eliminates ~40 ms FP8 PLE stall on NVFP4).
+  - Upgrade x86 AVX-512 VNNI dot_nvfp4_q8_0 to mul_sum_i8_pairs_float and register ENTRY(NVFP4, Q8_0, nvfp4_q8_0) (138-147 GB/s CPU pool BW; quant_selftest PASS).
+  - Optimize sm_120a/sm_121a mxf4nvf4 MoE prefill v3 (NT=256, single-pass TR=64, coalesced loads, 0 spills, 1.37x at T=8192).
+- Decode & DFlash2 verification:
+  - Add clean-room sm_80+ BF16 Tensor Core DFlash2 attention (2.1x faster attention, -0.10 to -0.20 ms/round drafting).
+  - Fix native_mmvq launch_multi chunking (>8 cols, 0 cuda_spill_guard spills) and keep interleaved native_mmvq_il for ncols 1..8 while routing ncols 9..16 to dense_i8_tc (with WARPS=1 small-N specialization).
+  - Hoist Split<TG>::load outside NTC loop in native_gu_fused_kernel and extend to Q4_K, Q5_K, and NVFP4; add opt-in coalesced sm_120a nvfp4_decode_sm120 (STRATA_NVFP4_DEC_SM120=1) and opt-in vhead_bitplane (STRATA_VHEAD_BITPLANE=1) with out_nonfinite support.
+  - Default sm_80+ Q8_0 HC to exact-FP32-activation gr_down_q8_fast + gr_up_q8_fast (0 KLD loss; opt-in INT8 TC via STRATA_HC_Q8_TC=1/2).
+- Defaults & tests:
+  - Enable verified sm_120 and sm_86 defaults in nv_defaults.cpp (with STRATA_VERIFY_DEVICE_HITS=1 + auto pcie_frac=0 on >16 GiB single-GPU cards, preserving ADAPT_FETCH=2 on <=16 GiB cards) and update nv_defaults_test.cpp.
+
+===84e2e13aa perf(inkling2/hip): Wave-2 native BF16 WMMA, 2x-occupancy Grouped-MoE, split-KV & 1-pass DSpark
+
+===9c862f982 strata-inkling: unified HF safetensors + GGUF loaders, Graph-Doorbell NUMA offload, and Dual-GPU EP
+Unify official Hugging Face safetensors (thinkingmachines/Inkling-2-Mini + mtp.safetensors
++ vision) and community/Unsloth GGUF checkpoints (UD-Q4_K_XL, IQ3_S, IQ4_NL, IQ4_XS, Q4_K,
+Q5_K, Q6_K, Q8_0, MXFP4, NVFP4, split multi-shard, and external dspark GGUF/safetensors)
+directly inside strata-inkling while keeping native .strata v1.1 (SQ-20/15/10 + Vision)
+as the flagship recommended default.
+
+- Zero-requantization official HF safetensors adapter (ink_safetensors_loader.h): maps
+  NVFP4 L0..19 straight to SF4 (code_id=15), MXFP8 L20..23 straight to MX8 (code_id=16),
+  BF16 dense trunk, 3x loop-weighted vram_load_order, mtp.safetensors DSpark drafter,
+  and model.visual.* vision weights (ink_vision.h).
+- Community / Unsloth GGUF adapter (ink_gguf_loader.h): supports both llama.cpp master
+  (GGUF_shard_rewrite) and PR #32187 layouts, split multi-shard GGUFs, bit-exact
+  NVFP4 -> SF4 nibble-desplit repack, lossless SkCode::GGUF_RAW (id=20) native block
+  dispatch across CPU and CUDA, full-array 200K o200k tokenizer + chat_template export,
+  and Unsloth dspark-*.gguf (dflash arch) 54-tensor mapping.
+- Ported PR #6520 CUDA-Graph mapped-memory doorbell + NUMA-aware AVX-512/AVX2 CPU expert
+  worker pools + decayed-use background promotion (hybrid_doorbell.{h,cu}) and --kv
+  k8v8|k8v4 KV compression (ink_batch.h, hybrid_doorbell.cu).
+- Ported PR #6506 Dual-GPU Expert Parallelism (--gpus 2 / --ep-split / IK2_EP_SPLIT)
+  with P2P / pinned fallback and native SF4/MX8/S_K/GGUF_RAW GPU kernels
+  (ep_dual_gpu.{h,cu}) in modular non-conflicting files.
+- Wired multi-format detection, community HF sources, local import args, and HF o200k
+  tokenizer loading into terminal/setup.py, terminal/strata_cli/launch/catalog.py,
+  terminal/tools/strata_tokenizer.py, and terminal/serve/test_inkling_formats.py.
+- Preserved original MIT copyright headers (Project Maya, Baptiste Rajaut, merbanan,
+  cobra91) and documented contributor credits for 0.2.19 release notes.
+
+===c012bb292 inkling2(metal): flattened BM=32 simdgroup_matrix MoE, 40-core controllers & fused M=1 pipeline
+
+===d99344738 inkling2: add native NVIDIA CUDA backend (sm_70..sm_121a) with Blackwell mxf4nvf4/mxf8f6f4 TC, INT8 S_K TC, DSpark GPU drafter, and 1..64 batching
+
+===d31256b79 rdna3: Phase 3 CU-safe/WDDM-safe WMMA DFlash2, rdna_gr, rdna_mmvq, and GDN megakernel
+
+===bbb22af24 rdna3: Phase 2 native_h11p_kernel (PF_F16=2) and discrete moe_p1a FL=3 across gfx1100-1151
+
+===34b82b540 rdna3: Phase 1 WDDM coherent alloc, gfx1100-1151 defaults, and AVX512BW+VNNI ZMM dots
+
+===199ecbd7e inkling2: complete multi-gen AMD ROCm/HIP backend (RDNA4, RDNA3/3.5, 780M/890M/Strix Halo, RDNA2)
+
+===d8540c133 inkling2: add TUI, Desktop GUI, control, private HF auth, serving, and Docker support
+Add full Inkling-2-Mini (SQ-20, SQ-15, SQ-10, Vision) support across Terminal TUI, Desktop GUI, setup.py, strata_control (inkling_fit, inkling_family, shape_engine component strata-inkling, pictures, discovery, doctor, transfer HF_TOKEN auth), serve (inkling_dialect, inkling_kind, InklingOutputParser, 6-level reasoning_effort none..max, parallel 1..64), tools/packaging, and Docker shape bundling. Includes unit and end-to-end tests for Python and Desktop host.
+
+===c18dd8be2 inkling2: add Apple Silicon Metal and Intel Arc SYCL SG16 backends
+
+===a46a5823a inkling2: apply per-head q_l2_clip and rel_l2_clip scales in CPU backend
+
+===e78cd033c cuda: add clean-room bit-plane LM head, INT8 TC dense GEMM, and mxf4nvf4 v2
+
+===1f5f53e14 inkling2: add standalone strata-inkling v1.1 engine, 1..64 batching, vision, and serving
+Add .strata v1.1 reader/codecs (SF4, MX8, paired 2-row S_K, vram_load_order), standalone strata-inkling shape-engine binary with 1..64 continuous slot batching (FP16/FP8 paged SWA-1024 + Global KV, compact ShortConv pool, DSpark speculative verify with exact per-step ShortConv rollback), 23-layer Vision ViT shard support, o200k tokenizer + ignore_merges, Jinja generation tag extension, InklingOutputParser, and StrataEngine parallel=64 integration.
+
+===b60658cae hip: first-class Radeon 780M (gfx1103) and Strix Point (gfx1150) iGPU support with UMA coherent GTT allocation and <=1s TDR/MES guards
+
+===a14c910fe Engine: rebase MIT sm_120a/sm_121a mxf4nvf4 prefill and partial-VRAM device hit planning onto 0.2.18
+
+===6e38f588a hy4flash: Tree-8 CUDA graphs, k2_vnni 1.5x speedup, 8-thread hybrid prefill & full vcache
+
+===bde1682d1 hy4: add AVX-VNNI + S8_K fast CPU kernels, cgroup limits, and Docker shape-engine support
+
+===9796bb520 Fix Hy4-Flash TUI/CLI UX, server effort clamp, image Stop race, and run-config check
+- Keep Hy4-Flash pictures enabled on Intel Arc (SYCL) and without Qwen strata-vision reader; show accurate 0.9 GB strata-hy4 vision wording
+- Fetch only missing Hy4-Flash-Vision.strata on partial folders without re-downloading existing SQ-64/Engram-Q8 shards
+- Streamline Hy4-Flash TUI launch flow to 6 screens (omitting Qwen-only cards/drafting/parallel/tuning/advanced) and clean Save/Start/plan/list-presets summaries
+- Add clear 1-line explanations for strata tune auto, strata engine calibrate, and strata drafting on Hy4-Flash
+- Fix strata connect display name in OpenCode and thinking effort levels ([high, max], default high) in omp and pi
+- Clamp external OpenAI/Responses/Anthropic reasoning_effort and thinking_mode values server-side so unsupported levels never crash Hy4-Flash chat_template.jinja
+- Fix multi-turn image temp-file race in hy4_kind.write_images when cancelling/stopping a stream before sending a follow-up message
+- Recognize shape_title in SETUP_KEYS and GUI run-config-check.mjs so Expert settings shows no unknown-key warning on Hy4-Flash
+
+===836ab9714 serve: advertise Hy4-Flash in-process vision and strip unsupported GEN keys
+
+===44fd64418 hy4-flash: update HF source, on-demand vision, thinking levels, and GUI polish
+
+===a48a1fcbd hy4: fix CUDA 13.0 sm_120 MoE GEMM miscompilation and SYCL S6_K decode
+
+===76789d4e8 Hy4-Flash: skip Qwen engine update step during Hy4 install and wait out concurrent update_lock in shape_engine.ensure
+
+===39b7b959e macOS: expose Hy4-Flash in Mac catalog, install plan, and setup (Metal unified memory)
+
+===f609f862f Catalog: use module-level _merge_families helper for monkeypatched Catalog and StubCatalog
+
+===e616bfda7 Merge main (3142b66b9) into 0.2.18 RC
+
+===d277b0fd0 Hy4-Flash: keep Qwen drafting choices intact, preserve Catalog stub lookup, and respect Hy4 rank-cut fit in V100 menu test
+
+===fcf5bbe86 Release 0.2.18 (Control and engines 0.1.64)
+
+===6e77ead01 Hy4-Flash: distilled dfly_patch_v3 SHA-256s, HF download source, and GUI/CLI/TUI integration fixes
+
+===512954bb6 hy4flash: fix CUDA MT=6 KC alignment in skfast and dp4a GEMV
+
+===81b0e2f64 hy4flash: unify HIP WMMA MoE k_moe_gu_sg/dn_sg for RDNA4 host/device parity
+
+===e8affbb0f hy4flash: fix CUDA __shfl wrapper and graph k_dfly_cand_score args
+
+===8f5fbf685 hy4flash: fix unified merge compile nits across CUDA and HIP (gfx103x/11xx/12xx)
+
+===85e6e8340 Merge branch 'f-hy4sp-sycl' (Battlemage G31 bmg_g31 AOT + 32GB VRAM KV) into f-hy4sp-int
+
+===93358b4c0 hy4flash/sycl: add Battlemage G31 (bmg_g31 / Arc Pro B70) AOT target, arch/PCI-ID detection, and 24GB+ VRAM KV default
+
+===1eca9c6d0 hy4flash: fix --ab round-1 determinism and register STRATA_METAL_EXP_CACHE_GB
+
+===6e97a1a1c Merge branch 'f-hy4sp-rdna23' into f-hy4sp-int
+
+===ba0e5e6e2 Merge branch 'f-hy4sp-rdna4' into f-hy4sp-int
+
+===8b6f90dd5 Merge f-hy4sp-strix2 (gfx1151 8-wave WMMA/MoE, fdot2 idx_score/Tree-8 parity, dual DFLYOVR1/DFOV0001 override, LinMulti dfly, radix topn)
+
+===e0e136a6b Merge f-hy4sp-v100 (Volta sm_70 HMMA.884, ARM64 NEON, sm_75 dp4a, multi-GPU 128K HBM2, unified cuBLAS)
+
+===e4a84f05c Merge f-hy4sp-pfboost (CUDA Prefill Turbo, core VRAM/vcache/16K-KV, DFly2 Tree-8, GB10 UMA)
+
+===7f7ca96e9 hy4flash: native Volta sm_70 HMMA.884, cuBLAS prefill, and V100 memory tuning
+
+===509d93fe3 hy4flash: auto-disable cuBLAS prefill scratch on integrated UMA GPUs (GB10)
+
+===69e4e4911 hy4flash: guard kv_grow_to no-op and invalidate DFly2 CUDA graphs on kv_gen change
+
+===49910d146 hy4flash: reclaim vcache slabs on demand before loading vision weights
+
+===071c2192b hy4flash: cap auto Tc=8192 to ctx>=8192 and freeze vcache before --spec-check verify
+
+===84d0dd6cb hy4flash: guard kv_grow_to when kv_alloc_pos already reached max_ctx
+
+===3416d2c99 hy4: CUDA prefill turbo (side-stream cuBLAS dense+MLA, skip-vcache pf_stream, Tc=8192, staged upfront Engram, --dfly-override, GB10 UMA)
+
+===d4004c1f4 hy4flash: staged async Engram prefetch for prefill
+
+===a14ee54bd Merge f-hy4sp-sycl (Level Zero command_graph, oneMKL XMX prefill turbo, deterministic vcache, Xe2 AOT)
+
+===4e0f844e5 Merge f-hy4sp-metal (Metal 4 MPP Flash-MLA, quantized kv_b, Tree-8 SpecInfer, 4K prefill turbo)
+
+===d1c39df95 hy4flash/metal: Tree-8 SpecInfer, dfly-override, and 4K-chunk prefill turbo
+
+===a24854fd9 hy4flash: RDNA4 prefill/decode tuning, Vt-free MLA, slab-evictable vcache, and Infinity-Cache-aware FP16 GEMM
+
+===f41a2d810 hy4 hip: RDNA2 sdot4/fdot2 kernels and discrete RDNA3 multi-arch port
+
+===295547adc hy4flash/sycl: require N%64==0 and enable M>=32 for oneMKL dense prefill GEMM
+
+===8a2bf6687 hy4flash: match k_idx_score_tree fdot2 numerics to k_idx_score for exact Tree-8 parity
+
+===3acd1e6d9 Merge f-hy4sp-dfly (Tree-8 spec, SpecInfer temp>0, --spec-early, opt-in tail-skip) into f-hy4sp-pfboost
+
+===bd35664e9 Merge branch 'f-hy4sp-cuda' into f-hy4sp-v100
+# Conflicts:
+#	engine/src/hy4flash/run/hy4_gpu.h
+#	engine/src/hy4flash/run/hy4_gpu_model.hip.h
+#	engine/src/hy4flash/run/hy4_graph.hip.h
+#	engine/src/hy4flash/run/mla_test.hip.cpp
+#	engine/src/hy4flash/run/sk_bench.hip.cpp
+
+===08f8e765c hy4flash/sycl: v6 oneMKL dequant-once FP16 XMX prefill, upfront overlapped Engram prefetch, 12GB+ Tc=4096
+
+===fd102689f Merge f-hy4sp-core (Vt-free MLA, AdaptiveExpertCache, 16K VRAM KV growth, PfPackPool) into f-hy4sp-pfboost
+
+===b3d5615b5 Merge branch 'f-hy4sp-core' into f-hy4sp-v100
+# Conflicts:
+#	engine/src/hy4flash/run/hy4_gpu.h
+#	engine/src/hy4flash/run/hy4_gpu_model.hip.h
+#	engine/src/hy4flash/run/mla_test.hip.cpp
+
+===05df422c9 hy4: VRAM trim, slab-evictable AdaptiveExpertCache, 2x256MiB bounce-ring streaming, and 16K VRAM KV growth
+
+===f3dce58cd hy4: add Windows NO_BUFFERING cold SSD tier and L3/CCD round-robin CPU pinning
+
+===71576cda5 hy4: remove duplicate Vt from MLA KV cache via LDS transpose
+
+===1b90c6ba3 hy4flash: add --dfly-override DFOV0001 loader for distilled DFly2 weights
+
+===02319b88c Merge f-hy4sp-dfly (Tree-8 + SpecInfer) with gfx1151 Vt-free MLA & LinMulti optimizations
+
+===02d6976c7 hy4: add ARM64 NEON dotprod experts, GB10 sm_121 UMA loader, and sm_75/sm_70 CUDA paths
+
+===5cb549498 hy4flash/sycl: unify Runner logit_rows>=8 for exact plain==DFly2 VRAM cache slot parity
+
+===7218ab255 hy4flash(cuda): add CUDA Graphs, multi-GPU EP, decode fusions, and Windows MSVC fixes
+
+===7083bfedd hy4flash(cuda): add coalesced Host-KV and small-M MLA tile staging with graph p0_dev
+
+===43741b012 hy4flash(cuda): add native INT8 Tensor Core (m16n8k32) and dp4a S_K x Q8_1 kernels
+
+===e78f6deb9 hy4flash(cuda): activate all 8 warps in small-M WMMA and MoE GEMMs via warp split-K
+
+===c91f69dd3 hy4 sycl v4: restore 12 TFLOP/s high-occupancy FP16 XMX GEMM and equalize plain/DFly2 VRAM cache slot count
+
+===7a25e2050 hy4 sycl v3: SLM-staged A in XMX GEMM, 0-barrier 8-WG prep_q_sk, 0-spill k_gemv_multi + MT=4 gemv_rp, deterministic committed-token adaptive VRAM cache, Xe2 SG32 vision fallback
+
+===ea17341c0 hy4flash: LinMulti attn/mlp/dfly fusions, fused hc_fin_reduce_norm, wave32 router_topk, fdot2 idx_score, radix dfly_topn, single-pass mla_prep_q_t
+
+===10fdac768 hy4flash/metal: MPP Flash-MLA, quantized kv_b_proj decode, MPP MoE/vup, dispatch fusion & 32 GB cold-expert cache
+
+===86678c497 hy4 sycl v2: tiled router/Q8ROW GEMMs, 4-query Flash-MLA XMX, bank-conflict-free SLM, 2-launch hc_pre, SLM prep_q_sk, Q8 VRAM cache, L0 graph + Tc=2048 defaults
+
+===6835de8cf hy4flash: all-8-wave HIP WMMA and RDNA4 native INT8 WMMA kernels
+
+===b9b5de913 hy4flash: drop MLA Vt (-1.6GB), fast fdot2 mla_vup_dec/prep_q_dec, temp wk_bt/wv_b (-1.0GB), batched hc_mix, trim logits & chunk 8192 on UMA
+
+===133821cbf hy4flash: gfx1151 all-8-wave MoE/WMMA, packed f16 dequant, fast M<=8 GEMV & dec1 worklist
+
+===f578665ea hy4flash: add Tree-8 speculative verification, probabilistic rejection sampling, early-exit draft chain, opt-in tail-skip, and dfly teacher dumper
+
+===6f3496701 hy4 sycl: split VRAM cache plan/launch for CPU overlap and tune LFU-decay
+
+===ffe7c2002 hy4 sycl: command_graph replay, multi-tile/INT8 XMX, Flash-MLA XMX, quantized kv_b, multi-slab VRAM expert cache, unified hy4_cpu_experts
+
+===86f2bca78 hy4flash: port HIP WMMA kernels to RDNA4 (gfx1200/gfx1201)
+
+===8f9cd6ce8 Merge f-hy4-sycl f96da6f22 (deterministic SYCL iHC mix) into the 0.2.18 branch
+
+===182df445f hy4 sycl: fix run-to-run nondeterministic prefill (iHC mix last-finisher), bitwise determinism / window diagnostics
+Prefill was not reproducible: about every second 32K prompt and every third 8K prompt gave different final logits (and, through the near-ties of greedy decoding, different tokens), also with the
+drafter off. Device-side hash taps (HY4S_HASH=1, no host sync inside a chunk) located the first differing stage: the router logits of a layer whose attention output was still identical, i.e.
+the iHC mix. hc_mix2 summed its 24 per-token partials in "the last work-group to finish" (atomic counter + release/acquire fences on the partials); on the A750 a share of the tokens of a prefill
+chunk read stale partials of the previous call. hc_mix2 is now two launches (partials, then a 32-lane per-token sum in the same slab order): same arithmetic, no cross-work-group handshake.
+32K prose prefill, final-position logits: 6 of 6 runs identical (before: 4 different results in 10 runs); 4K logits unchanged to the digit.
+(hc_pre2, the fused decode variant behind HY4S_FUSE=1, still has the handshake.)
+
+Diagnostics added (all off by default): --wincheck M / --wincheck-skip N (a window of M rows vs M 1-token steps, every layer / key list / attention context / logits, bitwise), --detcheck R (same step repeated),
+--spec-check (every verify: accepted window rows recomputed one by one and compared), --spec-plain-only, HY4S_HASH=1 (per-stage device hashes), HY4S_LOGSUM=1 (per-step logits hash),
+HY4S_SYNCALL=1 (sync around every stage).
+
+===a35b199e7 Merge f-hy4-sycl 61e7db340 (batch-invariant split-K) into the 0.2.18 branch
+
+===78d3edce1 hy4 sycl: batch-invariant MLA split for speculative verify windows
+The split-K partition of the MLA decode attention (choose_splits in sy_mla.cpp) took its work-group count from base = M * (NH / HG), so a verify window of 2..8 rows
+was partitioned differently from the 1-token step and the same row got a different fp32 summation order: DFly2 output differed from plain greedy at near-ties.
+With g_mla_batch_invariant set (by the speculative path, sy_spec.h spec_set_batch_invariant(), HY4S_BATCH_INV=0 keeps it off) a window of M <= 16 rows uses the M = 1
+partition (tile size, splits, tiles per split); IndexPool-list and SWA-window modes have a constant key count, causal prefill chunks are unchanged.
+
+DFly2 adaptive vs plain greedy, 256 tokens, SQ-64: first differing token before -> after: 4K code 107 -> identical, 4K prose 94 -> identical, 4K json 29 -> identical,
+8K code 103 -> identical, 8K prose 6 -> identical, 8K json 41 -> identical, 32K prose 22 -> 135 (a 0.01-logit near-tie of the plain run). Speed unchanged.
+
+===1bf008fa7 hy4flash: one vmask definition in mla_attn.hip.cpp (the merge of the DFly2 gfx11 mask and the CUDA mask left two copies: the HIP build failed with a redefinition)
+
+===c7f6aadfb Merge f-hy4-cuda a9ed385dd (CUDA mma.sync V masking) into the 0.2.18 branch
+
+===0872deffd hy4flash: CUDA MLA attend (mma.sync) masks the V halves of slots after the query before the PV product
+Same structure as the gfx11 bug fixed in a3bc436fc: the PV product loads V as groups of 4 consecutive slots, and the last group of a query contains slots after its position (rows of later tokens of the chunk, or stale rows). Their P is exactly 0, but a matrix-core product may still let their exponents influence the alignment, so row t of a chunk could depend on token t+1 at the 1e-7 level. The CUDA kernel now zeroes the halves of the entries >= nk of every group (vmask, moved out of the gfx11-only block).
+
+Check (srv118, RTX PRO 6000, SQ-96, one-chunk teacher-forced runs of p40 and p12 with the last prompt token changed): the rows before the last are bit-identical with the fix (0 differing of 37 and of 15). They are also bit-identical without the fix, so this test does not show the dependence on the mma.sync path (if it exists there it is rarer than one fp16 output element in these prompts); the change removes it by construction and costs one compare per 4-key group.
+
+===74957f274 hy4flash: MLA attend (gfx11 WMMA) no longer lets slots after the query reach the PV product; optional batch-invariant split-K
+k_attend_wmma loads the V operand of the PV product as groups of 4 consecutive slots. The last group of a query contains slots after the query's position (rows of later
+tokens of the same chunk, or stale rows). Their probability is exactly 0, but the matrix-core product still sees their exponents, so the attention output of token t changed
+at the 1e-7 level with the content of token t+1 (found by changing the last token of a 2-token window: ctx of row 0 differed in 1 of 32768 elements). A verify window therefore
+differed from one-token decode. The V halves of entries beyond nk are now zeroed before the instruction (fast path when a k-step has only full groups).
+g_mla_batch_invariant (default 0) makes choose_splits use the split count of a single token for M <= 16, so a verify window partitions and sums the keys exactly like decode;
+the DFly2 loop turns it on (--spec-inv 0 to turn it off).
+
+===e3bcd2fc8 Merge f-hy4-dfly2 (V masking in the WMMA attend, batch-invariant split, spec fixes) into the 0.2.18 branch
+
+===c1a55cf17 hy4flash: DFly2 verify uses the batch-invariant split-K, --spec-check / --spec-inv, hash and causality tools
+Spec turns g_mla_batch_invariant on (--spec-inv 0 off). --spec-check recomputes every accepted window row one token at a time and compares the logits bitwise,
+hashes.txt (--margins) holds an FNV hash of each logits row used for a token choice, --trace-off / --trace-mut / --dump-layer dump a window with a changed last token
+and the inner buffers of one attention layer (causality test). With the attend fix, the workspace-order fix and the invariant split-K, greedy DFly2 output is identical
+to plain greedy for 300 tokens on code / prose / json (adaptive, fixed K = 1 / 5 / 7).
+
+===c3dd319af hy4flash: MLA attend (gfx11 WMMA) no longer lets slots after the query reach the PV product; optional batch-invariant split-K
+k_attend_wmma loads the V operand of the PV product as groups of 4 consecutive slots. The last group of a query contains slots after the query's position (rows of later
+tokens of the same chunk, or stale rows). Their probability is exactly 0, but the matrix-core product still sees their exponents, so the attention output of token t changed
+at the 1e-7 level with the content of token t+1 (found by changing the last token of a 2-token window: ctx of row 0 differed in 1 of 32768 elements). A verify window therefore
+differed from one-token decode. The V halves of entries beyond nk are now zeroed before the instruction (fast path when a k-step has only full groups).
+g_mla_batch_invariant (default 0) makes choose_splits use the split count of a single token for M <= 16, so a verify window partitions and sums the keys exactly like decode;
+the DFly2 loop turns it on (--spec-inv 0 to turn it off).
+
+===3142b66b9 Paths in comments, usage lines and READMEs: apps/host and apps/desktop are app/host and app/desktop since the layout move
+The move of apps/ to app/ in 0.2.16 left the old names in comments, docstrings, usage lines of scripts ("python apps/desktop/scripts/stage-control.py ...", "cd apps/host") and in a few READMEs. A search of every code path (string literals, join() arguments, imports, workflows, build files) found none still pointing at apps/: the only code use of "apps" left are the Harness's own apps/cli folder and tools/layout (the move scripts, kept as they were). So this changes text only: 131 replacements in 88 files. history/apps/..., @tauri-apps/... and apps/cli are left alone. terminal/strata_control/app_policy.py writes a header line that is also in app/host/server/policy-generated.mjs; both changed together (tests/terminal/test_app_policy.py passes).
+
+===cc06e2d26 GitHub's Windows checks: four tests read source files with \n and failed on a CRLF checkout; the diagnostic step used the old path
+GitHub's windows-2022 runner checks out with core.autocrlf=true, so every source file has CRLF line ends there. Four tests read a source file and match it with \n and failed only there since the 0.2.16 push (main run 44412709932 and later):
+- app/host/tests/agent-mcp-model-timeout.test.mjs, "the host hands the model's setting to the agent" (server/index.mjs, server/native-control.mjs)
+- app/host/tests/monitor-gpu-load-hint.test.mjs, "the web Monitor shows the same sentence on its GPU load label" (terminal/serve/web/app.js)
+- app/host/tests/shell-languages.test.mjs (src-tauri/src/shell.rs)
+- terminal/serve/test_web_history.js, run by serve.test_web_history.HistoryInNode (serve/web/app.js)
+They now read the file with CRLF turned into LF. Reproduced on the owner PC with a checkout made under core.autocrlf=true: the same three host tests and the same history case fail there and pass with LF and, after this change, with CRLF. The product code is not involved; it is the same text.
+
+.github/workflows/check.yml: the diagnostic step imported ./apps/host/server/hardware.mjs (ERR_MODULE_NOT_FOUND since the layout move); it is app/host now.
+
+===b4a305a1a The source Docker build works again: the ignore list stops cutting out engine/
+Since the layout move /engine/ is the engine's source, but tools/docker/Dockerfile.src.dockerignore still carried the old /engine/ line (the built engine of setup.py), so the build context had no engine/ and `cmake -S engine` could not run. The list now names the folders .gitignore names for the built engines (/terminal/engine/, /terminal/engine-sycl/, /terminal/engine-cuda12/, /engine-sycl/, /engine-cuda12/) and the vendored llama.cpp at its new place (engine/third_party/llama.cpp, terminal/third_party/llama.cpp).
+
+There is no Dockerfile at the repository root, so the commands in docs/DOCKER.md and in the Dockerfile.src header now name it with -f tools/docker/Dockerfile.src (the ignore list next to it is only read then) and pass STRATA_COMMIT, which the Terminal stage needs because .git is not copied. The CUDA 12 example uses nvidia/cuda:12.9.2-devel-ubuntu24.04 (the tag exists) and no longer says BUILD_VISION=0: the picture reader is built for the same architectures as the engine, sm_60 / 61 / 70 included, and package_engine.py checks vision_archs against the package's archs; BUILD_VISION=0 stays documented as the opt-out.
+
+terminal/tests/terminal/test_docker_src_context.py reads the ignore list the way docker does and checks that no tracked file under engine/, tools/ or terminal/ is cut out, that the engine source is in, that the built-engine folders are out, and that every documented source build names the Dockerfile with -f. It fails on the old files and passes now.
+
+Based on the report and change of #6064 by rafal-prasal (credited in the release notes).
+
+===325d693b0 Merge f-hy4-dfly2 74fb365e1 (MLA workspace order fix) into the 0.2.18 branch
+
+===196cedb64 hy4flash: size the MLA split-K workspace after kmax is set (IndexPool layers fell back to the simple attend kernel)
+attention_layer called ensure_mla_ws(mla_workspace_bytes(a)) before a.kmax = index_topk, and mla_workspace_bytes takes max_keys = kmax in list mode, so no
+workspace was ensured for the 12 IndexPool layers. mla_attend then fell back to k_attend_simple whenever an earlier call had not grown the buffer, so the kernel
+(and the numerics and speed) of decode on those layers depended on earlier GPU work. The list block now precedes ensure_mla_ws.
+
+===951a4dd51 Merge f-hy4-tune 24f0453b0 into the 0.2.18 branch
+
+===968ce013c hy4flash: software-pipelined k_head_gemm (prefill q-absorb and v up-projection)
+The global loads of the next k chunk are issued before the WMMA loop of the current one and stored to LDS after the loop's barrier, so their latency overlaps the matrix work.
+Same arithmetic: logits of the 7 parity-gate prompt sets are byte-identical to the version without it; 8K-prompt prefill 530 -> 544 ppts (chunk 8192).
+
+===d7338c5db Merge f-hy4-int 3e6c5f620 (the same hy4_fit commit) into the 0.2.18 branch
+
+===3f8e63a70 hy4_fit: plan the card and the host memory like the engine (HY4-CUDA plan_memory with the growable KV): engine_plan mirrors mask / HY4_KV_DEVPOS / reserve / host need, used beyond the author's 20K; 8 GiB: the card keeps ~0.3 GB for experts and RAM holds 5.7 GB of state; 12 GiB: only the kv_b copies (1.4 GB) are pinned, the rows stay in the card (0.6 GB of experts); 16 GiB and more hold all the state. Expectations moved with the reason: 8+64 reads 3.43 GB (was 2.96), 12+64 is 0.6 / 55.44 / 0 (was 5.08 / 50.96 / 0), 12+32 reads 33.17 GB (was 33.03). The 15%-of-VRAM rule is gone; the cold SSD tier of the CUDA engine is Linux-only (noted)
+
+===da5afcf90 hy4_fit: plan the card and the host memory like the engine (HY4-CUDA plan_memory with the growable KV): engine_plan mirrors mask / HY4_KV_DEVPOS / reserve / host need, used beyond the author's 20K; 8 GiB: the card keeps ~0.3 GB for experts and RAM holds 5.7 GB of state; 12 GiB: only the kv_b copies (1.4 GB) are pinned, the rows stay in the card (0.6 GB of experts); 16 GiB and more hold all the state. Expectations moved with the reason: 8+64 reads 3.43 GB (was 2.96), 12+64 is 0.6 / 55.44 / 0 (was 5.08 / 50.96 / 0), 12+32 reads 33.17 GB (was 33.03). The 15%-of-VRAM rule is gone; the cold SSD tier of the CUDA engine is Linux-only (noted)
+
+===53b1997e2 Merge f-hy4-int 57f829dbb into the 0.2.18 branch
+
+===1738f2a5e hy4_fit: the pinned host KV state of an 8 GB card at 128K is 5.7 GB (rows + IndexPool + kv_b copies once a prompt passes about 33K positions: HY4-CUDA's growable KV); 8 GiB + 64 GiB reads about 3.0 GB from the SSD
+
+===f9e926eac Merge f-hy4-cuda 62781ca54 (growable KV) into the 0.2.18 branch
+
+===b5a42679c hy4flash: growable KV state for cards that cannot hold the whole context (short chats in the 128K context run at VRAM speed)
+On cards where the KV rows + Vt + IndexPool state of the full context do not fit (8 GB at 128K), plan_memory now keeps the first dev_pos positions (HY4_KV_DEVPOS, about 32K on an 8 GB card with SQ-64) in VRAM and Runner::kv_grow moves rows, Vt and the IndexPool state to pinned host memory once, when the context passes dev_pos (one device sync, ~2 s for 5 GB). The layouts are independent of the capacity (rows by slot, Vt by slot, ivg by position, pooled by group), so the move is prefix copies. DFly2 asks kv_ensure before drafting. The pinned host need of the cold-tier RAM budget counts the eventual move. HY4_KV_HOST still forces the old whole-class placement.
+
+Measured on a 5090 capped to 7.6 GB (SQ-64, ctx 131072): 4K prompt decode 8.7 -> 23.6 tok/s, prefill 109 -> 181 ppts, generated ids identical to the old placement; 32K prompt (moved at the last chunk) prefill 99 -> 175 ppts, ids identical with the same VRAM expert split, decode after the move 8.7 tok/s as before.
+
+===97a9ee2dd Merge f-hy4-sycl 91627b236 (expert tiering) into the 0.2.18 branch
+
+===7ffac7575 hy4 sycl: expert tiering for experts larger than the page cache (buffered pread misses, O_DIRECT bypass), aligned ring slots
+copy_body(): an expert body whose pages are not in the page cache is read with one large pread (4 KiB page faults through the mapping ran at 0.9 GB/s, the large reads reach 3+ GB/s
+and fill the cache, so later prefill chunks hit it); when the expert bodies are clearly larger than the RAM budget (MemAvailable - 9 GB < 85 % of Section 4, or HY4S_DIRECT=1) the
+read bypasses the cache with O_DIRECT through an aligned bounce buffer (pinned USM host memory is not accepted as an O_DIRECT target) so the decode's hot set stays cached.
+streaming() / bypass flags are set in open() from the same budget as warm(). GPU-expert ring slots are 4 KiB aligned. [io] lines report direct / pread-miss / cached bytes.
+
+SQ-64 on the 62 GB A750 box, 4K prose, Section 4 dropped from the page cache: prefill 69.7 -> 83.6 ppts (warm 96.8), 54.6 GB read from the SSD once, decode afterwards 9.4 tok/s.
+
+===df7f70ab1 Merge f-hy4-dfly2 39c9702b2 (final)
+
+===162cc47fc hy4flash: finer draft-stage bisect switches and a warm-up test flag (debug only)
+HY4_DRAFT_SKIP bits 8 / 16 / 32 / 64 skip the draft layers' MLA kernels / dense MLP linears / attention linears / workspace growth, --dfly-warm runs one draft
+step before a plain decode, HY4_DUMMY_MB replaces the drafter by a device copy under --spec-nodraft. No effect on a normal run.
+
+===2e95ac706 Merge f-hy4-tune bcafc2f99 (Engram staged-slot fix) into the 0.2.18 branch
+
+===d1ffa74d2 hy4flash: Engram synchronous fetch must not reuse a staged slot
+A decode / verify call without a preceding prefetch_engram takes the synchronous path in engram_prep; the slot it picks may still carry staged = true from an earlier prefetch, which would send ep_compute
+into the module-0-first branch and set an already satisfied promise. Clear the flag on that path.
+
+===73e82f915 hy4flash: the tuned decode Engram fetch (tune 3e4e062b7) also masks image positions (vision hook)
+
+===450b80572 Merge f-hy4-dfly2 (new head) into the 0.2.18 branch
+
+===f1b3db031 Merge f-hy4-tune (new head) into the 0.2.18 branch
+# Conflicts:
+#	engine/src/hy4flash/run/hy4_graph.hip.h
+#	engine/src/hy4flash/run/hy4_main.hip.cpp
+
+===77b9a6cd7 Merge f-hy4-sycl (SQ-64, picture path verified) into the 0.2.18 branch
+
+===fa6b3e6dc hy4 sycl: SQ-64 on the A750 (S4 experts, S5 trunk RP, SSD tiering, VRAM headroom)
+SQ-64 (62.03 GB) is the smallest build now. Its routed experts are S2/S3, S3/S3 and S4/S4 bodies and its attention trunk is S5.
+- hy4s_cpuexp: AVX2 S4_K kernel (bit-identical to dot_sk_q8_1_row in hy4s_cpuexp_test acc); warm() reads only a share of Section 4 when MemAvailable - 9 GB is smaller than
+  the file (every k-th 8 MiB chunk, HY4S_WARM_GB overrides); copy_body(): expert bodies for the GPU prefill come from the page cache when resident, else by O_DIRECT reads
+  (HY4S_DIRECT=0 off); decode issues posix_fadvise(WILLNEED) for the routed bodies when the experts do not fit the cache.
+- sy_gpuexp: S4_K dequant in the XMX expert GEMMs.
+- sy_rp / sy_gemm_xmx: S5_K RP layout (128 B low nibbles + 32 B high bits per super-block): GEMV (decode 109.5 -> 98.4 ms/token) and XMX GEMM.
+- sy_model: embed_tokens and kv_b_proj stay in pinned host memory (zero-copy): device 7.30 -> 6.61 GiB, which keeps 128K + the 448 MiB expert ring + 5.2 GB trunk in 8 GB.
+- sy_main: [io] lines (storage bytes read by the process, /proc/self/io) per prefill / decode.
+- sy_manifest_dump prints the expert code mix.
+
+SQ-64 vs the CPU oracle (float math, Engram on): forced routing p12 16/16 KL 1.3e-4, p40 38/38, gate_c300 300/300 (KL < 1e-5); free routing p12 16/16, p40 38/38, c300 290/300.
+Serve protocol test ALL PASS on SQ-64.
+
+===77b2d7b59 hy4flash: DFly2 default K=7, --ab-sab worst-case arm, ab restore re-runs only the last 16 prompt positions, bisect / poison debug switches
+Spec defaults: K = 7 (adaptive window), reduced-vocab chain (256 candidates). --ab restores the resident prompt state by re-running only the last 16 prompt
+positions (the SWA ring slots of an earlier part of the last chunk are overwritten by decode), --ab-sab adds an arm with random drafts (controller worst case).
+Debug only: HY4_POISON=1 fills every Runner device allocation with 0xFF, HY4_DRAFT_ISOLATE=1 lets the drafter work on private cache copies, HY4_DRAFT_SKIP bits skip
+draft stages, HY4_DUMMY_MB replaces the drafter by a device copy (with --spec-nodraft), --knobs16 and --dfly-alloc-only for plain-decode comparisons.
+
+===f1ea2e930 settings register: the cold-expert and CPU-dispatch names of the CPU expert pool (STRATA_CPUEXP_COLD_*, COLLAPSE, STRATA_BENCH_K) as research; SETTINGS.md regenerated
+
+===53332cc85 Merge f-hy4-cuda (CPU runtime dispatch, cold experts tier) into the 0.2.18 branch
+# Conflicts:
+#	engine/src/hy4flash/run/hy4_main.hip.cpp
+
+===7abd3509b hy4flash: SQ-64 on a 64 GB PC with a small card: cold tier in the runner, serve chunk auto, MLA split knob
+The host-expert tier now respects the RAM the process may use (min of MemTotal and the cgroup limit, minus 3.5 GB OS/runtime, minus the pinned host KV and kv_b copies of the plan, minus 1.5 GB engram cache and staging; HY4_RAM_BUDGET_GB overrides). Experts that do not fit, the coldest ranks in rank-major order, become tier 3: they are not loaded, the GPU routing skips them (pad = 1) and the CPU pool reads them from the .strata on demand. In the prefill streaming path only the cold pairs go to the CPU pool while the GPU runs the streamed groups. The decode summary prints SSD reads per token, MB per token, cache hits, SSD GB/s while reading and the pool's wait per token.
+
+serve: the chunk size stays 0 (auto) when it goes to plan_memory (it was forced to 1).
+HY4_MLA_SPLIT_DIV: tiles per split block of the flash MLA kernel (default 2, unchanged).
+
+===bf3d2f68b hy4flash: CPU expert pool: cold experts read from the SSD, runtime AVX-512 / AVX2 kernel dispatch
+Cold experts: CpuExperts::set_cold_experts() takes a [41][512] mask of experts that are not loaded into the arena. When a job needs one, its body is read from the .strata file (4 KiB aligned O_DIRECT preads by 8 reader threads, LRU slot cache of 256 MB) and computed exactly like a resident expert (bit-exact against the all-resident result at T=1..600). Statistics: bytes, reads, cache hits, wait and I/O seconds, SSD GB/s. ram_budget_bytes() returns min(MemTotal, cgroup limit). Linux only.
+
+Kernel dispatch: the AVX-512 (BW+VNNI+VBMI) and the AVX2 (FMA+F16C) kernels are both compiled into every x86-64 build (target pragmas, no -march needed) and chosen at init by CPUID + XGETBV, order AVX-512, AVX2, library. STRATA_CPUEXP_KERNEL=avx512|avx2|lib and STRATA_FORCE_ISA override. Each path is deterministic and independent of the thread count; the two fast paths are not bit-identical to each other (different accumulation order) and sit in the same error band (hi vs exact fp32 5e-5). Decode speed unchanged against -march=native builds (SQ-64, 6 layers, T=1: 0.934 ms/layer on the i5-11600KF, 1.05 ms on the Ryzen 7 3700X).
+
+Also: cache-line separation of barrier and unit counters, optional dataflow schedule (STRATA_CPUEXP_SCHED), prefetch knob, bench knobs in the test program.
+
+===ee5e6467c hy4flash: strata-hy4 --version defaults to the engine number of the 0.2.18 release (0.1.64)
+
+===b8c2df10e Merge f-hy4-metal (zstd, embedded kernels, async encode) into the 0.2.18 branch
+
+===fe6977c0d hy4flash metal: encode the decode / verify graph in 8 command buffers on the async queue (host encode overlaps GPU execution)
+run_all() cut the dispatch list (about 1400 per step) into pipe_segs command buffers committed in order on mtl_rt's second queue (run_graph_async / wait_async, no change to the shared runtime);
+the GPU starts the first part while the host encodes the rest. Plain decode 25.1 -> 23.8 ms per token (chat_code, short context), DFly2 json 4K 56 -> 62 tok/s, token streams unchanged
+(plain 64/64 vs the old build, plain == DFly2 256/256). --no-pipe, --pipe-segs N for A/B. Also: host build / GPU / engram time per plain step in the spec report.
+
+===4581331ec hy4flash: the serve chunk is the planner's (chunk 0 = auto); max(chunk, 1) made it 1 once the runner default became auto
+
+===bb7340c38 hy4flash: HY4_TUNE defaults, lean decode path, probes (bw_test, idx_select_test)
+- HY4_TUNE default 834 = rank top-k + fp32/fp16 conversions folded into the expert kernels + one-token expert kernels + engram projections in one launch. All bits are exact:
+  token ids over 96 greedy steps and the logits of the 7 parity-gate prompt sets are byte-identical to HY4_TUNE=0, and two runs of the default give identical ids.
+- Removed the unproven launch fusions (q_a+kv_a, routed down + shared gate/up, up + shared down, SwiGLU input prologue) and the per-job activation fields of linear_h_multi:
+  measured gain below the noise (< 0.3 ms/step).
+- bw_test.hip.cpp: read-bandwidth probe (228 GB/s peak on the 8060S). idx_select_test.hip.cpp: k_idx_select against a CPU reference (ties, -inf, large tie blocks).
+
+===e593fc2a6 hy4flash metal: engine reads Section 0 itself (vendored decompress-only zstd), kernel sources embedded in the binary
+engine/third_party/zstd-dec: zstd 1.5.6 decompress-only sources (BSD, common + decompress, no asm, no compress / threading), built by build_mac.sh; the Mac runner now links the original
+strata_reader.cpp, so no <file>.manifest.json sidecar is needed (tokenizer export byte-identical with and without the sidecar).
+embed_metal.py + HY4_EMBED_KERNELS: the 13 MSL sources are compiled into the binary as byte arrays and written once to <TMPDIR>/strata-hy4-kernels-<hash>/ at start (--kernels and
+STRATA_HY4_KERNELS still override). A metallib cannot be built on this Mac (no offline metal compiler in the Command Line Tools), so the run-time compile of the embedded sources stays.
+Also: GPU / engram time per plain and verify step in the spec report.
+
+===e2b111477 settings register: STRATA_BENCH_GAP_US / MAXT / NO512 and STRATA_CPUEXP_PF / SCHED (CUDA lane) as research; SETTINGS.md regenerated
+
+===a9fb37c64 Merge f-hy4-cuda 9f3cc07a5 into the 0.2.18 branch
+# Conflicts:
+#	engine/src/hy4flash/run/hy4_gpu_model.hip.h
+
+===68f3b514f Merge f-hy4-int (SQ-32 removed, defaults) into the 0.2.18 branch
+
+===e5d9f0512 package_engine: no strata-vision reader check for a Hy4-Flash package (its runner reads pictures itself)
+
+===018f5a7ac Hy4-Flash: SQ-32 removed (owner 2026-11-20): three builds, SQ-64 the smallest; the planner never recommends SQ-32 and a PC that cannot hold SQ-64 still gets it with the may-run-slower words and its SSD-read figure at 128K
+
+===17ceb7d3c Merge f-hy4-sycl (serve front end, vision) into the 0.2.18 branch
+
+===06c619fb1 Merge f-hy4-metal (vision port, faster decode kernels) into the 0.2.18 branch
+
+===169b44259 hy4flash metal: window parity (--par-m), SWA ring slack for the A/B restore, bench scripts
+--par-m W: the last W prompt positions one token at a time vs one W-token chunk, bit-identical logits rows (4/4 at 4K json). --ab restores the prefill state by re-running the last chunk: a decode round
+overwrote ring slots that the re-run reads, so --ab now widens the SWA ring by gen + 64 (the speculative and the plain round then give identical token streams, 128/128 at 4K json).
+phaseA-tests/hy4/m: bench2.sh (drafting on vs off table cells with retry), ll3.sh, parity_dec.sh, serve_test.py, run2.sh.
+
+===5b5a8cd8c hy4flash: Engram fetch for decode (4 ms/step -> ~1 ms), radix threshold search in IndexPool select, tuning cleanup
+- Engram, decode / verify windows: the rows of the 4 modules come from ONE fetch (module 0 first, published as soon as it is loaded, modules 1..3 awaited before module 1's layer),
+  page buffers sized to the fetch (were two 32 MiB allocations per module per token), small batches read by persistent helper threads (no thread creation per call), pinned host
+  buffers for the uploads. The host used to wait ~4.2 ms per step at layer 1.
+- k_idx_select: the n_top-th largest key is found by a 4-pass MSB-first radix select (integer LDS histograms) instead of 33 dependent block-wide counting rounds; same threshold.
+- HY4_TUNE bits kept: TN_TOPK (rank top-k), TN_ATT, TN_M1, TN_NOF2H, TN_M2, TN_ROUTE (one-token expert kernels), TN_ENG (engram projections in one launch). Removed: second-stream
+  experiments and the fused iHC kernel (not bit-identical to the deterministic mix, no gain).
+- hy4_main: decode prints the Engram host wait / page-read time per step.
+
+===596246d7f hy4 sycl: pictures (SigLIP2 ViT on XMX, 3D rope / Engram mask hooks), serve fixes
+sy_vision.h: the 27-layer ViT + adapter of Hy4-Flash-Vision.strata on the A750 (patchify, position grid resample, LayerNorm, XMX 8x8x16 GEMM with epilogues, head-dim-72
+attention, 2x2 merge, newline row) with the 934 MB shard held in pinned host memory and streamed per layer into a 96 MiB device arena; VisionCtx with the LM hooks
+(embedding scatter, picture-aware rope of q / new keys / indexer q / pooled keys, Engram mask at image positions). Host parts are the f-hy4-vision hy4_vision.h.
+sy_graph.h: Runner::vis hooks (no-ops for a text request). sy_serve.h: image=<path> keys, IMG lines, --vision, images=<0|1> in INFO; pictures use no KV reuse and no drafter.
+sy_main.cpp: --vision <shard>, --image-max-pixels (default 1 Mpix). sy_vit_test.cpp: per-layer dump for cmp_vit.py.
+Serve exits with _exit(0) at QUIT/EOF (teardown after some request mixes did not return).
+
+ViT vs the python reference (shapes 512x384): every layer cos 1.000000, rel L2 <= 6.9e-4, image rows rel L2 7.9e-4 (1.1 s per picture).
+
+===58bb60a2d settings register: STRATA_HY4_KERNELS (Metal runner) and the four STRATA_CPUEXP_* names (CPU expert pool) enter the register as research; SETTINGS.md regenerated
+
+===bfb17fd14 Merge f-hy4-vision (final head) into the 0.2.18 branch
+# Conflicts:
+#	engine/src/hy4flash/run/hy4_main.hip.cpp
+
+===843d392eb hy4flash metal: reduced-vocabulary DFly2 draft chain (--spec-rv, default 256), draft profile hook, stb in the Mac sync
+hy4_dfly2b.metal: top-N candidate ids from one lm_head pass over the K slots, then per slot only the candidate rows are scored with the corrected hidden state. Acceptance is unchanged on the chat_code prompt
+(2.54 tokens per iteration both ways); the drafter wall time per step is 4.4 ms vs 4.6 ms with the full head at K=3.
+
+===da398ddf8 hy4flash vision: ViT attention handles 64 keys per iteration (3.26 s -> 2.83 s for a 4125-row picture, parity unchanged)
+
+===354624ebc Merge branch 'f-hy4-metal-vis' into f-hy4-metal
+
+===8d09181a7 hy4flash metal: M<=8 decode / verify kernels (row GEMV with MT == M tokens, distinct-expert MoE, fp32 router per M), 16-bit weight loads
+hy4_lin2.metal: linear_skr_<F>_<M>_<R> (S4/S5/S6/S8, M = 1..8): the activation loads and the weight decode are shared by all window tokens, no wasted 8-wide passes.
+hy4_moe2.metal: moe2_plan / moe2_gu / moe2_dn read every distinct expert of the window once (bit-identical to the old sorted path on p40 / p300 chunk-8 parity, same KL).
+hy4_lin3.metal: linear_f32x_<M>, the router with the same summation order as linear_f32 (a float4 order flipped experts and moved the KL).
+Flags for A/B: --no-lin2, --no-moe2, --no-f32x, --lin2-r N, --save-logits, --bench-m M. Verify window m=4 went from about 70 ms to 40 ms, tokens still equal plain decode.
+
+===938a4a79d hy4flash metal: ViT attention on the matrix units (materialised scores per query block, MPP QK^T and PV): 2368x1760 picture 21 s -> 4.6 s
+
+===9c3f3532d package_engine: a Hy4-Flash (shape hy4) HIP package has no hipBLASLt tuning to check (its runner has its own kernels)
+
+===fc12dfd52 hy4flash metal: vision wired into the runner (offline --vision/--image and --serve image=), 3D rope hooks, Engram mask, tiled ViT attention; HY4_METAL_IMAGES=1
+
+===e36e94a8e hy4flash: prefill streaming in groups for small cards (two alternating scratch buffers, per-group ExpertDev tables)
+When a whole layer's CPU-tier experts do not fit the free VRAM, the experts are split into groups that fit one of two scratch buffers; group k+1 is DMA'd (from the pinned host arena) while group k computes on the GPU. Every group has its own ExpertDev table (experts of other groups carry pad = 1, the VRAM-tier experts run with group 0), and the partial sums are added in fp32. A single scratch buffer per layer remains the case when the layer fits. 8 GB-capped card, SQ-32, 4K prompt: prefill 54 -> 414 ppts.
+
+===7719d2b21 hy4flash: AVX2 CPU expert kernel, KV placement by card size (rows stay in VRAM when they fit), kernel unit tests build for CUDA
+- hy4_cpu_experts: AVX2 fast kernel (S1.25 + S2..S6, q8 and two-term activations) for CPUs without AVX-512 VBMI/VNNI; compile-time selection, library kernel fallback. 8x faster than the library kernel on a Ryzen 7 3700X.
+- plan_memory: HY4_KV_HOST is a class mask (1 = sparse KV rows + Vt, 2 = absorbed kv_b copies); the rows go to pinned host memory only when trunk + buffers + IndexPool + rows do not fit the card (host-mapped rows made 128K prefill ~30x slower), the IndexPool state stays in VRAM.
+- sk_test: gpu_arch() for CUDA builds; work_gb instead of the Windows `small` macro.
+
+===e71013669 Merge branch 'f-hy4-metal' into f-hy4-metal-vis
+
+===e6a66baee hy4flash metal: vision ViT + adapter on Metal (MPP GEMM, simdgroup_matrix flash attention), picture hooks, ViT parity test
+
+===e206ee8a1 Merge f-hy4-metal (serve front end) into the 0.2.18 branch
+
+===dac507028 hy4flash metal: engine line protocol (--serve), --version, --info with drafter= and images=, --export-tokenizer
+hy4_metal_serve.h is the Metal port of hy4_serve.hip.h: INFO / READY, GEN with sampling keys (greedy, temperature, top_k, top_p, min_p, penalties, seed), PP / T / DONE (drafts accepted / offered / reused as fields 7 to 9),
+STOP, QUIT / EOF, optional session reuse (pure extension), DFly2 on greedy requests. Unknown flags answer ERR unknown flag and exit 2. images=0 until the Metal ViT is merged (HY4_METAL_IMAGES).
+Default context 131072, chunk 2048.
+
+===0fa338995 Merge f-hy4-0218 into f-hy4-sycl
+
+===f06ef6cc6 hy4flash: strata-hy4 --serve / --info / --version / --export-tokenizer for the Intel Arc runner (engine line protocol over the SYCL Runner)
+sy_serve.h ports hy4_serve.hip.h: INFO/READY, GEN with the sampling keys, PP/T/DONE/ERR, STOP/QUIT, DFly2 drafter (default on when the file has it), image= keys answered with ERR (images=0).
+Also decode launch fusions (multi-GEMV, fused iHC pre-mix, add_rms_post) behind HY4S_FUSE=1: parity-equal but 2.6 ms/token slower on the A750, so off.
+
+===5572b116a hy4flash vision: --info MODEL [--vision SHARD] reports images=1 only when the shard loads; HY4_VIT_PROF stage timing
+
+===99bc25544 hy4flash: rename the plan_memory local `small` (a macro in the Windows headers: the HIP build on Windows failed)
+
+===65098d3bd hy4flash metal: DFly2 drafter and lossless greedy speculative loop (--draft dfly2|off|auto, --spec-k, --ab), --info, M<=8 split-K attention for verify windows
+Port of hy4_dfly2.hip.h / hy4_spec.hip.h: draft kernels in hy4_dfly2.metal, drafter + adaptive controller in hy4_metal_spec.h, top-2048 key-list capture for layers 25..41.
+Greedy output equals plain decode token for token (120/120 on the chat_code prompt). Verify windows are still slow (kernel work follows).
+
+===4de63f14d Merge f-hy4-metal into the 0.2.18 branch
+
+===e9418e304 Merge f-hy4-sycl into the 0.2.18 branch
+
+===970c552b9 Merge f-hy4-cuda into the 0.2.18 branch
+# Conflicts:
+#	engine/src/hy4flash/run/hy4_main.hip.cpp
+
+===e97cb698b Merge f-hy4-vision into the 0.2.18 branch
+# Conflicts:
+#	engine/src/hy4flash/run/hy4_main.hip.cpp
+#	engine/src/hy4flash/run/hy4_serve.hip.h
+
+===a605fa393 Merge f-hy4-dfly2 into the 0.2.18 branch
+# Conflicts:
+#	engine/src/hy4flash/run/hy4_graph.hip.h
+#	engine/src/hy4flash/run/hy4_main.hip.cpp
+#	engine/src/hy4flash/run/hy4_serve.hip.h
+
+===4c7537095 Merge f-hy4-tune into the 0.2.18 branch
+
+===f20829a96 Merge f-hy4-det into the 0.2.18 branch
+
+===e59f744ce Merge f-hy4-run into the 0.2.18 branch
+
+===69d521b5c hy4flash: --ab (plain vs DFly2 from one prefill), layer trace, worst-case sabotage mode; reduced-vocab chain on by default
+strata-hy4 --draft dfly2 --ab R runs R rounds of plain decode and DFly2 decode from the same resident prompt (the last prefill chunk is re-run between modes) and prints
+tok/s, tokens per iteration, accepted drafts per verify step and the identical-prefix length. --trace-m M dumps the residual after every attention and MLP of an
+M-token window and of the same positions one at a time (bit comparison), --spec-sabotage replaces every drafted token by a random id (worst case for the
+controller), --mla-blocks N sets the MLA split-K target. The unrolled draft chain scores the top-256 candidates of the base logits by default (--spec-rv 0 = full head).
+
+===85402e298 hy4flash: DFly2 drafter and adaptive speculative loop for the Arc runner (port of f-hy4-dfly2 a70c0e8fc), ordered IndexPool key lists, packed MoE router copy
+--draft dfly2: drafter on the SYCL kernels (5 draft layers over the target's cached latents, reduced-vocabulary chain), controller with cost model and back-off.
+Key lists of the IndexPool are emitted in index order so attention sums in the same order every run.
+
+===8601e766b Merge f-hy4-int (Hy4-Flash Strata side and runner base) into the 0.2.18 branch
+
+===a828b8ff9 hy4flash vision: ERR image when the prompt has image placeholders but no image= keys
+
+===882cc79e9 hy4flash: deterministic iHC mix and ordered IndexPool key lists (same answer every run)
+k_hc_mix_part_d / k_hc_mix_fin_d replace the float atomicAdd of the iHC mix with per-slab partial sums added in a fixed order; k_idx_select emits the picked
+pools in index order (chunked compaction with block-wide scans) instead of in atomicAdd order. Runner::det_mix (default on) selects the mix kernels.
+Plain greedy decode is then reproducible run to run (300 tokens x code / prose / json identical twice); with the atomics it diverged within 3..214 tokens.
+
+===00410797b hy4flash: decode tuning for strata-hy4 on Strix (one-token MoE kernels, fused iHC pre-mix, launch fusions)
+- skmoe: one-token expert kernels (k_moe_gu_dec1 / k_moe_dn_dec1). The router kernel copies the 16 chosen ExpertDev records into a slot table; the kernels issue their weight loads before the
+  activation tile goes through LDS, and the down kernel sums the 16 slots in slot order (ticket, deterministic) instead of a separate reduce. 2 launches replace route + gu + dn + reduce.
+  Bit-identical to k_moe_gu_dec<1> / k_moe_dn_dec<1> (sk_bench --only moe checks it); 0.237 -> 0.185 ms per layer on an SQ-64-like layer.
+- moe_experts: optional fp32 latent input and fp16 output (no separate conversion passes), optional slot table.
+- skfast: raw payload loads split from the decode (load_q_raw / q_from_raw / w_from_q), per-job activations and a SwiGLU input prologue for linear_h_multi, gemv_rw knob.
+- hy4_kernels: k_hc_pre (zero + partial sums + finalize + reduce/RMSNorm in one launch, fixed-order slab sums, ticket), rank-based router top-k (bit-identical to the argmax-round kernel).
+- mla_attn: decode q absorb split over the two latent halves (grid NH x 2, bit-identical).
+- Runner: HY4_TUNE bitmask selects the fusions (default 0 until the full-model A/B and the parity gate are in).
+
+===1aecb5b17 hy4flash: deterministic iHC mix and ordered IndexPool key lists (same answer every run)
+k_hc_mix_part_d / k_hc_mix_fin_d replace the float atomicAdd of the iHC mix with per-slab partial sums added in a fixed order; k_idx_select emits the picked
+pools in index order (chunked compaction with block-wide scans) instead of in atomicAdd order. Runner::det_mix (default on) selects the mix kernels.
+Plain greedy decode is then reproducible run to run (300 tokens x code / prose / json identical twice); with the atomics it diverged within 3..214 tokens.
+
+===8d8af00eb hy4flash vision: gfx11 WMMA GEMM and flash attention for the ViT (2368x1760 picture 20.3 s -> 3.3 s on Strix, parity unchanged)
+
+===6ce488072 serve: classify the Hy4 image= GEN key for the split-engine test and list the strata-hy4 --info probe among the spawn sites (its environment carries the no-debugger variable)
+
+===5cef05de3 hy4flash: 128K on small cards (plan_memory, KV / IndexPool / kv_b copies in pinned host memory), VRAM cap test knob, merge of f-hy4-dfly2
+- plan_memory(): chooses the prefill chunk from the card size and exports HY4_KV_HOST / HY4_RESERVE_GB defaults for the context (sparse-layer KV cache + IndexPool state + absorbed kv_b copies move to pinned host memory when they exceed 15% of VRAM).
+- Runner::dalloc_big: VRAM when it fits, pinned device-mapped host memory otherwise; used for the sparse KV caches, ivg / pooled, wk_b / wv_b.
+- HY4_VRAM_CAP_GB: ballast allocation that makes a card look smaller (8 GB test on a 12 GB card).
+- serve path calls plan_memory too.
+
+===0b5478697 hy4flash: Arc runner defaults to 128K context and 1024-token chunks (7.14 GiB of 7.54 on the A750)
+Sparse-layer KV in pinned host memory, indexer scores in batches of 256 tokens, prefill 98 -> 124 ppts at 4K.
+
+===872b54e45 hy4_fit: count the host-side KV state (HY4-CUDA: pinned host memory when it exceeds 15% of VRAM) so 8 GiB + 64 GiB recommends SQ-32 at 128K; test case added
+
+===84ff2b099 Hy4-Flash: 128K is the default on every card: no smaller context recommended on small cards and no warning (owner 2026-11-19); the planner still places the experts at the chosen context
+
+===4881ed214 hy4flash: Arc runner defaults to the OpenCL runtime (4x cheaper kernel launches), host-pinned sparse KV for long contexts, one-sub-group router top-k
+Decode 6.6 -> 10.4 tok/s at 4K on the A750. Sparse-layer KV above 24K tokens lives in pinned host memory (128K does not fit next to the trunk); the indexer history is a ring.
+
+===16778aed7 Merge branch 'f-hy4-dfly2' into f-hy4-cuda
+
+===ccecf0df7 hy4flash: CPU experts default to two-term (hi) int8 activations; bench/parity tooling unchanged
+
+===21b9a2b2f hy4flash: host-only picture path test (decode, smart_resize, PIL-bicubic port equal to PIL)
+
+===e50d63407 hy4flash: deterministic iHC mix and ordered IndexPool key lists, reduced-vocab draft chain, margins and parity tools
+k_hc_mix_part_d / k_hc_mix_fin_d (fixed-order slab sums instead of float atomics) and an ordered compaction in k_idx_select make a decode step reproducible
+run to run; on by default (--det 0 restores the atomic mix). DFly2: --spec-rv N scores only the top-N candidates of the base logits in the unrolled chain,
+--margins writes the top1-top2 logit gap of every generated token, --parity-m times and compares M-token windows against M=1.
+
+===85e4897d8 hy4_fit: name the per-token growth KV + context workspace (IndexPool included) and record HY4-METAL's M5 Max totals beside Strix's
+
+===0be7de7be hy4flash: image input, the Hy4-Flash vision path (SigLIP2 ViT + adapter on the GPU, image rows in prefill, 3D rope, --vision / image= protocol)
+
+===c437e1ac1 hy4flash: S1.25 codebook LUT init in the NVIDIA GEMM main loop, S1.25 fast CPU expert kernel
+- skwmma (CUDA gemm_mainloop_g): s125_lut_init + barrier like the gfx11 loop; without it SQ-32 grouped expert GEMMs read an uninitialised LDS table (NaN router, found with compute-sanitizer).
+- hy4_cpu_experts: S1.25 (SkCode 0) in the fast AVX-512 kernel (vpmultishiftqb + vpermb), S1.5 on the library kernel; selftest covers both.
+
+===1b8f4ec41 hy4flash metal: --mm-min, layer-0 intermediate dumps in the refpack names
+
+===3aadb4603 hy4flash metal: vector x loads in the GEMV kernel
+
+===edab86104 hy4flash metal: vector x loads and shared x for the expert gate/up rows
+
+===2d06b4c73 hy4flash metal: weight decode with byte reuse in the GEMV and expert kernels
+
+===5c1bcd6e5 hy4flash metal: deterministic IndexPool key lists (increasing group order), run-to-run and chunk-size bitwise identical
+
+===15563c375 hy4flash metal: default chunk 2048, Engram wait per decode step
+
+===5918eb896 hy4flash metal: split iHC mix for decode (T<=8), per-kernel decode profile, attention without rescale when the max is unchanged
+
+===2ebecc69e hy4flash metal: dump the MLP input for router bisecting
+
+===e478c21ec hy4flash metal: split-K decode attention
+
+===09cfe8ed6 hy4flash metal: simdgroup_matrix flash attention kernel (off by default, slower than the simple kernel), attention bench
+
+===f2f9c8314 hy4flash metal: fp32 simdgroup GEMM for the router, vectorised weight staging in the MPP MoE
+
+===39af744a3 hy4flash metal: decode bandwidth bench
+
+===ae354f399 hy4flash metal: fused sublayer norm + iHC post, overlapped independent dispatches
+
+===c852b03f9 hy4flash metal: MPP grouped MoE for prefill chunks (plan, gather, gate/up, down, combine)
+
+===8c1d4b883 hy4flash metal: use run/hy4_engram.* (identical copy removed)
+
+===222b5f67f hy4flash metal: MPP (Metal 4 matmul2d) prefill GEMM path with fp16 dequant scratch
+
+===3c8004604 hy4flash metal: layer limit and router dump for bisecting, attention/MoE kernel test, MPP matmul bench
+
+===cfe2dd927 hy4flash: Metal port of the Hy4-Flash runner (kernels, graph, Mac build, kernel test)
+engine/src/hy4flash/metal: hy4.metal (S_K GEMV and simdgroup_matrix GEMM, MLA absorbed attention, grouped LatentMoE, IndexPool, iHC, router, Engram, norms),
+hy4_metal_main.cpp (graph runner on mtl_rt: the whole .strata is one no-copy mmap buffer), a zstd-free StrataFileReader (manifest sidecar), build and sync scripts for
+the Mac (CLT clang, no cmake), the linear-kernel test against a CPU double reference, and the OpenMP shim for building the CPU oracle on the Mac.
+
+===478963f76 hy4flash: DFly2 drafter and lossless greedy speculative loop (--draft dfly2)
+New hy4_dfly2.hip.h (drafter per the owner's serving procedure: block [x_a, 120009 x K], slot-0 mtp_fusion without sigmoid, 5 layers once over target-layer
+latents plus the block's own latents, hidden_correction unrolled per slot, confidence head) and hy4_spec.hip.h (draft, verify as one M<=8 chunk, accept,
+positional rollback, adaptive window and back-off to plain decode). The graph only gets a capture of the top-k key lists of layers 25..41; skhy4 gets a
+linear GEMV M knob (default unchanged). strata-hy4: --draft off|dfly2|auto, --spec-k/--spec-fixed/--spec-cut/--spec-debug/--spec-exact, --parity-m.
+
+===f78d8339c Hy4-Flash 0.2.18 defaults: 128K context, the drafter on, images on, each with a clean fallback until the engine has it
+Context 128K (owner, 2026-11-19): hy4_fit budgets the KV (HY4-STRIX measured 66.3 GiB at 128K against 62.2 GiB at 4K on SQ-64: 34.7 KB a token beyond the author's 20K, +3.84 GB at 128K),
+the 0.93 GB Vision shard in RAM when images are on, and notes that the 0.44 GB drafter is inside every build's dense weights. The author's 7 cases still hold at their own 20K
+(AUTHOR_CONTEXT); at 128K the 12 GiB + 64 GiB home PC keeps SQ-64 resident (1.25 GB experts in the card, 54.79 GB in RAM). context_fits / recommend_context pick the largest context a
+card holds the cache of; setup says so and keeps a larger one the person asks for. DEFAULT_CONTEXT is 131072 in the family, setup, launch, the catalog and the app.
+
+Drafter on by default (DEFAULT_DRAFTER = dfly2): serve asks the engine `--info` (drafter=none|dfly2) before a start and passes `--draft dfly2` only when it says dfly2; otherwise
+one log line and a start without it. Any word but off means the default (Qwen's drafting words included).
+
+Images on by default: the Vision shard is in the default download set (setup, catalog, expected files), `--vision <shard>` is in the config, and `--vision no/off` leaves it out.
+Image protocol (design note section 1.6b): `image=<path>` keys on the GEN line (one per picture, prompt order, %20 / %25 for space and percent), one placeholder pad token per
+picture in the ids, `IMG i n` lines back, INFO / --info `images=1`. serve writes the pictures (JPEG, PNG, BMP, GIF after normalisation) and deletes them after the request; an engine
+without an image reader gets `--vision` taken out with one line and a request with a picture answers 400 with a plain sentence. The runner's --info and INFO now say drafter=none images=0.
+The mock engine implements both (HY4_MOCK_CAPS). Tests updated and added; design note and TEXT-PENDING updated.
+
+===6684c4efb hy4flash: routed experts on the Arc GPU for prefill (XMX, streamed from the page cache), faster S4 GEMV, 24-group iHC mix
+GPU experts: 3.25 s per 512-token chunk through 41 layers (CPU 9.3 s), rel L2 5e-4 vs the CPU float path, 352 MiB VRAM.
+GEMV on the repacked layout no longer keeps a per-weight array in private memory (o_proj 3x faster).
+
+===c9a2daaea launch: Runner.model_shape asks the family name, not a method (the shape tests call it on a stand-in)
+
+===5fd906bef hy4flash: stream CPU-tier experts to the GPU for large prefill chunks, CUDA fixes for serve, M<=8 decode cap on NVIDIA
+- Runner: for chunks >= 320 tokens the CPU-tier experts of a layer are DMA'd from the host arena (pinned in place with hipHostRegister) into a device scratch buffer while the
+  attention of that layer runs, and the grouped GEMM runs them on the GPU (HY4_PF_STREAM=0 disables, HY4_PF_MIN_T sets the threshold). 5070 + 54 GB of CPU experts: 4K prefill 111 -> 408 ppts.
+- hy4_gpu.h: hipSetDevice / hipStreamWaitEvent / hipHostRegister maps, HY4_DRY_LAUNCH host-overhead switch.
+- skmoe: the MT = 16 decode kernels need 49 KB static shared memory, so NVIDIA builds cap the GEMV-style decode path at M <= 8.
+- hy4_serve / hy4_main: gpu_arch() instead of gcnArchName; hybrid wait time per decode step is reported.
+- CPU experts are the default for host-resident experts when the CPU has AVX-512 VBMI + VNNI.
+
+===f371db0f8 hy4flash: SYCL MLA attention, AVX2 CPU routed-expert engine, forced-routing parity option
+sy_mla: absorbed MLA for the Arc (decode split-K, prefill tiles), cos >= 0.9999998 vs a CPU reference.
+hy4s_cpuexp: mmap'd Section 4, S1.25/S2/S3 AVX2 kernels (bit-exact to sk_codecs), 37 ms per decoded token on a 5600X.
+sy_main/sy_graph: --force-route and --dbg-layers dumps to separate routing flips from numeric noise; free-routing parity vs the CPU oracle
+on SQ-32 is limited by router ties, with the oracle's routing the logits match to KL 1e-5.
+
+===2ee8fc907 hy4flash: hybrid expert placement (VRAM + CPU RAM), fast AVX-512 expert evaluator, --save-logits
+- hy4_cpu_experts: CPU evaluation of routed experts that live in host RAM (Q8_1_G64 activations, VNNI/VBMI kernel, pinned thread pool, deterministic, rank-range masks).
+- load_experts_tiered: host-resident experts either pinned and read by the GPU (zero-copy) or, when they would take most of the RAM, computed by the CPU (tier 2).
+- ExpertDev.pad marks CPU experts; the GPU routing skips them; Runner::moe_hybrid_tail overlaps the CPU experts with the shared experts and the VRAM experts.
+- hy4_main: --save-logits writes logits.npy without the per-layer dumps.
+
+===f1d145ecd hy4flash: CUDA backend for the runner (sm_80+), expert tiering for cards smaller than the model
+- hy4_gpu.h: hip->cuda name map, kernel launch, full-mask shuffles, packed fp16 helpers (h2_sub/h2_splat/h2_dot_f32/h2_pack), byte_funnel; HY4_MMA switch.
+- skfast/skwmma/skmoe/mla_attn: hv2/_Float16/amdgcn builtins go through the helpers; the gfx11 WMMA code stays for HIP, NVIDIA gets mma.sync m16n8k16
+  versions (prefill GEMM, grouped expert GEMM, flash MLA attention, per-head GEMM) with the same contracts; builds without HY4_MMA fall back to the simple kernels.
+- hy4_gpu_model.hip.h: load_experts_tiered: hottest ranks in a device arena, the rest in pinned device-mapped host memory read by the GPU (HY4_RESERVE_GB, HY4_EXPERT_VRAM_GB).
+
+===524f64ff3 hy4flash: SYCL trunk loader repacks S4_K/S8_K to a 16-byte-aligned layout, XMX prefill GEMM (joint_matrix), GEMV, CPU oracle copy
+Prefill GEMM on the Arc A750 reaches ~11 TFLOP/s (21x the simple kernel).
+
+===44524920d hy4flash: SYCL runner skeleton for Intel Arc (trunk kernels, indexer, slab loader, graph, CLI)
+Kernels pass unit tests against CPU references on an Arc A750; MLA and CPU experts follow in separate commits.
+
+===e5fb91946 hy4flash: S1.25 and S1.5 in every linear, embedding and expert path (SQ-32 formats), S2..S8 outputs bit-identical
+
+===0af86c4a4 Merge f-hy4-run (56d0f9ac1: tiled router GEMM, fused iHC post, 2048-token default chunk, and the serve front end cherry-picked from this branch) into f-hy4-int
+One conflict, in the argument block of hy4_main.hip.cpp: the chunk default is 2048 (the runner branch's) beside the serve flags of this branch.
+
+===547b26dfe Hy4-Flash: test the whole-file hashes and keep the Engram Section 4 hash apart
+
+===d76b24cb9 Hy4-Flash: whole-file hashes of the Engram and Vision shards (the Engram Section 4 hash is kept apart); app: Hy4-Flash group, version fit, no Flash-Next options for its engine
+
+===462992543 serve: hy4_kind reads a program name written with either path separator
+
+===3336b1517 strata launch: Hy4-Flash leaves the Flash-Next steps alone
+Runner.is_hy4 (family hy4-flash): its engine is the component strata-hy4 (model_shape hy4, the title for the engine lines from HY4_FAMILIES), and the drafter fetch, the
+MTP safety net, tuning, the slot fill, the four-card profile and the split engine are skipped; setup is asked for --vision no and no --kv; apply_choices changes only the
+context of a config that has an --engram; files_present names a missing .strata file. Tests: tests/terminal/test_hy4_launch.py.
+
+===ca1224b46 setup and catalog: Tencent Hy4-Flash family (install_hy4_flash), the engine component as shape hy4, configurable download sources
+setup.py: HY4_FAMILIES (its own table and installer: the single-GGUF installer of OWN_PATH_FAMILIES and the tests that pin its membership are untouched). install_hy4_flash
+asks for the build (the one hy4_fit recommends for this PC is marked, every build stays a choice), the context (32K default, one constant), checks the disk for the build plus
+the Engram shard every build shares, fetches the engine component strata-hy4 through the signed feed (the shape-engine path), downloads the files from the configured
+sources in order (one file, or parts joined as they arrive; each checked by size and SHA-256), writes the tokenizer directory from the model file (Python when it has zstd,
+else the engine's --export-tokenizer) and the run config (exe component:strata-hy4, arch hy4flash, --native / --engram / --max-context, the rank-cut plan as caps on a card).
+The family is listed in the menu only where a source is configured or the files are already in the model folder.
+
+strata_control/shape_engine.py: shape hy4 has its own program name (strata-hy4) and its test start is `strata-hy4 --version`; the Strata engine's and the Qwen4 shapes' checks
+are unchanged. strata_control/hy4_family.py: join_parts, file:// style sources for mirrors.
+
+tools/strata_mcp.py: the catalog lists Hy4-Flash (when offered) with the author's placement and the fit words ("fits" for resident and near-resident, "may run slower" for
+streaming from the SSD), the install plan and the expected files know its two files and its folder.
+
+===1313cf65c hy4flash: strata-hy4 --serve, the engine line protocol over Runner (new file hy4_serve.hip.h), and --export-tokenizer, --info, --version
+hy4_serve.hip.h: INFO / READY, GEN with the Strata engine's sampling keys, PP / T / DONE, STOP read on its own thread (cancel at the next token or prefill chunk), QUIT or EOF,
+sampling on the host from the fp32 logits (greedy by argmax on the device, or penalties, top-k <= 64, min_p, top_p, temperature, seed), non-finite logits end the request with
+finish nonfinite. One request at a time; each GEN reads its whole prompt unless --session-reuse 1, which resumes only a pure extension of the resident KV (RESUME n). Only
+protocol lines go to stdout. Written against the committed Runner API; no kernel is touched.
+
+hy4_main.hip.cpp: --serve, --native (as --model), --max-context (as --ctx), --gpu, --draft off (anything else is an ERR until a drafter exists), --session-reuse, --kv fp16,
+and the options Control writes that this runner does not use yet (--vision, --vram-experts-gb, --ram-experts-gb, --engram-cache-mib) are accepted and said on stderr; an unknown
+flag in serve mode is an ERR line and a non-zero exit. --export-tokenizer FILE DIR writes Section 0's tokenizer.hf.json and chat_template.jinja, --info prints the model's facts.
+
+Built on the owner PC with TheRock ROCm clang for gfx1151 (phaseA-tests/hy4/int/hycc_int.bat): compiles and links. Not run: no engine runs on the owner PC; the first run is on Strix.
+
+===fef0bc4cb hy4flash: fused sublayer norm + iHC post kernel, zero kernel instead of memset
+
+===d7ec9fba4 hy4flash: tiled fp32 router GEMM for prefill, 2048-token default chunk, per-step host timing
+
+===a1b364acf hy4flash: strata-hy4 --serve, the engine line protocol over Runner (new file hy4_serve.hip.h), and --export-tokenizer, --info, --version
+hy4_serve.hip.h: INFO / READY, GEN with the Strata engine's sampling keys, PP / T / DONE, STOP read on its own thread (cancel at the next token or prefill chunk), QUIT or EOF,
+sampling on the host from the fp32 logits (greedy by argmax on the device, or penalties, top-k <= 64, min_p, top_p, temperature, seed), non-finite logits end the request with
+finish nonfinite. One request at a time; each GEN reads its whole prompt unless --session-reuse 1, which resumes only a pure extension of the resident KV (RESUME n). Only
+protocol lines go to stdout. Written against the committed Runner API; no kernel is touched.
+
+hy4_main.hip.cpp: --serve, --native (as --model), --max-context (as --ctx), --gpu, --draft off (anything else is an ERR until a drafter exists), --session-reuse, --kv fp16,
+and the options Control writes that this runner does not use yet (--vision, --vram-experts-gb, --ram-experts-gb, --engram-cache-mib) are accepted and said on stderr; an unknown
+flag in serve mode is an ERR line and a non-zero exit. --export-tokenizer FILE DIR writes Section 0's tokenizer.hf.json and chat_template.jinja, --info prints the model's facts.
+
+Built on the owner PC with TheRock ROCm clang for gfx1151 (phaseA-tests/hy4/int/hycc_int.bat): compiles and links. Not run: no engine runs on the owner PC; the first run is on Strix.
+
+===52ceae4a9 Merge f-hy4-run (bd0be009d: the runner's linear-algebra, MLA attention and Engram I/O kernels) into f-hy4-int
+Clean merge: only files under engine/src/hy4flash/run/.
+
+===efc491bc3 serve: Hy4-Flash as an engine program behind the existing line protocol (engine kind, dialect translator, effort words), with a mock engine and an end-to-end serve test
+serve/hy4_kind.py: one test (is_hy4: the config's arch or the strata-hy4 program) decides that engine_args returns the config's own arguments (plus the drafter choice), that
+the drafter retries, the saved tuning and the Flash-Next flag steps are skipped, that logprobs are refused with a reason, and that the Hy4 end tokens and tagged texts are known.
+A config of any other engine takes the path it took before.
+
+serve/hy4_dialect.py + Hy4OutputParser: Hy4's reasoning and tool-call tagged tokens (<think:opensource>, <tool_calls:opensource>, <arg_key:opensource> ...) are translated, as the
+text arrives, to the form OutputParser reads; reasoning effort words map to no_think / high / max; the forced call's opening is written in Hy4's spelling; the template's
+capability probe knows Hy4's spelling (/props was reporting no tool support for it).
+
+tools/hy4_mock_engine.py speaks the engine protocol the real runner must (design note section 1) and is what serve/test_hy4_serve_e2e.py runs the real serve process against:
+chat with reasoning, no-think and sampling keys, a tool call and its result in the history, the Messages API route streamed, logprobs refused, the start line free of Flash-Next flags.
+Also: strata_control/hy4_family.py (exact file sizes and SHA-256 of the builds, defaults, configurable download sources) and the empty data/hy4-sources.json.
+
+===7ba9e21de Hy4-Flash: the fit rule (hy4_fit) and the tokenizer directory of a .strata file (hy4_tokenizer), with tests
+strata_control/hy4_fit.py: the model author's rank-cut rule (dense trunk in video memory, expert bodies hot first into spare video memory, then RAM, then the SSD),
+the one-pool rule for unified memory, the pick for a PC (best build whose experts all stay in memory) and the disk the files take. Reproduces the author's 7 cases.
+
+tools/hy4_tokenizer.py: writes the tokenizer/ directory serve reads (vocab, merges, token types, config, chat template) from Section 0 of a Hy4-Flash file or from the
+engine's export. Hy4's byte-level BPE uses the three-split rule Strata already has as deepseek3; the converter refuses any other rule, a normalizer or byte fallback.
+Checked by hand against Hugging Face tokenizers on the real vocabulary: identical ids and decode on a 19-string corpus. The real chat template is in tests/data/hy4.
+
+===2a7a62c1b hy4flash: linear-algebra, MLA attention and Engram I/O kernels for the GPU runner (WIP snapshot)
+Adds the gfx1151 kernels the runner is built on: skgemm/skfast/skwmma/skhy4 (S_K and Q8_ROW GEMV, WMMA GEMM, router GEMV),
+skmoe (grouped LatentMoE experts), mla_attn (absorbed MLA, SWA ring, IndexPool list mode, decode variants reading the
+quantized kv_b_proj), hy4_engram (n-gram hashing and a threaded page reader with seed and LRU) and their tests/benchmarks.
+The runner gets multi-block iHC mixing, a router GEMV and a decode-time Engram overlap, plus per-section GPU timers (--prof2).
+
+===de17f306f Merge f-hy4-run (933b9bfd3: Hy4-Flash .strata reader, S_K codecs, Engram reader, gfx1151 runner) into the 0.2.17 release candidate
+The merge is clean: every file of f-hy4-run is new on top of the candidate except
+engine/include/strata/artifact/model_family.hpp (+6) and engine/cmake/backends/quant.cmake (+3).
+
+===bdba7f84a hy4flash: IndexPool, background Engram prefetch, profiling in the GPU runner
+IndexPool for the 12 sparse layers (iv/ig cache, pooled keys, scoring, top-k pool selection, LIST attention), the iHC/MoE/attention
+timing breakdown (--prof) and double-buffered Engram row prefetch for the next prefill chunk. The runner now builds against the
+production linear_h / MLA cache layout of the kernel files.
+
+===423a0960f hy4flash: GPU graph runner for hy_v4_flash (gfx1151 HIP) and a CPU oracle
+First running forward pass of Hy4-Flash SQ-64 in Strata's own code: .strata trunk and expert arena streamed to device memory,
+4-stream iHC, Engram at layers 1/11/21/31, 12 sparse + 30 SWA MLA layers (absorbed latent attention), square LatentMoE, hc_head and
+lm_head, chunked prefill and greedy decode. Runner files are under engine/src/hy4flash/run, the CPU oracle under engine/src/hy4flash/cpu.
+
+===3e39cae63 [Quant] Add full 42-layer gradient-checkpointed Scale-QAT deep polish for Hy4-Flash-SQ-64.strata
+
+===599464cb9 [Quant] Match per-superblock GPTQ scale update for S1.25 and S1.5 in batched GPU encoder
+
+===cab3eae97 [Quant] Vectorize batched GPU Block-LDL + MACaQ 64-flip + pure-GPU S_K bit-packing (B=32)
+
+===4aafb9157 [Quant] Fix cold-expert lazy quantization & Cholesky caching in pilot_parity.py
+
+===4dc362978 [Quant] Add GPU decode_sk_torch (0.5ms/expert), layer-batched Scale-QAT/eval, and cached BF16 eval refs
+
+===f37add3af [Quant] Fix H64 symmetric Hessian transform, add MACaQ-R compensation, Q8-INT8 Engram, and CUDA S4_K warp kernel
+
+===a2b5af0b6 [Engine] Add native Hy4-Flash .strata v1.0 codecs, reader, 4-module Engram, and tools/squant pipeline
+

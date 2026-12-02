@@ -1,0 +1,45 @@
+# q4geo synthetic models of the v0.2.17 port's gate 2C-shapes (r26, 11-23; r23's shape gap form; the files byte-identical to r25's are reused) - the EXACT commands that make them,
+# kept after the files are deleted (Karl 11-09: "Keep the generator script and its exact command so they can be remade"). Written by work/r26/gate-0217sh/shape_prep0217.sh (run, 2026-11-23 12:10:25).
+# tree: /home/USER/ai-speed-testing/strata-compare/strata-r26p0217 at 351f413439367c833b654a3f31d1b1a2fc8811ad (branch r26-port0217); generator terminal/tools/q4geo_synth.py sha256 2f1513ec3267c51a; packer terminal/tools/iq_pack.py sha256 9eefeb34653915fd
+# python 3.12.3 numpy 2.5.3 (the bytes follow numpy's default_rng(seed): same numpy -> same file)
+# tokenizer: /home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf (54817524224 bytes); gguf-py for the packer: /home/USER/ai-speed-testing/strata-compare/strata/third_party/llama.cpp/gguf-py (llama.cpp 3cf0325)
+# recipe fused-iq, 4 layers, seed 1, --exact-bf16 --small-ple (why: shape_prep.sh's header). The prep writes OUT.part and renames it.
+# Run the lines below from any directory (absolute paths); the headers are kept in /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/geo.
+
+## q4_mid
+nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/strata-r26p0217/terminal/tools/q4geo_synth.py --shape q4_mid --layers 4 --label q4_mid_4l --header /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/geo/q4_mid_4l.hpp
+nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/strata-r26p0217/terminal/tools/q4geo_synth.py --shape q4_mid --layers 4 --recipe fused-iq --seed 1 --exact-bf16 --small-ple --tokenizer-from /home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf --label q4_mid_4l --out /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_mid-4l.gguf
+env PYTHONDONTWRITEBYTECODE=1 STRATA_GGUF_PY=/home/USER/ai-speed-testing/strata-compare/strata/third_party/llama.cpp/gguf-py nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/strata-r26p0217/terminal/tools/iq_pack.py --gguf /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_mid-4l.gguf --out /home/USER/ai-speed-testing/strata-compare/models/q4geo/pack0217-q4_mid-4l --compat-bf16
+nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/shape_rules0217.py profile /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_mid-4l.gguf /home/USER/ai-speed-testing/strata-compare/models/q4geo/pack0217-q4_mid-4l --shipped /home/USER/ai-speed-testing/strata-compare/strata-cstar18/data/expert-profile.bin
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geo q4_mid      # under work/r23/nogap-run.sh (the full shape)
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geofile q4_mid-4l /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/geo/q4_mid_4l.hpp      # under work/r23/nogap-run.sh
+# plan: 7117779680 bytes (6944782472 allocated; the PLE table is a hole)
+# written: 7117779680 bytes, sha256 659cfea849f9c7e3a25ccedcffbe308bc4c1aef53da6330c62d59c572e80908c, 6944792576 allocated, reused: byte-identical to r25's record (2026-11-23 11:22:50)
+
+## q4_big
+nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/strata-r26p0217/terminal/tools/q4geo_synth.py --shape q4_big --layers 4 --label q4_big_4l --header /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/geo/q4_big_4l.hpp
+nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/strata-r26p0217/terminal/tools/q4geo_synth.py --shape q4_big --layers 4 --recipe fused-iq --seed 1 --exact-bf16 --small-ple --tokenizer-from /home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf --label q4_big_4l --out /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_big-4l.gguf
+env PYTHONDONTWRITEBYTECODE=1 STRATA_GGUF_PY=/home/USER/ai-speed-testing/strata-compare/strata/third_party/llama.cpp/gguf-py nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/strata-r26p0217/terminal/tools/iq_pack.py --gguf /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_big-4l.gguf --out /home/USER/ai-speed-testing/strata-compare/models/q4geo/pack0217-q4_big-4l --compat-bf16
+nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/shape_rules0217.py profile /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_big-4l.gguf /home/USER/ai-speed-testing/strata-compare/models/q4geo/pack0217-q4_big-4l --shipped /home/USER/ai-speed-testing/strata-compare/strata-cstar18/data/expert-profile.bin
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geo q4_big      # under work/r23/nogap-run.sh (the full shape)
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geofile q4_big-4l /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/geo/q4_big_4l.hpp      # under work/r23/nogap-run.sh
+# plan: 15890701216 bytes (15660038272 allocated; the PLE table is a hole)
+# written: 15890701216 bytes, sha256 3b89e705a5d9e7d3b77b8d500d4b6972fcccdabf849d9ebc297c358bbd40581c, 15660048384 allocated, reused: byte-identical to r25's record (2026-11-23 11:22:56)
+
+## q4_deep
+nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/strata-r26p0217/terminal/tools/q4geo_synth.py --shape q4_deep --layers 4 --label q4_deep_4l --header /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/geo/q4_deep_4l.hpp
+nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/strata-r26p0217/terminal/tools/q4geo_synth.py --shape q4_deep --layers 4 --recipe fused-iq --seed 1 --exact-bf16 --small-ple --tokenizer-from /home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf --label q4_deep_4l --out /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_deep-4l.gguf
+env PYTHONDONTWRITEBYTECODE=1 STRATA_GGUF_PY=/home/USER/ai-speed-testing/strata-compare/strata/third_party/llama.cpp/gguf-py nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/strata-r26p0217/terminal/tools/iq_pack.py --gguf /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_deep-4l.gguf --out /home/USER/ai-speed-testing/strata-compare/models/q4geo/pack0217-q4_deep-4l --compat-bf16
+nice -n 19 /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/shape_rules0217.py profile /home/USER/ai-speed-testing/strata-compare/models/q4geo/q4_deep-4l.gguf /home/USER/ai-speed-testing/strata-compare/models/q4geo/pack0217-q4_deep-4l --shipped /home/USER/ai-speed-testing/strata-compare/strata-cstar18/data/expert-profile.bin
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geo q4_deep      # under work/r23/nogap-run.sh (the full shape)
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geofile q4_deep-4l /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/geo/q4_deep_4l.hpp      # under work/r23/nogap-run.sh
+# plan: 6832217344 bytes (6688053004 allocated; the PLE table is a hole)
+# written: 6832217344 bytes, sha256 2ea2cbd3e08b7b7f10d5f538e599702ab158475a7f8da338384194a4c12b6737, 6688063488 allocated, reused: byte-identical to r25's record (2026-11-23 11:22:59)
+
+## the reference row's build
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-shapes0217.sh geo flash_next      # under work/r23/nogap-run.sh
+
+## the stock v0.2.17 builds (the q2n confirmation)
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-stock0217.sh q4_mid      # under work/r23/nogap-run.sh, after geo q4_mid
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-stock0217.sh q4_big      # under work/r23/nogap-run.sh, after geo q4_big
+/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217sh/build-stock0217.sh q4_deep      # under work/r23/nogap-run.sh, after geo q4_deep

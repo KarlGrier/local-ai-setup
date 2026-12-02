@@ -1,0 +1,22 @@
+NLL GATE MT POINT: MEASURED (the ANCHOR byte-identical; MT acted: 98330 of 98330 positions differ from B's) - the calibration with it under these rules: NOT CALIBRATED - TOO TIGHT (the positive control GR_V3=0 fails the KL condition)
+BAND (NLL) max(|d_ST| 0.0040, |d_B| 0.0000, |d_MT| 0.0013) = 0.0040 nats/token; minimum detectable excess ~0.0132 (band + 1.645 x sd 0.0056) | BAND (KL) max(KL_ST 0.0132, KL_MT 0.0133) = 0.0133
+NLL RULE: POS PASS: d -0.0080 (90 % -0.0136..-0.0023), band 0.0040, excess -0.0120 (5th pct -0.0226) -> aggregate PASS; documents standing out (tau 0.0185): none | NEG FAIL: d -0.0234 (90 % -0.0414..-0.0054), band 0.0040, excess -0.0273 (5th pct -0.0465) -> aggregate PASS; documents standing out (tau 0.0185): doc 13 +0.0702 > 2.865 x 0.0203
+KL CONDITION (mean per-token KL(REF || X), top 64, the NLL rule's document bootstrap): POS FAIL: KL 0.0141 (90 % 0.0109..0.0175), band 0.0133, excess +0.0007 (5th pct +0.0003) | NEG FAIL: KL 0.1517 (90 % 0.1272..0.1809), band 0.0133, excess +0.1384 (5th pct +0.1154)
+INFO the ANCHOR byte-identical; MT acted: its rows differ from B's on 98330 of 98330 positions (no engine line announces STRATA_IQ_MT_MIN; envwatch showed it set); leave-one-out: ST against the others alone PASS (d -0.0040, band 0.0013); B against the others alone PASS (d +0.0000, band 0.0040); MT against the others alone PASS (d +0.0013, band 0.0040); KL ST against the other alone PASS (KL 0.0132, band 0.0133); KL MT against the other alone PASS (KL 0.0133, band 0.0132); tau (ST v B) 0.0185, the tau MT would give (three pairs) 0.0186
+INFO KL (top 64) / top-1: MT KL mean 0.0133 p90 0.0226 >1 129 top-1 changed 3643/98330; ST KL mean 0.0132 p90 0.0229 >1 134 top-1 changed 3750/98330; B KL mean 0.0000 p90 0.0000 >1 0 top-1 changed 0/98330; POS KL mean 0.0141 p90 0.0234 >1 126 top-1 changed 3636/98330; NEG KL mean 0.1517 p90 0.3268 >1 2352 top-1 changed 12969/98330
+NOTHING SWITCHES: every verdict is a proposal to Karl
+
+part mt; rules 858fdc62daf7; verdict MT MEASURED
+d (nats/token, vs REF): MT +0.0013, ST -0.0040, B +0.0000, POS -0.0080, NEG -0.0234
+KL (mean per-token KL(REF || X)): MT 0.01334, ST 0.01319, B 0.00000, POS 0.01408, NEG 0.15172
+per kind MT: agent -0.0005, code -0.0008, prose -0.0000, research +0.0066
+per kind ST: agent -0.0175, code -0.0000, prose +0.0011, research +0.0001
+per kind B: agent +0.0000, code +0.0000, prose +0.0000, research +0.0000
+per kind POS: agent -0.0290, code -0.0020, prose +0.0010, research -0.0028
+per kind NEG: agent -0.1315, code +0.0274, prose +0.0473, research -0.0426
+INFO MT: equal-weight +0.0015, without <|im_end|> -0.0019
+INFO ST: equal-weight -0.0035, without <|im_end|> -0.0010
+INFO B: equal-weight +0.0000, without <|im_end|> +0.0000
+INFO POS: equal-weight -0.0076, without <|im_end|> -0.0033
+INFO NEG: equal-weight -0.0240, without <|im_end|> +0.0034
+REF NLL per document: 1:0.779, 2:0.531, 3:1.836, 4:0.331, 5:1.037, 6:1.282, 7:1.511, 8:1.657, 9:1.095, 10:1.082, 11:1.148, 12:1.940, 13:1.682, 14:1.950, 15:1.594, 16:1.566, 17:1.675, 18:1.560, 19:1.710, 20:1.630, 21:1.829, 22:1.803, 23:1.968, 24:1.766

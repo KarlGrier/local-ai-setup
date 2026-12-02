@@ -21,17 +21,23 @@ start; C2 the served outputs against the daily (EXACT, 8 requests); C3 the sampl
 search prompts); C5 how often the lost-answer guard fires. NOT COVERED by the switch gap NOR by this gate (port0211 had
 them): the live tool-call test (B vs P), the picture / vision and the chat-cache served-form checks. fence4 (CPU, seconds)
 runs here before the gap, as port0211 ran it. switchref (REQUIRED, before the gap): its verdict.txt
-is "SWITCH CHECKS PASS", its result.txt starts DONE, its summary.txt records P = engine-r23p0213 at sha S and the port
-tree at head H; S = engine-r23p0213/strata's sha now (= 639dfb1b7042) and the worktree strata-r23p0213 is at H now; the
-source configs (P028x.json, P0213x-af2.json, P0213x.json, x28h.json) have the sha256 its configs/manifest.json recorded.
+is "SWITCH CHECKS PASS", its result.txt starts DONE, its summary.txt records B = the daily's 153ce47d3ef0, P =
+engine-r23p0213 at sha S and the port tree at head H; S = engine-r23p0213/strata's sha now (= 639dfb1b7042) and the
+worktree strata-r23p0213 is at H now; the source configs (P028x.json, P0213x-af2.json, P0213x.json, x28h.json) have the sha256 its configs/manifest.json recorded.
 Not so: the gate does not open (the results it stands on are not this build's).
 
 ARMS (make_configs0213.py's RECIPES; written at run time into OUTDIR/configs):
   B    the daily as served, test form (switch_rules.py arm B: x28h + U + STRATA_ADAPT_FETCH=2 on engine-r23afetch)
   P    the port in the same form (switch_rules.py arm P: P0213x-af2's test form on engine-r23p0213)
   PH   the port's CLI form (P0213x's test form, no STRATA_ADAPT_FETCH); OFF (PH, our six switches off); ST (OFF on stock
-       v0.2.13); NOV2 (PH without v2); x28h (configs/x28h.json, P028x's CLI reference); s028-h (stock 0.2.8, only when
-       needed); SG (P0213x-single's test form: the single-card fallback, INFO)
+       v0.2.13); NOV2 (PH without v2); X28U (configs/x28h.json + STRATA_HC_UPMIX=1: P028x's CLI reference with U); S28U
+       (configs/s028-h.json + U: stock 0.2.8, only when needed); SG (P0213x-single's test form: the single-card
+       fallback, INFO)
+  EVERY EXACT7 PAIR IS LIKE FOR LIKE IN U (STRATA_HC_UPMIX=1, upstream's switch, read by every engine here): e7_release
+  OFF vs ST, e7_vs_p028x PH vs X28U, e7_repeat PH vs PH, e7_v2 NOV2 vs PH, e7_upstream S28U vs ST, e7_af2 P vs B - all
+  with U. x28h.json / s028-h.json (no U) only feed X28U / S28U. NOT like for like, INFO only and named so in the decision:
+  e7_vs_p0211 (PH vs the stored g23p-p211a, no U) and the logit-file INFO against gap 16's x28h / the v0.2.11 gate's
+  p211 (no U). e7_af2_stored is like for like (both stored runs have U and fetch=2).
   B / P run the screen and Basalt (the served form); the CLI parts (exact7, long40) run the CLI forms WITHOUT
   STRATA_ADAPT_FETCH, where bit identity is expected.
 
@@ -44,14 +50,18 @@ THE VERDICT - "the pinned-off v0.2.13 port = P028x" (every item required; INFO o
   pins       pins / pins_h: the port's 19 env pins (port0211_rules.py's 18 + STRATA_ARENA_FILE_CACHE=0, Karl 11-09) with
              exact values and both keys ("drafting": "mtp", user_args ["--kv-resident", "32768"]) in configs/P0213x.json
              and in PH
-  guards     "strata patch guards: 7 checked, 0 off" in PH's exact7 run (x-math)
+  guards     "strata patch guards: 7 checked, 0 off" in PH's exact7 run (x-math) - judged only when no kernel error
+             stopped the gap and the x-math item finished (its .out has the "output :" line); otherwise not written
   exact7     at pin 2500, slots MATCHED (bringup/lib/exact7.sh; port0211_rules.py e7gate): e7_release (OFF = ST, 7/7,
              FIRST); e7_vs_p028x (PH = x28h, 7/7). Not 7/7: e7_upstream (stock 0.2.8 = stock v0.2.13, both pinned)
              decides as in gap 17 / port0211 - upstream moved too (not 7/7) -> INFO, the KL rules decide; upstream did not
              move (7/7) -> FAIL ("our port changed bits"); not run -> INCOMPLETE. e7_repeat (PH twice, 7/7); e7_v2 (NOV2 =
              PH, 7/7). (So PH vs x28h is 7/7 EXPECTED, not required: not 7/7 with upstream moved too is INFO and the KL
              rules decide - gap 16 / 17's T1 rule, port0211's.) Every exact7 item's engine is checked as it starts
-             (basalt_rules.py envcli --mode e7 --kill: env_NAME_e7); a pair runs only against a clean reference run. A
+             (basalt_rules.py envcli --mode e7 --kill: env_NAME_e7; its "no engine ... started in job" - a job that
+             started no engine - is LEFT OUT, INCOMPLETE named, not a FAIL; the same for env_pfy); a pair runs only
+             against a clean reference run. A run whose 7 .out files do not all have an "output :" line is left out
+             (rc_e7NAME FAIL, INCOMPLETE; exact7.sh would compare two missing outputs as identical). A
              pair whose slot counts are not MATCHED is NOT DECIDED (INCOMPLETE), never a FAIL and never "upstream moved"
              (the 10-22 slot-pin rule: exact7 compares builds only at matched slots). INFO: e7_vs_p0211 (PH against the
              stored g23p-p211a, the v0.2.11 port), e7_af2_stored (P's form against B's at pin 2500, both with
@@ -70,19 +80,27 @@ THE VERDICT - "the pinned-off v0.2.13 port = P028x" (every item required; INFO o
              exactly, none of the pins behind it, STRATA_ROUTE_TAIL_SKIP=0, 2 GPUs, --kv-resident 32768 last; its parent
              the config's server.py with the server pins), fenv_TAG (switch_rules.py armenv: one engine of the arm's
              binary sha, the fetch keys in the engine and its server, the parent's --config), line_TAG (switch_rules.py
-             startline: "STRATA_ADAPT_FETCH=2: the PCIe share takes", no "is off"), no fatal_TAG (a fatal GPU error /
+             startline: "STRATA_ADAPT_FETCH=2: the PCIe share takes", no "is off" - checked only when the start
+             served: its env check ran after srv.sh said ready; a start that never served is left out by its rc_ /
+             timeout_ / void_ gate, and a line_ gate without an env_ gate is left out, not FAIL), no fatal_TAG (a fatal GPU error /
              stall / engine restart / non-finite line). A FAIL of one of these = FAIL (named).
              foreign_TAG (another GPU user before 60 s / during the start), void_TAG (the run left its test server or an
              engine behind), swap_TAG (THE SWAP RULE, standing: an engine of this gate with VmSwap > 0 in
              /proc/PID/status, read every GW_S s during every server start AND every CLI run - exact7, long40 - fails its
-             run) and rc_TAG (the client chain ended rc != 0, or wrote no rc line): the start is LEFT OUT (its screen /
+             run), rc_TAG (the client chain ended rc != 0, or wrote no rc line), timeout_TAG (the run passed its time
+             limit, about twice its expected minutes - a screen pass 8, a Basalt run 5, the single card 6, an exact7 set
+             8, long40 18: its tree was stopped by PID and the gap went on) and void_TAG also for a screen pass that lacks
+             one of the 9 workloads' records (the client died; work/r22/abarm.sh exits 0 then): the start is LEFT OUT (its screen /
              Basalt records moved to void/; a CLI run's pair is not judged) -> INCOMPLETE (named), not FAIL [11-10: as
              the switch gap's machinery leaves such a start out; port0211 counted foreign as FAIL]
-             THE KERNEL-ERROR STOP: when kfail is FAIL (a kernel error / kernel check failure stopped the gap), every start
-             gate (env_, fenv_, line_, fatal_, foreign_, void_, swap_, rc_) written at or after the first kstop / kfail
-             line of gates.txt, or belonging to the step the stop names ("during TAG" / "after TAG"), is "seen at the
-             stop": INCOMPLETE (stopped, ranked first), never a FAIL reason
-  lost       lost_answers: #3961's line in no server log of the port's arms (port0211_rules.py lost)
+             THE KERNEL-ERROR STOP: when kfail is FAIL (a kernel error / kernel check failure stopped the gap), every gate
+             the gap wrote inside the stop's window - from the first kstop / kfail line of gates.txt to the driver's
+             gapend line (the steps' end, before port_gap4.sh end and the CPU checks) - and every start gate of the step
+             the stop names ("during TAG" / "after TAG") is "seen at the stop" when not PASS: INCOMPLETE (stopped,
+             ranked first), never a FAIL reason. A failing kernel check after the gap (kcheck_after, also a marker that
+             appeared during port_gap4.sh end) is a stop too: INCOMPLETE (stopped), and the driver exits 3
+  lost       lost_answers: #3961's line in no server log of the port's arms (port0211_rules.py lost) - the server logs
+             of left-out starts and of the start a kernel-error stop cut are not read
   cont_P     the answer_room continuations in P's screen requests: >= 1, all resumed (work/r22/gap9_verdicts.py cont)
   lossless   bringup/patchtest.sh lossless on P with this gate's P engine-log slices
   speed      the 9-workload screen, 3 passes in turned order (B P / P B / B P), port0211_rules.py speed(): g16's rule
@@ -157,6 +175,9 @@ RU = WS / "work/r23/port0211_rules.py"
 SWR = WS / "work/r23/switch-gap/switch_rules.py"
 MK = GD / "make_configs0213.py"
 P_SHA = "639dfb1b7042"
+B_SHA = "153ce47d3ef0"      # the daily's engine (engine-r23afetch), B's
+E7_ITEMS = ("x-math", "s-math", "x-code", "s-code", "x-p2000", "x-32k", "x-112k")   # exact7.sh's 7 items (g17.ITEMS)
+OUTPUT_RE = re.compile(r"^output\s*:", re.M)   # p0_table.parse's output line
 SRC_CONFIGS = ("P028x.json", "P0213x-af2.json", "P0213x.json", "x28h.json")
 SINGLE_MAX_TOKENS = 512
 RULE_FILES = [GD / "gap-gate0213.sh", GD / "gate0213_rules.py", GD / "make_configs0213.py", GD / "gate-start.sh",
@@ -172,10 +193,17 @@ RULE_FILES = [GD / "gap-gate0213.sh", GD / "gate0213_rules.py", GD / "make_confi
 REQUIRED = ["switchref", "build_x", "build_stock", "build8", "cfg", "pins", "pins_h", "fence4", "guards", "e7_release", "e7_repeat",
             "e7_v2", "kl2_p213", "kl3_p213", "env_pfy", "startlines_P", "lost_answers", "cont_P", "lossless"]
 START_FAIL = ("env_", "fenv_", "line_", "fatal_")     # a start's evidence: FAIL = FAIL (named)
-START_VOID = ("foreign_", "void_", "swap_", "rc_")    # the start is left out: INCOMPLETE (named)
+START_VOID = ("foreign_", "void_", "swap_", "rc_", "timeout_")   # the start is left out: INCOMPLETE (named)
+NO_ENGINE_RE = re.compile(r"no engine \S+ started in job")         # envcli's "no engine started" (a CLI job): left out
 STOP_KEYS = ("kstop", "kfail")                        # the kernel-error stop's lines in gates.txt
-INFO_KEYS = ["kstop", "e7_vs_p0211", "e7_af2", "e7_af2_stored", "e7_upstream", "logits_vs_p028x", "logits_vs_p0211", "c1_ref",
-             "swref_speed", "priority_override", "kcheck_after", "lock_sweep"]
+INFO_KEYS = ["kstop", "gapend", "e7_vs_p0211", "e7_af2", "e7_af2_stored", "e7_upstream", "logits_vs_p028x", "logits_vs_p0211", "c1_ref",
+             "swref_speed", "priority_override", "lock_sweep"]
+INFO_NOTES = {   # (11-10 review 2) which stored references are like for like in U (STRATA_HC_UPMIX) and which are not
+    "e7_vs_p0211": " [NOT like for like: PH has U, the stored g23p-p211a (P0211x-h) ran without it - INFO only]",
+    "e7_af2_stored": " [like for like: both stored runs have U and STRATA_ADAPT_FETCH=2]",
+    "e7_af2": " [like for like: P and B both have U and STRATA_ADAPT_FETCH=2]",
+    "logits_vs_p028x": " [NOT like for like: PH has U, gap 16's x28h ran without it (U was exact there: 0 of 40, 11-09)]",
+    "logits_vs_p0211": " [NOT like for like: PH has U, the v0.2.11 gate's p211 ran without it]"}
 SW_SPEED_ONE_PASS = None    # (filled from the switch gap's folder when it exists: the INFO figure of the decode line)
 _M = {}
 
@@ -271,6 +299,8 @@ def switchref(swdir, sha_now, head_now, cfg_dir=WS / "configs"):
             bad.append(f"its decision.txt names P {md.group(1)}, its summary {m.group(2)}")
         if m.group(2) != P_SHA:
             bad.append(f"it measured P {m.group(2)}, not {P_SHA}")
+        if m.group(1) != B_SHA:
+            bad.append(f"it measured B {m.group(1)}, not the daily's {B_SHA}")
         if sha_now != m.group(2):
             bad.append(f"engine-r23p0213/strata is {sha_now} now, the switch gap measured {m.group(2)}")
         if not head_now or not head_now.startswith(m.group(3)):
@@ -289,9 +319,10 @@ def switchref(swdir, sha_now, head_now, cfg_dir=WS / "configs"):
     info["checks"] = [x for x in dec.splitlines() if re.match(r"^C[1-5] ", x)]
     info["speed"] = next((x for x in dec.splitlines() if x.startswith("INFO screen speed")), "")
     info["result"] = rd("result-line.txt").strip()
-    line = (f"the switch gap ({d.name}): {v or '?'}, P {info.get('p_sha', '?')} at {info.get('head', '?')} = the build "
-            f"under test, the 4 source configs unchanged; it covers the GPU unit / parity tests, the CPU / server / node "
-            f"suites, the served form, web search, the sampled test ({info['result'][:160]})" if not bad else
+    line = (f"the switch gap ({d.name}): {v or '?'}, B {info.get('b_sha', '?')} = the daily, P {info.get('p_sha', '?')} at "
+            f"{info.get('head', '?')} = the build under test, the 4 source configs unchanged; it covers C1 (parity / unit / "
+            f"server / node tests, the read-back), C2 (served outputs), C3 (sampled), C4 (web search, 3 prompts), C5 (the "
+            f"guard's count) ({info['result'][:160]})" if not bad else
             "the switch gap's results do not stand for this build: " + "; ".join(bad))
     return not bad, line, info
 
@@ -348,6 +379,50 @@ def single_line(o):
             + ", ".join(f"{r.get('name')} {r.get('decode_tps')} tok/s ({r.get('completion_tokens')} tokens, {r.get('finish')})"
                         for r in recs)
             + (f"; mean {stt.mean(dec):.1f} tok/s" if dec else ""))
+
+
+def e7_outs(prof, label):
+    """[item] of an exact7 run whose .out has no `output :` line (or is missing). exact7.sh compares p0_table's "-" for
+    such an item, so two runs that both wrote no output would count as identical - the gate leaves the run out instead"""
+    miss = []
+    for it in E7_ITEMS:
+        f = Path(prof) / f"{label}-{it}.out"
+        try:
+            ok = bool(OUTPUT_RE.search(f.read_text(errors="replace")))
+        except OSError:
+            ok = False
+        if not ok:
+            miss.append(it)
+    return miss
+
+
+def cmd_e7outs(a):
+    miss = e7_outs(a.prof, a.label)
+    line = (f"exact7 {a.label}: every item wrote its output" if not miss else
+            f"exact7 {a.label}: item {', '.join(miss)} wrote no output (no 'output :' line) - the run is left out, its pairs "
+            "not judged")
+    print(line)
+    if miss:
+        gate(a, "FAIL", line[:300])
+    return 1 if miss else 0
+
+
+def cmd_screenrecs(a):
+    """a screen arm-pass's records: every one of the 9 workloads with a decode rate in SPD/TAG{n,a,r}.jsonl, else
+    void_TAG FAIL (the client died - work/r22/abarm.sh exits 0 then; the driver moves the pass to void/)"""
+    G = g17()
+    have = {}
+    for x in "nar":
+        for r in read_jsonl(Path(a.spd) / f"{a.tag}{x}.jsonl"):
+            if r.get("decode_tps"):
+                have[r.get("id")] = r
+    miss = [w for w in G.WL9 if w not in have]
+    line = (f"screen pass {a.tag}: {len(G.WL9) - len(miss)} of {len(G.WL9)} workload records"
+            + (f" - missing {', '.join(miss)}: the client died, the pass is left out" if miss else ""))
+    print(line)
+    if miss:
+        gate(a, "FAIL", line[:300])
+    return 0
 
 
 def cmd_single(a):
@@ -458,18 +533,21 @@ def gate_tag(k):
 
 
 def stop_scope(o, g):
-    """(the first kstop / kfail line, {the steps the stop names}, {gate: its last line}) when kfail is FAIL, else None"""
+    """(the first kstop / kfail line, {the steps the stop names}, {gate: its last line}, the gapend line) when kfail is
+    FAIL, else None. The stop's window = from the first kstop / kfail line to the driver's gapend line (written as the
+    gap's steps end, before port_gap4.sh end and the CPU checks after it; no gapend line: to the end of gates.txt)"""
     if g.get("kfail", ("", ""))[0] != "FAIL":
         return None
     gl = gate_lines(o)
     first = min((i for i, k, _, _ in gl if k in STOP_KEYS), default=None)
+    gapend = min((i for i, k, _, _ in gl if k == "gapend" and (first is None or i > first)), default=len(gl))
     tags = set()
     for _, k, _, det in gl:
         m = re.search(r"during (\S+)", det) if k == "kstop" else re.search(r"after (\S+)", det) if k == "kfail" else None
         if m:
             tags.add(m.group(1).rstrip(".,;)"))
     last = {k: i for i, k, _, _ in gl}
-    return first, tags, last
+    return first, tags, last, gapend
 
 
 def bp_short(d):
@@ -500,14 +578,20 @@ def decide(o, swdir=SWO):
     sc = stop_scope(o, g)
     seen_stop = []      # start gates the kernel-error stop caused or cut: INCOMPLETE (stopped), never FAIL reasons
 
-    def at_stop(k):
-        return bool(sc) and k.startswith(START_FAIL + START_VOID) and (
-            (sc[0] is not None and sc[2].get(k, -1) >= sc[0]) or gate_tag(k) in sc[1])
+    def at_stop(k):   # (11-10 review 2) any gate the gap wrote inside the stop's window - a start gate, guards, an exact7 or KL
+        # gate -, or a start gate of the step the stop names: seen at the stop. The CPU checks after gapend are not in it
+        if not sc:
+            return False
+        i = sc[2].get(k, -1)
+        return ((sc[0] is not None and sc[0] <= i < sc[3])
+                or (k.startswith(START_FAIL + START_VOID) and gate_tag(k) in sc[1] and i < sc[3]))
     for k in REQUIRED:
         if s(k) == "MISSING":
             missing.append(k)
         elif unmatched(k):
             missing.append(f"{k} (not decided: {g[k][1][:80]} - exact7 compares builds only at MATCHED slots)")
+        elif s(k) != "PASS" and NO_ENGINE_RE.search(g[k][1]) and not at_stop(k):
+            missing.append(f"{k} (left out: {g[k][1][:100]})")
         elif s(k) != "PASS" and at_stop(k):
             seen_stop.append(f"{k} {s(k)}")
         elif s(k) != "PASS":
@@ -518,6 +602,11 @@ def decide(o, swdir=SWO):
         bad = (k.startswith(START_FAIL) and s(k) != "PASS") or (k.startswith(START_VOID) and s(k) == "FAIL")
         if bad and at_stop(k):
             seen_stop.append(f"{k} {s(k)}")
+        elif k.startswith("line_") and s(k) != "PASS" and f"env_{gate_tag(k)}" not in g:
+            missing.append(f"{k} (left out: the start never served - no env check ran, the fetch line is printed only "
+                           "after the load)")    # (11-10 review 3)
+        elif k.startswith(START_FAIL) and s(k) != "PASS" and NO_ENGINE_RE.search(g[k][1]):
+            missing.append(f"{k} (left out: {g[k][1][:100]})")    # (11-10 review 2: a CLI job that started no engine)
         elif k.startswith(START_FAIL) and s(k) != "PASS":
             reasons.append((k, f"{k}: {g[k][0]} {g[k][1]}"[:300]))
         elif k.startswith(START_VOID) and s(k) == "FAIL":
@@ -548,11 +637,11 @@ def decide(o, swdir=SWO):
                        + (f"; seen at the stop (not judged as the port's): {', '.join(seen_stop)}" if seen_stop else ""))
     if s("priority") == "FAIL":
         stopped.append(f"the priority rule stopped the gap ({g['priority'][1][:160]})")
+    if s("kcheck_after") == "FAIL":   # (11-10 review 2: a kernel error after the last step / during port_gap4.sh end)
+        stopped.append(f"the kernel check after the gap failed ({g['kcheck_after'][1][:160]}); kwatch not cleared")
     for k, (s_, d_) in sorted(g.items()):
         if k.startswith("priority_") and k != "priority_override" and s_ == "INFO":
             flags.append(f"the priority check could not read the watch state ({k}): {d_[:120]}")
-        if k == "kcheck_after" and s_ != "PASS":
-            flags.append(f"the kernel check after the daily came back failed ({d_[:120]})")
     sp_v, sp_l = R.speed(o)
     sv_v, sv_l = R.save(o)
     bp_v, bp_l = g17().bp90_baseline(o / "bp90")
@@ -604,7 +693,7 @@ def decide(o, swdir=SWO):
     body += [f"  - {r}" for _, r in reasons] + [f"  - not run / not decided / left out: {m}" for m in missing]
     for k in INFO_KEYS:
         if k in g:
-            body.append(f"  (info) {k}: {g[k][0]} {g[k][1]}"[:600])
+            body.append((f"  (info) {k}: {g[k][0]} {g[k][1]}"[:560] + INFO_NOTES.get(k, ""))[:700])
     sg = sorted(k for k in g if k.endswith("_SG"))
     if sg or "skip_SG" in g:
         body.append("  (info) THE SINGLE-CARD FALLBACK (configs/P0213x-single.json; INFO, never a verdict): "
@@ -750,7 +839,7 @@ def selftest(scratch):
     g.pop("kl3_p213")
     v, t, j = run(mk_dir("missing", g))
     check("missing kl3_p213 -> INCOMPLETE (kl3_p213)", v.startswith("BASELINE INCOMPLETE (kl3_p213)"), t)
-    v, t, j = run(mk_dir("envfail", dict(allpass, env_P2="FAIL", **{"fatal_bpH-decode-1": "FAIL", "line_B3": "FAIL"})))
+    v, t, j = run(mk_dir("envfail", dict(allpass, env_P2="FAIL", env_B3="PASS", **{"fatal_bpH-decode-1": "FAIL", "line_B3": "FAIL"})))
     check("env_P2 / fatal_bpH-decode-1 / line_B3 FAIL -> FAIL, each named",
           v.startswith("BASELINE FAIL") and all(x in v for x in ("env_P2", "fatal_bpH-decode-1", "line_B3")), t)
     v, t, j = run(mk_dir("infofail", dict(allpass, env_SG="FAIL", fatal_SG="FAIL", infoenv_da2_e7="FAIL",
@@ -828,6 +917,84 @@ def selftest(scratch):
     check("the decision says what the switch gap covered (C1-C5) and that the tool-call / vision / chat-cache checks are "
           "NOT COVERED", "C4 web search end to end (3 search prompts)" in t and "NOT COVERED by the switch gap nor by this "
           "gate: the live tool-call test (B vs P), the picture / vision and the chat-cache served-form checks" in t, t)
+    # 8f. (review 2) guards written after the stop (the x-math item killed) -> seen at the stop, not FAIL (the probe's G1);
+    # a failing kernel check after the gap -> stopped (K1); a CPU check after gapend keeps its FAIL even with a stop
+    v, t, j = run(stopdir("g1", ["kstop INFO a kernel-error marker seen during e7p213a [g13 11-10 14:09:02]",
+                                 "kfail FAIL a kernel error is recorded (kwatch not cleared) [g13 11-10 14:09]",
+                                 "env_p213a_e7 FAIL no engine /x started in job 1 [g13 11-10 14:09]",
+                                 "kfail FAIL after e7p213a [g13 11-10 14:09]", "guards FAIL no patch-guard line [g13 11-10 14:09]"]))
+    check("(G1) guards FAIL after a stop during e7p213a -> INCOMPLETE (stopped), guards seen at the stop",
+          v.startswith("BASELINE INCOMPLETE (stopped") and "guards FAIL" in str(j["seen_at_the_stop"]) and not j["reasons"], t)
+    v, t, j = run(stopdir("k1", ["kcheck_after FAIL the kernel check after the daily came back failed [g13 11-10 16:00]"]))
+    check("(K1) kcheck_after FAIL, everything else PASS -> INCOMPLETE (stopped), not a FLAG",
+          v.startswith("BASELINE INCOMPLETE (stopped)") and "the kernel check after the gap failed" in t and not j["flags"], t)
+    v, t, j = run(stopdir("gapend", ["kstop INFO a kernel-error marker seen during P3 [g13 11-10 14:09:02]",
+                                     "kfail FAIL after P3 [g13 11-10 14:09]",
+                                     "gapend INFO the gap's steps ended [g13 11-10 14:10]",
+                                     "lossless FAIL lossless cfg: FAIL 1 lossy line(s) [g13 11-10 14:20]"]))
+    check("a lossless FAIL written after gapend stays a FAIL with the stop noted", v.startswith("BASELINE FAIL (lossless) - and "
+          "the gap was STOPPED"), t)
+    # 8g. (review 2) a CLI job that started no engine -> left out (INCOMPLETE), not FAIL; timeout_ / screen void gates
+    g_ = mk_dir("noeng", dict(allpass))
+    (g_ / "gates.txt").write_text((g_ / "gates.txt").read_text() + "env_p213a_e7 FAIL no engine /x/strata started in job 77 [g13 11-10 14:00]\n"
+                                  "env_pfy FAIL no engine /x/strata started in job 78 [g13 11-10 14:00]\n")
+    v, t, j = run(g_)
+    check("env_p213a_e7 / env_pfy 'no engine ... started in job' -> INCOMPLETE naming both, not FAIL",
+          v.startswith("BASELINE INCOMPLETE") and "env_p213a_e7" in v and "env_pfy" in v and not j["reasons"], t)
+    v, t, j = run(mk_dir("timeout", dict(allpass, timeout_B2="FAIL", timeout_e7nov2="FAIL")))
+    check("timeout_B2 / timeout_e7nov2 FAIL -> INCOMPLETE naming both", v.startswith("BASELINE INCOMPLETE")
+          and "timeout_B2" in v and "timeout_e7nov2" in v and not j["reasons"], t)
+    sp_ = root / "screenrecs"
+    gfs = root / "sr-gates.txt"
+    sp_.mkdir()
+    for x in "nar":
+        shutil.copy(p211 / "speed" / f"B1{x}.jsonl", sp_ / f"B1{x}.jsonl")
+    (sp_ / "B1a.jsonl").write_text((p211 / "speed/B1a.jsonl").read_text().splitlines()[0] + "\n")
+    quiet(cmd_screenrecs, argparse.Namespace(spd=str(sp_), tag="B1", gate="void_B1", gates=str(gfs)))
+    last = gfs.read_text().splitlines()[-1]
+    quiet(cmd_screenrecs, argparse.Namespace(spd=str(p211 / "speed"), tag="B2", gate="void_B2", gates=str(gfs)))
+    check("screenrecs: a pass with one agent record of two -> void FAIL naming the missing workload; a whole pass -> no gate",
+          last.startswith("void_B1 FAIL screen pass B1: 8 of 9 workload records - missing ") and gfs.read_text().splitlines()[-1] == last, last)
+    # 8h. (review 3) a start that never served: its line_ gate (no env_ gate - the chain never ran) is left out with its
+    # rc_ / timeout_ gate -> INCOMPLETE, not FAIL (the probe's L1 / L2); a line_ FAIL on a start that served stays FAIL
+    v, t, j = run(stopdir("never", ["rc_P2 FAIL the client chain wrote no rc line [g13 11-10 14:30]",
+                                    "line_P2 FAIL P2.englog: UNEXERCISED: 0 '=2' start line(s) [g13 11-10 14:30]",
+                                    "timeout_bpM-pp64k-2 FAIL bpM-pp64k-2 ran past its limit of 300 s [g13 11-10 15:01]",
+                                    "line_bpM-pp64k-2 FAIL bpM-pp64k-2.englog: UNEXERCISED [g13 11-10 15:01]",
+                                    "rc_bpM-pp64k-2 FAIL the client chain wrote no rc line [g13 11-10 15:01]"]))
+    check("(L1 / L2) never-served starts P2 / bpM-pp64k-2: their line_ gates left out -> INCOMPLETE, no FAIL reason",
+          v.startswith("BASELINE INCOMPLETE") and not j["reasons"] and "line_P2" in v and "rc_bpM-pp64k-2" in v, t)
+    v, t, j = run(stopdir("served", ["env_P2 PASS engine ok [g13 11-10 14:30]",
+                                     "line_P2 FAIL P2.englog: UNEXERCISED: 0 '=2' start line(s) [g13 11-10 14:30]"]))
+    check("a start that served (env_P2 written) without the fetch line -> FAIL (line_P2)", v.startswith("BASELINE FAIL (line_P2)"), t)
+    sd2 = root / "swcopyb"
+    (sd2 / "configs").mkdir(parents=True)
+    for f in ("verdict.txt", "result.txt", "summary.txt", "decision.txt", "result-line.txt"):
+        shutil.copy(SWO / f, sd2 / f)
+    shutil.copy(SWO / "configs/manifest.json", sd2 / "configs/manifest.json")
+    s_now = sha(WS / "engine-r23p0213/strata", 12)
+    import subprocess
+    h = subprocess.run(["git", "-C", str(WS / "strata-r23p0213"), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    check("switchref on an untouched copy -> PASS (its B 153ce47d3ef0 = the daily's)", switchref(sd2, s_now, h)[0])
+    (sd2 / "summary.txt").write_text((sd2 / "summary.txt").read_text().replace("(B 153ce47d3ef0,", "(B 000000000000,"))
+    check("switchref: the switch gap measured another B than the daily's -> FAIL", not switchref(sd2, s_now, h)[0]
+          and "it measured B 000000000000" in switchref(sd2, s_now, h)[1])
+    # 8i. (review 3) exact7: a run whose item wrote no `output :` line is left out (exact7.sh compares "-" == "-")
+    pf = root / "e7prof"
+    pf.mkdir()
+    for it in E7_ITEMS:
+        (pf / f"A-{it}.out").write_text(("" if it == "x-112k" else f"output : 1 2 3 {it}\n") + "decode 64 tokens\n")
+        (pf / f"B-{it}.out").write_text(f"output : 1 2 3 {it}\n")
+    gfe = root / "e7o-gates.txt"
+    rc_a = quiet(cmd_e7outs, argparse.Namespace(prof=str(pf), label="A", gate="rc_e7A", gates=str(gfe)))
+    rc_b = quiet(cmd_e7outs, argparse.Namespace(prof=str(pf), label="B", gate="rc_e7B", gates=str(gfe)))
+    check("e7outs: the run whose x-112k wrote no output -> rc_e7A FAIL naming x-112k; a whole run -> no gate",
+          rc_a == 1 and rc_b == 0 and gfe.read_text().splitlines() == [
+              "rc_e7A FAIL exact7 A: item x-112k wrote no output (no 'output :' line) - the run is left out, its pairs not judged"],
+          gfe.read_text())
+    v, t, j = run(mk_dir("rce7", dict(allpass, rc_e7p213a="FAIL")))
+    check("rc_e7p213a FAIL -> INCOMPLETE (rc_e7p213a), not FAIL", v.startswith("BASELINE INCOMPLETE") and "rc_e7p213a" in v
+          and not j["reasons"], t)
     g = dict(allpass)
     g.pop("fence4")
     v, t, j = run(mk_dir("nofence", g))
@@ -935,6 +1102,8 @@ def main():
     p.add_argument("inp")
     p.add_argument("out")
     sub("single", "outdir")
+    sub("screenrecs", "spd", "tag")
+    sub("e7outs", "prof", "label")
     sp.add_parser("decode").add_argument("outdir")
     sp.add_parser("rules").add_argument("out")
     p = sp.add_parser("decide")
@@ -946,6 +1115,7 @@ def main():
     if a.cmd == "selftest":
         return selftest(a.scratch)
     return {"switchref": cmd_switchref, "pins": cmd_pins, "singleplan": cmd_singleplan, "single": cmd_single,
+            "screenrecs": cmd_screenrecs, "e7outs": cmd_e7outs,
             "decode": cmd_decode, "rules": cmd_rules, "decide": cmd_decide}[a.cmd](a)
 
 

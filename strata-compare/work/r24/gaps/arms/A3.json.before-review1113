@@ -1,0 +1,63 @@
+{
+ "gap": "A3",
+ "title": "PCIE_MIN1 (fixed + free), PCIE_BALANCE (free-running only), the PLE row cache 1M -> 4M -> 8M",
+ "plan_ref": "GAP-SCHEDULE-1113.md row A3; PLAN-MAIN-1113.md A3; A0 Q3 (MIN1 / BALANCE), A0 section 2 (PLE row cache --ple-row-cache, 1<<20 rows of 90 B)",
+ "kind": "fixed + free",
+ "schedule_min": "35-40",
+ "estimate_min": 39,
+ "max_min": 40,
+ "worst_over": 13,
+ "engine": "r24diag2",
+ "units": ["build-r24diag2"],
+ "set": "fallback",
+ "lookup": "off",
+ "arms": {
+  "B": {"desc": "the served switches (the baseline)", "env": {}},
+  "M": {"desc": "STRATA_PCIE_MIN1=1 (the PCIe share takes 1 expert in layer-windows with exactly 2 qualifying misses; with fetch on also an admission candidate, A0 Q3)",
+        "env": {"STRATA_PCIE_MIN1": "1"}, "lines": {"require_p1": ["min1"]}},
+  "MV": {"desc": "MIN1 + the admission read-back (STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1; a check start, never timed)",
+         "env": {"STRATA_PCIE_MIN1": "1", "STRATA_ADAPT_FETCH_VERIFY": "1", "STRATA_ADAPT_CHECKRES": "1"}},
+  "L": {"desc": "STRATA_PCIE_BALANCE=1 (every layer's PCIe count from fitted CPU / GPU costs, exploring every 64th layer; needs no --pcie-frac: free-running only, A0 Q3)",
+        "env": {"STRATA_PCIE_BALANCE": "1"}, "lines": {"require_p1": ["balance"]}},
+  "P1M": {"desc": "--ple-row-cache 1048576 (the default 1M rows, written out)", "args_set": {"--ple-row-cache": "1048576"}},
+  "P4M": {"desc": "--ple-row-cache 4194304 (4M rows, ~377 MB)", "args_set": {"--ple-row-cache": "4194304"}},
+  "P8M": {"desc": "--ple-row-cache 8388608 (8M rows, ~755 MB)", "args_set": {"--ple-row-cache": "8388608"}}
+ },
+ "steps": [
+  {"tag": "REC", "kind": "serve", "form": "record", "arm": "B", "placement": "adaptive", "groups": ["A", "B", "C"], "min": 2, "limit": 4},
+  {"tag": "PB1", "kind": "serve", "form": "replay", "of": "REC", "arm": "B", "placement": "adaptive", "groups": ["A", "B", "C"], "groups_opt": ["H"], "min": 1.8, "limit": 4},
+  {"tag": "PM1", "kind": "serve", "form": "replay", "of": "REC", "arm": "M", "placement": "adaptive", "groups": ["A", "B", "C"], "groups_opt": ["H"], "min": 1.8, "limit": 4, "when": "p1:min1"},
+  {"tag": "PB2", "kind": "serve", "form": "replay", "of": "REC", "arm": "B", "placement": "adaptive", "groups": ["A", "B", "C"], "groups_opt": ["H"], "min": 1.8, "limit": 4},
+  {"tag": "PM2", "kind": "serve", "form": "replay", "of": "REC", "arm": "M", "placement": "adaptive", "groups": ["A", "B", "C"], "groups_opt": ["H"], "min": 1.8, "limit": 4, "when": "p1:min1"},
+  {"tag": "AVM", "kind": "serve", "form": "replay", "of": "REC", "arm": "MV", "placement": "adaptive", "groups": [], "min": 2.5, "limit": 5},
+  {"tag": "FB1", "kind": "serve", "form": "free", "set": "main", "arm": "B", "groups": ["A", "B", "C"], "groups_opt": ["H"], "min": 2.3, "limit": 5},
+  {"tag": "FM1", "kind": "serve", "form": "free", "set": "main", "arm": "M", "groups": ["A", "B", "C"], "groups_opt": ["H"], "min": 2.3, "limit": 5, "when": "p1:min1"},
+  {"tag": "FL1", "kind": "serve", "form": "free", "set": "main", "arm": "L", "groups": ["A", "B", "C"], "groups_opt": ["H"], "min": 2.3, "limit": 5, "when": "p1:balance"},
+  {"tag": "FB2", "kind": "serve", "form": "free", "set": "main", "arm": "B", "groups": ["A", "B", "C"], "groups_opt": ["H"], "min": 2.3, "limit": 5},
+  {"tag": "FM2", "kind": "serve", "form": "free", "set": "main", "arm": "M", "groups": ["A", "B", "C"], "groups_opt": ["H"], "min": 2.3, "limit": 5, "when": "p1:min1"},
+  {"tag": "FL2", "kind": "serve", "form": "free", "set": "main", "arm": "L", "groups": ["A", "B", "C"], "groups_opt": ["H"], "min": 2.3, "limit": 5, "when": "p1:balance"},
+  {"tag": "K1a", "kind": "serve", "form": "replay", "of": "REC", "arm": "P1M", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["E"], "min": 1.8, "limit": 4},
+  {"tag": "K4a", "kind": "serve", "form": "replay", "of": "REC", "arm": "P4M", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["E"], "min": 1.8, "limit": 4},
+  {"tag": "K8a", "kind": "serve", "form": "replay", "of": "REC", "arm": "P8M", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["E"], "min": 1.8, "limit": 4},
+  {"tag": "K1b", "kind": "serve", "form": "replay", "of": "REC", "arm": "P1M", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["E"], "min": 1.8, "limit": 4},
+  {"tag": "K4b", "kind": "serve", "form": "replay", "of": "REC", "arm": "P4M", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["E"], "min": 1.8, "limit": 4},
+  {"tag": "K8b", "kind": "serve", "form": "replay", "of": "REC", "arm": "P8M", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["E"], "min": 1.8, "limit": 4}
+ ],
+ "decide": {
+  "min_starts": 2,
+  "compare": [
+   {"name": "PCIE_MIN1 fixed", "metric": "ms_window", "base_tags": ["PB1", "PB2"], "arm_tags": ["PM1", "PM2"], "contract": "policy", "verify_tag": "AVM",
+    "note": "a cache-policy arm: the same demand (REC's token histories and widths), adaptation on, each policy decides; outputs may differ by tier rounding by design"},
+   {"name": "PCIE_MIN1 free", "metric": "tok_s", "base_tags": ["FB1", "FB2"], "arm_tags": ["FM1", "FM2"], "contract": "policy", "verify_tag": "AVM"},
+   {"name": "PCIE_BALANCE free", "metric": "tok_s", "base_tags": ["FB1", "FB2"], "arm_tags": ["FL1", "FL2"], "contract": "none",
+    "note": "free-running only (timing-fed counts and exploration: run-dependent placement); it does not model the helper; upstream saw no gain on a 16-worker 9950X3D (gen:4232-4235); its engagement line comes from P1 (H) - without it the comparison is NOT DECIDED"},
+   {"name": "PLE row cache 4M", "metric": "ms_window", "base_tags": ["K1a", "K1b"], "arm_tags": ["K4a", "K4b"], "contract": "placement", "slots_matched": true,
+    "note": "exact by design (a row cache); exposed PLE wait from P1's E where known; RSS below"},
+   {"name": "PLE row cache 8M", "metric": "ms_window", "base_tags": ["K1a", "K1b"], "arm_tags": ["K8a", "K8b"], "contract": "placement", "slots_matched": true}
+  ],
+  "checks": [{"name": "ADMISSION READ-BACK under MIN1 (AVM)", "tag": "AVM"}],
+  "readouts": {"tags": ["PM1", "FM1", "FL1", "K1a", "K4a", "K8a"], "record": "REC", "rss": ["K1a", "K4a", "K8a", "K1b", "K4b", "K8b"]},
+  "limits": "MIN1 changes only layer-windows with exactly 2 qualifying misses at today's share (A0 Q3) - its counter (P1 H) sizes that; BALANCE prints nothing in serve without P1's H line; the PLE exposed wait is a bound unless a GPU stamp is taken at layer 0's CPU wait (A0 4 E).",
+  "text": "MIN1 at fixed work (the same demand, adaptation on) and free-running; BALANCE free-running only; the PLE row cache 1M / 4M / 8M at fixed work with placement held (exact by design) plus each start's peak RSS. KEEP CANDIDATE needs better beyond noise, the engagement line where one exists, and for MIN1 the admission read-back clean (0 differing slots, 0 residency mismatches). The PLE size is chosen on exposed wait against memory: a larger cache that is not faster beyond noise is DROP. Nothing switches."
+ }
+}

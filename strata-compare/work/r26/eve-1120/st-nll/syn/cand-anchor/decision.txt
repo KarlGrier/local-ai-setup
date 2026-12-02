@@ -1,0 +1,23 @@
+NLL GATE: NOT DECIDED (the ANCHOR's rows differ from the calibration's REF on documents [1, 7, 13, 19]: the reference does not reproduce across gaps (run the calibration and the candidate in one gap))
+BAND max(|d_ST| 0.0510, |d_B| 0.0045) = 0.0510 nats/token; minimum detectable excess ~0.0739 (band + 1.645 x sd 0.0139)
+CAND PASS: d -0.0106 (90 % -0.0214..+0.0007), band 0.0510, excess -0.0617 (5th pct -0.0841) -> aggregate PASS; documents standing out (tau 0.0646): none | P2 PASS: d +0.0059 (90 % -0.0100..+0.0208), band 0.0510, excess -0.0452 (5th pct -0.0744) -> aggregate PASS; documents standing out (tau 0.0646): none
+INFO the fork's own effect d(CAND) - d(P2) -0.0165 (90 % -0.0271..-0.0049); the positive control's d(POS) - d(P2) -0.0197 (90 % -0.0297..-0.0086); ANCHOR differs on documents [1, 7, 13, 19]
+INFO KL (top 64) / top-1: CAND KL mean 0.1137 p90 0.1025 >1 310 top-1 changed 0/28776; P2 KL mean 0.1195 p90 0.1015 >1 290 top-1 changed 0/28776; ST KL mean 0.1482 p90 0.1071 >1 395 top-1 changed 0/28776; B KL mean 0.1094 p90 0.1018 >1 267 top-1 changed 0/28776; POS KL mean 0.1173 p90 0.1022 >1 287 top-1 changed 0/28776; NEG KL mean 0.0618 p90 0.1418 >1 115 top-1 changed 0/28776
+NOTHING SWITCHES: every verdict is a proposal to Karl
+
+part cand; rules 6c621d1a0513; verdict NOT DECIDED
+NOT DECIDED: the ANCHOR's rows differ from the calibration's REF on documents [1, 7, 13, 19]: the reference does not reproduce across gaps (run the calibration and the candidate in one gap)
+d (nats/token, vs REF): CAND -0.0106, P2 +0.0059, ST -0.0510, B -0.0045, POS -0.0138, NEG +0.3822
+per kind CAND: agent -0.0139, code -0.0061, prose -0.0188, research -0.0037
+per kind P2: agent -0.0041, code +0.0122, prose -0.0105, research +0.0258
+per kind ST: agent -0.0622, code -0.0456, prose -0.0600, research -0.0363
+per kind B: agent -0.0168, code +0.0138, prose -0.0253, research +0.0104
+per kind POS: agent -0.0099, code -0.0284, prose -0.0284, research +0.0113
+per kind NEG: agent +0.3512, code +0.3768, prose +0.3855, research +0.4154
+INFO CAND: equal-weight -0.0106, without <|im_end|> -0.0106
+INFO P2: equal-weight +0.0059, without <|im_end|> +0.0059
+INFO ST: equal-weight -0.0510, without <|im_end|> -0.0510
+INFO B: equal-weight -0.0045, without <|im_end|> -0.0045
+INFO POS: equal-weight -0.0138, without <|im_end|> -0.0138
+INFO NEG: equal-weight +0.3822, without <|im_end|> +0.3822
+REF NLL per document: 1:1.920, 2:1.902, 3:1.904, 4:1.928, 5:1.885, 6:1.972, 7:1.912, 8:1.933, 9:1.920, 10:1.924, 11:1.840, 12:1.987, 13:1.939, 14:1.966, 15:1.916, 16:1.884, 17:1.908, 18:1.918, 19:1.975, 20:1.893, 21:1.871, 22:1.939, 23:1.905, 24:1.958

@@ -1,0 +1,42 @@
+v0.2.17 PICTURE A/B (work/r26/gate-0217pic/gap-gate0217pic.sh; rules gate0217pic_rules.py, frozen 676ff767cddb): the daily's mtmd reader at 1,000 picture tokens (PM, the reference) v the own CPU reader at 1,000 (P1K) and 2,000 (P2K), all on P2's served form; 8 generated screenshots, cold and repeat; a measurement - nothing switches
+VERDICT: PIC-AB NOT DECIDED (stopped, lossless)
+PM (mtmd, 1,000): picture tokens 1025; first word cold 6.3 s (6.3 / 6.3), repeat 0.5 s (0.5 / 0.5) (first answer token cold 7.0 s); small text CER 2.4 % (2.4 % / 2.4 %), inserted lines 0 (0 / 0), digit fields 852/1036, lines 196/380; the control's table rows 52/52, fields 260/260; starts M1, M2
+P1K (own, 1,000): picture tokens 1025; first word cold 2.1 s (2.1 / 2.1), repeat 0.5 s (0.5 / 0.5) (first answer token cold 2.8 s); small text CER 3.7 % (3.7 % / 3.7 %), inserted lines 0 (0 / 0), digit fields 812/1036, lines 156/380; the control's table rows 52/52, fields 260/260; starts K1, K2
+P2K (own, 2,000): picture tokens 2010; first word cold 3.5 s (3.5), repeat 0.5 s (0.5) (first answer token cold 4.2 s); small text CER 0.0 % (0.0 %), inserted lines 0 (0), digit fields 518/518, lines 190/190; the control's table rows 26/26, fields 130/130; starts T1
+STOPPED: a kernel error / kernel check failure stopped the gap (after T2); the daily was brought back (see result.txt)
+  - not decided: lossless (not run)
+  build_p2: PASS synthetic
+  build8: PASS synthetic
+  buildopts: PASS synthetic
+  cfg: PASS synthetic
+  pins_s2: PASS synthetic
+  pins_pm: PASS synthetic
+  pins_p1k: PASS synthetic
+  pins_p2k: PASS synthetic
+  client_ok: PASS synthetic
+  picset: PASS synthetic
+  reader_src: PASS synthetic
+  lost_answers: PASS synthetic
+  startlines_all: PASS 5 counted starts: sl_ and srvpins_ PASS
+  budget_ok: PASS budget_ok: prompt tokens (median) PM 1025, P1K 1025, P2K 2010 - every answer in its arm's band (PM / P1K 700-1,150, P2K 1,600-2,150) and P2K above P1K by >= 500 on every picture: the budget is as configured
+  answers: PASS every arm has a counted start with all its answers
+THE TABLE (also table.md):
+| arm | picture tokens | first word cold (s) | first word repeat (s) | small-text CER | inserted lines | digit fields exact | lines exact | control rows | control fields |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PM (mtmd, 1,000) | 1025 | 6.3 (6.3 / 6.3) | 0.5 (0.5 / 0.5) | 2.4 % (2.4 % / 2.4 %) | 0 (0 / 0) | 852/1036 | 196/380 | 52/52 | 260/260 |
+| P1K (own, 1,000) | 1025 | 2.1 (2.1 / 2.1) | 0.5 (0.5 / 0.5) | 3.7 % (3.7 % / 3.7 %) | 0 (0 / 0) | 812/1036 | 156/380 | 52/52 | 260/260 |
+| P2K (own, 2,000) | 2010 | 3.5 (3.5) | 0.5 (0.5) | 0.0 % (0.0 %) | 0 (0) | 518/518 | 190/190 | 26/26 | 130/130 |
+
+(each value: the arm's, then in brackets each counted start's - the spread across its two starts; PM (mtmd, 1,000): M1 / M2; P1K (own, 1,000): K1 / K2; P2K (own, 2,000): T1)
+
+| picture | PM (mtmd, 1,000) CER / fields / inserted lines / first word cold | P1K (own, 1,000) CER / fields / inserted lines / first word cold | P2K (own, 2,000) CER / fields / inserted lines / first word cold |
+|---|---|---|---|
+| S1 | 2.7 % / 112/144 / 0 / 6.3 s | 4.0 % / 112/144 / 0 / 2.1 s | 0.0 % / 72/72 / 0 / 3.5 s |
+| S2 | 2.8 % / 120/152 / 0 / 6.3 s | 4.2 % / 120/152 / 0 / 2.1 s | 0.0 % / 76/76 / 0 / 3.5 s |
+| S3 | 2.8 % / 104/136 / 0 / 6.3 s | 4.2 % / 104/136 / 0 / 2.1 s | 0.0 % / 68/68 / 0 / 3.5 s |
+| S4 | 2.8 % / 112/144 / 0 / 6.3 s | 4.2 % / 112/144 / 0 / 2.1 s | 0.0 % / 72/72 / 0 / 3.5 s |
+| S5 | 0.0 % / 48/48 / 0 / 6.3 s | 0.0 % / 48/48 / 0 / 2.1 s | 0.0 % / 24/24 / 0 / 3.5 s |
+| S6 | 0.0 % / 160/160 / 0 / 6.3 s | 2.1 % / 120/160 / 0 / 2.1 s | 0.0 % / 80/80 / 0 / 3.5 s |
+| S7 | 3.7 % / 160/200 / 0 / 6.3 s | 4.2 % / 160/200 / 0 / 2.1 s | 0.0 % / 100/100 / 0 / 3.5 s |
+| S8 | 2.8 % / 36/52 / 0 / 6.3 s | 3.8 % / 36/52 / 0 / 2.1 s | 0.0 % / 26/26 / 0 / 3.5 s |
+NOT COVERED: the GPU reader (dropped for now, Karl 11-20: no VRAM given up); the picture answers' wording; the decode speed with pictures in the context.

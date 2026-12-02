@@ -139,6 +139,10 @@ ldr_env() {
     # the tokenizer from the profile (flash-next: $WS/deep/tokenizer); the deep package reads the rest of the profile
     export LDR_DEEP=1 LDR_DEEP_TOKENIZER_DIR=$P_TOKENIZER_DIR LDR_DEEP_OUT_DIR=$WS/results/deep-runs
     export LDR_DEEP_MODEL_PROFILE=$P_FILE
+    # 2026-11-30 (Karl's OK after the test run): patch 0007's fetch fixes - browser headers, 429/503 retry, text/JSON,
+    # the labelled Archive fallback (<= LDR_FETCH_ARCHIVE_MAX_DAYS, default 365), PDFs' browser agent only after a 403.
+    # Read when ldr-web starts; LDR_FETCH_FIXES=0 in the caller's environment turns it off (staging/fetchfix/INSTALL.md)
+    export LDR_FETCH_FIXES=${LDR_FETCH_FIXES:-1}
     # jobs from Jan (2026-10-17): the research clock (pauses held by strata-proxy's gate do not count) and the
     # runner's per-job settings (research time, the user's files, earlier runs to continue from)
     export LDR_DEEP_CLOCK_FILE=$RUN/research-clock.json LDR_DEEP_NEXT_FILE=$RUN/next-research.json

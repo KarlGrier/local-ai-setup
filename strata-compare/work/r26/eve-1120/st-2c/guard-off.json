@@ -1,0 +1,14 @@
+{
+ "guard_http": 200,
+ "guard_body": "{\"choices\": [{\"message\": {\"content\": \"OK\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"completion_tokens\": 2}}",
+ "chat_http": 200,
+ "chat_usage": {
+  "completion_tokens": 2
+ },
+ "lines": [
+  "guard: a request naming deepseek-v4.1-flash -> HTTP 200 (want 400 + the guard text): FAIL {\"choices\": [{\"message\": {\"content\": \"OK\"}, \"finish_reason\": \"stop\"}], \"usage\": {\"completion_tokens\": 2}}",
+  "chat: HTTP 200, 2 tokens, finish stop, answer 'OK': PASS",
+  "SERVED FAIL"
+ ],
+ "ok": false
+}

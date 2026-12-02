@@ -1,0 +1,39 @@
+v0.2.16 PORT GATE 2D-2 (work/r25/gate-0216s2d/gap-gate0216s2d.sh d2; rules gate0216s2d_rules.py, frozen 6aaac50cd2aa): PK = P2 + STRATA_KV_PREFETCH=1 (the only change) vs P2 (r25-port0216-s2.json on engine-r25p0216s2); one arm on its own - nothing switches
+VERDICT: 2D-2 PK: NOT ADOPTABLE - WITHIN NOISE AT 128K, 200K (EXACT; Karl 11-19 wants faster beyond the 1 % noise)
+ADOPTABLE: NO (within noise)
+EXACTNESS EXACT - exact7 7/7 vs 2A's reference (exact7 g2d211200817-pk216: 7/7, slots MATCHED); long40 0 of 40 logit files differ from 2A's p216; kl2 PASS, kl3 PASS (the bytes rule) | exactness rests on exact7's x-32k / x-112k items + the cold needles (long40 cannot see either switch: pf_yardstick runs without --kv-resident)
+COLD 128k (a fresh server's first prompt, P2 vs PK; 2B's method): WITHIN NOISE - prompt tok/s (engine) P2 4,615 -> PK 4,632 (+0.37 %, noise 1.00 %); TTFT P2 27.84 -> PK 27.74 s (-0.37 %, noise 1.00 %); 4 v 4 starts, 128,160 prompt tokens; (info) every needle answer right
+COLD 200k (a fresh server's first prompt, P2 vs PK; 2B's method): WITHIN NOISE - prompt tok/s (engine) P2 4,404 -> PK 4,425 (+0.46 %, noise 1.00 %); TTFT P2 45.58 -> PK 45.37 s (-0.46 %, noise 1.00 %); 4 v 4 starts, 200,303 prompt tokens; (info) every needle answer right
+WARM 128k (INFO: neither switch is on a follow-up's read): TTFT of the 3 counted follow-ups P2 0.172 v PK 0.171 s over 4 / 4 starts; re-reads: none
+WARM 200k (INFO: neither switch is on a follow-up's read): TTFT of the 3 counted follow-ups P2 0.183 v PK 0.183 s over 4 / 4 starts; re-reads: none
+NEEDLES (INFO, as 2B: the cold codes, the follow-ups' code / line / colour / place): cold P2 8/8 v PK 8/8; warm follow-ups P2 32/32 v PK 32/32 right
+DECODE NOT MEASURED: neither switch is read on the decode or verify path (prefill.cpp only); the warm follow-ups (read through the decode windows) are INFO
+START LINES, THE STAGED PATH AND THE SWITCHES ON EVERY COUNTED START: PASS - startlines_all: 16 of 16 counted starts - 5/5 wanted lines, none unwanted, the fork off and v2 on, the staged path in use and the switches as each arm's (the prefetch ran on every PK start; no prefetch line elsewhere)
+2D-2 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers): PASS
+  (info) gapend: INFO the gap's steps ended 36 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) pfy_stream: INFO the long40 engine's log: 0 'KV streaming' line(s) (expected 0: pf_yardstick runs without --kv-resident, so neither switch acts there); 40 'KV prefetch' line(s), 0 prefixes
+  (exactness) e7_arm: PASS exact7 g2d211200817-pk216: 7/7, slots MATCHED
+  (exactness) bytes_arm: PASS 0 of 40 first-token logit files differ from p216 (/home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/pfy/p216) - byte-identical
+  (exactness) kl2_arm: PASS pk216 top-1 37/40 KL mean 0.112368 p90 0.280592 rows > 1: 1 (max 1.9281, not judged) -> PASS
+  (exactness) kl3_arm: PASS pk216 KL mean 0.112368 p90 0.280592 rows > 1: 1 changed top-1 3/40 NLL 4.1292 (+0.0019) -> PASS
+  (exactness) guards: PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+  (exactness) acted_e7: PASS ACTED: the staged path and the prefetch in x-32k / x-112k (x-p2000 0 prefixes, x-32k 24 prefixes, x-112k 96 prefixes)
+  (info) info_swap_e7pk216: 08:20:53 the step's first swap-out episode (a one-off push-out: logged only)
+  (info) pcie_c128K1: c128K1.englog: no refinement line
+  (info) pcie_c128K2: c128K2.englog: no refinement line
+  (info) pcie_c128K3: c128K3.englog: no refinement line
+  (info) pcie_c128K4: c128K4.englog: no refinement line
+  (info) pcie_c128P1: c128P1.englog: no refinement line
+  (info) pcie_c128P2: c128P2.englog: no refinement line
+  (info) pcie_c128P3: c128P3.englog: no refinement line
+  (info) pcie_c128P4: c128P4.englog: no refinement line
+  (info) pcie_c200K1: c200K1.englog: no refinement line
+  (info) pcie_c200K2: c200K2.englog: no refinement line
+  (info) pcie_c200K3: c200K3.englog: no refinement line
+  (info) pcie_c200K4: c200K4.englog: no refinement line
+  (info) pcie_c200P1: c200P1.englog: no refinement line
+  (info) pcie_c200P2: c200P2.englog: no refinement line
+  (info) pcie_c200P3: c200P3.englog: no refinement line
+  (info) pcie_c200P4: c200P4.englog: no refinement line
+NOT COVERED here: decode (not on either switch's path); the two switches together (each is judged alone against P2) and the 16K / warm / short prompts as judged parts - both go to the final port-vs-daily comparison on exactly the served config (Karl 11-19); the other pinned defaults (MTP batch F16, window warm, the oomd pacer, the SSD tier, conversation spill, OWN_CPU_QUANT), the tool-markup retry.
+NEXT: the rest of 2D (STAGE2-PLAN item 3) comes later; Karl decides. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

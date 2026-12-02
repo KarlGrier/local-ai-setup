@@ -1,0 +1,111 @@
+=== 2026-11-23 10:09:03 v0.2.17 P3 SAMPLED GATE (work/r26/gate-0217p3s/gap-gate0217p3s.sh; Karl 11-19 / 11-21: the final checks on exactly the config that would be served): the sampled-distribution test in its served form (gate 2A's sampled part), X = P3 (r26-port0217-p3.json on engine-r26p0217s2: GR_FORK=1, POOL_DEP=1, PREFILL_V2=1) against the daily (153ce47d3ef0, P028x) as R1 / R2, live in this gap - measurements only, nothing switches
+=== 2026-11-23 10:09:03   the working window: a 73-min run from Mon 10:09 ends 11:22, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Mon 18:00)
+=== 2026-11-23 10:09:03   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-23 10:00)
+=== 2026-11-23 10:09:04   gate build_p3 PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17'
+=== 2026-11-23 10:09:04   gate build8 PASS the port: verify windows hold up to 8 rows
+=== 2026-11-23 10:09:04   gate buildopts PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so
+=== 2026-11-23 10:09:04   files, engines (B 153ce47d3ef0, P3's f078f2684360, the scorer f4c4f654fb24), the tree and port_gap4.sh checked
+=== 2026-11-23 10:09:05   gate0217p3s selftest: 35 checks, 0 failure(s)
+=== 2026-11-23 10:09:05   CONFIG CHECK OK: P3 (r26-port0217-p3.json) = make_p3.py's output from P2 (its check and its build), P2 = its recipe from 2A's P2; P3 on engine-r26p0217s2 with the fork ON, STRATA_POOL_DEP=1, v2 on, STRATA_ADAPT_FETCH=2, the standard sampling; the engines' sha256 as recorded
+r26-port0217-p3.json: all 35 pins and all 4 keys -> PASS
+=== 2026-11-23 10:11:05   sq.py selftest: SELFTEST OK
+=== 2026-11-23 10:11:05   sq_client.py selftest: CLIENT SELFTEST OK
+=== 2026-11-23 10:11:05   sq.py selftest-real: SELFTEST-REAL OK
+=== 2026-11-23 10:11:06   sq.py derive: derive OK: 3 arm configs + the scorer in /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217p3s/sampled/cfg; /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217p3s/sampled/spec.json (spec sha 40f951b91cde5765) 
+=== 2026-11-23 10:11:06   SAMPLED ARMS OK: R1 = R2 = configs/P028x.json's test form (the daily as served) + STRATA_DEBUG=1, X = P3's test form + STRATA_DEBUG=1 (engine-r26p0217s2, the fork ON, STRATA_POOL_DEP=1, v2 on)
+X.json: all 35 pins and all 4 keys -> PASS
+=== 2026-11-23 10:11:06   RENDER OK: the plan's prompts through R1's server code (strata-r22p028x) and X's (strata-r26p0217/terminal): {'math': 97, 'code': 111, 'conv': 38, 'prose': 19}; identical ids
+=== 2026-11-23 10:11:06   the sampled rule frozen: sampled/rule.txt sha ae7de064e073 (before any engine start)
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217p3s/rules.txt sha f9520e5fd0b7
+=== 2026-11-23 10:11:06   estimate: ~20 min with 8080 down (open 1, the sampled part 18 - 2A's measured - , the end 1); deadline 40 min for new steps after the gap opens; 8080 down 65 min at most; the pre-gap selftests and checks ~3-5 min before it (8080 serving)
+=== 2026-11-23 10:11:07   the working window: a 65-min run from Mon 10:11 ends 11:16, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Mon 18:00)
+2026-11-23 10:11:07 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 381884 (engine 381900)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-23 10:12:25 port_gap4: gap open: test lock held (pid 408910), 8080 stopped
+=== 2026-11-23 10:12:25 8080 down: engines left: none MemAvailable 87 GB; deadline 10:52 (40 min)
+=== 2026-11-23 10:12:25 2 THE SAMPLED TEST (spec-p3s.json, its served form): R1 (= the daily, K 8), X (= P3, K 8), R2 (= the daily, K 4); ids; one scorer; sq.py decide
+=== 2026-11-23 10:12:25 server g3s11231009-sqR1 (R1.json)
+server ready (guard pid 409425, server pid 409440) load_time_s 14.320796361 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g3s11231009-sqR1_20261123T101226.log
+engine pid 409445: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 409440, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch / instrumentation / fork / v2 / v0.2.17-pin keys as configured in the engine and its server (STRATA_GR_FORK=1, STRATA_POOL_DEP=unset, STRATA_PREFILL_V2=1), the parent server.py names the config
+engine pid 409445: 30 config env keys, --spec 7 --spec-min-p 0.5 (INFO)
+ENV CHECK OK
+done: 32 of 32 requests in 107 s; server.out / engine.out copied
+sqR1 chain rc 0
+=== 2026-11-23 10:15:07   gate info_swap_sqR1 INFO 10:12:37 the step's first swap-out episode (a one-off push-out: logged only)
+sqR1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-23 10:15:07   gate start_sqR1 INFO sqR1 chain rc 0; 32 client record(s)
+=== 2026-11-23 10:15:07   gate pcie_sqR1 INFO sqR1.englog: 0.40
+=== 2026-11-23 10:15:07   gate envsq_sqR1 PASS ENV CHECK OK
+=== 2026-11-23 10:15:08 server g3s11231009-sqX (X.json)
+server ready (guard pid 416110, server pid 416127) load_time_s 15.359336976 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g3s11231009-sqX_20261123T101509.log
+engine pid 416160: 61 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 416127, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17-pin keys as configured in the engine and its server (STRATA_GR_FORK=1, STRATA_POOL_DEP=1, STRATA_PREFILL_V2=1), the parent server.py names the config
+engine pid 416160: 61 config env keys, --spec 7 --spec-min-p 0.5 (INFO)
+ENV CHECK OK
+done: 32 of 32 requests in 106 s; server.out / engine.out copied
+sqX chain rc 0
+sqX.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-23 10:17:44   gate start_sqX INFO sqX chain rc 0; 32 client record(s)
+=== 2026-11-23 10:17:44   gate pcie_sqX INFO sqX.englog: 0.40
+=== 2026-11-23 10:17:44   gate envsq_sqX PASS ENV CHECK OK
+=== 2026-11-23 10:17:44 server g3s11231009-sqR2 (R2.json)
+server ready (guard pid 423260, server pid 423282) load_time_s 14.333411465 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g3s11231009-sqR2_20261123T101745.log
+engine pid 423287: 30 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 423282, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, the fetch / instrumentation / fork / v2 / v0.2.17-pin keys as configured in the engine and its server (STRATA_GR_FORK=1, STRATA_POOL_DEP=unset, STRATA_PREFILL_V2=1), the parent server.py names the config
+engine pid 423287: 30 config env keys, --spec 7 --spec-min-p 0.5 (INFO)
+ENV CHECK OK
+done: 16 of 16 requests in 55 s; server.out / engine.out copied
+sqR2 chain rc 0
+sqR2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-23 10:19:29   gate start_sqR2 INFO sqR2 chain rc 0; 16 client record(s)
+=== 2026-11-23 10:19:29   gate pcie_sqR2 INFO sqR2.englog: 0.40
+=== 2026-11-23 10:19:29   gate envsq_sqR2 PASS ENV CHECK OK
+=== 2026-11-23 10:19:30   gate ids INFO rc 0: ids R2: 16 of 16 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217p3s/sampled/R2/score-ids.json
+  ids R1: 32 of 32 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217p3s/sampled/R1/score-ids.json
+  ids X: 32 of 32 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217p3s/sampled/X/score-ids.json
+  ids R2: 16 of 16 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217p3s/sampled/R2/score-ids.json
+=== 2026-11-23 10:19:30   the scorer: one CLI engine (x28h, the decode-path reference) over R1 X R2, --max-min 25
+engine pid 427313 -> ENV OK
+ENV CHECK OK: 1 scorer engine start(s)
+=== 2026-11-23 10:30:14   gate envwatch_score PASS ENV CHECK OK: 1 scorer engine start(s)
+=== 2026-11-23 10:30:14   gate score INFO rc 0: scored 80 of 80 samples (46260 positions) in 640 s 
+=== 2026-11-23 10:30:15   sq.py decide (exit 0): decision ALL PASS: X PASS
+=== 2026-11-23 10:30:15   gate sampled_decide INFO exit 0: decision ALL PASS: X PASS
+the sampled test (X = P3 vs R1 = the daily): PASS - D2(X, R1) 10.142 <= the noise bound 11.345 (band >= it whatever R2 gives)
+=== 2026-11-23 10:30:15 the gap's work took 17 min (deadline 40)
+=== 2026-11-23 10:30:15   gate gapend INFO the gap's steps ended 17 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-23 10:30:15   lock sweep before the end
+=== 2026-11-23 10:30:15 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-23 10:30:20 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-23 10:30:37 port_gap4: no swap-out while P028x started
+2026-11-23 10:30:37 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-23 10:30:37   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-23 10:30:37 8080 was down for about 18 min; kernel check after the gap: ok
+=== 2026-11-23 10:30:37   gate lossless PASS cfg + sqX's engine-log slice clean
+#3961's error line in 0 place(s) over 1 server log(s) of the port's arms -> PASS
+5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork) -> PASS
+v0.2.17 P3 SAMPLED GATE (work/r26/gate-0217p3s/gap-gate0217p3s.sh; rules gate0217p3s_rules.py, frozen f9520e5fd0b7): X = P3 (r26-port0217-p3.json on engine-r26p0217s2 f078f2684360: STRATA_GR_FORK=1, STRATA_POOL_DEP=1, STRATA_PREFILL_V2=1, undeclared_tool_calls call) against the daily as served (configs/P028x.json on engine-r23afetch 153ce47d3ef0) - the P3 sampled gate's sampled part; measurements only, nothing switches
+VERDICT: P3 SAMPLED GATE PASS
+SAMPLED (X = P3 vs R1 = the daily as served, the noise twin R2): PASS - D2(X, R1) 10.142 <= the noise bound 11.345 (band >= it whatever R2 gives)
+THE BASELINE: the daily's arms R1 / R2 ran live in this gap (the P3 sampled gate's form: sq.py has no stored-baseline mode; one scorer over every arm)
+START LINES (P3's served start sqX): PASS - 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork)
+LOSSLESS (X's config + sqX's slice): PASS; LOST ANSWERS (sqX): PASS
+P3 SAMPLED CHECKS: PASS
+  (info) gapend: INFO the gap's steps ended 17 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) ids: INFO rc 0: ids R2: 16 of 16 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217p3s/sampled/R2/score-ids.json
+  (info) score: INFO rc 0: scored 80 of 80 samples (46260 positions) in 640 s 
+  (info) sampled_decide: INFO exit 0: decision ALL PASS: X PASS
+  (info) info_swap_sqR1: 10:12:37 the step's first swap-out episode (a one-off push-out: logged only)
+  (info) pcie_sqR1: sqR1.englog: 0.40
+  (info) pcie_sqR2: sqR2.englog: 0.40
+  (info) pcie_sqX: sqX.englog: 0.40
+NOT COVERED here: exactness (the identity gate: results/r26/IDENTITY-0217-RESULT-1120.md), the serve gates (2C-serve on P3), speed (the final comparison P3 v the daily), pictures.
+NEXT: the sampled distribution holds on P3 within the noise bound; with 2C-serve on P3 and the speed comparison, the switch proposal is Karl's. Nothing switches (8080 stays the daily); every line here is a proposal to Karl.
+=== 2026-11-23 10:30:38 RESULT: DONE (measurements only, nothing switched; 8080 down 18 min; kernel check after: ok): P3 SAMPLED GATE PASS | SAMPLED PASS | START LINES PASS | LOSSLESS PASS

@@ -1,0 +1,39 @@
+v0.2.16 GATE 2C-SHAPES - run order (written 2026-11-20 at the desk; nothing here has run but the selftests, the mock, --dry-run
+and the prep, which Claude started 02:10 as the user unit shape-prep0216 under work/r23/nogap-run.sh). Part 7 of
+results/r25/GATE-2C-PLAN-1120.md ("the port becomes the Qwen4 base"); parts 1-6 are gate 2C-serve (work/r25/gate-0216s2c/).
+The note: results/r25/GATE-2C-1120.md. NOTHING SWITCHES: 8080 stays the daily (P028x).
+
+TIME
+  the prep (CPU, under nogap-run, frozen while a gap is open): headers + synth + packs ~1 min (the three synthetic files are
+    byte-identical to r23's 11-09 files), then SEVEN BUILDS ONE AT A TIME, ~6 min each at 2 jobs (flash_next 02:27-02:33, q4_mid
+    02:33-02:39 measured), then patch_guard_test x7 (GPUs hidden), the ctest lists, READY.json: ~50 min in all
+  before the gap: ~5 min (the selftest; the prep record's sha256 of ~30 GB of synthetic files)
+  with 8080 DOWN: expected ~55 min (r23 11-09: a parity row 8-14 min, a smoke ~3, begin + end ~4); deadline 60 min for new steps
+    (G2S_MAX_MIN); WORST CASE 95 min (GAP_MAX_MIN = the deadline 60 + a parity row's 25-min ctest cap begun at minute 59 - its
+    5-min minimum, the lock sweep and port_gap4.sh end, the open's wait, slack)
+  the window: the first check wants 100 min (a weekday: start by 16:20), right before begin 95 (begin by 16:25); Karl's 11-19
+  open night is the only override (gate 2B's rule, verbatim)
+
+0. The prep (DONE 11-20 02:10-03:10: OK, seven builds rc 0, patch_guard_test 7/7, READY.json 8b0fb54e513b; one unit, its build step runs the seven builds strictly one after another, and each build also
+   waits while any other ninja / build-* unit runs - the 12 GB MemAvailable floor):
+     systemd-run --user --unit=shape-prep0216 /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh \
+       /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2s-prep/prep-run.log \
+       /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2s/shape_prep0216.sh all
+   Done = results/r25/gate-0216s2s-prep/prep.log ends "shape_prep0216.sh headers synth pack build guard lists record: OK" and
+   READY.json exists; the unit is inactive. A failed step: the log says which; each step can be rerun alone (it skips what is
+   done at HEAD), e.g. `... shape_prep0216.sh build guard lists record` (under nogap-run, as above).
+1. Checks (no GPU, writes only under work/r25/gate-0216s2s/scratch/):
+     .venv/bin/python -I -B work/r25/gate-0216s2s/shape_rules0216.py selftest work/r25/gate-0216s2s/scratch/selftest   (60 / 0)
+     bash work/r25/gate-0216s2s/gap-mock-test.sh            (43 checks: every scenario + the starter; ALL CHECKS PASSED)
+     bash work/r25/gate-0216s2s/gap-shape0216.sh --dry-run  -> "DRY RUN done: 0 refusal(s)" once the prep has ended
+2. The review, then the .ready (Claude writes it after the review; it names READY.json, so it is written after the prep):
+     G=/home/USER/ai-speed-testing/strata-compare; s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude <date>: <the review's result>; sha256 $(s $G/work/r25/gate-0216s2s/gap-shape0216.sh), rules $(s $G/work/r25/gate-0216s2s/shape_rules0216.py), prep $(s $G/work/r25/gate-0216s2s/shape_prep0216.sh), build $(s $G/work/r25/gate-0216s2s/build-shapes0216.sh), synth $(s $G/strata-r25p0216/terminal/tools/q4geo_synth.py), s2 $(s $G/results/r25/port0216/r25-port0216-s2.json), ready $(s $G/results/r25/gate-0216s2s-prep/READY.json), starter $(s $G/work/r25/gate-0216s2s/gate-start.sh)" > $G/work/r25/gate-0216s2s/gap-shape0216.sh.ready
+3. The gate (a user unit; the starter waits for the build units and for no open gap, retries a busy refusal for up to 6 h):
+     systemd-run --user --unit=gate0216s2s --description="v0.2.16 gate 2C-shapes" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2s/gate-start.sh
+   Results: results/r25/gate-0216s2s/{verdict.txt, decision.txt, decision.json, result.txt, summary.txt, gates.txt, parity/, smoke/}.
+   2C-serve and 2C-shapes are two gaps: run them one after the other (either order), never together (one gap at a time).
+4. After (not written yet - r23's cleanup-shape0213.sh is the form; Karl's OK for the deletes): models/q4geo (~29 GB) and the seven
+   build trees strata-r25p0216/build-{flash_next,q4_mid,q4_big,q4_deep,q4_*-4l} (~8 GB); keep q4geo-commands.txt, geo/*.hpp and
+   the engine copies under 1 GB (r23's rule). Until then the 2A / 2B / 2C-serve gates' "no ninja in the port's tree" check is
+   unaffected (the trees are idle), and `git status --untracked-files=no` stays clean.

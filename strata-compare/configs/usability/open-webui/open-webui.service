@@ -1,0 +1,25 @@
+# open-webui.service - Karl 2026-12-01: a SYSTEM unit (Karl installs it with sudo: sudo-install.sh). Runs the Docker
+# container "open-webui" (made by sudo-install.sh with no restart policy of its own) ONLY while its firewall is loaded:
+# BindsTo open-webui-firewall.service, so if that unit fails or is stopped, Open WebUI stops too (fails closed, review
+# 12-01). Its output is not kept in the journal (sudo docker logs open-webui has it).
+# Stop: sudo systemctl stop open-webui      Undo: README.md
+[Unit]
+Description=Open WebUI (Docker container open-webui, port 8470) - only while its firewall is loaded
+Requires=docker.service open-webui-firewall.service
+After=docker.service open-webui-firewall.service
+BindsTo=open-webui-firewall.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/docker start -a open-webui
+ExecStop=/usr/bin/docker stop -t 20 open-webui
+Restart=always
+RestartSec=10
+TimeoutStopSec=40
+# (re-review 12-01) docker start -a ends with 137 / 143 when the container needed the full stop time: still a normal stop
+SuccessExitStatus=137 143
+StandardOutput=null
+StandardError=null
+
+[Install]
+WantedBy=multi-user.target

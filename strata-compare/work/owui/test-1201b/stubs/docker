@@ -1,0 +1,27 @@
+#!/bin/bash
+echo "docker $*" >> "$T_LOG"
+case "$1 $2" in
+  "container inspect")
+    shift 2; [ "$1" = -s ] && shift
+    if [ "$1" = -f ]; then tpl=$2; name=$3; else tpl=; name=$1; fi
+    if [ "$name" = open-webui ]; then [ "${T_EXISTS:-1}" = 1 ] || exit 1; else [ "$name" = "${T_TAKEN:-none}" ] || exit 1; fi
+    [ -z "$tpl" ] && exit 0
+    case $tpl in
+      *.Config.Image*) echo "$T_IMAGE" ;;
+      *'eq .Destination'*) echo "${T_DATAVOL:-}" ;;
+      *.Created*) echo 2026-09-18T19:50:00.123456789Z ;;
+      *'{{.Image}}'*) echo sha256:0123456789abcdef0123456789 ;;
+      *.State.Status*) echo running ;;
+      *RestartPolicy*) echo "${T_POLICY:-always}" ;;
+      *'{{.Id}}'*) echo 0123456789abcdef0123456789abcdef ;;
+      *NetworkMode*) echo bridge ;;
+      *PortBindings*) echo "127.0.0.1:3000->8080/tcp " ;;
+      *SizeRw*) echo "${T_SIZERW:-4000000}" ;;
+      *'.Type'*) printf '%b' "$T_MOUNTS" ;;
+      *State.Running*) echo "${T_RUNNING:-false}" ;;
+      *) echo "UNKNOWN TEMPLATE $tpl" >&2; exit 3 ;;
+    esac ;;
+  "ps -a") printf '%s' "${T_PSVOL:-}" ;;
+  "run --rm") [ -n "${T_IMGVER-0.13.5}" ] || exit 1; echo "{\"name\": \"open-webui\", \"version\": \"${T_IMGVER-0.13.5}\"}" ;;
+esac
+exit 0

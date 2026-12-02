@@ -1,0 +1,109 @@
+gate0216fx_rules.py - r25 (written 2026-11-20 at the desk, NOT RUN on gate data; only its selftest ran, on stored and synthetic
+data): THE v0.2.16 PORT'S FIXTURES GATE (gate 2A's "speculative-path state fixtures", results/r25/STAGE2-PLAN-1119.md) UNDER
+KARL'S RULE (c) (11-19) with the coordinator's decisions of 11-20 and the rr review's SHOULD 1 / SHOULD 2 / LOW 1
+(work/day-1118/review-s1/r0216/rr/REVIEW-NOTES.txt). A CORRECTNESS GATE of the port's rollback - the state a verify window leaves
+after a rejected draft - on the DIAGNOSTIC engine engine-r25p0216rr (branch r25-port0216-rr: the port's 39 commits + the window
+record / replay + STRATA_WINDOW_FAULT (built with -DSTRATA_DIAG_FAULTS=ON) + the %.9g L lines + the X lines = 44 commits). The
+driver: work/r25/gate-0216fx/gap-gate0216fx.sh (started by gate-start.sh); the record harness: fwfx.py (its docstring: the alt rule
+and the twin comparison); the client: work/r23/confirm-0213/confirm_client.py (r24 A1's fallback set). Written down BEFORE any run;
+the driver freezes this text (and the sha256 of every file the gap runs) into the gate's rules.txt before the gap opens; `decide`
+flags a later change. NOTHING SWITCHES: 8080 stays the daily; this engine is never served.
+
+THE IDEA (results/r25/RR-PORT-0216.md section 4). Two replays differ only in the tokens of rows the record rejects: FX (r24's
+fixture file: 7 forced rejections, MTP depths 1-6 + lookup depth 7) and FXalt (FX with each fixture window's rejected rows
+replaced). A kept row never reads a later row, and a clean commit leaves nothing of the rejected rows behind, so with a clean
+rollback FX and FXalt are BYTE-IDENTICAL everywhere but the replaced rows: the greedy picks, the top-8 logits at %.9g (bit-exact)
+and each row's full-logit hash (the X line: the whole vocabulary).
+
+THE FIXTURES' FROZEN FORM (the coordinator, 11-20; the reason: THE PREMISE, row independence). Every arm = P2's test form
+(results/r25/port0216/r25-port0216-s2.json, switch_rules.py test_form) with exe engine-r25p0216rr/strata, PLACEMENT FIXED FOR THE
+WHOLE REPLAY: --expert-cache 2500 --pcie-frac 0 --adapt-swaps 0 and STRATA_ADAPT_FETCH=0, + STRATA_DEBUG=1 (server.py's raw-ids
+line), the lookup as served (--spec 7), + the arm's record / replay keys. Why: with P2's PCIe share each layer's most-routed
+misses (counted over the window's rows) go over PCIe, so a rejected row's routing would decide whether a kept row's expert ran on
+the GPU or the CPU, which round differently (coupling inside the window); STRATA_ADAPT_FETCH=2 would let it change later windows'
+residency (a cross-window effect, not a rollback leak). Frozen, every expert's place is fixed: VRAM pinned at 2500, the helper
+card's static set, every miss on the CPU pool. The rollback (the commit graph) does not depend on where the experts ran.
+
+0 BEFORE THE GAP (no GPU; REQUIRED; a failure is a refusal before anything starts):
+  build_rr   engine-r25p0216rr/strata = its SHA256 file = strata-r25p0216rr/build-rr/strata; SOURCE names "v0.2.16 + 44 commits
+             (branch r25-port0216-rr HEAD)" at the worktree's HEAD now; 44 commits on v0.2.16; the worktree clean
+  buildopts_rr  build-rr's configure log says 8-row windows AND "STRATA_DIAG_FAULTS=ON"; its CMakeCache.txt
+             STRATA_DIAG_FAULTS:BOOL=ON, STRATA_OWN_CPU_QUANT:BOOL=OFF, no STRATA_MMQ line; the binary holds the fault line and
+             the X line's format
+  cfg        `configs make` + `configs check`: every arm = its recipe now; P2 (r25-port0216-s2.json) = its recipe of the s1 config
+             (gate 2B's make_configs0216s2b.py s2_problems, read only); every arm differs from P2's test form ONLY by the exe,
+             the log, the comment, the frozen form and its own record / replay / logits / fault keys
+  pins       PINS2 on r25-port0216-s2.json (gate 2B's gate0216s2b_rules.py pin_problems, read only)
+  reqplan    confirm0213_rules.py plan (its fallback set: R1-s1, R4-s1, R4-s2 - r24 A1's)
+1 THE ARMS (each a fresh test server on 127.0.0.1:8081; RECL first, FXrep last - the repeat at the gap's other end; FXdf / FXdb
+  only after every required arm, as time allows):
+    RECL      the record (live)               STRATA_WINDOW_RECORD=rec/RECL.wrec
+    FIX       CPU: fwfx.py fixtures RECL fw/  FX.wrec (all 7 forced rejections REQUIRED), FXalt.wrec, CTLalt.wrec + changes
+    FO        replay of RECL                  + STRATA_WINDOW_REPLAY, STRATA_WINDOW_RECORD=rec/FO.wrec, STRATA_WINDOW_RECORD_LOGITS=8
+    CTL       replay of CTLalt (the premise control: every natural rejection's rejected rows replaced)
+    FX        replay of FX
+    FXalt     replay of FXalt
+    FXf       replay of FX     + STRATA_WINDOW_FAULT=norollback   } THE NEGATIVE CONTROL (required, 11-20)
+    FXbroken  replay of FXalt  + STRATA_WINDOW_FAULT=norollback   }
+    FXrep     replay of FX (determinism)
+    FXdf      replay of FX     + STRATA_WINDOW_FAULT=depth   } optional, INFO (review LOW 1)
+    FXdb      replay of FXalt  + STRATA_WINDOW_FAULT=depth   }
+  EVERY START: envchk (exactly one engine of engine-r25p0216rr's sha, the config's env exactly and no other STRATA_* key, 2 GPUs,
+  argv = [exe, --serve, *the config's args], the parent server.py names the config, the same keys in the server); lines (exactly
+  one "engine started" line = the config's command line, the EXACT-sampling line, no fatal line, no PCIe probe / share line, no
+  fetch line and no admissions, the slot counts; the record's start line; a replay's start line, its "replayed recorded request"
+  lines and no refusal / MISMATCH / STOPPED line; a fault arm's one fault start line naming its fault and none elsewhere); the
+  driver's watch (foreign GPU users, the standing swap rule, the 12 GB floor, the time limit, a leftover, a kernel check).
+  EVERY RECORD (CPU, during the gap): rec_TAG (fwfx validate), fault_TAG (its H line's fault= key: the arm's fault, else none);
+  every replay also fid_TAG (its own record = its source's windows), rows_TAG (SHOULD 2: one L line of K = 8 ids and one X line
+  for every row of every window - each count the sum of T - and no other; every W line's '| g' picks), same_TAG (the
+  client's generated ids = RECL's).
+2 THE TWIN PAIRS (CPU, after the gap; fwfx.py twin, the masked comparison and its first-difference class):
+    det    FX vs FXrep        no window changed
+    ctl    FO vs CTL          CTLalt.changes.json
+    fx     FX vs FXalt        FXalt.changes.json
+    blind  FXf vs FXbroken    FXalt.changes.json
+    info_broken  FX vs FXbroken (INFO)       info_depth  FXdf vs FXdb (INFO, when both ran)
+THE VERDICT (verdict.txt line 1), read in this order - the first that applies decides:
+  1 NOT AVAILABLE (named; run again): a REQUIRED pre-gap check; a required arm missing, skipped or left out (any start gate
+    FAIL - env / line / fatal / foreign / void / swap / rc / timeout / mem - or a record gate rec / fault / fid / rows / same not
+    PASS); fix_FIX not PASS (a depth NOT COVERED); the slot counts not equal across the starts; a twin pair not compared or NOT
+    TWINS (structure); a stop (kernel error, the priority rule)
+  2 NOT DECIDED (premise: ...): det not byte-identical, or a "before" or "in-window" difference in ctl, fx or blind, or an
+    "ambiguous" one in fx or blind (review 11-20 SHOULD: a kept row of a changed window right after another changed window
+    moved - a leak or coupling; fwfx.py's twin calls it in-window only when the window before is unchanged)
+  3 NOT DECIDED (blind fixtures: ...): blind has no "after" difference (the twin comparison did not see the fault's leak)
+  4 FAIL (a rollback leak: first at ...): fx has an "after" difference
+  5 NOT DECIDED (CTL: a rollback leak at a natural rejection - Karl decides): ctl has an "after" or an "ambiguous" difference
+    (review SHOULD 1; never a bare PASS; whether it becomes FAIL is parked for Karl)
+  6 PASS: fx byte-identical, the premise holds, the negative control differed, ctl byte-identical
+  Beside it, never deciding: INFO info_broken, info_depth; a FLAG line for a ctl "after" or "ambiguous" difference.
+  Lines 2-6: TWIN (fx) / PREMISE (det, the in-window checks) / NEGATIVE CONTROL (blind) / CTL / INFO; line 7 NOTHING SWITCHES.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19; every gate subcommand takes --gate --gates):
+  configs make OUTDIR --out O --log-dir D [--no-sha] / configs check OUTDIR [--no-sha]   pins CONFIG   window MINUTES
+  envchk EXE CONFIG --sha S [--mock-env F]   lines TAG CONFIG ENGLOG [SERVERLOG...] --facts F   samework OUT TAG
+  arms [required|optional|all]   twins OUTDIR   rules OUT   decide OUTDIR [--quiet]   selftest SCRATCH
+
+THE FILES (sha256, first 12):
+  de9245cc7165  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216fx/gap-gate0216fx.sh
+  e3bc1cca364f  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216fx/gate0216fx_rules.py
+  b80a85fe3387  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216fx/fwfx.py
+  3e39d474aae7  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216fx/gate-start.sh
+  4322800c3fda  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/fw_harness.py
+  fd0e6ef0b75b  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24_rules.py
+  12febffafb55  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2b/gate0216s2b_rules.py
+  c57cefcf0074  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2b/make_configs0216s2b.py
+  c83670c447b4  /home/USER/ai-speed-testing/strata-compare/work/r23/switch-gap/switch_rules.py
+  d256719406fa  /home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213/confirm0213_rules.py
+  ed7535323dbe  /home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213/confirm_client.py
+  d846c1338b8e  /home/USER/ai-speed-testing/strata-compare/work/r23/switch-gap/c2_client.py
+  355cac03de46  /home/USER/ai-speed-testing/strata-compare/work/r23/afetch-gap/afetch_rules.py
+  9b7b4c46ca45  /home/USER/ai-speed-testing/strata-compare/bringup/lib/with_server.sh
+  97a4dd325fd3  /home/USER/ai-speed-testing/strata-compare/bringup/lib/srv.sh
+  ce802952abb9  /home/USER/ai-speed-testing/strata-compare/bringup/lib/kcheck.sh
+  18456d4f1599  /home/USER/ai-speed-testing/strata-compare/work/r22/port_gap4.sh
+  7f40ad3a8049  /home/USER/ai-speed-testing/strata-compare/work/r24/schedule/workwin.py
+  21c44dd9cefe  /home/USER/ai-speed-testing/strata-compare/results/r25/port/build-r25p0216rr.sh
+  69cffe2c9ac1  /home/USER/ai-speed-testing/strata-compare/results/r25/port0216/r25-port0216-s1.json
+  626c7496d649  /home/USER/ai-speed-testing/strata-compare/results/r25/port0216/r25-port0216-s2.json

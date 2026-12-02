@@ -1,0 +1,31 @@
+CATCH-UP STEP 1 GATE CU-c5 (work/r26/gate-p3cu/gap-gatep3cu.sh c5; rules gatep3cu_rules.py, frozen 73666abe912a): PU = P3 with STRATA_QFUSE=1 (the only change) vs P3 (r26-port0217-p3.json on engine-r26p0217s2); one arm on its own - results only, nothing adopted, nothing switches
+VERDICT: CU-c5 PU: EXACT, WITHIN NOISE AT DECODE (the strict rule wants faster beyond noise)
+READING: exact, within noise
+EXACTNESS EXACT - exact7 7/7 vs P3H's exact7 in this gap (exact7 gcu511240307-u3cu: 7/7, slots MATCHED) | exactness = exact7's seven items at pin 2500 vs P3H's exact7 in the same gap (bit-exact required, the 2D rule); no long40
+DECODE (gate 2B's method: the adjusted metric, 4 v 4 on the seeded six, the verdict at slopes 2.3 / 3.03 / 4.2; P2 vs PU; FASTER = beyond noise at every slope): WITHIN NOISE - judged on the acceptance-adjusted time (both guards ok); not SLOWER at any slope, not BETTER at every slope (WITHIN NOISE, WITHIN NOISE, WITHIN NOISE): the strict rule wants all three
+  adjusted (at P2's 3.530 tokens/window): slope 2.30: 167.31 -> 168.18 (+0.52 %, noise 1.15 %) WITHIN NOISE; slope 3.03: 167.31 -> 168.01 (+0.42 %, noise 1.03 %) WITHIN NOISE; slope 4.20: 167.31 -> 167.75 (+0.27 %, noise 1.05 %) WITHIN NOISE; this comparison's own pooled slope 3.69 (a read-out); (info) the looser form (not slower at any slope, BETTER at 3.03) does not hold
+  raw tok/s 167.30 -> 167.36 (+0.03 %, noise 1.60 %) WITHIN NOISE; guards: tokens/window 3.530 v 3.502 (-0.79 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.401 v 4.372, at equal acceptance -0.13 % (limit 1.14 %) ok; implied net at PU's own acceptance (slope 3.03) +0.03 %
+  starts: P1 166.84 tok/s, 3.473 tok/window, 20.814 ms/window, width 4.344, P4 168.10 tok/s, 3.552 tok/window, 21.132 ms/window, width 4.386, P5 167.71 tok/s, 3.590 tok/window, 21.405 ms/window, width 4.492, P8 166.56 tok/s, 3.504 tok/window, 21.039 ms/window, width 4.381, U2 170.19 tok/s, 3.568 tok/window, 20.967 ms/window, width 4.372, U3 167.85 tok/s, 3.478 tok/window, 20.719 ms/window, width 4.368, U6 164.95 tok/s, 3.410 tok/window, 20.672 ms/window, width 4.299, U7 166.44 tok/s, 3.552 tok/window, 21.339 ms/window, width 4.449
+FETCH ADMISSIONS (each counted decode start must admit, both arms): PASS - admits: every counted decode start admitted (the fetch tier exercised, both arms); admissions per window P2 84.680 v PU 83.533 (PU / P2 0.99, INFO); P1 201806 in 2448 windows; P4 207012 in 2434 windows; P5 206268 in 2355 windows; P8 205637 in 2455 windows; U2 201669 in 2380 windows; U3 202848 in 2527 windows; U6 197974 in 2435 windows; U7 214632 in 2440 windows
+  (info) WORK PER REQUEST (INFO, P2 v PU, means over the counted starts): think-s1: tokens 1536 v 1536, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 1024 v 1024; code-s1: tokens 512 v 512, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit None v None; W3-s1: tokens 2048 v 2048, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R1-s1: tokens 3774 v 3759, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 3072 v 3072; R4-s1: tokens 331 v 316, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R4-s2: tokens 386 v 428, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536
+PROMPTS NOT MEASURED: a decode switch (the 2D rule: decode 4 v 4); its prompt side goes to the final served-config comparison
+START LINES AND THE PART'S KEYS ON EVERY COUNTED START: PASS - startlines_all: 8 of 8 counted starts - 5/5 wanted lines, none unwanted, the fork ON and v2 on, the part's keys as each arm's
+CU-c5 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers, the admissions and continuations): PASS
+  (info) gapend: INFO the gap's steps ended 23 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) acted_e7_info: INFO {'STRATA_QFUSE': '1'} prints no line of its own: the proof is the engine's environment (envcli on every item, armenv on every served start)
+  (info) speed_part: INFO ran: e7_ref and e7_arm PASS (EXACT) - the served A/B follows
+  (exactness) e7_ref: PASS P3H's exact7 gcu511240307-p3r ran clean (its env checked, no foreign GPU user, no swap, 7 outputs): the reference
+  (exactness) e7_arm: PASS exact7 gcu511240307-u3cu: 7/7, slots MATCHED
+  (exactness) guards: PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+  (decode) cont_P: PASS continuations (P): 8 hits, 0 misses
+  (decode) cont_X: PASS continuations (U): 8 hits, 0 misses
+  (info) pcie_P1: P1.englog: 0.40
+  (info) pcie_P4: P4.englog: 0.40
+  (info) pcie_P5: P5.englog: 0.40
+  (info) pcie_P8: P8.englog: 0.40
+  (info) pcie_U2: U2.englog: 0.40
+  (info) pcie_U3: U3.englog: 0.40
+  (info) pcie_U6: U6.englog: 0.40
+  (info) pcie_U7: U7.englog: 0.40
+NOT COVERED here: the switches together (each is judged alone against P3), the other side of each (prompts for the decode switches, decode for the prompt ones), long40, the non-exact switches' distribution (the NLL + KL rule, later) - and the switches this gate does not price (RUN-ORDER.txt says why, each).
+NEXT: CU-c6 is next (it runs only after this verdict, inside the window); results only, Karl decides anything further. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

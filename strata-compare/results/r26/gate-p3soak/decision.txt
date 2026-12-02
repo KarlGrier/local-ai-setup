@@ -1,0 +1,6 @@
+SOAK PASS: no failure in the replayed traffic, no growth, no cache aging
+the arm: P3's served file + STRATA_DEBUG=1 (the one named deviation, read by the server only) + its own private engine log; 270 min of traffic (~4.7 h with 8080 down), shortened to fit the night (Karl asked ~5-6 h)
+INFO cache aging: cycle 5 v cycle 1, 262 paired corpus requests (same body, same seed): median decode ratio 1.002 (fail under 0.92), median acceptance ratio 1.002 (fail under 0.95)
+INFO first v last hour (INFO): 373 last-hour requests in 32 cells of the first hour's: relative decode +0.9 %; acceptance median 0.697 -> 0.700
+INFO resources over 271 polls (270 min): engine RSS 51.7-64.8 GiB, VmSwap max 0 kB, MemAvailable min 21.1 GB, gpu0 15413-15471 MiB, gpu1 6605-6607 MiB
+INFO traffic: 6 cycle(s), 21 steps (corpus 6, pictures 5, cold 5, tools 5)

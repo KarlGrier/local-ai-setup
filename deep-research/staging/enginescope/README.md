@@ -130,6 +130,10 @@ $WS/.venv/bin/python -m py_compile $P/deep/enginescope.py $P/deep/codetool.py $P
 cp -p $WS/patches/ldr/make-patches.sh $WS/patches/ldr/make-patches.sh.before-enginescope; cp $S/patches/make-patches.sh $WS/patches/ldr/
 bash $WS/patches/ldr/make-patches.sh
 ```
+
+> **11-30: do not run the two make-patches lines above.** They never ran, which is why deep/engines/strata.json was in no
+> patch until 0001 was regenerated on 11-30 (it is in 0001 now). make-patches.sh is retired
+> (patches/ldr/make-patches.sh.retired-1130); it would fold 0007's changes into 0001 / 0003 and break the series.
 Then re-run the tests (they compare with the then-installed files, so expect the "identical to installed" checks to
 say so only for unlabelled cases).
 

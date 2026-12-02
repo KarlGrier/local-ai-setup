@@ -1,0 +1,10 @@
+PR GAP (work/r23/pr-afetch-gap/gap-pr-afetch.sh; rules pr_rules.py): upstream main + the PR's patch (engine-pr-afetch) on the helper-cache config (configs/FC.json); information for the PR, nothing switches
+G upstream's GPU ctest entries: FAIL - gpu: 167 pass / 2 skip / 1 fail / 0 not run of 170; failed: ple_parity
+E exact7, STRATA_ADAPT_FETCH unset (INFO): bit-identical to stock v0.2.13 (exact7 pra11111304-pr: 7/7, slots MATCHED; against g1311101804-s213)
+FC F1 (STRATA_ADAPT_FETCH=1) vs unset U1 + U2: PASS - mismatch 1.17 % vs 1.152 / 1.098 %, +0.045 pt (90 % CI -0.125..+0.228), rate rule PASS, events 0 vs [0, 0] (p 1.0), 11200 tokens over 14 requests | 14 requests, 11200 generated, 130.3 tok/s (engine), 230517 admissions in 3996 windows (57.69 per window), PCIe share 0.40
+FC F2 (STRATA_ADAPT_FETCH=2) vs unset U1 + U2: PASS - mismatch 1.071 % vs 1.152 / 1.098 %, -0.054 pt (90 % CI -0.205..+0.103), rate rule PASS, events 0 vs [0, 0] (p 1.0), 11200 tokens over 14 requests | 14 requests, 11200 generated, 129.6 tok/s (engine), 239102 admissions in 4023 windows (59.43 per window), PCIe share 0.40
+FC harness (unset + STRATA_FORCE_FAULT=7:0.3 must be REJECTED): HARNESS OK (the planted fault was REJECTED) - mismatch 1.821 %, REJECT
+  (info) U1: counts | 14 requests, 11200 generated, 122.2 tok/s (engine), PCIe share 0.40
+  (info) U2: counts | 14 requests, 11200 generated, 121.9 tok/s (engine), PCIe share 0.40
+VF read-back (STRATA_ADAPT_FETCH=2 + STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1, first 10 items): PASS - 167112 admitted slots read back, 0 differ, 0 also on a helper, 0 slots not unique, 0 pending-copy targets; residency tables compared before 2816 windows, 0 mismatches
+NOTHING SWITCHES: information for the PR text (results/r23/pr-afetch/PR-TEXT.txt's placeholder).

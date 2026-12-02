@@ -1,0 +1,187 @@
+{
+ "rules_sha": "4014a79906ad",
+ "gate2b": "2B NOT DECIDED (mem_c16P1, rc_sB1, swap_P2, decode)",
+ "checks": "INCOMPLETE",
+ "names": [
+  "mem_c16P1",
+  "rc_sB1",
+  "swap_P2"
+ ],
+ "reasons": [],
+ "missing": [
+  "mem_c16P1 (left out: x)",
+  "rc_sB1 (left out: x)",
+  "swap_P2 (left out: x)"
+ ],
+ "stopped": [],
+ "seen_at_the_stop": [],
+ "parts": {
+  "decode": "NOT DECIDED",
+  "cold 16k": "P2 AT LEAST AS FAST",
+  "cold 128k": "P2 AT LEAST AS FAST",
+  "cold 200k": "P2 AT LEAST AS FAST",
+  "warm 16k": "P2 AT LEAST AS FAST",
+  "warm 128k": "P2 AT LEAST AS FAST",
+  "warm 200k": "P2 AT LEAST AS FAST",
+  "short": "P2 AT LEAST AS FAST"
+ },
+ "slower_at": [],
+ "not_decided": [
+  "decode"
+ ],
+ "decode": {
+  "verdict": "NOT DECIDED",
+  "n": [
+   4,
+   3
+  ],
+  "left": [
+   "P2 (swap_P2 FAIL)"
+  ],
+  "per_slope": []
+ },
+ "cold": {
+  "16k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "rate": 0.0010087174704715984,
+   "rate_noise": 0.01,
+   "ttft": -0.0010057602633263274,
+   "ttft_noise": 0.01,
+   "n": [
+    3,
+    2
+   ],
+   "left": [
+    "c16P1 (mem_c16P1 FAIL)"
+   ]
+  },
+  "128k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "rate": 0.0,
+   "rate_noise": 0.01,
+   "ttft": 0.0,
+   "ttft_noise": 0.01,
+   "n": [
+    3,
+    3
+   ],
+   "left": []
+  },
+  "200k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "rate": 0.0,
+   "rate_noise": 0.01,
+   "ttft": 0.0,
+   "ttft_noise": 0.01,
+   "n": [
+    3,
+    3
+   ],
+   "left": []
+  }
+ },
+ "warm": {
+  "16k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "n": [
+    3,
+    2
+   ],
+   "left": [
+    "c16P1 (mem_c16P1 FAIL)"
+   ],
+   "p2_not_reused": [],
+   "b_not_reused": [],
+   "p2_failed": [],
+   "ttft": 0.0,
+   "ttft_noise": 0.03,
+   "rate": 0.0,
+   "rate_noise": 0.03
+  },
+  "128k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "n": [
+    3,
+    3
+   ],
+   "left": [],
+   "p2_not_reused": [],
+   "b_not_reused": [],
+   "p2_failed": [],
+   "ttft": 0.0,
+   "ttft_noise": 0.03,
+   "rate": 0.0,
+   "rate_noise": 0.03
+  },
+  "200k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "n": [
+    3,
+    3
+   ],
+   "left": [],
+   "p2_not_reused": [],
+   "b_not_reused": [],
+   "p2_failed": [],
+   "ttft": 0.0,
+   "ttft_noise": 0.03,
+   "rate": 0.0,
+   "rate_noise": 0.03
+  }
+ },
+ "short": {
+  "verdict": "P2 AT LEAST AS FAST",
+  "n": [
+   2,
+   3
+  ],
+  "left": [
+   "sB1 (rc_sB1 FAIL)"
+  ],
+  "ttft": 0.001183832234060489,
+  "ttft_noise": 0.02,
+  "rate": -0.0012399102609518264,
+  "rate_noise": 0.02,
+  "save": "THE SAVE BEFORE A SHORT PROMPT (11-07 amendment: excluded from both short numbers; INFO here): median B 5 ms v P2 5 ms over 16 / 24 counted prompts - below g17's 20-ms judging floor (INFO only)"
+ },
+ "needles": {
+  "B": {
+   "cold": [
+    9,
+    9
+   ],
+   "warm": [
+    36,
+    36
+   ],
+   "short": [
+    24,
+    24
+   ]
+  },
+  "P": {
+   "cold": [
+    8,
+    8
+   ],
+   "warm": [
+    32,
+    32
+   ],
+   "short": [
+    36,
+    36
+   ]
+  }
+ },
+ "startlines": {
+  "verdict": "PASS",
+  "why": "startlines_P2: 14 of 14 counted P2 starts - 5/5 wanted lines (the v2 kernels' line among them), none unwanted, the fork OFF and v2 on in the engine's and the server's environment as each served"
+ },
+ "admissions": {
+  "verdict": "PASS",
+  "why": "admits_P2: every counted P2 decode start admitted (the fetch tier exercised); admissions per window B 0.083 v P2 0.083 (P2 / B 1.00, INFO); B1 200 in 2400 windows; B4 200 in 2400 windows; B5 200 in 2400 windows; B8 200 in 2400 windows; P3 200 in 2400 windows; P6 200 in 2400 windows; P7 200 in 2400 windows"
+ },
+ "flags": [],
+ "result_line": "2B NOT DECIDED (mem_c16P1, rc_sB1, swap_P2, decode) | DECODE NOT DECIDED (no slopes) | COLD 16K P2 AT LEAST AS FAST, 128K P2 AT LEAST AS FAST, 200K P2 AT LEAST AS FAST | WARM 16K P2 AT LEAST AS FAST, 128K P2 AT LEAST AS FAST, 200K P2 AT LEAST AS FAST | SHORT P2 AT LEAST AS FAST | NEEDLES cold B 9/9, P2 8/8; warm B 36/36, P2 32/32; short B 24/24, P2 36/36"
+}

@@ -1,0 +1,31 @@
+v0.2.17 PORT GATE 2D-v17-6 (work/r26/gate-0217s2d-v6stage/gap-gate0217s2d.sh v6; rules gate0217s2d_rules.py, frozen 24b997aa02db): PR = P2 with the engine argument --short-read 16 (the only change) vs P2 (r26-port0217-s2.json on engine-r26p0217s2); one arm on its own - nothing switches
+VERDICT: 2D-v17-6 PR: NOT ADOPTABLE - SLOWER AT THE FOLLOW-UPS OF 24 AT 16K, 32 AT 16K, 48 AT 16K, 24 AT 128K, 32 AT 128K, 48 AT 128K
+ADOPTABLE: NO (slower)
+EXACTNESS EXACT - exact7 part: EXACT - exact7 7/7 vs the identity gate's reference (7/7 identical, slots MATCHED); FROZEN 16K (P2F v PRF, the FX freeze): 8 EXACT, 16 EXACT, 24 EXACT, 32 EXACT, 48 EXACT, 64 EXACT, 128 EXACT, 512 EXACT; the served set's LP (INFO): 8 EXACT, 16 EXACT, 24 EXACT, 32 EXACT, 48 EXACT, 64 EXACT, 128 EXACT, 512 EXACT | exactness = exact7's seven items at pin 2500 vs the identity gate's reference (bit-exact required, Karl 11-20); no long40
+TTFT ON THE FOLLOW-UPS (P2 v PR: a user turn of L tokens branching from a cached 16K / 128K context, 4 v 4 starts a size, 2 counted rows a start and length; the 2B warm floor 3 %; where it acts: 24, 32, 48, 64): SLOWER (SLOWER at 24 AT 16K, 32 AT 16K, 48 AT 16K, 24 AT 128K, 32 AT 128K, 48 AT 128K)
+  16k L8 (same path): WITHIN NOISE - TTFT P2 103.0 -> PR 103.0 ms (+0.00 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 103 v PR 103 ms
+  16k L16 (same path): WITHIN NOISE - TTFT P2 155.2 -> PR 155.2 ms (+0.00 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 155 v PR 155 ms
+  16k L24 (acts): SLOWER - TTFT P2 207.2 -> PR 452.5 ms (+118.34 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 207 v PR 452 ms
+  16k L32 (acts): SLOWER - TTFT P2 259.2 -> PR 453.0 ms (+74.73 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 259 v PR 453 ms
+  16k L48 (acts): SLOWER - TTFT P2 363.2 -> PR 453.8 ms (+24.91 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 363 v PR 454 ms
+  16k L64 (acts): WITHIN NOISE - TTFT P2 467.5 -> PR 454.5 ms (-2.78 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 468 v PR 454 ms
+  16k L128 (same path): WITHIN NOISE - TTFT P2 457.8 -> PR 457.8 ms (+0.00 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 458 v PR 458 ms
+  16k L512 (same path): WITHIN NOISE - TTFT P2 477.0 -> PR 477.0 ms (+0.00 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 477 v PR 477 ms
+  128k L8 (same path): WITHIN NOISE - TTFT P2 103.0 -> PR 103.0 ms (+0.00 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 103 v PR 103 ms
+  128k L16 (same path): WITHIN NOISE - TTFT P2 155.2 -> PR 155.2 ms (+0.00 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 155 v PR 155 ms
+  128k L24 (acts): SLOWER - TTFT P2 207.2 -> PR 452.5 ms (+118.34 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 207 v PR 452 ms
+  128k L32 (acts): SLOWER - TTFT P2 259.2 -> PR 453.0 ms (+74.73 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 259 v PR 453 ms
+  128k L48 (acts): SLOWER - TTFT P2 363.2 -> PR 453.8 ms (+24.91 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 363 v PR 454 ms
+  128k L64 (acts): WITHIN NOISE - TTFT P2 467.5 -> PR 454.5 ms (-2.78 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 468 v PR 454 ms
+  128k L128 (same path): WITHIN NOISE - TTFT P2 457.8 -> PR 457.8 ms (+0.00 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 458 v PR 458 ms
+  128k L512 (same path): WITHIN NOISE - TTFT P2 477.0 -> PR 477.0 ms (+0.00 %, noise 3.00 %), 4 v 4 starts; first token EXACT; whole reply (INFO) EXACT; (info) round 0 (uncounted) TTFT P2 477 v PR 477 ms
+THE FROZEN SET (16K, the FX freeze: P2F x 2, PRF x 2, the negative control PNF when needed): EXACT - PRF = P2F at every length and round (2 v 2 starts); P2F repeats; slots [3238] in every start; the negative control differs at L8 r1, L8 r2, L16 r1, L16 r2 (the probe sees a path change)
+  (info) the served set's per-length LP check (P2's 4 starts its own control): EXACT
+DECODE NOT MEASURED: --short-read decides only how a request's fresh text is read (generate.cpp windows_ok); exact7's items and a cold prompt are read batched on both arms; the follow-ups' TTFT is the measure
+START LINES AND THE PART'S KEYS ON EVERY COUNTED START: PASS - startlines_all: 21 of 21 counted starts - 5/5 wanted lines, none unwanted, the fork off and v2 on, the part's keys as each arm's (--short-read 16 in every PR / PRF engine's argv, 64 in every P2 / P2F engine's, 0 in PNF's)
+2D-v17-6 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers): PASS
+  (info) acted_e7_info: INFO x
+  (exactness) e7_arm: PASS 7/7 identical, slots MATCHED
+  (exactness) guards: PASS synthetic
+NOT COVERED here: the defaults together (each is judged alone against P2), the other side of each (decode for the share, prompts for the decode defaults), long40 - all go to the final port-vs-daily comparison on exactly the served config (Karl 11-19); KV host DMA / KV prefetch (2D on v0.2.16) and the other pinned defaults.
+NEXT: 2D-v17 is complete: the verdicts of the six go to Karl; Karl decides. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

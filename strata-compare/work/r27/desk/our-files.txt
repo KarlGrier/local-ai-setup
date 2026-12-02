@@ -1,0 +1,194 @@
+@@ 87d2aafbe
+
+engine/src/program/generate.cpp
+@@ bf52f35aa
+
+engine/src/program/generate.cpp
+@@ a0e23857c
+
+engine/src/program/generate.cpp
+@@ 0b5ecaf33
+
+terminal/serve/server.py
+terminal/serve/test_web_start_question.py
+terminal/serve/web/app.css
+terminal/serve/web/app.js
+terminal/serve/web/index.html
+terminal/serve/web/sprite.svg
+terminal/serve/websearch.py
+@@ ba16fda33
+
+terminal/serve/websearch.py
+@@ 16c148df2
+
+engine/include/strata/core/expert_source.hpp
+engine/include/strata/core/verify.hpp
+engine/include/strata/kernels/elementwise.hpp
+engine/src/core/expert_source.cpp
+engine/src/core/verify.cpp
+engine/src/kernels/cuda/elementwise.cu
+@@ 78d963719
+
+engine/src/kernels/cuda/elementwise.cu
+@@ 0b9580d45
+
+engine/src/kernels/cuda/elementwise.cu
+@@ dd8c19e34
+
+engine/src/kernels/cuda/elementwise.cu
+@@ 6a57acc06
+
+engine/src/core/native_dense.cpp
+terminal/tools/iq_pack.py
+@@ 812602daf
+
+terminal/serve/model_check.py
+terminal/serve/server.py
+terminal/serve/test_model_check.py
+@@ 93999ab86
+
+engine/src/program/generate.cpp
+@@ 969e1c8dd
+
+terminal/serve/frontend.py
+terminal/serve/test_reasoning_tools.py
+terminal/serve/test_tool_corpus.py
+@@ 92408b4a2
+
+terminal/serve/websearch.py
+@@ eaf000303
+
+terminal/serve/websearch.py
+@@ e0b7e401c
+
+engine/src/program/generate.cpp
+terminal/serve/server.py
+terminal/serve/test_server.py
+@@ 41d16808f
+
+engine/src/program/generate.cpp
+terminal/serve/server.py
+terminal/serve/test_keep_live.py
+@@ b9ad8abac
+
+engine/include/strata/kernels/fused_gr.hpp
+engine/src/core/mtp.cpp
+engine/src/core/verify.cpp
+engine/src/kernels/cuda/fused_gr.cu
+engine/src/kernels/cuda/xor_scatter.cuh
+@@ 71a0a3f4e
+
+engine/include/strata/core/verify.hpp
+engine/src/core/verify.cpp
+@@ c303ccf43
+
+engine/cmake/strata_gpu_engine.cmake
+engine/include/strata/core/patch_guard.hpp
+engine/include/strata/kernels/fused_gr.hpp
+engine/include/strata/kernels/qsa_prompt_attn.hpp
+engine/src/core/patch_guard.cpp
+engine/src/core/patch_guard_test.cpp
+engine/src/kernels/cuda/fused_gr.cu
+engine/src/kernels/cuda/qsa_prompt_attn.cu
+engine/src/program/generate.cpp
+@@ 3369a59be
+
+engine/include/strata/core/patch_guard.hpp
+engine/src/core/patch_guard.cpp
+engine/src/core/patch_guard_test.cpp
+@@ d74ae7340
+
+engine/src/core/patch_guard.cpp
+@@ 8b9f0ab51
+
+engine/include/strata/core/mtp.hpp
+engine/include/strata/core/spec_exact.hpp
+engine/include/strata/core/verify.hpp
+engine/include/strata/kernels/sampler.hpp
+engine/src/core/mtp.cpp
+engine/src/core/verify.cpp
+engine/src/kernels/cuda/sampler.cu
+engine/src/program/generate.cpp
+@@ f9fc065a2
+
+engine/include/strata/spec/cost_gate.hpp
+engine/src/core/mtp.cpp
+engine/src/program/generate.cpp
+@@ 7a60d1ca8
+
+engine/cmake/backends/cpu.cmake
+engine/include/strata/spec/cost_gate.hpp
+engine/src/core/mtp.cpp
+engine/src/program/generate.cpp
+engine/src/spec/cost_gate_test.cpp
+@@ ad12e2174
+
+engine/cmake/backends/cpu.cmake
+engine/include/strata/core/mtp.hpp
+engine/include/strata/spec/draft_cum.hpp
+engine/src/core/mtp.cpp
+engine/src/program/generate.cpp
+engine/src/spec/draft_cum_test.cpp
+@@ b4b83b329
+
+terminal/serve/server.py
+terminal/tools/iq_pack.py
+@@ 5600c0623
+
+terminal/serve/server.py
+@@ 911a9d369
+
+engine/include/strata/kernels/fused_gr.hpp
+engine/src/core/patch_guard.cpp
+engine/src/kernels/cuda/fused_gr.cu
+@@ 04e74accc
+
+engine/src/program/generate.cpp
+@@ 9aa7c79aa
+
+engine/src/kernels/gr_parity.cpp
+@@ e9fa6d5f2
+
+engine/src/core/expert_source.cpp
+engine/src/program/generate.cpp
+@@ 753278f91
+
+engine/include/strata/kernels/sampler.hpp
+engine/src/core/patch_guard.cpp
+engine/src/core/patch_guard_test.cpp
+engine/src/kernels/cuda/sampler.cu
+engine/src/program/generate.cpp
+@@ 53feed3a3
+
+engine/src/core/patch_guard.cpp
+engine/src/core/patch_guard_test.cpp
+@@ f80ea370c
+
+engine/cmake/backends/cuda.cmake
+engine/include/strata/core/patch_guard.hpp
+engine/include/strata/prefill/moe_fused.hpp
+engine/include/strata/prefill/moe_fused_iq.hpp
+engine/src/core/patch_guard.cpp
+engine/src/core/patch_guard_test.cpp
+engine/src/prefill/moe_fused.cu
+engine/src/prefill/moe_fused_iq.cu
+engine/src/prefill/prefill.cpp
+engine/tests/cuda/prefill_fused_iq_test.cpp
+@@ a44a5f566
+
+engine/src/prefill/moe_fused_iq.cu
+engine/tests/cuda/prefill_fused_iq_test.cpp
+@@ 06ffa5533
+
+engine/include/strata/prefill/moe_fused_iq.hpp
+engine/src/core/patch_guard.cpp
+engine/src/prefill/moe_fused_iq.cu
+@@ e0cb99079
+
+engine/src/core/patch_guard_test.cpp
+engine/tests/cuda/prefill_fused_iq_test.cpp
+@@ 351f41343
+
+terminal/serve/frontend.py
+terminal/serve/server.py
+terminal/serve/test_undeclared_calls.py

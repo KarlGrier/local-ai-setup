@@ -1,0 +1,4 @@
+#!/bin/bash
+echo "nft $*" >> "$T_LOG"
+if [ "$1" = list ]; then printf '%b\n' "${T_CHAIN:-table inet open_webui {\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\ttcp dport 8470 drop\n\t}\n}}"; fi
+exit 0

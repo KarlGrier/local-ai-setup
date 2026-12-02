@@ -4,7 +4,47 @@ Read this file first. When the user says **"continue"**, work through the **MORN
 Project folder: `/home/USER/ai-speed-testing/strata-compare` (it is NOT a git repo; Strata's own clones/worktrees
 inside it are). Chronological notes: `NOTES.md` (append to it as you go). Main report: `REPORT.md`.
 
-## STATUS 2026-11-09 22:30 — overnight shutdown at a clean point (supersedes every STATUS block below)
+## STATUS 2026-11-10 22:20 — overnight shutdown at a clean point (supersedes every STATUS block below)
+
+Nothing was mid-build, mid-gap or holding anything at shutdown:
+- no bench2.hold, port-gap.lockpid, ds-session, pause or KERNEL_ERROR;
+- gpu-test.lock, strata-ensure.lock, ds-session.lock and research-pause.lock were free;
+- no gap or build units, no jobs under nogap-run, no Jan job;
+- the kernel check was clean.
+
+8080 served P028x on the fetch build (153ce47d3ef0, `"loaded": true`).
+
+**Done 11-10:**
+- **v0.2.13 port:**
+  - The switch checks PASSED (10:48).
+  - The baseline gate (`work/r23/gate-0213`, 18:05-19:19) failed only the per-workload decode rule.
+  - The desk hunt (`results/r23/port-0213/HUNT-1110.txt`) found draft-acceptance noise.
+  - The confirmation gap (`work/r23/confirm-0213`, 21:42-22:09) gave DECODE WITHIN NOISE: -0.44 % within 5.95 %.
+  - Karl recorded **BASELINE PASS** on it (`results/r23/port-0213/gate/BASELINE-VERDICT-1110.txt`). Nothing switched; r23-port0213 is the Qwen4 base.
+- **The decode-rule amendment** (`AMENDMENT_1110` in `work/r22/g17_rules.py`), for future gates: when the arms are exact, judge on seeded requests; when outputs may differ, on time per decode window at matched work. The Qwen4 kit's `q4_rules.py` must implement it before Qwen4's first gate. The Qwen4 release-day list has items 24-25: `STRATA_NO_IQ4XS512` / `STRATA_NO_Q50_512`.
+- **The version check:** ON again in Jan's deep jobs with fix 1110b. Live checks on o01/o04/o05 were clean.
+- **Backup:**
+  - Both repos are public: github.com/KarlGrier/Strata (11 branches + 8 served-* tags + BRANCHES.md) and github.com/KarlGrier/local-ai-setup (MIT).
+  - The docs fix 1e7c053 was pushed.
+  - **The weekly backup job is installed:** `weekly-backup.timer` runs Sun 05:00 and `weekly-backup-check.timer` daily; see `backup/tools/weekly/RUN-ORDER.txt`.
+- **Jan and DS Harness:** each may reach exactly one outside host, `token-plan.maas.qwencloudapi.com` (Karl's Qwen Cloud), through `jan-strata` / `ds-harness serve`. DS Harness's agent shell commands now have no network at all (`configs/usability/dsh/sandbox-shim/bwrap` adds `--unshare-net` and masks the credentials file and log). The Qwen Cloud key lives only in DS Harness's own `~/.dsh-deepseek/.credentials.yaml`, which Karl fills in on the Models page. **Never use that key in the research runner, test drivers or any automated script.**
+- **`work/r23/nogap-run.sh`** now freezes the job's whole session in a gap, not only its process group: `timeout` and ninja children had escaped.
+
+**Next (tomorrow):**
+1. **The reproducibility investigation**, desk first: `results/r23/port-0213/REPRO-PLAN-1111.md`. Karl's rule is "outputs repeat run to run" for the daily. Seeded runs did not repeat on the daily in the confirmation gap, but did in the morning's switch gap.
+   - Check the decode-timing switch first, then timing-dependent expert placement.
+   - Then plan the short gap (the same seeds 3x, timing switch off; then ADAPT_FETCH=0; then the old P028x engine). **Do not queue it until Karl's OK.**
+2. Then Qwen4 day one when its weights appear (the priority rule is unchanged), and T and C after it.
+
+**After the boot, check:**
+- `bringup/lib/kcheck.sh` exits 0, and boot-check passed;
+- `logs/boot-resume.log` says 8080 is up on 153ce47d3ef0;
+- `deepseek-session.sh status` shows Qwen, with no session and no hold;
+- the units are active: kwatch, deep-research-runner, alert-push, strata-tagwatch, searxng-*, strata-idle-stop, boot-resume;
+- `systemctl --user list-timers 'weekly-backup*'` shows the daily check and Sun 05:00;
+- Jan and DS Harness reach Qwen Cloud once Karl has restarted them from their icons.
+
+## STATUS 2026-11-09 22:30 — overnight shutdown at a clean point (superseded by the 11-10 block above)
 
 Nothing was mid-build or holding anything at shutdown. There was no bench2.hold, port-gap.lockpid, ds-session, pause or
 quiet window, or KERNEL_ERROR; gpu-test.lock, bench.lock and heavy.lock were free; there were no gap units or builds

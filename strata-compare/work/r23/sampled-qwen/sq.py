@@ -160,6 +160,31 @@ def build_config(r):
     return c
 
 
+TOOL_KEYS = ("tools", "tool_choice", "functions", "function_call", "parallel_tool_calls")
+# (11-16 review LOW) the request body's keys as an ALLOWLIST: anything else (a tool field, strata_mcp / strata_web - the
+# server's other route to tools, server.py:7755-7769) refuses, whatever a later edit adds to sq_client's body
+BODY_KEYS = frozenset(("model", "messages", "max_tokens", "stream", "stream_options", "seed", "chat_template_kwargs",
+                       "temperature", "top_p", "top_k", "min_p", "presence_penalty", "frequency_penalty",
+                       "repetition_penalty"))
+
+
+def check_no_tools(spec, prompts):
+    """(11-16, Karl) -> [problem]: the sampled test declares no tools anywhere, so P028x's "undeclared_tool_calls"
+    switch cannot act in it: the server turns it on only for a request that declared tools of its own
+    (strata-r22p028x/serve/server.py:5349-5353, parser.undeclared_calls = bool(... and tools and ...)), and here the plan
+    names no tool field, every message carries only role + content (no tool calls, no tool results), and the client's
+    request body (sq_client.body_of) has only the allowed keys (BODY_KEYS: no tool field, no strata_mcp / strata_web)."""
+    bad = [f"plan: names {k!r} (this test sends no tools)" for k in TOOL_KEYS if k in spec.get("plan", {})]
+    for name, msgs in prompts.items():
+        extra = sorted({k for m in msgs if isinstance(m, dict) for k in m} - {"role", "content"})
+        if extra or not all(isinstance(m, dict) for m in msgs):
+            bad.append(f"prompt {name}: message keys {extra} (only role and content: no tool calls or tool results)")
+        tk = sorted(set(SQC.body_of(msgs, {"max_tokens": 1, "seed": 0})) - BODY_KEYS)
+        if tk:
+            bad.append(f"prompt {name}: the client's request body carries {tk} (only {sorted(BODY_KEYS)})")
+    return bad
+
+
 def diff_keys(a, b):
     return sorted(k for k in set(a) | set(b) if k not in IGNORE and a.get(k) != b.get(k))
 
@@ -246,6 +271,10 @@ def cmd_derive(spec_path, o, quiet=False):
     rep = {"spec": spec_path, "spec_sha": ST.spec_sha(spec)[:16], "at": time.strftime("%F %T"), "arms": {}, "problems": []}
     prompts, pb = resolve_prompts(spec)
     bad += pb
+    tb = check_no_tools(spec, prompts)    # (11-16, Karl) no tools anywhere: a tool-call switch cannot act here
+    bad += tb
+    rep["tools"] = (f"none declared: {len(prompts)} prompt(s), message keys role / content only, the client's body has "
+                    "no tool field" if not tb else "REFUSED: " + "; ".join(tb)[:300])
     cfgs = {}
     served_keys = set()
     for n, a in spec["arms"].items():
@@ -316,6 +345,21 @@ def proc_env(pid):
                if "=" in x)
     argv = Path(f"/proc/{pid}/cmdline").read_bytes().decode("utf-8", "replace").split("\0")
     return env, (argv[:-1] if argv and argv[-1] == "" else argv)
+
+
+def proc_env_after_exec(proc, exe, wait_s=10.0):
+    """proc_env of a child this script just started, read once the kernel shows the new image's argv. Popen can
+    return while the child is still inside execve (the new image's argument / environment ranges not yet set), and
+    /proc/PID/cmdline and environ then read empty (GBAL 11-16 14:05: no STRATA_* and no --serve). The check on what
+    is read is unchanged; after wait_s (or if the child ends) whatever was read last is returned and checked."""
+    t_end = time.time() + wait_s
+    while True:
+        env, argv = proc_env(proc.pid)
+        if argv and argv[0] == exe and env:   # the kernel sets argv before environ: wait for both
+            return env, argv
+        if proc.poll() is not None or time.time() > t_end:
+            return env, argv
+        time.sleep(0.01)
 
 
 def served_env_problems(env, argv, cfg, known):
@@ -601,7 +645,7 @@ def cmd_score(o, arms, min_free_gb=30.0, max_min=40.0):
     p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errf, text=True,
                          cwd=cfg.get("cwd"), env=env, bufsize=1)
     try:
-        e2, a2 = proc_env(p.pid)
+        e2, a2 = proc_env_after_exec(p, args[0])
         bad = scorer_env_problems(e2, a2, args, want)
     except OSError as e:
         bad = [f"cannot read /proc/{p.pid}: {e}"]
@@ -692,7 +736,7 @@ def cmd_envwatch(job, o, kill=False, max_s=3600):
     spec = ST.load_spec(f"{o}/spec.json")
     args, env, want, _ = scorer_setup(o, spec, scorer_plan(o, spec), Path(f"{o}/score-run/score.tsv"))
     exe = os.path.realpath(args[0])
-    seen, t_end = {}, time.time() + max_s
+    seen, pending, t_end = {}, set(), time.time() + max_s
     while time.time() < t_end:
         done = not Path(f"/proc/{job}").exists()
         for pid in sorted(proc_tree(job) | {job}):
@@ -704,8 +748,12 @@ def cmd_envwatch(job, o, kill=False, max_s=3600):
                 e2, a2 = proc_env(pid)
             except OSError:
                 continue
+            if not a2 or not e2:   # still inside execve (/proc/PID/exe is set before argv, argv before environ):
+                pending.add(pid)    # look again next round; a pid never judged voids the check (below)
+                continue
             bad = scorer_env_problems(e2, a2, args, want)
             seen[pid] = bad
+            pending.discard(pid)
             killed = ""
             if bad and kill:
                 try:
@@ -717,9 +765,13 @@ def cmd_envwatch(job, o, kill=False, max_s=3600):
         if done:
             break
         time.sleep(0.5)
-    ok = bool(seen) and not any(seen.values())
+    unjudged = sorted(pending - set(seen))
+    for pid in unjudged:
+        print(f"engine pid {pid} -> NOT JUDGED (its argv / environ never read back after its exec)", flush=True)
+    ok = bool(seen) and not any(seen.values()) and not unjudged
     print(("ENV CHECK OK: " if ok else "ENV CHECK FAILED - the scoring is void: ")
-          + (f"{len(seen)} scorer engine start(s)" if seen else f"no engine {exe} started in job {job}"), flush=True)
+          + (f"{len(seen)} scorer engine start(s)" if seen else f"no engine {exe} started in job {job}")
+          + (f"; {len(unjudged)} engine start(s) never judged" if unjudged else ""), flush=True)
     return 0 if ok else 1
 
 
@@ -1071,24 +1123,42 @@ def selftest(base):
         and r1["log"] == f"{dd}/out/logs/engine-R1.log" and x1["env"].get("STRATA_ADAPT_FETCH") == "1"
         and vfc["env"].get("STRATA_ADAPT_FETCH") == "2" and vfc["env"].get("STRATA_ADAPT_FETCH_VERIFY") == "1"
         and sfull["resolved"]["prompts"]["math"][0]["content"] == "prove it" and ST.spec_sha(sfull) == ST.spec_sha(dspec)
-        and ST.rule_text(sfull) == ST.rule_text(dspec))
-    bads = {}
+        and ST.rule_text(sfull) == ST.rule_text(dspec) and rep.get("tools", "").startswith("none declared"))
+    bads, tool_probs = {}, {}
     for what, edit in (("sha", lambda s: s["arms"]["X1"].__setitem__("exe_sha12", "FILL-IN")),
                        ("debug", lambda s: s["arms"]["X1"]["top"].__setitem__("exe", dbg)),
                        ("missing", lambda s: s["arms"]["X1"]["top"].__setitem__("exe", f"{dd}/c/none")),
                        ("equal", lambda s: s["arms"]["R1"]["check_equal"]["env"].__setitem__("STRATA_HC_UPMIX", "0")),
                        ("literal", lambda s: s["plan"]["prompts"].append({"name": "lit", "source": "workloads", "set": "calib", "id": "L"})),
-                       ("has", lambda s: s["arms"]["X1"].__setitem__("binary_has", ["STRATA_NOT_IN_IT"]))):
+                       ("has", lambda s: s["arms"]["X1"].__setitem__("binary_has", ["STRATA_NOT_IN_IT"])),
+                       ("toolmsg", lambda s: s["plan"]["prompts"].append({"name": "tc", "messages": [
+                           {"role": "user", "content": "q"}, {"role": "assistant", "content": "", "tool_calls": []}]})),
+                       ("plantools", lambda s: s["plan"].__setitem__("tools", [{"type": "function"}]))):
         s_ = copy.deepcopy(dspec)
         edit(s_)
         json.dump(s_, open(f"{dd}/spec-{what}.json", "w"))
         rc_, rep_ = cmd_derive(f"{dd}/spec-{what}.json", f"{dd}/out-{what}", quiet=True)
         bads[what] = (rc_, rep_["problems"][:1])
+        tool_probs[what] = rep_["problems"]
+    old_fields = dict(SQC.FIELDS)
+    try:
+        SQC.FIELDS["strata_mcp"] = True
+        rc_mcp, rep_mcp = cmd_derive(f"{dd}/spec.json", f"{dd}/out-mcp", quiet=True)
+    finally:
+        SQC.FIELDS.clear(); SQC.FIELDS.update(old_fields)
+    chk("derive refuses a client body with a key outside the allowlist (strata_mcp, 11-16 review LOW): "
+        + "; ".join(rep_mcp["problems"])[:160],
+        rc_mcp == 1 and any("request body carries ['strata_mcp']" in x for x in rep_mcp["problems"]))
+    chk("derive refuses a message with a tool field and a plan naming tools FOR THAT REASON (11-16): "
+        + " | ".join(f"{w}: {'; '.join(tool_probs[w])[:120]}" for w in ("toolmsg", "plantools")),
+        all(any("tool" in x and ("message keys" in x or "plan: names" in x) for x in tool_probs[w])
+            for w in ("toolmsg", "plantools")))
     os.makedirs(f"{dd}/out-ss/cfg", exist_ok=True)
     open(f"{dd}/out-ss/cfg/R1.shared-settings.json", "w").write("{}")
     bads["shared"] = cmd_derive(f"{dd}/spec.json", f"{dd}/out-ss", quiet=True)[0], ["shared settings"]
     chk("derive refuses: an unfilled exe_sha12, a binary that reads STRATA_DEBUG, a missing exe, an R1 that is not "
-        "x28h + U, a prompt holding a control literal, a binary without the spec's string, a shared-settings file: "
+        "x28h + U, a prompt holding a control literal, a binary without the spec's string, a message with a tool field, a plan "
+        "naming tools (11-16), a shared-settings file: "
         + ", ".join(f"{k} exit {v[0]}" for k, v in bads.items()), all(v[0] == 1 for v in bads.values()))
     # (11-10) check_equal with "top": a reference on another build = its config + that build's exe (the switch gap's B =
     # x28h + U + STRATA_ADAPT_FETCH=2 on the fetch build); a top that does not make it equal is refused
@@ -1179,6 +1249,54 @@ def selftest(base):
         and scorer_env_problems(dict(env, STRATA_ADAPT_FETCH="1"), args, args, want)
         and scorer_env_problems({k: v for k, v in env.items() if k != "STRATA_LOGPOS_TOPK"}, args, args, want)
         and scorer_env_problems(env, args[:-1] + ["7"], args, want))
+    # ---- (11-17) the scorer's env check reads the child only after its exec (GBAL 11-16 14:05: a read inside execve
+    # saw an empty argv / environ and voided the score). The check on what is read is unchanged.
+    class _Child:
+        pid = -1
+        def poll(self):
+            return None
+    real_pe = globals()["proc_env"]
+    reads = [({}, []), ({}, ["/x/strata", "--serve"]), ({"STRATA_X": "1"}, ["/x/strata", "--serve"])]
+    globals()["proc_env"] = lambda pid: reads.pop(0) if len(reads) > 1 else reads[0]
+    try:
+        e3, a3 = proc_env_after_exec(_Child(), "/x/strata", wait_s=2.0)
+        globals()["proc_env"] = lambda pid: ({}, [])
+        t3 = time.time()
+        e4, a4 = proc_env_after_exec(_Child(), "/x/strata", wait_s=0.2)
+        t3 = time.time() - t3
+    finally:
+        globals()["proc_env"] = real_pe
+    chk("scorer env check: an empty read, then argv without environ (both inside execve), then the image's argv / env "
+        "-> read after exec",
+        a3 == ["/x/strata", "--serve"] and e3 == {"STRATA_X": "1"})
+    chk(f"scorer env check: still empty after the wait ({t3:.2f} s) -> returned as read and the check FAILS (never skipped)",
+        a4 == [] and e4 == {} and 0.15 <= t3 < 1.5 and scorer_env_problems(e4, a4, args, want))
+    ch = subprocess.Popen(["/bin/sleep", "5"], env={"SQ_SELFTEST_EXEC": "1"})
+    try:
+        e5, a5 = proc_env_after_exec(ch, "/bin/sleep")
+    finally:
+        ch.kill()
+        ch.wait()
+    chk(f"scorer env check: a real child read after exec ({' '.join(a5)}; its env key "
+        f"{'present' if e5.get('SQ_SELFTEST_EXEC') == '1' else 'MISSING'})",
+        a5 == ["/bin/sleep", "5"] and e5.get("SQ_SELFTEST_EXEC") == "1")
+    # envwatch: a pid skipped while inside execve must be judged later, or it voids the check (review 11-17)
+    exe_w = os.path.realpath(args[0])
+    real_pt, real_rl = globals()["proc_tree"], os.readlink
+    def watch(by_pid):
+        globals()["proc_tree"] = lambda job: set(by_pid)
+        globals()["proc_env"] = lambda pid: by_pid[pid]
+        os.readlink = lambda path: exe_w
+        try:
+            return cmd_envwatch(987654321, f"{e2e}/O", kill=False, max_s=2)   # no such job: one round, then done
+        finally:
+            globals()["proc_tree"], globals()["proc_env"], os.readlink = real_pt, real_pe, real_rl
+    w_ok = watch({424241: (env, args), 987654321: (env, args)})
+    w_mid = watch({424241: (env, args), 987654321: ({}, [])})
+    w_noenv = watch({424241: (env, args), 987654321: ({}, args)})
+    chk(f"envwatch: engines read back with the scorer's env -> OK (exit {w_ok}); one never read back after its exec "
+        f"(empty argv: exit {w_mid}; argv but no environ: exit {w_noenv}) -> NOT JUDGED, the check FAILS",
+        w_ok == 0 and w_mid == 1 and w_noenv == 1)
     rc_v = cmd_verify(f"{e2e}/O", "VF")
     rc_d = cmd_decide(f"{e2e}/O")
     res = json.load(open(f"{e2e}/O/decision.json"))

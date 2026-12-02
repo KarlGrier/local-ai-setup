@@ -1,0 +1,139 @@
+REPRO GAP, DESIGN B - run order (written 11-11 by a helper; Claude reviews (a fresh reviewer) and runs it; nothing here has
+run for real - only repro_rules.py's selftest, make_configs_repro.py (into scratch), the driver's --dry-run and the --mock
+test ran). LOW PRIORITY: run when convenient.
+Karl 11-11 (verbatim): "Gap: design B, low priority, when convenient (it confirms the explanation, including the
+lookup-drafter suspect). Not A." And: "Don't pin anything on the daily; keep it adaptive." His rule: "the test form must
+repeat exactly (exact7, long40), and served-mode differences must stay rounding-level / distribution-preserving ...
+Identical outputs on the live 8080 are NOT required." The design: results/r23/port-0213/REPRO-1111.txt section 7
+("Recommended (Design B)"). THIS GAP CHANGES NOTHING: no pin, no served config; 8080 stays the daily (adaptive). It only
+confirms (or not) the desk explanation: cause 1 the per-start PCIe share, cause 3 the lookup drafter (the gap can show
+the drafter is involved; --suffix-draft 0 removes it entirely, so it cannot single out its timing-based window policy).
+REVISED 11-11 after a fresh review (NOT CLEAN; its probe work/r23/repro-gap/scratch/review/probe_expl.py): the step order
+is Design B as approved (B1, B2, B3 whatever they read; B4 only when a B3 like pair differed), the change-window rule, the
+SLOT COUNT kind, REPEATS = ids AND work, the B4 / cause wording.
+
+Files (work/r23/repro-gap/):
+  gap-repro1111.sh       the driver (exit 0 done, 1 busy, 2 a bad argument, 3 a kernel error (during the starts, after them,
+                         or during port_gap4.sh end): stopped at once - the result says whether 8080 answers now, 4 port_gap4
+                         end failed (alert "8080 not back"), 5 not run: engines still there 120 s after 8080 stopped, 6 hard
+                         refusal (a sha / file / config / plan problem, the selftest), 7 signal, 8 the priority rule, 9
+                         another instance). The confirmation gap's machinery (work/r23/confirm-0213/gap-confirm0213.sh, a fresh
+                         review 11-10: the starts and their checks, the kernel-error stop, the Qwen4 priority rule,
+                         port_gap4.sh begin / end, the lock sweep, the per-run limits, the VmSwap watch, the foreign-GPU-user
+                         check, the pid file, the signal trap, the watchdog, --dry-run, --mock); its B / P / fallback / P-x
+                         starts replaced by the four steps, its gateref / switchref dropped (this gap runs only the daily's
+                         engine)
+  repro_rules.py         the rules (its docstring, frozen into results/r23/port-0213/repro/rules.txt with the sha256 of every
+                         file the gap runs or reads) and the tools the driver calls: plan, argcheck, startline, sched, step,
+                         rules, decide (+ synth for the mock, selftest). IMPORTS (by path, read-only)
+                         work/r23/confirm-0213/confirm0213_rules.py (build_bodies, body_sha, body_problems, parse_runs,
+                         R_PROMPT, STANDARD) and make_configs_repro.py (the step args)
+  make_configs_repro.py  the step configs, written at run time into the gap's configs/: D = the gate's B.json (the daily's
+                         test form) + STRATA_DEBUG=1; DP = D + --pcie-frac 0.40; DPS = DP + --suffix-draft 0; DPX = DPS +
+                         --adapt-swaps 0 + STRATA_IQ_MT_MIN=1; + `check` (B.json = switch_rules.py arm_config("B") now, D =
+                         C2's B-dbg arm = the confirmation's B minus STRATA_DECODE_TIMING, each step's args / env exactly,
+                         the names and their effects in the engine source at engine-r23afetch's build commit by read-only
+                         git, the binary's sha and strings)
+  repro-start.sh         the starter (a user unit): checks the .ready, waits for no gap open and the units gate0213 /
+                         confirm0213 inactive, runs a snapshot of the driver, retries a busy refusal every 15 min for up to 6 h
+  gap-mock-test.sh       the driver and the starter against stubs (scratch/mock only; fake engines = copies of sleep named
+                         rpmock-eng)
+  THE CLIENT: work/r23/confirm-0213/confirm_client.py, UNCHANGED (run directly with this gap's plan.json, --set main: it
+  rebuilds each body with confirm0213_rules.build_bodies and sends it only when its sha256 is the plan's; it needs no
+  STRATA_DECODE_TIMING line - it waits for the engine's "strata serve: prompt N tokens = ..." stats lines).
+No file outside this folder was created or changed (the configs are written at run time into the gap's own folder).
+
+0. Before (Claude checks; the driver refuses busy / hard otherwise):
+   - 8080 serves the daily (engine-r23afetch 153ce47d3ef0, configs/P028x.json) - the gate's B.json must still be its test
+     form (make_configs_repro.py check); the units gate0213 / confirm0213 / post-p5-chain are not running; no other gap.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/; through nogap-run.sh):
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r23/repro-gap
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/repro_rules.py selftest $D/scratch/selftest
+        -> "repro selftest: 47 checks, 0 failure(s)" (the stored confirmation / C2 starts read with this parser: their
+           schedules and id classes as REPRO-1111 section 4 has them, three pseudo-steps from stored starts (P2 P3 P8: W3-s1
+           DOES NOT REPEAT from 287; B1 B4 B5: exit 12; B4 B5 B4: REPEATS WITHIN THE SHARE and the stored-class prediction
+           HOLDS); the real plan; argcheck / startline on fake readings and the stored B4 englog; the configs maker with
+           three tampered configs; the engine source and 8 tampered copies of it; 32 synthetic gaps for the readings, the
+           verdicts, the explanation, the predictions, the stops and the left-out starts - among them the review probe's
+           five cases (c4-after-nd, c4-after-slots, c4-slots-dpx, c1-slots, first-update) and the change-window rule with
+           1, 2 and 3 changes and a change in a later request)
+     (the review probe itself: bash $W/work/r23/nogap-run.sh $D/scratch/probe_expl-after-fix.log $W/.venv/bin/python -I -B
+      $D/scratch/review/probe_expl.py)
+     bash $W/work/r23/nogap-run.sh $D/scratch/dry.log bash $D/gap-repro1111.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (writes only scratch/repro-dry, scratch/repro-dry-logs,
+           scratch/selftest-dry, scratch/rb-cache; no lock, no GPU query, no kernel check, no request to any port)
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 56 checks, ALL CHECKS PASSED" (~5.5 min; writes only work/r23/repro-gap/scratch/mock)
+
+2. Review, then write the .ready the starter requires: the sha256 (first 12 hex) of the driver, the rules, the config maker,
+   the client, the imported / shared files and the starter itself. The starter refuses (exit 6, an alert) when any of them
+   changed, and when the snapshot it copied is not the reviewed driver:
+     D=/home/USER/ai-speed-testing/strata-compare/work/r23/repro-gap; W=/home/USER/ai-speed-testing/strata-compare; C=$W/work/r23/confirm-0213
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; sha256 $(s $D/gap-repro1111.sh), rules $(s $D/repro_rules.py), mkcfg $(s $D/make_configs_repro.py), client $(s $C/confirm_client.py), crules $(s $C/confirm0213_rules.py), c2 $(s $W/work/r23/switch-gap/c2_client.py), switch $(s $W/work/r23/switch-gap/switch_rules.py), ru $(s $W/work/r23/port0211_rules.py), g17 $(s $W/work/r22/g17_rules.py), afr $(s $W/work/r23/afetch-gap/afetch_rules.py), starter $(s $D/repro-start.sh)" > $D/gap-repro1111.sh.ready
+   (The other files the gap runs or reads - sq.py, abrun.py, workloads.json, prompts/agentturn.json, the stored C2 and
+   confirmation plans, with_server.sh, srv.sh, kcheck.sh, env.sh, guard.py, port_gap4.sh, stopmon.sh, monitor.py, evict.py,
+   the gate's B.json, configs/P028x.json, the switch gap's B-dbg.json, the confirmation's B.json, strata-r22p028x's
+   server.py, engine-r23afetch/SOURCE and the stored starts the predictions read (confirmation B1 / B4 / B5, C2 B1 / B2) -
+   are sha-recorded in rules.txt at the freeze and flagged by decide if they change before the decision.)
+
+3. Start the starter as a user unit (no argument):
+     systemd-run --user --unit=repro1111 --description="repro gap (Design B)" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r23/repro-gap/repro-start.sh
+   Then confirm it runs: systemctl --user status repro1111 (active, its pid) and the first line of
+   results/r23/port-0213/repro-starter.log ("start (pid N): ... waiting for no gap being open and none of the units gate0213
+   confirm0213 active"). The pre-gap part (8080 serving) takes ~10 s (the selftest ~3 s, the configs with the engine's sha
+   and its source, the plan ~1 s, the freeze). A busy refusal is retried every 15 min for up to 6 h; exits 3, 4, 5, 6, 8
+   and 9 are final. To stop it before the gap opens: systemctl --user stop repro1111 (nothing changed). After the gap opened,
+   a stop leaves "INTERRUPTED" in result.txt with what to check (as the confirmation's).
+
+4. The gap (deadline RP_MAX_MIN = 32 min for new starts; GAP_MAX_MIN 45 for port_gap4.sh; a critical alert if the gap is
+   still open 20 min past the deadline). MINUTES WITH 8080 DOWN (from the confirmation's 11-10 timings: ~57 s a start of
+   load / eviction / monitor / stop / checks + think-s1 9.5 s, code-s1 3.1, R1-s1 30, R4-s1 10, the client ~4 -> ~1.9 min a
+   start; the open ~1, the end ~1-2):
+       B1 + B2 + B3  (THE USUAL RUN: they always run)         ~19-21 min (REPRO-1111's estimate: ~21)
+       B1 + B2 + B3 + B4  (only when a B3 like pair differed)  ~25-27     (~27)
+       B1 / B1 + B2 alone (only after the exit-13 stop, a kernel error, the priority rule or the deadline)  ~7-9 / ~13-15
+       + ~2 min when B1's 3 starts draw 3 schedules (its 4th start D4); DPS / DPX may run a little longer (no lookup windows)
+       worst case ~45 (the deadline + one start's overrun + the end)
+   - each step: 3 fresh test servers (with_server.sh, 127.0.0.1:8081, PAID_SEARCH_KIND=test, no run id), the client --set
+     main: think-s1, code-s1, R1-s1, R4-s1 (the confirmation's bodies by sha256; seeded; T 1.0 / 0.95 / 20 / min-p 0.05);
+     then repro_rules.py step: 13 (2+ starts of the step failed their evidence checks) -> no further step; 12 (B1 only) ->
+     one 4th start D4, then read again; after B1 and B2 any other exit -> the next step (a B1 that REPEATS "repeated on this
+     draw": still run DP; DPS runs after a DP that repeats); after B3 only 14 (a B3 like pair differed) runs B4, else B4 NOT
+     RUN (named: B3 REPEATS / not decided / no like pair differed);
+   - EVERY START has a time limit (4 min) and starts only if its minimum (3 min) fits before the deadline; past the limit its
+     tree is stopped by PID (timeout_TAG FAIL, left out) and the gap goes on;
+   - every start's checks: env (port0211_rules.py envcheck --ngpu 2 --pins), the arm (switch_rules.py armenv --arm B), the
+     argv (repro_rules.py argcheck: [exe, --serve, *the config's args], the step's flags exactly), the start lines
+     (repro_rules.py startline: the command line; fetch=2 on D / DP / DPS, "is off (the adaptive tier is off)" on DPX; no
+     PCIe probe / share line on DP / DPS / DPX; no lookup windows on DPS / DPX), fatal lines, a foreign GPU user, THE SWAP
+     RULE (VmSwap > 0 of an engine of this gap), the client's rc, test_cleanup, the share schedule (INFO), a kernel check;
+     a FAIL leaves the start out (named in the decision); no replacement start;
+   - the lock sweep, port_gap4.sh end (the daily back), a kernel check; then (CPU) repro_rules.py decide.
+   A KERNEL ERROR (kwatch's tmp/r19/KERNEL_ERROR, or a kernel check failing) stops it at once: the daily back, a critical
+   alert, result "KERNEL ERROR during the gap - stopped at once, ...", exit 3; kwatch is NOT cleared; every step that ran is
+   then NOT DECIDED (stopped). An engine process still running from before the gap (8080's) is named, never stopped.
+
+5. Outputs (results/r23/port-0213/repro/): verdict.txt (lines 1-4 "STEP B1 D (the daily as served) (repro gap, DATE):
+   REPEATS | DOES NOT REPEAT (SHORT ONLY | SHORT ALSO | LONG, THE SHORT ONES NOT DECIDED | SHARE-DEPENDENT | SLOT COUNT
+   ONLY | CHANGE WINDOW NOT PRINTED | NO LIKE PAIR DIFFERS) | NOT DECIDED (or NOT DECIDED (IDS REPEAT, WORK DIFFERS)) | NOT
+   RUN - ...; per request: ..." for B1..B4; line 5 "EXPLANATION (repro gap, DATE): cause 1 (the per-start PCIe share)
+   CONFIRMED | SUPPORTED | NOT CONFIRMED | NOT EXERCISED | NOT TESTED; cause 3 (the lookup drafter) CONFIRMED | SUPPORTED |
+   NOT CONFIRMED | NOT SEEN | NOT TESTED; step B4 ...; Nothing changes on the daily ..."; then one "FLAG ..." line per step
+   whose starts got different expert-cache slot counts), decision.txt / .json (per step and
+   request: the reading, its groups / like pairs / first differing position; the schedule per start; the predictions P1-P7
+   HOLDS / FAILS / NOT TESTED; work and speed INFO; flags), result.txt, result-line.txt, summary.txt, gates.txt, rules.txt,
+   plan.json (the bodies' sha256, not their text), configs/, req/TAG/ (rec.jsonl, server.out, engine.out), englog/,
+   with_server/, foreign/. The starter's log: results/r23/port-0213/repro-starter.log. The engine logs:
+   logs/r23/repro1111/engine-rp-ARM.log.
+
+6. The priority-rule override (only when Karl says the Qwen4 day-one work is done): a dated reason line, e.g.
+     echo "2026-11-1X: Karl: the Qwen4 day-one work is done (<what>)" > /home/USER/ai-speed-testing/strata-compare/tmp/repro1111-priority-done
+   (this gap's own marker; the confirmation's / the gate's markers do not count here).
+
+7. After: tell Karl verdict.txt's five lines (the four steps and the EXPLANATION) and the predictions' HOLDS / FAILS. NOTHING
+   CHANGES ON THE DAILY whatever the result (Karl 11-11: "Don't pin anything on the daily; keep it adaptive"; identical
+   outputs on the live 8080 are not required). A cause-3 CONFIRMED is a desk input only (REPRO-1111 section 8 q4: a later
+   patch that makes DraftPolicy's costs deterministic, if Karl ever wants it); B4 REPEATS / DOES NOT REPEAT points the next
+   desk step (narrow the tier / IQ rounding, or hunt an unknown timing source).

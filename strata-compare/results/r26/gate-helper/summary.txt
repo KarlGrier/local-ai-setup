@@ -1,0 +1,450 @@
+=== 2026-11-20 15:56:24 r26 HELPER GATE (work/r26/gate-helper/gap-gatehelper.sh, Karl 11-20): the daily (engine-r23afetch, configs/P028x.json's test form) with its helper full (H, 3300 slots), half (HH, 1650) and off (H0, the 5080 and the CPU) - decode 4 v 4 v 4 on the seeded six (2B's method: the adjusted metric at slopes 2.3 / 3.03 / 4.2, HH and H0 each against H) and the cache hit split (main / helper / PCIe / CPU) - measurements only, nothing switches
+=== 2026-11-20 15:56:24   the working window: a 70-min run from Fri 15:56 ends 17:06, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Fri 18:00)
+=== 2026-11-20 15:56:24   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-20 15:45)
+=== 2026-11-20 15:56:25   gate build_daily PASS engine-r23afetch 153ce47d3ef0 = v0.2.8 + 31 commits (branch r23-adaptfetch f381bfdf55098dba601fab70e0d6c756a1da586f), tree 2260660993d533e03e71353191197d1697531082 (the daily's binary)
+=== 2026-11-20 15:56:25   files, the engine (153ce47d3ef0) and port_gap4.sh checked
+=== 2026-11-20 15:56:27   gatehelper selftest: 38 checks, 0 failure(s)
+=== 2026-11-20 15:56:27   CONFIG CHECK OK: H = P028x's test form + INSTR (the daily, gate 2B's B); HH = H with --expert-cache-device1 1650; H0 = H with CUDA_VISIBLE_DEVICES = the 5080 alone and no --expert-cache-device1; all on engine-r23afetch with --expert-cache auto, --vram-reserve-mib 713, STRATA_ADAPT_FETCH=2; the engine = 153ce47d3ef0 = its SHA256 file
+CLIENT OK: prompt_client.py = gate 2B's reviewed client byte for byte (sha256 0df9e38709ce)
+=== 2026-11-20 15:56:28   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+PROMPT PLAN OK: the 16k cold text is stage 1's (sha256 dc81b583c96f = results/r25/gate-0216s1/coldplan.json); 4 follow-ups (3 counted); 12 short prompts (8 counted), est. 267-902 tokens
+  rules frozen into /home/USER/ai-speed-testing/strata-compare/results/r26/gate-helper/rules.txt (31 files' sha256)
+=== 2026-11-20 15:56:28   estimate: ~33 min with 8080 down (open 1, 12 decode starts ~28 - H / HH ~2.1 min, H0 ~2.6 -, 3 needle starts ~3.3, the end 1); deadline 45 min for new steps after the gap opens; 8080 down 60 min at most; the pre-gap work ~1 min before it (8080 serving)
+=== 2026-11-20 15:56:28   the working window: a 60-min run from Fri 15:56 ends 16:56, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Fri 18:00)
+2026-11-20 15:56:28 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 3766335 (engine 3766349)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-20 15:57:46 port_gap4: gap open: test lock held (pid 4044177), 8080 stopped
+=== 2026-11-20 15:57:47 8080 down: engines left: none MemAvailable 88 GB; deadline 16:42 (45 min)
+=== 2026-11-20 15:57:47 2 decode H / HH / H0: H1 M2 Z3 Z4 M5 H6 H7 M8 Z9 Z10 M11 H12 (a fresh test server each, the seeded six; gate 2B's method)
+=== 2026-11-20 15:57:47 server ghelp11201556-H1 (H.json)
+server ready (guard pid 4044708, server pid 4044724) load_time_s 15.361319501 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-H1_20261120T155748.log
+engine pid 4044729: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 4044724, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3816 tokens (stop), 3816 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 304 tokens (tool_calls), 304 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 368 tokens (tool_calls), 368 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+H1 chain rc 0
+H1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 15:59:57   gate start_H1 INFO H1 chain rc 0; 6 client record(s)
+=== 2026-11-20 15:59:57   gate pcie_H1 INFO H1.englog: 0.40
+=== 2026-11-20 15:59:57 server ghelp11201556-M2 (HH.json)
+server ready (guard pid 4049228, server pid 4049246) load_time_s 14.337484724 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-M2_20261120T155958.log
+engine pid 4049251: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 4049246, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3780 tokens (stop), 3780 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 356 tokens (tool_calls), 356 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 309 tokens (tool_calls), 309 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+M2 chain rc 0
+M2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:02:07   gate start_M2 INFO M2 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:02:07   gate pcie_M2 INFO M2.englog: 0.35
+=== 2026-11-20 16:02:07 server ghelp11201556-Z3 (H0.json)
+server ready (guard pid 4053490, server pid 4053525) load_time_s 13.316124336 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-Z3_20261120T160208.log
+engine pid 4053531: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 1 GPU(s), --kv-resident 32768; server pid 4053525, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3592 tokens (stop), 3592 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 607 tokens (tool_calls), 607 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 314 tokens (tool_calls), 314 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+Z3 chain rc 0
+Z3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:04:17   gate start_Z3 INFO Z3 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:04:17   gate pcie_Z3 INFO Z3.englog: 0.35
+=== 2026-11-20 16:04:18 server ghelp11201556-Z4 (H0.json)
+server ready (guard pid 4057644, server pid 4057659) load_time_s 13.321700002 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-Z4_20261120T160419.log
+engine pid 4057664: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 1 GPU(s), --kv-resident 32768; server pid 4057659, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3538 tokens (stop), 3538 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 366 tokens (tool_calls), 366 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 636 tokens (tool_calls), 636 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+Z4 chain rc 0
+Z4.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:06:28   gate start_Z4 INFO Z4 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:06:28   gate pcie_Z4 INFO Z4.englog: 0.35
+=== 2026-11-20 16:06:28 server ghelp11201556-M5 (HH.json)
+server ready (guard pid 4061849, server pid 4061864) load_time_s 14.339806111 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-M5_20261120T160629.log
+engine pid 4061869: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 4061864, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3746 tokens (stop), 3746 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 302 tokens (tool_calls), 302 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 475 tokens (tool_calls), 475 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+M5 chain rc 0
+M5.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:08:38   gate start_M5 INFO M5 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:08:39   gate pcie_M5 INFO M5.englog: 0.35
+=== 2026-11-20 16:08:39 server ghelp11201556-H6 (H.json)
+server ready (guard pid 4066109, server pid 4066125) load_time_s 15.353387583 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-H6_20261120T160840.log
+engine pid 4066130: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 4066125, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3745 tokens (stop), 3745 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 386 tokens (tool_calls), 386 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 373 tokens (tool_calls), 373 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+H6 chain rc 0
+H6.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:10:44   gate start_H6 INFO H6 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:10:44   gate pcie_H6 INFO H6.englog: 0.40
+=== 2026-11-20 16:10:44 server ghelp11201556-H7 (H.json)
+server ready (guard pid 4070302, server pid 4070318) load_time_s 15.355936820 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-H7_20261120T161045.log
+engine pid 4070323: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 4070318, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3807 tokens (stop), 3807 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 387 tokens (tool_calls), 387 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 981 tokens (tool_calls), 981 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+H7 chain rc 0
+H7.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:12:55   gate start_H7 INFO H7 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:12:55   gate pcie_H7 INFO H7.englog: 0.40
+=== 2026-11-20 16:12:55 server ghelp11201556-M8 (HH.json)
+server ready (guard pid 4074810, server pid 4074825) load_time_s 14.332261083 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-M8_20261120T161256.log
+engine pid 4074841: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 4074825, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3746 tokens (stop), 3746 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 342 tokens (tool_calls), 342 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 597 tokens (tool_calls), 597 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+M8 chain rc 0
+M8.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:15:05   gate start_M8 INFO M8 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:15:05   gate pcie_M8 INFO M8.englog: 0.35
+=== 2026-11-20 16:15:06 server ghelp11201556-Z9 (H0.json)
+server ready (guard pid 4079278, server pid 4079293) load_time_s 13.317305343 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-Z9_20261120T161507.log
+engine pid 4079298: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 1 GPU(s), --kv-resident 32768; server pid 4079293, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 4033 tokens (stop), 4033 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 369 tokens (tool_calls), 369 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 260 tokens (tool_calls), 260 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+Z9 chain rc 0
+Z9.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:17:16   gate start_Z9 INFO Z9 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:17:16   gate pcie_Z9 INFO Z9.englog: 0.35
+=== 2026-11-20 16:17:16 server ghelp11201556-Z10 (H0.json)
+server ready (guard pid 4083447, server pid 4083462) load_time_s 13.329667470 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-Z10_20261120T161717.log
+engine pid 4083467: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 1 GPU(s), --kv-resident 32768; server pid 4083462, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3689 tokens (stop), 3689 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 862 tokens (tool_calls), 862 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 521 tokens (tool_calls), 521 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+Z10 chain rc 0
+Z10.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:19:31   gate start_Z10 INFO Z10 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:19:31   gate pcie_Z10 INFO Z10.englog: 0.35
+=== 2026-11-20 16:19:31 server ghelp11201556-M11 (HH.json)
+server ready (guard pid 4087732, server pid 4087747) load_time_s 14.341761628 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-M11_20261120T161932.log
+engine pid 4087752: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 4087747, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3738 tokens (stop), 3738 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 305 tokens (tool_calls), 305 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 226 tokens (tool_calls), 226 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+M11 chain rc 0
+M11.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:21:38   gate start_M11 INFO M11 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:21:38   gate pcie_M11 INFO M11.englog: 0.35
+=== 2026-11-20 16:21:38 server ghelp11201556-H12 (H.json)
+server ready (guard pid 4091948, server pid 4091963) load_time_s 14.330762413 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-H12_20261120T162139.log
+engine pid 4091968: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 4091963, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3575 tokens (stop), 3575 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 347 tokens (tool_calls), 347 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 443 tokens (tool_calls), 443 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+H12 chain rc 0
+H12.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:23:42   gate start_H12 INFO H12 chain rc 0; 6 client record(s)
+=== 2026-11-20 16:23:42   gate pcie_H12 INFO H12.englog: 0.40
+=== 2026-11-20 16:23:42 3 needle starts (INFO): sH1 sM1 sZ1 (a fresh test server each, gate 2B's 12 short prompts with their codes)
+=== 2026-11-20 16:23:43 server ghelp11201556-sH1 (H.json)
+server ready (guard pid 4096236, server pid 4096255) load_time_s 15.352412106 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-sH1_20261120T162344.log
+engine pid 4096260: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 4096255, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  short-300-r0 (warm-up, uncounted): 279 prompt, finish stop, TTFT 0.629 s, stats: 0 reused + 279 read in 600 ms (save before it 0 ms), answer right
+  short-500-r0 (warm-up, uncounted): 497 prompt, finish stop, TTFT 0.424 s, stats: 0 reused + 497 read in 412 ms (save before it 0 ms), answer right
+  short-700-r0 (warm-up, uncounted): 685 prompt, finish stop, TTFT 0.48 s, stats: 0 reused + 685 read in 467 ms (save before it 0 ms), answer right
+  short-900-r0 (warm-up, uncounted): 898 prompt, finish stop, TTFT 0.522 s, stats: 0 reused + 898 read in 510 ms (save before it 2 ms), answer right
+  short-300-r1: 283 prompt, finish stop, TTFT 0.357 s, stats: 0 reused + 283 read in 345 ms (save before it 2 ms), answer right
+  short-500-r1: 500 prompt, finish stop, TTFT 0.409 s, stats: 0 reused + 500 read in 397 ms (save before it 0 ms), answer right
+  short-700-r1: 686 prompt, finish stop, TTFT 0.48 s, stats: 0 reused + 686 read in 469 ms (save before it 0 ms), answer right
+  short-900-r1: 918 prompt, finish stop, TTFT 0.511 s, stats: 0 reused + 918 read in 499 ms (save before it 2 ms), answer right
+  short-300-r2: 279 prompt, finish stop, TTFT 0.346 s, stats: 0 reused + 279 read in 334 ms (save before it 2 ms), answer right
+  short-500-r2: 502 prompt, finish stop, TTFT 0.397 s, stats: 0 reused + 502 read in 386 ms (save before it 0 ms), answer right
+  short-700-r2: 687 prompt, finish stop, TTFT 0.474 s, stats: 0 reused + 687 read in 463 ms (save before it 0 ms), answer right
+  short-900-r2: 913 prompt, finish stop, TTFT 0.505 s, stats: 0 reused + 913 read in 493 ms (save before it 2 ms), answer right
+short client: 8 counted + 4 warm-up prompts, ok
+sH1 chain rc 0
+sH1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:24:50   gate start_sH1 INFO sH1 chain rc 0; 12 client record(s)
+=== 2026-11-20 16:24:50   gate pcie_sH1 INFO sH1.englog: no refinement line
+=== 2026-11-20 16:24:50 server ghelp11201556-sM1 (HH.json)
+server ready (guard pid 4098871, server pid 4098890) load_time_s 14.348977255 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-sM1_20261120T162451.log
+engine pid 4098895: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 4098890, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  short-300-r0 (warm-up, uncounted): 279 prompt, finish stop, TTFT 0.697 s, stats: 0 reused + 279 read in 665 ms (save before it 0 ms), answer right
+  short-500-r0 (warm-up, uncounted): 497 prompt, finish stop, TTFT 0.43 s, stats: 0 reused + 497 read in 417 ms (save before it 0 ms), answer right
+  short-700-r0 (warm-up, uncounted): 685 prompt, finish stop, TTFT 0.486 s, stats: 0 reused + 685 read in 474 ms (save before it 0 ms), answer right
+  short-900-r0 (warm-up, uncounted): 898 prompt, finish stop, TTFT 0.525 s, stats: 0 reused + 898 read in 513 ms (save before it 2 ms), answer right
+  short-300-r1: 283 prompt, finish stop, TTFT 0.352 s, stats: 0 reused + 283 read in 341 ms (save before it 2 ms), answer right
+  short-500-r1: 500 prompt, finish stop, TTFT 0.407 s, stats: 0 reused + 500 read in 396 ms (save before it 0 ms), answer right
+  short-700-r1: 686 prompt, finish stop, TTFT 0.477 s, stats: 0 reused + 686 read in 466 ms (save before it 0 ms), answer right
+  short-900-r1: 918 prompt, finish stop, TTFT 0.505 s, stats: 0 reused + 918 read in 493 ms (save before it 2 ms), answer right
+  short-300-r2: 279 prompt, finish stop, TTFT 0.342 s, stats: 0 reused + 279 read in 330 ms (save before it 2 ms), answer right
+  short-500-r2: 502 prompt, finish stop, TTFT 0.393 s, stats: 0 reused + 502 read in 382 ms (save before it 0 ms), answer right
+  short-700-r2: 687 prompt, finish stop, TTFT 0.47 s, stats: 0 reused + 687 read in 458 ms (save before it 0 ms), answer right
+  short-900-r2: 913 prompt, finish stop, TTFT 0.506 s, stats: 0 reused + 913 read in 494 ms (save before it 2 ms), answer right
+short client: 8 counted + 4 warm-up prompts, ok
+sM1 chain rc 0
+sM1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:25:53   gate start_sM1 INFO sM1 chain rc 0; 12 client record(s)
+=== 2026-11-20 16:25:53   gate pcie_sM1 INFO sM1.englog: no refinement line
+=== 2026-11-20 16:25:53 server ghelp11201556-sZ1 (H0.json)
+server ready (guard pid 4101498, server pid 4101513) load_time_s 13.329658266 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_ghelp11201556-sZ1_20261120T162554.log
+engine pid 4101518: 32 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 1 GPU(s), --kv-resident 32768; server pid 4101513, 0 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  short-300-r0 (warm-up, uncounted): 279 prompt, finish stop, TTFT 0.587 s, stats: 0 reused + 279 read in 558 ms (save before it 0 ms), answer right
+  short-500-r0 (warm-up, uncounted): 497 prompt, finish stop, TTFT 0.422 s, stats: 0 reused + 497 read in 410 ms (save before it 0 ms), answer right
+  short-700-r0 (warm-up, uncounted): 685 prompt, finish stop, TTFT 0.478 s, stats: 0 reused + 685 read in 466 ms (save before it 0 ms), answer right
+  short-900-r0 (warm-up, uncounted): 898 prompt, finish stop, TTFT 0.517 s, stats: 0 reused + 898 read in 505 ms (save before it 2 ms), answer right
+  short-300-r1: 283 prompt, finish stop, TTFT 0.351 s, stats: 0 reused + 283 read in 339 ms (save before it 2 ms), answer right
+  short-500-r1: 500 prompt, finish stop, TTFT 0.406 s, stats: 0 reused + 500 read in 394 ms (save before it 0 ms), answer right
+  short-700-r1: 686 prompt, finish stop, TTFT 0.475 s, stats: 0 reused + 686 read in 463 ms (save before it 0 ms), answer right
+  short-900-r1: 918 prompt, finish stop, TTFT 0.503 s, stats: 0 reused + 918 read in 491 ms (save before it 2 ms), answer right
+  short-300-r2: 279 prompt, finish stop, TTFT 0.343 s, stats: 0 reused + 279 read in 331 ms (save before it 2 ms), answer right
+  short-500-r2: 502 prompt, finish stop, TTFT 0.397 s, stats: 0 reused + 502 read in 385 ms (save before it 0 ms), answer right
+  short-700-r2: 687 prompt, finish stop, TTFT 0.47 s, stats: 0 reused + 687 read in 458 ms (save before it 0 ms), answer right
+  short-900-r2: 913 prompt, finish stop, TTFT 0.505 s, stats: 0 reused + 913 read in 494 ms (save before it 2 ms), answer right
+short client: 8 counted + 4 warm-up prompts, ok
+sZ1 chain rc 0
+sZ1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 16:26:55   gate start_sZ1 INFO sZ1 chain rc 0; 12 client record(s)
+=== 2026-11-20 16:26:55   gate pcie_sZ1 INFO sZ1.englog: no refinement line
+=== 2026-11-20 16:26:55 the gap's work took 29 min (deadline 45)
+=== 2026-11-20 16:26:55   gate gapend INFO the gap's steps ended 29 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-20 16:26:55   lock sweep before the end
+=== 2026-11-20 16:26:55 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-20 16:27:00 port_gap4: memory back: MemAvailable 88 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-20 16:27:14 port_gap4: no swap-out while P028x started
+2026-11-20 16:27:14 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-20 16:27:14   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-20 16:27:14 8080 was down for about 29 min; kernel check after the gap: ok
+=== 2026-11-20 16:27:14   gate lossless_H PASS H.json + its counted starts' engine-log slices clean
+=== 2026-11-20 16:27:14   gate cont_H INFO continuations (H): 8 hits, 0 misses
+=== 2026-11-20 16:27:14   gate admits_H INFO fetch admissions over H's counted decode starts: 844703 admissions in 9920 windows
+=== 2026-11-20 16:27:14   gate lossless_HH PASS HH.json + its counted starts' engine-log slices clean
+=== 2026-11-20 16:27:15   gate cont_HH INFO continuations (HH): 8 hits, 0 misses
+=== 2026-11-20 16:27:15   gate admits_HH INFO fetch admissions over HH's counted decode starts: 983003 admissions in 9794 windows
+=== 2026-11-20 16:27:15   gate lossless_H0 PASS H0.json + its counted starts' engine-log slices clean
+=== 2026-11-20 16:27:15   gate cont_H0 INFO continuations (H0): 8 hits, 0 misses
+=== 2026-11-20 16:27:15   gate admits_H0 INFO fetch admissions over H0's counted decode starts: 1187490 admissions in 9816 windows
+#3961's error line in 0 place(s) over 15 server log(s) of the port's arms -> PASS
+  start lines H1: H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines M2: HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines Z3: H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines Z4: H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines M5: HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines H6: H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines H7: H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines M8: HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines Z9: H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines Z10: H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines M11: HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines H12: H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines sH1: H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines sM1: HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+  start lines sZ1: H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB -> PASS
+=== 2026-11-20 16:27:15   start lines on the 15 counted start(s): 15 PASS, 0 FAIL
+HELPER GATE: HH vs H SLOWER, H0 vs H SLOWER (decode, 4 v 4 on the seeded six, gate 2B's adjusted metric; measurements only)
+DECODE (gate 2B's method, 4 v 4 on the seeded six, adjusted at H's tokens/window): H raw 166.66 tok/s, adjusted 166.67 / 166.67 / 166.67 at 2.3 / 3.03 / 4.2 (4 starts); HH raw 157.64 tok/s, adjusted 158.19 / 158.09 / 157.93 at 2.3 / 3.03 / 4.2 (4 starts) vs H: -5.09 % (noise 0.46 %) SLOWER, -5.14 % (noise 0.41 %) SLOWER, -5.24 % (noise 0.48 %) SLOWER; raw -5.41 % SLOWER -> SLOWER; H0 raw 151.94 tok/s, adjusted 150.22 / 150.51 / 150.98 at 2.3 / 3.03 / 4.2 (4 starts) vs H: -9.87 % (noise 0.53 %) SLOWER, -9.69 % (noise 0.43 %) SLOWER, -9.41 % (noise 0.64 %) SLOWER; raw -8.83 % SLOWER -> SLOWER
+HIT SPLIT (% of all routed decode entries, the mean over the counted requests; main and CPU exact, helper / PCIe derived - helper = min(CUDA1 entries, offloaded - PCIe experts), an upper bound): H main 66.31 % / helper 17.06 % / PCIe 6.60 % / CPU 10.04 % (32 requests); HH main 69.81 % / helper 8.96 % / PCIe 8.22 % / CPU 13.02 % (32 requests); H0 main 74.99 % / helper 0.00 % / PCIe 9.90 % / CPU 15.11 % (32 requests)
+MAIN CACHE AND VRAM (each counted start's log; nvidia-smi after the server was ready): H main 4467 slots (auto -> 3437, 8.52 GiB), helper 3300 (6.21 GiB), 5080 free after loading 521 MiB, nvidia-smi 4060ti used 6605-6605 MiB, nvidia-smi 5080 used 15412-15412 MiB; HH main 4467 slots (auto -> 3437, 8.52 GiB), helper 1650 (3.1 GiB), 5080 free after loading 521 MiB, nvidia-smi 4060ti used 3419-3419 MiB, nvidia-smi 5080 used 15412-15412 MiB; H0 main 4467 slots (auto -> 3437, 8.52 GiB), helper none, 5080 free after loading 521 MiB, nvidia-smi 4060ti used 15-15 MiB, nvidia-smi 5080 used 15412-15412 MiB
+NEEDLES (INFO, as 2B: the short prompts' codes, one start an arm): H 12/12, HH 12/12, H0 12/12 right; no flag
+NOTHING SWITCHES: the helper gate measures the daily with its helper full, half and off; what to do with the helper is Karl's call
+
+DECODE HH vs H:
+DECODE (gate 2B's method: the adjusted metric, 4 v 4 on the seeded six, the verdict at slopes 2.3 / 3.03 / 4.2; H vs HH; FASTER = beyond noise at every slope): SLOWER - judged on the acceptance-adjusted time (both guards ok); SLOWER at every slope 2.3 / 3.03 / 4.2
+  adjusted (at H's 3.508 tokens/window): slope 2.30: 166.67 -> 158.19 (-5.09 %, noise 0.46 %) SLOWER; slope 3.03: 166.67 -> 158.09 (-5.14 %, noise 0.41 %) SLOWER; slope 4.20: 166.67 -> 157.93 (-5.24 %, noise 0.48 %) SLOWER; this comparison's own pooled slope 3.20 (a read-out); (info) the looser form (not slower at any slope, BETTER at 3.03) does not hold
+  raw tok/s 166.66 -> 157.64 (-5.41 %, noise 1.60 %) SLOWER; guards: tokens/window 3.508 v 3.489 (-0.55 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.373 v 4.349, at equal acceptance -0.19 % (limit 0.58 %) ok; implied net at HH's own acceptance (slope 3.03) -5.42 %
+  starts: H1 166.45 tok/s, 3.500 tok/window, 21.030 ms/window, width 4.367, H6 167.28 tok/s, 3.556 tok/window, 21.261 ms/window, width 4.430, H7 164.79 tok/s, 3.422 tok/window, 20.763 ms/window, width 4.312, H12 168.12 tok/s, 3.553 tok/window, 21.136 ms/window, width 4.385, M2 157.76 tok/s, 3.512 tok/window, 22.258 ms/window, width 4.372, M5 156.68 tok/s, 3.457 tok/window, 22.063 ms/window, width 4.338, M8 157.23 tok/s, 3.459 tok/window, 22.002 ms/window, width 4.330, M11 158.90 tok/s, 3.528 tok/window, 22.202 ms/window, width 4.357
+
+DECODE H0 vs H:
+DECODE (gate 2B's method: the adjusted metric, 4 v 4 on the seeded six, the verdict at slopes 2.3 / 3.03 / 4.2; H vs H0; FASTER = beyond noise at every slope): SLOWER - judged on the acceptance-adjusted time (both guards ok); SLOWER at every slope 2.3 / 3.03 / 4.2
+  adjusted (at H's 3.508 tokens/window): slope 2.30: 166.67 -> 150.22 (-9.87 %, noise 0.53 %) SLOWER; slope 3.03: 166.67 -> 150.51 (-9.69 %, noise 0.43 %) SLOWER; slope 4.20: 166.67 -> 150.98 (-9.41 %, noise 0.64 %) SLOWER; this comparison's own pooled slope 3.05 (a read-out); (info) the looser form (not slower at any slope, BETTER at 3.03) does not hold
+  raw tok/s 166.66 -> 151.94 (-8.83 %, noise 1.60 %) SLOWER; guards: tokens/window 3.508 v 3.570 (+1.77 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.373 v 4.415, at equal acceptance -0.23 % (limit 0.69 %) ok; implied net at H0's own acceptance (slope 3.03) -8.82 %
+  starts: H1 166.45 tok/s, 3.500 tok/window, 21.030 ms/window, width 4.367, H6 167.28 tok/s, 3.556 tok/window, 21.261 ms/window, width 4.430, H7 164.79 tok/s, 3.422 tok/window, 20.763 ms/window, width 4.312, H12 168.12 tok/s, 3.553 tok/window, 21.136 ms/window, width 4.385, Z3 151.55 tok/s, 3.543 tok/window, 23.376 ms/window, width 4.398, Z4 154.10 tok/s, 3.644 tok/window, 23.647 ms/window, width 4.486, Z9 151.72 tok/s, 3.589 tok/window, 23.658 ms/window, width 4.396, Z10 150.41 tok/s, 3.504 tok/window, 23.298 ms/window, width 4.380
+
+HIT SPLIT per arm (pooled sums as INFO; E_req = the CUDA1 count over the whole request / R; Pd = the PCIe experts fetched / R; prompt_bound = min(read, 64) x 480 / R, the most the prompt's windows can add to E):
+  H: {"n": 32, "main": 0.66308, "helper": 0.17061, "pcie": 0.06596, "cpu": 0.10035, "off": 0.23657, "E_req": 0.17061, "pd": 0.04367, "prompt_bound": 0.04861} pooled {"main": 0.65848, "cpu": 0.10015, "off": 0.24137}
+  HH: {"n": 32, "main": 0.69811, "helper": 0.08958, "pcie": 0.08216, "cpu": 0.13015, "off": 0.17174, "E_req": 0.08958, "pd": 0.05177, "prompt_bound": 0.04974} pooled {"main": 0.69469, "cpu": 0.13056, "off": 0.17475}
+  H0: {"n": 32, "main": 0.74988, "helper": 0.0, "pcie": 0.09902, "cpu": 0.15109, "off": 0.09902, "E_req": 0.0, "pd": 0.06248, "prompt_bound": 0.04505} pooled {"main": 0.74231, "cpu": 0.15633, "off": 0.10136}
+
+startlines_all PASS: startlines_all: 15 of 15 counted starts - each arm's helper lines (H 3300, HH 1650, H0 no CUDA1 line), the 5080 and its main cache lines
+
+gates:
+  admits_H INFO fetch admissions over H's counted decode starts: 844703 admissions in 9920 windows
+  admits_H0 INFO fetch admissions over H0's counted decode starts: 1187490 admissions in 9816 windows
+  admits_HH INFO fetch admissions over HH's counted decode starts: 983003 admissions in 9794 windows
+  build_daily PASS engine-r23afetch 153ce47d3ef0 = v0.2.8 + 31 commits (branch r23-adaptfetch f381bfdf55098dba601fab70e0d6c756a1da586f), tree 2260660993d533e03e71353191197d1697531082 (the daily's binary)
+  cfg PASS CONFIG CHECK OK: H = P028x's test form + INSTR (the daily, gate 2B's B); HH = H with --expert-cache-device1 1650; H0 = H with CUDA_VISIBLE_DEVICES = the 5080 alone and no --expert-cache-device1; all o
+  client_ok PASS CLIENT OK: prompt_client.py = gate 2B's reviewed client byte for byte (sha256 0df9e38709ce)
+  cont_H INFO continuations (H): 8 hits, 0 misses
+  cont_H0 INFO continuations (H0): 8 hits, 0 misses
+  cont_HH INFO continuations (HH): 8 hits, 0 misses
+  env_H1 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_H12 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_H6 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_H7 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_M11 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_M2 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_M5 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_M8 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_Z10 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_Z3 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_Z4 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_Z9 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_sH1 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_sM1 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  env_sZ1 PASS 1 engine process(es), 32 env keys as configured, server pins checked
+  fenv_H1 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  fenv_H12 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  fenv_H6 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  fenv_H7 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  fenv_M11 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  fenv_M2 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  fenv_M5 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  fenv_M8 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  fenv_Z10 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  fenv_Z3 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  fenv_Z4 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  fenv_Z9 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  fenv_sH1 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H: 2 GPU(s) visible, --expert-cache-device1 3300, every config env key in the engine and its server, the parent server.py names the config
+  fenv_sM1 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, HH: 2 GPU(s) visible, --expert-cache-device1 1650, every config env key in the engine and its server, the parent server.py names the config
+  fenv_sZ1 PASS ARM ENV OK: 1 engine, binary 153ce47d3ef0, H0: 1 GPU(s) visible, --expert-cache-device1 absent, every config env key in the engine and its server, the parent server.py names the config
+  gapend INFO the gap's steps ended 29 min after the open (the gates after this line are the end's and the CPU checks')
+  kcheck_after PASS the kernel check after the daily came back
+  line_H1 PASS H1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_H12 PASS H12.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_H6 PASS H6.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_H7 PASS H7.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_M11 PASS M11.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_M2 PASS M2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_M5 PASS M5.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_M8 PASS M8.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_Z10 PASS Z10.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_Z3 PASS Z3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_Z4 PASS Z4.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_Z9 PASS Z9.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_sH1 PASS sH1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_sM1 PASS sM1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  line_sZ1 PASS sZ1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s)
+  lossless_H PASS H.json + its counted starts' engine-log slices clean
+  lossless_H0 PASS H0.json + its counted starts' engine-log slices clean
+  lossless_HH PASS HH.json + its counted starts' engine-log slices clean
+  lost_answers PASS #3961's error line in 0 place(s) over 15 server log(s) of the port's arms
+  pcie_H1 INFO H1.englog: 0.40
+  pcie_H12 INFO H12.englog: 0.40
+  pcie_H6 INFO H6.englog: 0.40
+  pcie_H7 INFO H7.englog: 0.40
+  pcie_M11 INFO M11.englog: 0.35
+  pcie_M2 INFO M2.englog: 0.35
+  pcie_M5 INFO M5.englog: 0.35
+  pcie_M8 INFO M8.englog: 0.35
+  pcie_Z10 INFO Z10.englog: 0.35
+  pcie_Z3 INFO Z3.englog: 0.35
+  pcie_Z4 INFO Z4.englog: 0.35
+  pcie_Z9 INFO Z9.englog: 0.35
+  pcie_sH1 INFO sH1.englog: no refinement line
+  pcie_sM1 INFO sM1.englog: no refinement line
+  pcie_sZ1 INFO sZ1.englog: no refinement line
+  promptplan PASS PROMPT PLAN OK: the 16k cold text is stage 1's (sha256 dc81b583c96f = results/r25/gate-0216s1/coldplan.json); 4 follow-ups (3 counted); 12 short prompts (8 counted), est. 267-902 tokens
+  reqplan PASS PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  sl_H1 PASS H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_H12 PASS H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_H6 PASS H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_H7 PASS H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_M11 PASS HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_M2 PASS HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_M5 PASS HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_M8 PASS HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_Z10 PASS H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_Z3 PASS H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_Z4 PASS H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_Z9 PASS H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_sH1 PASS H: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 3300 (6.21 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 6605/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_sM1 PASS HH: main cache 4467 slots (8.52 GiB; auto -> 3437), helper 1650 (3.1 GiB), 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 3419/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  sl_sZ1 PASS H0: main cache 4467 slots (8.52 GiB; auto -> 3437), helper none, 521 MiB free on the 5080 after loading; nvidia-smi 4060ti 15/8188 MiB; nvidia-smi 5080 15412/16303 MiB
+  start_H1 INFO H1 chain rc 0; 6 client record(s)
+  start_H12 INFO H12 chain rc 0; 6 client record(s)
+  start_H6 INFO H6 chain rc 0; 6 client record(s)
+  start_H7 INFO H7 chain rc 0; 6 client record(s)
+  start_M11 INFO M11 chain rc 0; 6 client record(s)
+  start_M2 INFO M2 chain rc 0; 6 client record(s)
+  start_M5 INFO M5 chain rc 0; 6 client record(s)
+  start_M8 INFO M8 chain rc 0; 6 client record(s)
+  start_Z10 INFO Z10 chain rc 0; 6 client record(s)
+  start_Z3 INFO Z3 chain rc 0; 6 client record(s)
+  start_Z4 INFO Z4 chain rc 0; 6 client record(s)
+  start_Z9 INFO Z9 chain rc 0; 6 client record(s)
+  start_sH1 INFO sH1 chain rc 0; 12 client record(s)
+  start_sM1 INFO sM1 chain rc 0; 12 client record(s)
+  start_sZ1 INFO sZ1 chain rc 0; 12 client record(s)
+=== 2026-11-20 16:27:16 RESULT: DONE (measurements only, nothing switched; 8080 down 29 min; kernel check after: ok): HELPER GATE: HH vs H SLOWER, H0 vs H SLOWER (decode, 4 v 4 on the seeded six, gate 2B's adjusted metric; measurements only) | HIT SPLIT (% of all routed decode entries, the mean over the counted requests; main and CPU exact, helper / PCIe derived - helper = min(CUDA1 entries, offloaded - PCIe experts), an upper bound): H main 66.31 % / helper 17.06 % / PCIe 6.60 % / CPU 10.04 % (32 requests); HH main 69.81 % / helper 8.96 

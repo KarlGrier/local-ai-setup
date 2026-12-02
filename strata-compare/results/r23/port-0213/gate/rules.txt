@@ -1,0 +1,189 @@
+gate0213_rules.py - r23 (written 2026-11-10 at the desk, NOT RUN on gate data; only its selftest ran, on stored and
+synthetic data): THE v0.2.13 PORT'S BASELINE GATE. Karl 11-10, verbatim: "Baseline gate on the v0.2.13 port: yes, run it
+next (exactness on the command-line path, long40, the 3-pass screen and Basalt's speed rule). If the -2.5% decode turns
+out real beyond noise, find the cause desk-first, the same way as the 1.4% hunt, and note any pin for the Qwen4 port. Add
+the single-card fallback config only if it's cheap."
+The driver: work/r23/gate-0213/gap-gate0213.sh (started by gate-start.sh); the configs: make_configs0213.py. The model:
+the v0.2.11 port's gate (work/r23/port0211_rules.py, ran 11-07, re-judged BASELINE PASS under the 11-07 amendment by the
+confirmation gap) - its pieces are IMPORTED (port0211_rules.py, work/r22/g17_rules.py with the "11-07 park amendment"
+section, work/r23/switch-gap/switch_rules.py), not copied. Written down BEFORE any run; the driver freezes this text (and
+the sha256 of every file the gap runs) into the gate's rules.txt before the gap opens; `decide` flags a later change.
+NOTHING SWITCHES: 8080 stays the daily (P028x on the fetch build); the verdict is a report to Karl.
+
+THE BUILD UNDER TEST: engine-r23p0213 (639dfb1b7042; r23-port0213 6dd81ecd1 = v0.2.13 + 36 commits), its release
+reference engine-v0213stock (stock v0.2.13 d2f096475, build-port0213.sh stock), the daily engine-r23afetch (153ce47d3ef0)
+and P028x's CLI reference engine-r22p028x (f4c4f654fb24).
+
+TAKEN FROM TODAY'S SWITCH GAP (results/r23/port-0213/switch-gap, 11-10; the same engine sha and tree), NOT RE-RUN - exactly
+what it covered: C1 the C++ parity / unit tests (CPU and GPU), the server test suite and the node tests, the read-back
+start; C2 the served outputs against the daily (EXACT, 8 requests); C3 the sampled test; C4 web search end to end (3
+search prompts); C5 how often the lost-answer guard fires. NOT COVERED by the switch gap NOR by this gate (port0211 had
+them): the live tool-call test (B vs P), the picture / vision and the chat-cache served-form checks. fence4 (CPU, seconds)
+runs here before the gap, as port0211 ran it. switchref (REQUIRED, before the gap): its verdict.txt
+is "SWITCH CHECKS PASS", its result.txt starts DONE, its summary.txt records B = the daily's 153ce47d3ef0, P =
+engine-r23p0213 at sha S and the port tree at head H; S = engine-r23p0213/strata's sha now (= 639dfb1b7042) and the
+worktree strata-r23p0213 is at H now; the source configs (P028x.json, P0213x-af2.json, P0213x.json, x28h.json) have the sha256 its configs/manifest.json recorded.
+Not so: the gate does not open (the results it stands on are not this build's).
+
+ARMS (make_configs0213.py's RECIPES; written at run time into OUTDIR/configs):
+  B    the daily as served, test form (switch_rules.py arm B: x28h + U + STRATA_ADAPT_FETCH=2 on engine-r23afetch)
+  P    the port in the same form (switch_rules.py arm P: P0213x-af2's test form on engine-r23p0213)
+  PH   the port's CLI form (P0213x's test form, no STRATA_ADAPT_FETCH); OFF (PH, our six switches off); ST (OFF on stock
+       v0.2.13); NOV2 (PH without v2); X28U (configs/x28h.json + STRATA_HC_UPMIX=1: P028x's CLI reference with U); S28U
+       (configs/s028-h.json + U: stock 0.2.8, only when needed); SG (P0213x-single's test form: the single-card
+       fallback, INFO)
+  EVERY EXACT7 PAIR IS LIKE FOR LIKE IN U (STRATA_HC_UPMIX=1, upstream's switch, read by every engine here): e7_release
+  OFF vs ST, e7_vs_p028x PH vs X28U, e7_repeat PH vs PH, e7_v2 NOV2 vs PH, e7_upstream S28U vs ST, e7_af2 P vs B - all
+  with U. x28h.json / s028-h.json (no U) only feed X28U / S28U. NOT like for like, INFO only and named so in the decision:
+  e7_vs_p0211 (PH vs the stored g23p-p211a, no U) and the logit-file INFO against gap 16's x28h / the v0.2.11 gate's
+  p211 (no U). e7_af2_stored is like for like (both stored runs have U and fetch=2).
+  B / P run the screen and Basalt (the served form); the CLI parts (exact7, long40) run the CLI forms WITHOUT
+  STRATA_ADAPT_FETCH, where bit identity is expected.
+
+THE VERDICT - "the pinned-off v0.2.13 port = P028x" (every item required; INFO only where it says so):
+  switchref  as above
+  builds     build_x (engine-r23p0213 = its SHA256 file, SOURCE names r23-port0213 at the switch gap's head), build_stock
+             (engine-v0213stock = its SHA256 file = strata-v0213stock/build/strata; SOURCE names stock v0.2.13's commit;
+             the worktree there and clean), build8 (both configure logs: "windows hold up to 8 rows")
+  cfg        make_configs0213.py check (its CHECKS)
+  pins       pins / pins_h: the port's 19 env pins (port0211_rules.py's 18 + STRATA_ARENA_FILE_CACHE=0, Karl 11-09) with
+             exact values and both keys ("drafting": "mtp", user_args ["--kv-resident", "32768"]) in configs/P0213x.json
+             and in PH
+  guards     "strata patch guards: 7 checked, 0 off" in PH's exact7 run (x-math) - judged only when no kernel error
+             stopped the gap and the x-math item finished (its .out has the "output :" line); otherwise not written
+  exact7     at pin 2500, slots MATCHED (bringup/lib/exact7.sh; port0211_rules.py e7gate): e7_release (OFF = ST, 7/7,
+             FIRST); e7_vs_p028x (PH = x28h, 7/7). Not 7/7: e7_upstream (stock 0.2.8 = stock v0.2.13, both pinned)
+             decides as in gap 17 / port0211 - upstream moved too (not 7/7) -> INFO, the KL rules decide; upstream did not
+             move (7/7) -> FAIL ("our port changed bits"); not run -> INCOMPLETE. e7_repeat (PH twice, 7/7); e7_v2 (NOV2 =
+             PH, 7/7). (So PH vs x28h is 7/7 EXPECTED, not required: not 7/7 with upstream moved too is INFO and the KL
+             rules decide - gap 16 / 17's T1 rule, port0211's.) Every exact7 item's engine is checked as it starts
+             (basalt_rules.py envcli --mode e7 --kill: env_NAME_e7; its "no engine ... started in job" - a job that
+             started no engine - is LEFT OUT, INCOMPLETE named, not a FAIL; the same for env_pfy); a pair runs only
+             against a clean reference run. A run whose 7 .out files do not all have an "output :" line is left out
+             (rc_e7NAME FAIL, INCOMPLETE; exact7.sh would compare two missing outputs as identical). A
+             pair whose slot counts are not MATCHED is NOT DECIDED (INCOMPLETE), never a FAIL and never "upstream moved"
+             (the 10-22 slot-pin rule: exact7 compares builds only at matched slots). INFO: e7_vs_p0211 (PH against the
+             stored g23p-p211a, the v0.2.11 port), e7_af2_stored (P's form against B's at pin 2500, both with
+             STRATA_ADAPT_FETCH=2: the stored runs r23sw11101048-P / r23aa11091954-S2, read at the desk before the gap),
+             e7_af2 (the same pair in the gap: only with P0213G_AF2_E7=1, default 0, and never in the time the required
+             parts need)
+  fence4     port0211_rules.py fence4 (gap 17's) on strata-r23p0213's own parser, before the gap: a four-backtick fence
+             holding a three-backtick example and a </think> stays reasoning until it closes
+  KL         kl2_p213 + kl3_p213: work/r22/kernel_rule2.py AND kernel_rule3.py on pf_yardstick long40 of PH against gap
+             8's references (ref; rounding references unfused, cpushare), as port0211; env_pfy (envcli --mode pfy). INFO:
+             logits_vs_p028x (PH's 40 first-token logit files against gap 16's x28h), logits_vs_p0211 (against the v0.2.11
+             gate's p211)
+  start      startlines_P (port0211_rules.py startlines on P's first clean screen start: its BASE_PRESENT lines present,
+             BASE_ABSENT absent - #3961's lost-answer line and the no-drafter retry among them); every server start's
+             env_TAG (port0211_rules.py envcheck --ngpu 2 --pins: the engine by /proc/PID/exe with the config's env
+             exactly, none of the pins behind it, STRATA_ROUTE_TAIL_SKIP=0, 2 GPUs, --kv-resident 32768 last; its parent
+             the config's server.py with the server pins), fenv_TAG (switch_rules.py armenv: one engine of the arm's
+             binary sha, the fetch keys in the engine and its server, the parent's --config), line_TAG (switch_rules.py
+             startline: "STRATA_ADAPT_FETCH=2: the PCIe share takes", no "is off" - checked only when the start
+             served: its env check ran after srv.sh said ready; a start that never served is left out by its rc_ /
+             timeout_ / void_ gate, and a line_ gate without an env_ gate is left out, not FAIL), no fatal_TAG (a fatal GPU error /
+             stall / engine restart / non-finite line). A FAIL of one of these = FAIL (named).
+             foreign_TAG (another GPU user before 60 s / during the start), void_TAG (the run left its test server or an
+             engine behind), swap_TAG (THE SWAP RULE, standing: an engine of this gate with VmSwap > 0 in
+             /proc/PID/status, read every GW_S s during every server start AND every CLI run - exact7, long40 - fails its
+             run), rc_TAG (the client chain ended rc != 0, or wrote no rc line), timeout_TAG (the run passed its time
+             limit, about twice its expected minutes - a screen pass 8, a Basalt run 5, the single card 6, an exact7 set
+             8, long40 18: its tree was stopped by PID and the gap went on) and void_TAG also for a screen pass that lacks
+             one of the 9 workloads' records (the client died; work/r22/abarm.sh exits 0 then): the start is LEFT OUT (its screen /
+             Basalt records moved to void/; a CLI run's pair is not judged) -> INCOMPLETE (named), not FAIL [11-10: as
+             the switch gap's machinery leaves such a start out; port0211 counted foreign as FAIL]
+             THE KERNEL-ERROR STOP: when kfail is FAIL (a kernel error / kernel check failure stopped the gap), every gate
+             the gap wrote inside the stop's window - from the first kstop / kfail line of gates.txt to the driver's
+             gapend line (the steps' end, before port_gap4.sh end and the CPU checks) - and every start gate of the step
+             the stop names ("during TAG" / "after TAG") is "seen at the stop" when not PASS: INCOMPLETE (stopped,
+             ranked first), never a FAIL reason. A failing kernel check after the gap (kcheck_after, also a marker that
+             appeared during port_gap4.sh end) is a stop too: INCOMPLETE (stopped), and the driver exits 3
+  lost       lost_answers: #3961's line in no server log of the port's arms (port0211_rules.py lost) - the server logs
+             of left-out starts and of the start a kernel-error stop cut are not read
+  cont_P     the answer_room continuations in P's screen requests: >= 1, all resumed (work/r22/gap9_verdicts.py cont)
+  lossless   bringup/patchtest.sh lossless on P with this gate's P engine-log slices
+  speed      the 9-workload screen, 3 passes in turned order (B P / P B / B P), port0211_rules.py speed(): g16's rule
+             (g17.baseline_speed: per pass the geometric mean over the 9 of decode and of prompt tok/s, an arm = the
+             geometric mean of its passes, noise = the larger arm's pass spread; P >= B - 1.0 % on decode and on prompt
+             and no workload's prompt more than 3 % below B's -> PASS; between -1.0 % and -noise -> BORDERLINE; below
+             -noise -> FAIL) PLUS Karl 11-03's per-workload no-loss (g17.wl_noloss, P against B), BOTH UNDER THE 11-07
+             AMENDMENT (g17.park_amended: this gate starts after 2026-11-07 14:00 and has the screen's engine logs):
+             per-workload prompt numbers on the engine clock minus the chat-cache save, the aggregate on the client
+             clock minus the save, the outside-engine INFO flag; and the "chat-cache save" line (port0211_rules.py
+             save() = g17.save_rule, P vs B): FAIL fails the baseline, NOT DECIDED leaves it INCOMPLETE, NOT JUDGED is INFO
+  bp90       Basalt's community-1 fixtures, cold (a fresh engine per measurement), 3 passes in turned order (M H / H M /
+             M H), M = B, H = P, g17.bp90_baseline (g16's rule as port0211): each decode fixture (conv, struct, prose)
+             >= M - that fixture's spread (the larger build's); the token-weighted blend >= M - 1.0 %; 16K and 64K prompt
+             >= M - 1.0 %. No P10 arm. Every fixture (conv, struct, prose, pp16k, pp64k) needs 3 records on each build
+             (one a pass): fewer -> NOT DECIDED (INCOMPLETE, the short ones named), unless a fixture that has all 3
+             FAILs. (bp90_client.py sends Basalt's own request keys - T 0.6 / T 0, min_p 0 - on the decode fixtures, as
+             in every Basalt gate since 10-30; the servers' configs carry the standard sampling.)
+  BASELINE = PASS when all of it holds; BORDERLINE when only g16's speed rule is borderline; INCOMPLETE (named) when a
+  part was not run / not decided / left out, or a kernel error or the priority rule stopped the gap; FAIL (named)
+  otherwise.
+
+THE DECODE LINE (Karl 11-10: "If the -2.5% decode turns out real beyond noise ..."; the switch gap's INFO line, one pass
+each: screen decode geomean P 166.1 vs B 170.4 tok/s, -2.5 %). Its rule, fixed here before any run:
+  the statistic g16 uses: per complete screen pass (all 9 workloads with a decode rate, the client's decode_tps) the
+  geometric mean over the 9 workloads; an arm's decode = the geometric mean of its passes; d = P / B - 1; noise = the
+  larger of the two arms' pass spreads (max / min - 1 over the pass means; 3 passes each).
+    REAL LOSS     d < -noise (P's decode below B's by more than the noise of the 3 passes)
+    WITHIN NOISE  d >= -noise (a gain included)
+    NOT DECIDED   fewer than 3 complete passes on an arm (a left-out pass included)
+  The line answers Karl's question and does not change the BASELINE class (g16's rule above does). INFO with it: per
+  workload, P's pass mean against B's (each workload's own noise = the larger arm's spread there), the workloads beyond
+  their noise named; the switch gap's one-pass figure. REAL LOSS -> next: the desk hunt, the 1.4 % hunt's way (the
+  decode-path changes v0.2.8 -> v0.2.13 and every new default our pins do not cover), and a pin note for the Qwen4 port.
+
+INFO, never a verdict: the single-card fallback (configs/P0213x-single.json, one start of its test form on the RTX 5080
+alone, only if 5 min fit before the deadline: its env (1 GPU) / armenv / start lines / fatal / lost-answer / lossless
+checks and 3 short requests - conv, struct, prose at 512 tokens, the standard sampling, fixtures_client.py - with their
+decode tok/s; every gate of that start ends in _SG); pcie_TAG (the settled PCIe share per screen pass); the switch gap's
+C1-C5 and its one-pass speed line; skip_* lines (a part the deadline cut).
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  switchref SWDIR --sha S --head H [--gate --gates]   the switch gap's results and the build under test (exit 0 = PASS)
+  pins CONFIG [--gate --gates]                        the 19 pins and the two keys
+  singleplan IN OUT                                   the single-card start's 3 requests from switch_rules.py's fixtures plan
+  single OUTDIR [--gate --gates]                      the single-card start's INFO line
+  decode OUTDIR                                       the decode line
+  rules OUT                                           the frozen rules (this text + the files' sha256)
+  decide OUTDIR [--quiet]                             verdict.txt, decision.txt / .json, result-line.txt
+  selftest SCRATCH                                    the rules on stored gate data + synthetic gates (no GPU, no engine)
+
+The files this gate runs, imports or reads as configs (sha256, first 16 hex, at the freeze; this file's own sha covers its code, not only this text):
+  work/r23/gate-0213/gap-gate0213.sh 187997ffba1e445d
+  work/r23/gate-0213/gate0213_rules.py 590e071e6ee5ddbf
+  work/r23/gate-0213/make_configs0213.py 92d3a920401f3736
+  work/r23/gate-0213/gate-start.sh ea6e2dc3c2a243bf
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py e8c0aa7ea7344717
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/basalt_rules.py 5fb44880d107f797
+  work/r23/basalt_fix_rules.py 57e084be7983d644
+  work/r23/sampled-qwen/sq.py a067902a3ca291d8
+  work/r23/switch-gap/fixtures_client.py 1ca08ce5c3c5a459
+  bringup/lib/exact7.sh f00520ecd4cf9a5a
+  bringup/lib/run.sh 310c36dcd1ef3945
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 894c59c59b686d3f
+  bringup/lib/guard.py 77992eb71027afb5
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/lib/p0_table.py 88895e273abb65e8
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/abarm.sh 41bcaa792d027716
+  work/r22/pf_yardstick.py 2cff17137bcbd5e9
+  work/r22/kernel_rule2.py 9bac97c44a74dd1e
+  work/r22/kernel_rule3.py 02fd08dbe12cbb36
+  work/r22/gap9_verdicts.py 578dd45559432581
+  work/r22/port_gap4.sh 29fe14581a129621
+  work/r22/basalt-pr90/bp90_client.py 81564868a767ac27
+  work/r22/basalt-pr90/bp90_report.py 8148046f24137e7a
+  work/r23/build-port0213.sh a8fa904f7812ca69
+  configs/P028x.json 35c96d2634865965
+  configs/P0213x-af2.json 45362c68813fd567
+  configs/P0213x.json fb05876730374bf0
+  configs/x28h.json 328fa021f8bbdf1d
+  configs/s028-h.json 531056d838e6a980
+  configs/P0213x-single.json 5de4cb0963ac126d

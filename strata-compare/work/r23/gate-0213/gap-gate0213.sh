@@ -35,8 +35,8 @@
 #     worst case below); the engines gone and MemAvailable >= 40 GB (120 s at most; engines still there: the gap ends,
 #     exit 5 - named, never killed); PRE = the engine processes running as the gap opened (never stopped by this gap); a
 #     kernel check; the watchdog; the priority rule again
-#   2 exact7 at pin 2500 on the CLI forms (no STRATA_ADAPT_FETCH): ST (stock v0.2.13), OFF vs ST (FIRST: every switch
-#     off = the release), x28h (P028x), PH vs x28h (7/7 expected; not 7/7: stock 0.2.8 vs stock v0.2.13, both pinned,
+#   2 exact7 at pin 2500 on the CLI forms (no STRATA_ADAPT_FETCH; EVERY PAIR WITH U, STRATA_HC_UPMIX=1: like for like):
+#     ST (stock v0.2.13), OFF vs ST (FIRST: every switch off = the release), x28h (X28U = x28h + U), PH vs x28h (7/7 expected; not 7/7: stock 0.2.8 vs stock v0.2.13, both pinned,
 #     decides as gap 16 / 17's T1 rule and port0211 - upstream moved too -> INFO, the KL rules decide; upstream did not move
 #     -> FAIL), the patch guards, PH again (repeat), NOV2 vs PH; a pair is run only against a clean reference run; INFO:
 #     PH vs the stored g23p-p211a (the v0.2.11 port); INFO, only with P0213G_AF2_E7=1 (default 0: the same pair is
@@ -53,9 +53,15 @@
 #     decode / pp16k / pp64k; per run its own file (a left-out run's to bp90/void/)
 #   6 INFO, only if 5 min fit before the deadline: the single-card fallback (configs/P0213x-single.json's test form, the
 #     RTX 5080 alone): one start, its checks (envcheck --ngpu 1), 3 short requests at the standard sampling
-#   7 the lock sweep, port_gap4.sh end (the daily back), a kernel check; then (CPU, nice 19): lossless, #3961's line in
-#     the port's server logs, start lines, continuations, the speed table, Basalt's report, gate0213_rules.py decide ->
-#     verdict.txt / decision.txt / .json; result.txt, a NOTES.md line, a non-urgent ntfy note. NOTHING SWITCHES.
+#   EVERY RUN has a time limit (~2x its expected minutes: an exact7 set 8, long40 18, a screen pass 8, a Basalt run 5,
+#     the single card 6): past it, its tree is stopped by PID, timeout_TAG FAIL (left out), the gap goes on. A screen
+#     pass lacking one of the 9 workloads' records (the client died) is moved to speed/void/ (void_TAG FAIL).
+#   7 kerr_check (a kernel error after the last step: the kernel-error end, exit 3); the gapend line; the lock sweep,
+#     port_gap4.sh end (the daily back), a kernel check (failing, or kwatch's marker during the end: kcheck_after FAIL,
+#     a stop - exit 3 after the CPU checks); then (CPU, nice 19): lossless, #3961's line in the port's server logs (not
+#     the left-out starts', not the stopped one's), start lines, continuations, the speed table, Basalt's report,
+#     gate0213_rules.py decide -> verdict.txt / decision.txt / .json; result.txt, a NOTES.md line, a non-urgent ntfy
+#     note. NOTHING SWITCHES.
 # The priority rule is checked again before each part and each start: a find stops new steps, the decision is written on
 # what ran and the gap ends cleanly (8080 back): exit 8 and an alert.
 # TIME with 8080 down (the v0.2.11 gate's 11-07 timings: exact7 3.3 min a set, long40 8.7, a screen pass 3.6, a cold
@@ -64,7 +70,8 @@
 # P0213G_MAX_MIN (default 130) minutes after the gap opens for any new step; a step starts only if its minimum fits
 # (exact7 5, long40 10, a screen pass 5, a Basalt run 3, the single card 5; the INFO exact7 pair only with 2 x 5 + the
 # required rest, 94, left). WORST CASE ~2.6 h with 8080 down (155 min = GAP_MAX_MIN): the deadline 130 + the longest
-# overrun of a step started inside its minimum (~8) + the lock sweep and port_gap4.sh end ~8 + the open's wait ~2 + slack.
+# overrun of a step started inside its minimum (its limit minus its minimum: long40 18 - 10 = 8) + the lock sweep and
+# port_gap4.sh end ~8 + the open's wait ~2 + slack.
 # THE KERNEL-ERROR POLICY (Karl 11-09): any new Xid or kernel error (kwatch's tmp/r19/KERNEL_ERROR, polled every 2 s while
 # a test engine or a CLI job runs: this gap's engines - and the running job's tree - are killed at once, and again at
 # every poll while the marker exists; checked before every step; or a kernel check failing) stops the gap at once: the
@@ -73,7 +80,8 @@
 # before it kills anything, and every run checks the marker (kerr_check: the kfail line) before its own gates are written:
 # a start gate from the stop on (a fatal line, a lost engine) is "seen at the stop" (INCOMPLETE), never a FAIL.
 # Exit 0 done (the verdict in verdict.txt / decision.txt), 1 busy (refused, nothing changed), 2 a bad argument, 3 a kernel
-# error / kernel check failure, 4 port_gap4.sh end failed, 5 not run: engines still running after 8080 stopped, 6 hard
+# error / kernel check failure, 4 port_gap4.sh end failed, 5 not run: engines still running after 8080 stopped (only when
+# port_gap4.sh end can still bring 8080 back - while the old engines are there its strata-ensure refuses: exit 4), 6 hard
 # refusal (alert), 7 stopped by a signal (alert), 8 the priority rule, 9 another instance runs.
 # --dry-run: the pre-gap checks that read only (a refusal is printed and the plan goes on), the rules' selftest, the
 # configs, the pins, the single-card plan and the frozen rules (all under work/r23/gate-0213/scratch/), then the plan of
@@ -136,6 +144,7 @@ E7STORED_P=r23sw11101048-P; E7STORED_B=r23aa11091954-S2; E7P211=g23p-p211a   # (
 HOLDTAG="v0.2.13 baseline gate"
 MAXM=${P0213G_MAX_MIN:-130}; AF2E7=${P0213G_AF2_E7:-0}   # (the INFO exact7 pair: off by default - its stored pair is e7_af2_stored)
 E7_MIN=5; PFY_MIN=10; SCR_MIN=5; BP_MIN=3; SG_MIN=5
+E7_LIM=8; PFY_LIM=18; SCR_LIM=8; BP_LIM=5; SG_LIM=6; RW_S=2   # (11-10 review 2) each run's limit in min, ~2x its expected time
 REST_MIN=$(( PFY_MIN + 6 * SCR_MIN + 18 * BP_MIN ))   # 94: the required parts after exact7 (the INFO pair never takes it)
 WORST_OVER=25
 NVSMI_T=20; GPUCLEAR_N=12; GPUCLEAR_S=5; GW_S=5; KL_S=2; KGRACE_N=10; KGRACE_S=2; KTERM_S=10
@@ -151,7 +160,7 @@ if [ $MOCK = 1 ]; then   # every tool, folder and lock file under scratch/mock; 
   BUILD_UNIT=g13-mock-no-such-unit; KERR=$M/kernel_error; LOCKF=$M/gpu-test.lock
   EAF=$M/engines/engine-r23afetch; E13=$M/engines/engine-r23p0213; E28=$M/engines/engine-r22p028x
   EST=$M/engines/engine-v0213stock; E28S=$M/engines/engine-r22s028t
-  ENGNAMES=g13mock-eng; MOCKENV=" --mock-env $M/engine-env.json"; NOSHA=--no-sha
+  ENGNAMES=g13mock-eng; MOCKENV=" --mock-env $M/engine-env.json"; NOSHA=--no-sha; RW_S=0.3
   NVSMI_T=1; GPUCLEAR_N=2; GPUCLEAR_S=1; GW_S=0.3; KL_S=0.3; KGRACE_N=3; KGRACE_S=0.2; KTERM_S=1
   export PATH=$M/bin:$PATH        # (nvidia-smi is a stub there)
 fi
@@ -377,13 +386,28 @@ gpu_clear() {   # gpu_clear NAME: no foreign GPU user and no leftover engine of 
   return 1
 }
 WGP=""; KGP=""
-wstart() { rm -f $FG/$1.foreign $FG/$1.swap; touch $FG/$1.watching; gwatch $FG/$1.watching $FG/$1.foreign 8>&- 9>&- < /dev/null & WGP=$!
+lim_s() { if [ $MOCK = 1 ] && [ -n "${MOCK_LIMIT_S:-}" ]; then echo $MOCK_LIMIT_S; else echo $(( $1 * 60 )); fi; }   # a limit in s
+runwatch() {   # runwatch JOB SECONDS TAG: past SECONDS the job's whole tree is stopped by PID (kill_tree) and $FG/TAG.timeout marks
+  # it; wstop then writes timeout_TAG FAIL (the run is left out) and the driver goes on with the next step or the end
+  local j=$1 lim=$2 tg=$3 t0=$(date +%s)
+  while kill -0 $j 2> /dev/null; do
+    if [ $(( $(date +%s) - t0 )) -ge $lim ]; then
+      echo "$(date +%T) $tg ran past its limit of $lim s: its tree (job $j) was stopped" > $FG/$tg.timeout; kill_tree $j; return 0
+    fi
+    sleep $RW_S
+  done
+}
+RWP=""
+rwstart() { runwatch $1 $(lim_s $2) $3 8>&- 9>&- < /dev/null & RWP=$!; }   # rwstart JOB LIMIT_MIN TAG
+rwstop() { [ -n "$RWP" ] && { kill $RWP 2> /dev/null; wait $RWP 2> /dev/null; }; RWP=""; }
+wstart() { rm -f $FG/$1.foreign $FG/$1.swap $FG/$1.timeout; touch $FG/$1.watching; gwatch $FG/$1.watching $FG/$1.foreign 8>&- 9>&- < /dev/null & WGP=$!
   kloop $FG/$1.watching 8>&- 9>&- < /dev/null & KGP=$!; }
 wreap() { local i; [ -n "${1:-}" ] || return 0; for i in $(seq 40); do kill -0 $1 2> /dev/null || { wait $1 2> /dev/null; return 0; }; sleep 1; done; kill $1 2> /dev/null; }   # (never blocks on a stuck nvidia-smi)
 wstop() {    # one foreign GPU user seen during the step = foreign_NAME FAIL; one of this gap's engines with VmSwap > 0 =
   # swap_NAME FAIL (the standing swap rule) - either way the step is left out (INCOMPLETE, named)
   rm -f $FG/$1.watching; wreap "$WGP"; wreap "$KGP"; WGP=""; KGP=""
   [ -s $FG/$1.foreign ] && gate foreign_$1 FAIL "seen during $1 ($(wc -l < $FG/$1.foreign) sample(s)): $(head -1 $FG/$1.foreign | cut -c1-160) - left out"
+  [ -s $FG/$1.timeout ] && gate timeout_$1 FAIL "$(head -1 $FG/$1.timeout | cut -c1-200) - left out"
   [ -s $FG/$1.swap ] && gate swap_$1 FAIL "VmSwap > 0 during $1: peak $(grep -o 'VmSwap [0-9]*' $FG/$1.swap | awk '$2 > m {m = $2} END {print m + 0}') kB ($(wc -l < $FG/$1.swap) sample(s); $(head -1 $FG/$1.swap | cut -c1-120)) - left out (an engine with VmSwap > 0 fails its run)"
   return 0
 }
@@ -408,14 +432,14 @@ prio() {   # prio WHERE: 0 = go on; 1 = a find (PRIO=1: no new step, the gap end
 }
 
 # ---------------------------------------------------------------- one test server
-left_out() { local k; for k in env fenv line fatal foreign void swap rc; do [ "$(gst ${k}_$1)" = FAIL ] && return 0; done; return 1; }
-srvrun() {   # srvrun ARM TAG CONFIG RECS CMD [NGPU] [FETCHLINE]: a fresh test server (with_server.sh: cold page cache, the memory
+left_out() { local k; for k in env fenv line fatal foreign void swap rc timeout; do [ "$(gst ${k}_$1)" = FAIL ] && return 0; done; return 1; }
+srvrun() {   # srvrun ARM TAG CONFIG RECS CMD [NGPU] [FETCHLINE] [LIMIT_MIN]: a fresh test server (with_server.sh: cold page cache, the memory
   # guard, the shared test lock; PAID_SEARCH_KIND=test, no run id: 0 paid calls), its engine's env checked (port0211_rules.py
   # envcheck --pins: the engine AND its parent server.py; switch_rules.py armenv: the binary, the fetch keys, the parent's
   # --config), then CMD; test_cleanup (a leftover voids the start); the engine-log slice -> englog/TAG.englog; the fetch
   # start line (FETCHLINE 1, the default), the fatal lines, the client chain's rc (not 0 or none: rc_TAG FAIL, left out), the
   # VmSwap watch (swap_TAG), a kernel check. RECS = the client's record files. 1 = not started
-  local arm=$1 tag=$2 cfg=$3 recs=$4 cmd=$5 ng=${6:-2} fl=${7:-1} lab=$LP-$2 L off exe eo=$EL/$2.englog rcl rcn
+  local arm=$1 tag=$2 cfg=$3 recs=$4 cmd=$5 ng=${6:-2} fl=${7:-1} lim=${8:-$SCR_LIM} lab=$LP-$2 L off exe eo=$EL/$2.englog rcl rcn
   ok_to_go || { say "skipped $tag (the deadline, a kernel check or the priority rule)"; gate skip_$tag INFO "skipped (deadline / kernel / priority)"; return 1; }
   prio "the start $tag" || return 1
   gpu_clear $tag || { say "$tag NOT started (a foreign GPU user, or nvidia-smi not answering)"; return 1; }
@@ -425,14 +449,18 @@ srvrun() {   # srvrun ARM TAG CONFIG RECS CMD [NGPU] [FETCHLINE]: a fresh test s
   ( env PAID_SEARCH_KIND=test $LIB/with_server.sh $lab $cfg -- "$PY $RUE envcheck $exe $cfg --ngpu $ng --pins --gate env_$tag --gates $G && $PY $SWR armenv $exe $cfg --arm $arm --gate fenv_$tag --gates $G$MOCKENV && ${cmd//@OFF@/$off}; echo \"$tag chain rc \$?\"" 8>&- 9>&- < /dev/null > $WSO/$tag.txt 2>&1 ) &
   JP=$!
   wstart $tag
+  rwstart $JP $lim $tag
   wait $JP; JP=""
+  rwstop
   kerr_check   # (a kernel error during the run: kfail is written before this start's own gates - they are "seen at the stop")
   grep -E "engine pid [0-9]+:|ENV CHECK|ARM ENV|ready|exited|refus|Error|GUARD|Traceback|chain rc|WARNING|tok/s| pass |fixture " $WSO/$tag.txt | cut -c1-300 | tee -a $S
   wstop $tag
   test_cleanup $lab || gate void_$tag FAIL "the run left $CLEANED behind (stopped) - the start is left out"
   tail -c +$((off + 1)) $L > $eo
   fatalchk fatal_$tag $L $off $lab
-  [ "$fl" = 1 ] && swr startline $eo --gate line_$tag --gates $G | tee -a $S
+  # (11-10 review 3) the fetch start line only when the start served: env_TAG is written by the chain, which with_server.sh
+  # runs only after srv.sh said ready; a start that never served is left out by its rc_ / timeout_ / void_ gate instead
+  [ "$fl" = 1 ] && [ -n "$(gst env_$tag)" ] && swr startline $eo --gate line_$tag --gates $G | tee -a $S
   rcl=$(grep -o "$tag chain rc [0-9]*" $WSO/$tag.txt | tail -1); rcn=${rcl##* }
   gate start_$tag INFO "${rcl:-no rc line}; $(nrecs $recs) client record(s)"
   [ -n "$rcl" ] && [ "$rcn" = 0 ] || gate rc_$tag FAIL "the client chain $([ -n "$rcl" ] && echo "ended rc $rcn" || echo 'wrote no rc line (the server did not start, or the run was stopped)') - the start is left out"
@@ -443,7 +471,8 @@ darm() {   # darm ARM PASS: one screen pass on a fresh server of the served form
   # research replays: the 9 workloads); a left-out start's records go to speed/void/
   local a=$1 k=$2 n=$1$2 f
   fits $SCR_MIN || { say "skipped the screen $n (under $SCR_MIN min to the deadline, a kernel check or the priority rule)"; gate skip_$n INFO "the deadline"; return 0; }
-  srvrun $a $n $CF/$a.json "$SPD/${n}n.jsonl $SPD/${n}a.jsonl $SPD/${n}r.jsonl $SPD/$n.wu.jsonl" "bash $KR/abarm.sh http://127.0.0.1:8081 @OFF@ $SPD $n ${n}n=normal:1:W1,W2,W3 ${n}a=agent:1 ${n}r=research4:1" || return 0
+  srvrun $a $n $CF/$a.json "$SPD/${n}n.jsonl $SPD/${n}a.jsonl $SPD/${n}r.jsonl $SPD/$n.wu.jsonl" "bash $KR/abarm.sh http://127.0.0.1:8081 @OFF@ $SPD $n ${n}n=normal:1:W1,W2,W3 ${n}a=agent:1 ${n}r=research4:1" 2 1 $SCR_LIM || return 0
+  gr screenrecs $SPD $n --gate void_$n --gates $G | tee -a $S   # (a pass lacking a workload's records: the client died)
   gate pcie_$n INFO "$(ru pcie $EL/$n.englog 2> /dev/null | cut -c1-160)"
   if left_out $n; then mkdir -p $SPD/void; for f in $SPD/${n}n.* $SPD/${n}a.* $SPD/${n}r.* $SPD/$n.*; do [ -e "$f" ] && mv "$f" $SPD/void/; done; say "  the screen pass $n is left out (its start gates)"; fi
   return 0
@@ -454,7 +483,7 @@ bprun() {   # bprun BUILD SET PASS: Basalt's community-1 set, cold (a fresh engi
   case $b in M) arm=B; cfg=$CF/B.json; tree=$W28;; H) arm=P; cfg=$CF/P.json; tree=$W13;; esac
   fits $BP_MIN || { say "skipped Basalt $n (under $BP_MIN min to the deadline, a kernel check or the priority rule)"; gate skip_$n INFO "the deadline"; return 0; }
   out=$BO/runs/$n.jsonl; rm -f $out
-  srvrun $arm $n $cfg "$out" "$PY $B90/bp90_client.py http://127.0.0.1:8081 --label $LP-$n --sets $set --passes 1 --first-pass $k --tree $tree --out $out" || return 0
+  srvrun $arm $n $cfg "$out" "$PY $B90/bp90_client.py http://127.0.0.1:8081 --label $LP-$n --sets $set --passes 1 --first-pass $k --tree $tree --out $out" 2 1 $BP_LIM || return 0
   if left_out $n; then mkdir -p $BO/void; [ -e $out ] && mv $out $BO/void/; say "  Basalt $n is left out (its start gates)"
   elif [ -s $out ]; then cat $out >> $BO/cold-$b.jsonl; fi
   return 0
@@ -465,7 +494,7 @@ e7() {   # e7 NAME CONFIG [REFNAME] [info]: exact7 at pin 2500 (LABEL $LP-NAME; 
   # item's engine checked as it starts (envcli --mode e7 --kill: env_NAME_e7, an INFO run's infoenv_NAME_e7); the GPU and
   # kernel watch and the VmSwap watch around it (swap_e7NAME). 1 = not run, or not clean (its engines not as configured, a
   # foreign GPU user, VmSwap > 0): its pair is then not judged (INCOMPLETE)
-  local n=$1 cfg=$2 ref=${3:-} info=${4:-} L=$LP-$1 jp eg tg
+  local n=$1 cfg=$2 ref=${3:-} info=${4:-} L=$LP-$1 jp eg tg e7o e7orc
   eg=env_${n}_e7; tg=e7$n; [ -n "$info" ] && { eg=infoenv_${n}_e7; tg=infoe7$n; }
   fits $E7_MIN || { say "skipped exact7 $L (under $E7_MIN min to the deadline, a kernel check or the priority rule)"; gate skip_e7$n INFO "the deadline"; return 1; }
   prio "exact7 $n" || return 1
@@ -474,13 +503,18 @@ e7() {   # e7 NAME CONFIG [REFNAME] [info]: exact7 at pin 2500 (LABEL $LP-NAME; 
   ( if [ -n "$ref" ]; then PIN_CACHE=2500 REF=$LP-$ref $LIB/exact7.sh $L $cfg; else PIN_CACHE=2500 $LIB/exact7.sh $L $cfg; fi 2>&1 | tail -9 | tee -a $S ) 8>&- 9>&- < /dev/null &
   jp=$!; JP=$jp
   wstart $tg
+  rwstart $jp $E7_LIM $tg
   br envcli $(exe_of $cfg) $cfg --job $jp --mode e7 --kill --gate $eg --gates $G 2>&1 | tail -2 | tee -a $S
   wait $jp; JP=""
+  rwstop
   kerr_check
   wstop $tg
   kill_ours
   kc $tg || return 1
-  [ "$(gst $eg)" = PASS ] && [ "$(gst foreign_$tg)" != FAIL ] && [ "$(gst swap_$tg)" != FAIL ] || return 1
+  # (11-10 review 3) exact7.sh compares p0_table's "-" for an item without an `output :` line, so two runs that both wrote
+  # none would be "identical": every one of the 7 items must have its output, else rc_TAG FAIL (left out, pairs not judged)
+  e7o=$(gr e7outs $PROF $L --gate rc_$tg --gates $G); e7orc=$?; say "  $e7o"; [ $e7orc = 0 ] || return 1
+  [ "$(gst $eg)" = PASS ] && [ "$(gst foreign_$tg)" != FAIL ] && [ "$(gst swap_$tg)" != FAIL ] && [ "$(gst timeout_$tg)" != FAIL ] || return 1
   E7OK="$E7OK$n "
 }
 e7g() { ru e7gate $S $LP-$1 --gate $2 --gates $G ${3:-} | tee -a $S; }
@@ -498,15 +532,17 @@ pfy_part() {   # pf_yardstick long40 on PH (envcli --mode pfy --kill); the KL ru
   ( $P $LIB/guard.py pfy$LP -- $P -I $KR/pf_yardstick.py run $CF/PH.json $Y/p213 --set long40 2>&1 | grep -v "^engine:" | tail -3 | sed "s/^/pfy p213: /" | tee -a $S ) 8>&- 9>&- < /dev/null &
   jp=$!; JP=$jp
   wstart pfy
+  rwstart $jp $PFY_LIM pfy
   br envcli $(exe_of $CF/PH.json) $CF/PH.json --job $jp --mode pfy --kill --gate env_pfy --gates $G 2>&1 | tail -2 | tee -a $S
   wait $jp; JP=""
+  rwstop
   kerr_check
   wstop pfy
   kill_ours
   kc pfy || return 0
-  if [ -f $Y/p213/index.json ] && [ "$(gst env_pfy)" = PASS ] && [ "$(gst foreign_pfy)" != FAIL ] && [ "$(gst swap_pfy)" != FAIL ]; then
-    read nd nf <<< "$(ndiff $Y/p213 $Y16/x28h)"; gate logits_vs_p028x INFO "$nd of $nf first-token logit files differ from gap 16's x28h"
-    if [ -f $Y11/p211/index.json ]; then read nd nf <<< "$(ndiff $Y/p213 $Y11/p211)"; gate logits_vs_p0211 INFO "$nd of $nf first-token logit files differ from the v0.2.11 gate's p211"; fi
+  if [ -f $Y/p213/index.json ] && [ "$(gst env_pfy)" = PASS ] && [ "$(gst foreign_pfy)" != FAIL ] && [ "$(gst swap_pfy)" != FAIL ] && [ "$(gst timeout_pfy)" != FAIL ]; then
+    read nd nf <<< "$(ndiff $Y/p213 $Y16/x28h)"; gate logits_vs_p028x INFO "$nd of $nf first-token logit files differ from gap 16's x28h (it ran without U)"
+    if [ -f $Y11/p211/index.json ]; then read nd nf <<< "$(ndiff $Y/p213 $Y11/p211)"; gate logits_vs_p0211 INFO "$nd of $nf first-token logit files differ from the v0.2.11 gate's p211 (it ran without U)"; fi
     nice -n 19 $P $KR/kernel_rule2.py $Y --ref ref --refs unfused,cpushare --cands p213 8>&- 9>&- < /dev/null 2>&1 | tee $O/kl-p213.txt | tee -a $S
     nice -n 19 $P -I $KR/kernel_rule3.py $Y --ref ref --refs unfused,cpushare --cands p213 8>&- 9>&- < /dev/null 2>&1 | tee $O/kl3-p213.txt | tee -a $S
     l2=$(grep -E "^p213 +top-1" $O/kl-p213.txt | tr -s ' ' | cut -c1-160); l3=$(grep -E "^p213 +KL mean" $O/kl3-p213.txt | tr -s ' ' | cut -c1-170)
@@ -521,7 +557,7 @@ single_part() {   # INFO: the single-card fallback (configs/P0213x-single.json's
   [ -s $SGO/single-plan.json ] || { gate skip_SG INFO "no single-card plan"; return 0; }
   fits $SG_MIN || { say "the single-card start (INFO) skipped: under $SG_MIN min to the deadline"; gate skip_SG INFO "the deadline: $(( $(left) / 60 )) min left, $SG_MIN needed"; return 0; }
   say "6 INFO the single-card fallback: one start of P0213x-single (the RTX 5080 alone), 3 requests of 512 tokens at the standard sampling"
-  srvrun P SG $CF/SG.json "$SGO/single.jsonl" "$PY $FXC http://127.0.0.1:8081 $SGO/single.jsonl --plan $SGO/single-plan.json --label $LP-SG" 1 0 || return 0
+  srvrun P SG $CF/SG.json "$SGO/single.jsonl" "$PY $FXC http://127.0.0.1:8081 $SGO/single.jsonl --plan $SGO/single-plan.json --label $LP-SG" 1 0 $SG_LIM || return 0
   sl=$(slog $LP-SG)
   ru startlines $EL/SG.englog $sl --gate lines_SG --gates $G | tee -a $S
   [ -n "$sl" ] && ru lost $sl --gate lost_SG --gates $G | tee -a $S
@@ -560,6 +596,8 @@ on_signal() {   # stopped from outside: result.txt, the NOTES line and the alert
     st="the driver was stopped while port_gap4.sh end was running: do NOT run end a second time blindly - check first whether 8080 serves the daily, whether tmp/port-gap.lockpid and the research-queue hold are gone"
   elif [ $GAPOPEN = 1 ]; then
     st="the gap may still be open (tmp/port-gap.lockpid): close it with work/r22/port_gap4.sh end"
+  elif grep -q '^gapend ' $G 2> /dev/null; then   # (11-10 review 3: stopped during the CPU checks after port_gap4.sh end)
+    st="the gap had already closed (port_gap4.sh end had run; the stop came during the CPU checks after it - rerun gate0213_rules.py decide)"
   else
     st="the gap was not open"
     if grep -qF "$HOLDTAG" $HOLD 2> /dev/null; then
@@ -572,13 +610,26 @@ on_signal() {   # stopped from outside: result.txt, the NOTES line and the alert
   echo "INTERRUPTED: $st; nothing switched" > $O/result.txt
   say "INTERRUPTED: $st"
   notes_line "INTERRUPTED: $st; nothing switched"
-  alert "v0.2.13 baseline gate interrupted" "the driver was stopped; $( [ $ENDING = 1 ] && echo 'during the end: check 8080 before anything else' || { [ $GAPOPEN = 1 ] && echo 'the gap may still be open' || echo 'the gap was not open'; }); $l80"
+  alert "v0.2.13 baseline gate interrupted" "the driver was stopped; $( [ $ENDING = 1 ] && echo 'during the end: check 8080 before anything else' || { [ $GAPOPEN = 1 ] && echo 'the gap may still be open' || { grep -q '^gapend ' $G 2> /dev/null && echo 'the gap had already closed' || echo 'the gap was not open'; }; }); $l80"
   if [ $GAPOPEN = 1 ] && [ $ENDING = 0 ] && [ $T0T -gt 0 ]; then test_cleanup "$LP-" || true; lock_sweep; fi
   exit 7
 }
 finish() { wdg_stop; echo "$1" > $O/result.txt; say "RESULT: $1"; notes_line "$1"; exit $2; }
+answers8080() {   # (11-10 review 3) 8080 listens AND its /health answers within 5 s (127.0.0.1; --mock: MOCK_8080_DOWN=1 = it does not)
+  # (11-10 review 4) and says "loaded": true - strata-ensure's own readiness test: server.py answers /health even when
+  # its engine is dead, so a bare answer is not "the daily is back"
+  if [ $MOCK = 1 ]; then [ "${MOCK_8080_DOWN:-0}" = 0 ]; return; fi
+  ss -H -ltn "( sport = :8080 )" 2> /dev/null | grep -q . && curl -s -m 5 http://127.0.0.1:8080/health 8>&- 9>&- < /dev/null 2> /dev/null | grep -q '"loaded": *true'
+}
+wait_kwatch() {   # (11-10 review 4) after a kernel error: kwatch writes its marker first and kills engines and server wrappers
+  # after (up to ~15 s for the wrappers); wait until it has exited (its one stop done), at most 25 s, before probing 8080
+  [ $MOCK = 1 ] && return 0
+  local i kp; kp=$(cat $WS/tmp/r19/kwatch.pid 2> /dev/null)
+  for i in $(seq 1 25); do { [ -n "$kp" ] && kill -0 "$kp" 2> /dev/null; } || return 0; sleep 1; done
+}
+d8080() { [ -e $KERR ] && wait_kwatch; answers8080 && echo "the daily back on 8080 (it answers now)" || echo "8080 may be down (kwatch stops every engine on a kernel error): check 8080"; }
 after_checks() {   # CPU only (after port_gap4.sh end): lossless, #3961's line, P's start lines, the continuations
-  local sl k s r h m
+  local sl k s r h m t stg
   cat $EL/P[123].englog $EL/bpH-*.englog > $O/P-slices.log 2> /dev/null
   if [ -s $O/P-slices.log ]; then
     CFG=$CF/P.json TREE=strata-r23p0213 ELOG=$O/P-slices.log nice -n 19 $PATCHTEST lossless 8>&- 9>&- < /dev/null 2>&1 | grep -E "PASS|FAIL" | tail -6 > $O/lossless.txt
@@ -588,7 +639,9 @@ after_checks() {   # CPU only (after port_gap4.sh end): lossless, #3961's line, 
     CFG=$CF/SG.json TREE=strata-r23p0213 ELOG=$EL/SG.englog nice -n 19 $PATCHTEST lossless 8>&- 9>&- < /dev/null 2>&1 | grep -E "PASS|FAIL" | tail -2 > $SGO/lossless.txt
     gate lossless_SG INFO "$(tail -1 $SGO/lossless.txt | cut -c1-160)"
   fi
-  sl=$(for k in 1 2 3; do slog $LP-P$k; for s in decode pp16k pp64k; do slog $LP-bpH-$s-$k; done; done | tr '\n' ' ')
+  stg=$(grep -E '^(kstop|kfail) ' $G 2> /dev/null | grep -oE '(during|after) [^ ]+' | awk '{print $2}' | tr '\n' ' ')   # (the stop's steps)
+  sl=$(for k in 1 2 3; do for t in P$k bpH-decode-$k bpH-pp16k-$k bpH-pp64k-$k; do
+         left_out $t && continue; case " $stg " in *" $t "*) continue;; esac; slog $LP-$t; done; done | tr '\n' ' ')
   if [ -n "${sl// /}" ]; then ru lost $sl --gate lost_answers --gates $G | tee -a $S; fi
   for k in 1 2 3; do
     [ -f $SPD/P$k.startlog ] || continue
@@ -602,6 +655,7 @@ after_checks() {   # CPU only (after port_gap4.sh end): lossless, #3961's line, 
 }
 after_gap() {   # CPU only, nice 19, after the end: the checks, the speed table, Basalt's report, the decision
   local labs
+  [ $MOCK = 1 ] && [ -n "${MOCK_AFTER_SLEEP:-}" ] && { say "(mock) after_gap sleeps $MOCK_AFTER_SLEEP s"; sleep $MOCK_AFTER_SLEEP; }
   after_checks
   labs=$(ls $SPD/*.jsonl 2> /dev/null | xargs -n1 basename 2> /dev/null | sed 's/\.jsonl$//' | grep -E '^[BP][123][nar]$' | sort | tr '\n' ' ')
   [ -n "$labs" ] && nice -n 19 $P $BA/scripts/abreport.py --dir $SPD $labs 8>&- 9>&- < /dev/null > $O/speed-table.md 2>&1
@@ -615,6 +669,7 @@ after_gap() {   # CPU only, nice 19, after the end: the checks, the speed table,
 }
 end_gap() {   # the lock sweep, then port_gap4.sh end, once (the daily back on 8080: nothing of it changed)
   [ $GAPOPEN = 1 ] || return 0
+  gate gapend INFO "the gap's steps ended $(( ($(date +%s) - T0) / 60 )) min after the open (the gates after this line are the end's and the CPU checks')"
   if [ $KFAIL = 1 ]; then   # (Karl 11-09: any new Xid or kernel error -> stop at once, the daily back, an alert; kwatch NOT cleared)
     say "KERNEL ERROR during the gap: stopping and bringing the daily back; kwatch is not cleared"
     [ -e $KERR ] && head -c 300 $KERR | sed 's/^/  /' | tee -a $S > /dev/null
@@ -622,12 +677,12 @@ end_gap() {   # the lock sweep, then port_gap4.sh end, once (the daily back on 8
     ENDING=1
     if $KR/port_gap4.sh end 8>&- 9>&- < /dev/null 2>&1 | tee -a $S; then
       ENDING=0; GAPOPEN=0
-      alert "v0.2.13 baseline gate stopped: kernel error" "a kernel error during the baseline gate; it stopped at once and the daily is back on 8080; kwatch not cleared"
+      alert "v0.2.13 baseline gate stopped: kernel error" "a kernel error during the baseline gate; it stopped at once; $(d8080); kwatch not cleared"
     else   # (ENDING stays 1: end has run and failed; no second end, no cleanup)
       alert "v0.2.13 baseline gate: kernel error, 8080 not back" "a kernel error during the baseline gate and port_gap4 end failed: 8080 and the research queue need a look"
     fi
     after_gap
-    finish "KERNEL ERROR during the gap - stopped at once, $([ $GAPOPEN = 0 ] && echo 'the daily back on 8080' || echo '8080 NOT back'); kwatch not cleared; partial results in decision.txt: $(cat $O/result-line.txt 2> /dev/null)" 3
+    finish "KERNEL ERROR during the gap - stopped at once, $([ $GAPOPEN = 0 ] && d8080 || echo '8080 NOT back (port_gap4.sh end failed)'); kwatch not cleared; partial results in decision.txt: $(cat $O/result-line.txt 2> /dev/null)" 3
   fi
   lock_sweep
   say "port_gap4.sh end: the daily back on 8080 - nothing switched"
@@ -734,11 +789,11 @@ if [ $DRY = 1 ]; then
   say "DRY RUN: would check that no other gap / test lock / model server but the daily ($B_SHA) / 8081 listener is there, that the kernel-log watcher runs, and a kernel check"
   say "DRY RUN: the gap would now run:"
   say "  GAP_MAX_MIN=$((MAXM + WORST_OVER)) $KR/port_gap4.sh begin \"$HOLDTAG: ...\"; the watchdog (open at deadline + 20 min: one critical alert); the priority rule; deadline $MAXM min after it opens"
-  for e in "s213 ST" "p213off OFF s213" "x28h $X" "p213a PH x28h" "p213b PH p213a" "nov2 NOV2 p213a"; do
+  for e in "s213 ST" "p213off OFF s213" "x28h X28U" "p213a PH x28h" "p213b PH p213a" "nov2 NOV2 p213a"; do
     set -- $e; c=$2; [ -f "$c" ] || c=$CF/$2.json
     say "  2 exact7: PIN_CACHE=2500 ${3:+REF=$LP-$3 }$LIB/exact7.sh $LP-$1 $c (+ br envcli --mode e7 --kill)"
   done
-  say "    e7gate: e7_release (p213off), e7_vs_p028x (p213a), guards ($PROF/$LP-p213a-x-math.out), e7_repeat (p213b), e7_v2 (nov2); e7_upstream (s028 = $S28 vs s213) only when p213a is not 7/7; INFO e7cmp $LP-p213a $E7P211"
+  say "    e7gate: e7_release (p213off), e7_vs_p028x (p213a), guards ($PROF/$LP-p213a-x-math.out), e7_repeat (p213b), e7_v2 (nov2); e7_upstream (s028 = $CF/S28U.json vs s213) only when p213a is not 7/7; INFO e7cmp $LP-p213a $E7P211"
   say "    INFO (P0213G_AF2_E7=$AF2E7, only with $(( 2 * E7_MIN + REST_MIN )) min left): exact7 $LP-da2 $CF/B.json, $LP-pa2 $CF/P.json against da2"
   say "  3 $P $LIB/guard.py pfy$LP -- $P -I $KR/pf_yardstick.py run $CF/PH.json $Y/p213 --set long40 (+ br envcli --mode pfy --kill); kernel_rule2.py / kernel_rule3.py $Y --ref ref --refs unfused,cpushare --cands p213"
   for k in 1 2 3; do case $k in 2) o="P B";; *) o="B P";; esac; for a in $o; do say "  4 screen $a$k: with_server.sh $LP-$a$k $CF/$a.json -- \"envcheck --pins && armenv --arm $a && abarm.sh http://127.0.0.1:8081 OFF $SPD $a$k ...\"; startline; fatal"; done; done
@@ -793,10 +848,10 @@ prio "the first step (the gap had waited in port_gap4.sh begin)"
 
 # ---- 2 exact7 at pin 2500 on the CLI forms: the release first, the port against P028x, its repeat, v2; INFO pairs
 if [ $KFAIL = 0 ] && prio "exact7"; then
-  say "2 exact7 at pin 2500 (CLI forms, no STRATA_ADAPT_FETCH): stock v0.2.13, every switch off = the release FIRST, x28h, the port = P028x, its repeat, v2 on = off"
+  say "2 exact7 at pin 2500 (CLI forms, no STRATA_ADAPT_FETCH, every pair with U): stock v0.2.13, every switch off = the release FIRST, x28h + U, the port = P028x, its repeat, v2 on = off"
   e7 s213 $CF/ST.json && e7 p213off $CF/OFF.json s213 && e7g p213off e7_release
-  e7 x28h $X && e7 p213a $CF/PH.json x28h && e7g p213a e7_vs_p028x
-  if [ -f $PROF/$LP-p213a-x-math.out ]; then
+  e7 x28h $CF/X28U.json && e7 p213a $CF/PH.json x28h && e7g p213a e7_vs_p028x   # (X28U = x28h + U: like for like with PH)
+  if [ $KFAIL = 0 ] && [ "$(gst timeout_e7p213a)" != FAIL ] && grep -q '^output *:' $PROF/$LP-p213a-x-math.out 2> /dev/null; then   # (the item finished)
     if grep -q 'strata patch guards: 7 checked, 0 off' $PROF/$LP-p213a-x-math.out; then
       gate guards PASS "$(grep -m1 -o 'strata patch guards: 7 checked, 0 off[^;]*' $PROF/$LP-p213a-x-math.out)"
     else gate guards FAIL "$(grep -m1 -o 'strata patch guards: [^;]*' $PROF/$LP-p213a-x-math.out || echo 'no patch-guard line')"; fi
@@ -805,7 +860,7 @@ if [ $KFAIL = 0 ] && prio "exact7"; then
   if [ -n "$(gst e7_vs_p028x)" ] && [ "$(gst e7_vs_p028x)" != PASS ]; then
     if [ -x $E28S/strata ] || { [ $MOCK = 1 ] && [ -d $E28S ]; }; then
       say "the port's CLI form is not exact7-identical to P028x: did upstream itself move (stock 0.2.8 vs stock v0.2.13, both pinned)?"
-      eok s213 && e7 s028 $S28 s213 && e7g s028 e7_upstream
+      eok s213 && e7 s028 $CF/S28U.json s213 && e7g s028 e7_upstream   # (S28U = s028-h + U: like for like with ST)
     else gate skip_s028 INFO "engine-r22s028t is missing: e7_upstream not run"; fi
   fi
   eok p213a && e7 nov2 $CF/NOV2.json p213a && e7g nov2 e7_v2
@@ -841,15 +896,21 @@ if [ $KFAIL = 0 ] && prio "the single-card start"; then single_part; fi
 # ---- 7 the lock sweep, the daily back, the decision
 DOWN_WORK=$(( ($(date +%s) - T0) / 60 ))
 say "the gap's work took $DOWN_WORK min (deadline $MAXM)"
+kerr_check   # (11-10 review 2: a kernel error after the last step: kfail, and end_gap takes the kernel-error path - exit 3)
 end_gap
 DOWN=$(( ($(date +%s) - T0) / 60 ))
-KA=ok; $LIB/kcheck.sh g13-after > /dev/null 8>&- 9>&- < /dev/null || KA=FAILED
-[ $KA = ok ] && gate kcheck_after PASS "the kernel check after the daily came back" || gate kcheck_after FAIL "the kernel check after the daily came back failed (see kwatch.log)"
+KA=ok; KWHY=""
+[ -e $KERR ] && { KA=FAILED; KWHY="kwatch's marker appeared during port_gap4.sh end: $(head -c 120 $KERR | tr '\n' ' ')"; }
+$LIB/kcheck.sh g13-after > /dev/null 8>&- 9>&- < /dev/null || { KA=FAILED; KWHY="${KWHY:+$KWHY; }the kernel check after the daily came back failed (see kwatch.log)"; }
+[ $KA = ok ] && gate kcheck_after PASS "the kernel check after the daily came back" || gate kcheck_after FAIL "$KWHY"
 say "8080 was down for about $DOWN min; kernel check after the gap: $KA"
-[ $KA = ok ] || alert "v0.2.13 baseline gate: kernel check" "the kernel check after the baseline gate failed (8080 is back); see kwatch.log"
+[ $KA = ok ] || alert "v0.2.13 baseline gate: kernel error after the steps" "$KWHY; $(d8080); kwatch not cleared"
 after_gap
 VD=$(head -2 $O/verdict.txt 2> /dev/null | tr '\n' ' ' || echo "decision missing - rerun gate0213_rules.py decide")
 RL=$(cat $O/result-line.txt 2> /dev/null || echo "$VD")
+if [ $KA != ok ]; then   # (11-10 review 2: a kernel error after the last step or during the end - the daily is back, exit 3)
+  finish "KERNEL ERROR after the gap's steps ($KWHY) - $(d8080) ($DOWN min after the open), kwatch not cleared, nothing switched; the results: $RL" 3
+fi
 if [ $PRIO = 1 ]; then
   alert "v0.2.13 baseline gate stopped" "open Qwen4 Flash weights were found during the gap: it ended early, the daily is back; the day-one work goes first"
   finish "STOPPED by the priority rule (Karl 11-09: day-one work first; $PRIOWHY); the daily back after $DOWN min, nothing switched; what ran: $RL" 8

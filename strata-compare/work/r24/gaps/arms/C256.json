@@ -1,0 +1,59 @@
+{
+ "gap": "C256",
+ "title": "the daily at --max-context 262144 vs 131072 (memory, normal lengths interleaved, one ~200K needle haystack)",
+ "plan_ref": "GAP-SCHEDULE-1113.md section 'Karl 2026-11-14' (a 256K context check BEFORE A1)",
+ "kind": "free",
+ "schedule_min": "under 60 (Karl 11-14)",
+ "estimate_min": 24,
+ "max_min": 30,
+ "worst_over": 10,
+ "engine": "daily",
+ "units": [],
+ "set": "main",
+ "lookup": "served",
+ "arms": {
+  "S131": {
+   "desc": "the daily's test form as served (configs/P028x.json: --max-context 131072, kv int8, kv-resident 32768)",
+   "env": {},
+   "args_set": {"--max-context": "131072"}
+  },
+  "S262": {
+   "desc": "the same with --max-context 262144 (everything else identical)",
+   "env": {},
+   "args_set": {"--max-context": "262144"}
+  }
+ },
+ "steps": [
+  {"tag": "L262", "kind": "serve", "form": "free", "arm": "S262", "client": "c256", "c256": "long", "min": 8, "limit": 20},
+  {"tag": "N131a", "kind": "serve", "form": "free", "arm": "S131", "client": "c256", "c256": "normal", "min": 2, "limit": 5},
+  {"tag": "N262a", "kind": "serve", "form": "free", "arm": "S262", "client": "c256", "c256": "normal", "min": 2, "limit": 5},
+  {"tag": "N131b", "kind": "serve", "form": "free", "arm": "S131", "client": "c256", "c256": "normal", "min": 2, "limit": 5},
+  {"tag": "N262b", "kind": "serve", "form": "free", "arm": "S262", "client": "c256", "c256": "normal", "min": 2, "limit": 5},
+  {"tag": "N131c", "kind": "serve", "form": "free", "arm": "S131", "client": "c256", "c256": "normal", "min": 2, "limit": 5},
+  {"tag": "N262c", "kind": "serve", "form": "free", "arm": "S262", "client": "c256", "c256": "normal", "min": 2, "limit": 5}
+ ],
+ "decide": {
+  "min_starts": 3,
+  "compare": [
+   {"name": "SHORT DECODE (262K vs 131K)", "diagnostic": true, "metric": "req_tok_s", "request": "short",
+    "base_tags": ["N131a", "N131b", "N131c"], "arm_tags": ["N262a", "N262b", "N262c"], "min_starts": 3, "contract": "none",
+    "contract_text": "a capacity check (the same requests at two context sizes): no contract",
+    "note": "decode tok/s of the two short-prompt requests (768 tokens max, thinking off) per start, the engine's stats lines"},
+   {"name": "4K PROMPT READ (262K vs 131K)", "diagnostic": true, "metric": "req_prompt_tok_s", "request": "p4k",
+    "base_tags": ["N131a", "N131b", "N131c"], "arm_tags": ["N262a", "N262b", "N262c"], "min_starts": 3, "contract": "none",
+    "contract_text": "a capacity check (the same requests at two context sizes): no contract",
+    "note": "prompt read tok/s of the two fresh ~4K-token prompts per start (each its own text: nothing reused), the engine's stats lines"}
+  ],
+  "c256": {
+   "normal": ["SHORT DECODE (262K vs 131K)", "4K PROMPT READ (262K vs 131K)"],
+   "mem_tags": ["L262", "N131a", "N262a", "N131b", "N262b", "N131c", "N262c"],
+   "long_tag": "L262",
+   "mem_floor_mb": 12288,
+   "vram_floor_mib": 300,
+   "long_min_tokens": 170000,
+   "long_max_tokens": 240000
+  },
+  "limits": "Free-running served form (adaptation on, the share auto, the lookup drafter as served), 3 v 3 interleaved starts: a screen (~10-15 % no-change false alarms at 3 v 3), the noise stated. The test form leaves out the picture reader (--vision) for both sizes; its memory is the same at both. The haystack is synthetic (numbered filler lines from a fixed word list, needles = access codes at 10/30/50/70/90 %), no private data; thinking off for the needle answers; the long start runs only at 262K (131K cannot hold it). MemAvailable is the client's first look after the load; the 12 GB floor is also watched during every start (mem_TAG). YaRN is not used (only past 262K: backlog).",
+  "text": "C256 decides nothing by itself: it measures the daily (P028x's served form on its own engine) at --max-context 262144 against 131072 with everything else identical. NO COST AT NORMAL LENGTHS only if 262K is within noise of (or better than) 131K on BOTH the short-prompt decode and the 4K prompt read; LONG CONTEXT = PASS only if every needle answer is right AND every follow-up reused the cached context (the 200K prompt read once: the stats lines' reused tokens); MEMORY within the floors (MemAvailable >= 12 GB, the 5080 >= 300 MiB free after the load, no mem_ FAIL) at both sizes. All three -> the proposal 262,144 as the daily (Karl's rule 11-14, no button); long PASS but a cost at normal lengths -> a 'Qwen long (256K)' icon with Back to Qwen at 131,072. Nothing switches in the gap; Karl decides."
+ }
+}

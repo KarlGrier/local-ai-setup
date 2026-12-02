@@ -1,0 +1,34 @@
+CATCH-UP STEP 1 GATE CU-c6 (work/r26/gate-p3cu/gap-gatep3cu.sh c6; rules gatep3cu_rules.py, frozen 73666abe912a): PK = P3 with STRATA_NO_KQ512=unset (the only change) vs P3 (r26-port0217-p3.json on engine-r26p0217s2); one arm on its own - results only, nothing adopted, nothing switches
+VERDICT: CU-c6 PK: EXACT, WITHIN NOISE AT SHORT, COLD 16K (the strict rule wants faster beyond noise)
+READING: exact, within noise
+EXACTNESS EXACT - exact7 7/7 vs P3H's exact7 in this gap (exact7 gcu611240335-k3cu: 7/7, slots MATCHED) | exactness = exact7's seven items at pin 2500 vs P3H's exact7 in the same gap (bit-exact required, the 2D rule); no long40
+SHORT (cold prompts of ~300-900 tokens: the CPU share's chunks; P2 vs PK; gate 2B's method; the save excluded): WITHIN NOISE - TTFT (net of the save) P2 430.2 -> PK 430.8 ms (+0.14 %, noise 2.00 %); prompt tok/s (engine, net of the save) P2 1,425 -> PK 1,424 (-0.11 %, noise 2.00 %); 3 v 3 starts x 8 prompts (4,768 prompt tokens a start); (info) per size, mean TTFT P2 v PK: 300: 347 v 349 ms; 500: 400 v 399 ms; 700: 473 v 473 ms; 900: 501 v 502 ms; (info) the warm-up round (uncounted: each size's first use) TTFT P2 509 v PK 508 ms
+  THE SAVE BEFORE A SHORT PROMPT (11-07 amendment: excluded from both short numbers; INFO here): median P2 1 ms v PK 1 ms over 24 / 24 counted prompts - below g17's 20-ms judging floor (INFO only)
+COLD 16K (a fresh server's first prompt, P2 vs PK; gate 2D's method; its chunks are above the share's limit): WITHIN NOISE - prompt tok/s (engine) P2 4,469 -> PK 4,489 (+0.47 %, noise 1.16 %); TTFT P2 3.62 -> PK 3.61 s (-0.47 %, noise 1.17 %); 4 v 4 starts, 16,035 prompt tokens; (info) every needle answer right
+WARM 16K (INFO: a follow-up reads through the decode windows): TTFT of the 3 counted follow-ups P2 0.145 v PK 0.144 s over 4 / 4 starts; re-reads: none
+NEEDLES (INFO, as 2B: the short prompts' codes, the cold code, the follow-ups' code / line / colour / place): short P2 36/36 v PK 36/36; cold P2 4/4 v PK 4/4; warm follow-ups P2 16/16 v PK 16/16 right
+DECODE NOT MEASURED: a prompt-path switch (the 2D rule: the short / cold 16k rows); the follow-ups (read through the decode windows) are INFO
+START LINES AND THE PART'S KEYS ON EVERY COUNTED START: PASS - startlines_all: 14 of 14 counted starts - 5/5 wanted lines, none unwanted, the fork ON and v2 on, the part's keys as each arm's
+CU-c6 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers): PASS
+  (info) gapend: INFO the gap's steps ended 21 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) acted_e7_info: INFO {'STRATA_NO_KQ512': None} prints no line of its own: the proof is the engine's environment (envcli on every item, armenv on every served start)
+  (info) speed_part: INFO ran: e7_ref and e7_arm PASS (EXACT) - the served A/B follows
+  (exactness) e7_ref: PASS P3H's exact7 gcu611240335-p3r ran clean (its env checked, no foreign GPU user, no swap, 7 outputs): the reference
+  (exactness) e7_arm: PASS exact7 gcu611240335-k3cu: 7/7, slots MATCHED
+  (exactness) guards: PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+  (info) pcie_c16K1: c16K1.englog: no refinement line
+  (info) pcie_c16K2: c16K2.englog: no refinement line
+  (info) pcie_c16K3: c16K3.englog: no refinement line
+  (info) pcie_c16K4: c16K4.englog: no refinement line
+  (info) pcie_c16P1: c16P1.englog: no refinement line
+  (info) pcie_c16P2: c16P2.englog: no refinement line
+  (info) pcie_c16P3: c16P3.englog: no refinement line
+  (info) pcie_c16P4: c16P4.englog: no refinement line
+  (info) pcie_sK1: sK1.englog: no refinement line
+  (info) pcie_sK2: sK2.englog: no refinement line
+  (info) pcie_sK3: sK3.englog: no refinement line
+  (info) pcie_sP1: sP1.englog: no refinement line
+  (info) pcie_sP2: sP2.englog: no refinement line
+  (info) pcie_sP3: sP3.englog: no refinement line
+NOT COVERED here: the switches together (each is judged alone against P3), the other side of each (prompts for the decode switches, decode for the prompt ones), long40, the non-exact switches' distribution (the NLL + KL rule, later) - and the switches this gate does not price (RUN-ORDER.txt says why, each).
+NEXT: CU-c7 is next (it runs only after this verdict, inside the window); results only, Karl decides anything further. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.

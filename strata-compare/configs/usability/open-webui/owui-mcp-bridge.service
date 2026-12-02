@@ -1,0 +1,19 @@
+# owui-mcp-bridge.service - Karl 2026-12-01: Jan's MCP tools (deep research, web search, calculator, code) for Open WebUI
+# over MCP Streamable HTTP on 127.0.0.1:8465 (configs/usability/open-webui/mcp-http-bridge.py; children started as Jan
+# starts them). Installed as ~/.config/systemd/user/owui-mcp-bridge.service and enabled (lingering is on).
+# Stop it with: systemctl --user disable --now owui-mcp-bridge.service
+[Unit]
+Description=Open WebUI's MCP tool bridge (127.0.0.1:8465 -> Jan's stdio MCP servers)
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I /home/USER/ai-speed-testing/strata-compare/configs/usability/open-webui/mcp-http-bridge.py serve
+Restart=always
+RestartSec=15
+# (review 12-01) SIGTERM to the bridge only: it stops each tool server gracefully (their exit code runs), then
+# systemd kills whatever is left after TimeoutStopSec
+KillMode=mixed
+TimeoutStopSec=40
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,44 @@
+{
+ "rules_sha": "06ff58ecd2f0",
+ "gate2c_serve": "2C-SERVE FAIL (build / config / start checks)",
+ "parts": {
+  "serve suite + fence4": "PASS",
+  "tool calls": "PASS",
+  "mismatch guard": "PASS",
+  "server pins": "PASS",
+  "keep=1": "PASS",
+  "pictures": "PASS",
+  "build / config / start checks": "FAIL"
+ },
+ "reasons": {
+  "serve suite + fence4": [],
+  "tool calls": [],
+  "mismatch guard": [],
+  "server pins": [],
+  "keep=1": [],
+  "pictures": [],
+  "build / config / start checks": [
+   "startlines_P2: FAIL startlines_P2: 1 of 3 counted P2 starts fail (SV)"
+  ]
+ },
+ "missing": {
+  "serve suite + fence4": [],
+  "tool calls": [],
+  "mismatch guard": [],
+  "server pins": [],
+  "keep=1": [],
+  "pictures": [],
+  "build / config / start checks": []
+ },
+ "stopped": [],
+ "seen_at_the_stop": [],
+ "left_out": {},
+ "start_fail": [],
+ "info_starts": [],
+ "startlines": {
+  "verdict": "FAIL",
+  "why": "startlines_P2: 1 of 3 counted P2 starts fail (SV)"
+ },
+ "flags": [],
+ "result_line": "2C-SERVE FAIL (build / config / start checks) | SERVE SUITE + FENCE4 PASS | TOOL CALLS PASS | MISMATCH GUARD PASS | SERVER PINS PASS | KEEP=1 PASS | PICTURES PASS | BUILD / CONFIG / START CHECKS FAIL"
+}

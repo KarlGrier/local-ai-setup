@@ -1,0 +1,13 @@
+Qwen sampled-distribution test s2a-port0216-1119 (spec sha256 2fce2108df4fd31c): ALL PASS
+folder /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/sampled; rule: rule.txt (sq.py rule); c 11.3449, lambda80 15.4577
+
+d2_ref_scorer: 3.465
+d2_noise_ref: 1.171
+band: 11.3449
+
+X: sampled PASS - D2(X, R1) 2.515 <= the noise bound 11.345 (band >= it whatever R2 gives) | read-back {} -> OVERALL PASS
+
+arm | samples (valid) | tokens | top-1 rate / expected | D2 vs scorer | decode windows | tok/window | PCIe share % | problems
+R1 | 32 (32) | 16384 | 0.8797 / 0.87946 | 3.465 | 5423 | 3.02 | 21.4 | -
+R2 | 16 (16) | 8192 | 0.87915 / 0.87904 | 0.002 | 2731 | 3.0 | 21.7 | -
+X | 32 (32) | 16384 | 0.87134 / 0.87255 | 8.704 | 5657 | 2.9 | 21.61 | -

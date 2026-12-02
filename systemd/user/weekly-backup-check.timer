@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly backup daily check: once a day (Persistent: a missed day runs after the next boot)
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=15min
+Unit=weekly-backup-check.service
+
+[Install]
+WantedBy=timers.target

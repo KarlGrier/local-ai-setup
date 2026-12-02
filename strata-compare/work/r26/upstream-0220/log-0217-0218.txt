@@ -1,0 +1,227 @@
+6e38f588a 2026-11-21 hy4flash: Tree-8 CUDA graphs, k2_vnni 1.5x speedup, 8-thread hybrid prefill & full vcache
+bde1682d1 2026-11-21 hy4: add AVX-VNNI + S8_K fast CPU kernels, cgroup limits, and Docker shape-engine support
+9796bb520 2026-11-21 Fix Hy4-Flash TUI/CLI UX, server effort clamp, image Stop race, and run-config check
+836ab9714 2026-11-21 serve: advertise Hy4-Flash in-process vision and strip unsupported GEN keys
+44fd64418 2026-11-21 hy4-flash: update HF source, on-demand vision, thinking levels, and GUI polish
+a48a1fcbd 2026-11-21 hy4: fix CUDA 13.0 sm_120 MoE GEMM miscompilation and SYCL S6_K decode
+76789d4e8 2026-11-21 Hy4-Flash: skip Qwen engine update step during Hy4 install and wait out concurrent update_lock in shape_engine.ensure
+39b7b959e 2026-11-21 macOS: expose Hy4-Flash in Mac catalog, install plan, and setup (Metal unified memory)
+f609f862f 2026-11-21 Catalog: use module-level _merge_families helper for monkeypatched Catalog and StubCatalog
+e616bfda7 2026-11-21 Merge main (3142b66b9) into 0.2.18 RC
+d277b0fd0 2026-11-21 Hy4-Flash: keep Qwen drafting choices intact, preserve Catalog stub lookup, and respect Hy4 rank-cut fit in V100 menu test
+fcf5bbe86 2026-11-21 Release 0.2.18 (Control and engines 0.1.64)
+6e77ead01 2026-11-21 Hy4-Flash: distilled dfly_patch_v3 SHA-256s, HF download source, and GUI/CLI/TUI integration fixes
+512954bb6 2026-11-20 hy4flash: fix CUDA MT=6 KC alignment in skfast and dp4a GEMV
+81b0e2f64 2026-11-20 hy4flash: unify HIP WMMA MoE k_moe_gu_sg/dn_sg for RDNA4 host/device parity
+e8affbb0f 2026-11-20 hy4flash: fix CUDA __shfl wrapper and graph k_dfly_cand_score args
+8f5fbf685 2026-11-20 hy4flash: fix unified merge compile nits across CUDA and HIP (gfx103x/11xx/12xx)
+85e6e8340 2026-11-20 Merge branch 'f-hy4sp-sycl' (Battlemage G31 bmg_g31 AOT + 32GB VRAM KV) into f-hy4sp-int
+93358b4c0 2026-11-20 hy4flash/sycl: add Battlemage G31 (bmg_g31 / Arc Pro B70) AOT target, arch/PCI-ID detection, and 24GB+ VRAM KV default
+1eca9c6d0 2026-11-20 hy4flash: fix --ab round-1 determinism and register STRATA_METAL_EXP_CACHE_GB
+6e97a1a1c 2026-11-20 Merge branch 'f-hy4sp-rdna23' into f-hy4sp-int
+ba0e5e6e2 2026-11-20 Merge branch 'f-hy4sp-rdna4' into f-hy4sp-int
+8b6f90dd5 2026-11-20 Merge f-hy4sp-strix2 (gfx1151 8-wave WMMA/MoE, fdot2 idx_score/Tree-8 parity, dual DFLYOVR1/DFOV0001 override, LinMulti dfly, radix topn)
+e0e136a6b 2026-11-20 Merge f-hy4sp-v100 (Volta sm_70 HMMA.884, ARM64 NEON, sm_75 dp4a, multi-GPU 128K HBM2, unified cuBLAS)
+e4a84f05c 2026-11-20 Merge f-hy4sp-pfboost (CUDA Prefill Turbo, core VRAM/vcache/16K-KV, DFly2 Tree-8, GB10 UMA)
+7f7ca96e9 2026-11-20 hy4flash: native Volta sm_70 HMMA.884, cuBLAS prefill, and V100 memory tuning
+509d93fe3 2026-11-20 hy4flash: auto-disable cuBLAS prefill scratch on integrated UMA GPUs (GB10)
+69e4e4911 2026-11-20 hy4flash: guard kv_grow_to no-op and invalidate DFly2 CUDA graphs on kv_gen change
+49910d146 2026-11-20 hy4flash: reclaim vcache slabs on demand before loading vision weights
+071c2192b 2026-11-20 hy4flash: cap auto Tc=8192 to ctx>=8192 and freeze vcache before --spec-check verify
+84d0dd6cb 2026-11-20 hy4flash: guard kv_grow_to when kv_alloc_pos already reached max_ctx
+3416d2c99 2026-11-20 hy4: CUDA prefill turbo (side-stream cuBLAS dense+MLA, skip-vcache pf_stream, Tc=8192, staged upfront Engram, --dfly-override, GB10 UMA)
+d4004c1f4 2026-11-20 hy4flash: staged async Engram prefetch for prefill
+a14ee54bd 2026-11-20 Merge f-hy4sp-sycl (Level Zero command_graph, oneMKL XMX prefill turbo, deterministic vcache, Xe2 AOT)
+4e0f844e5 2026-11-20 Merge f-hy4sp-metal (Metal 4 MPP Flash-MLA, quantized kv_b, Tree-8 SpecInfer, 4K prefill turbo)
+d1c39df95 2026-11-20 hy4flash/metal: Tree-8 SpecInfer, dfly-override, and 4K-chunk prefill turbo
+a24854fd9 2026-11-20 hy4flash: RDNA4 prefill/decode tuning, Vt-free MLA, slab-evictable vcache, and Infinity-Cache-aware FP16 GEMM
+f41a2d810 2026-11-20 hy4 hip: RDNA2 sdot4/fdot2 kernels and discrete RDNA3 multi-arch port
+295547adc 2026-11-20 hy4flash/sycl: require N%64==0 and enable M>=32 for oneMKL dense prefill GEMM
+8a2bf6687 2026-11-20 hy4flash: match k_idx_score_tree fdot2 numerics to k_idx_score for exact Tree-8 parity
+3acd1e6d9 2026-11-20 Merge f-hy4sp-dfly (Tree-8 spec, SpecInfer temp>0, --spec-early, opt-in tail-skip) into f-hy4sp-pfboost
+bd35664e9 2026-11-20 Merge branch 'f-hy4sp-cuda' into f-hy4sp-v100
+08f8e765c 2026-11-20 hy4flash/sycl: v6 oneMKL dequant-once FP16 XMX prefill, upfront overlapped Engram prefetch, 12GB+ Tc=4096
+fd102689f 2026-11-20 Merge f-hy4sp-core (Vt-free MLA, AdaptiveExpertCache, 16K VRAM KV growth, PfPackPool) into f-hy4sp-pfboost
+b3d5615b5 2026-11-20 Merge branch 'f-hy4sp-core' into f-hy4sp-v100
+05df422c9 2026-11-20 hy4: VRAM trim, slab-evictable AdaptiveExpertCache, 2x256MiB bounce-ring streaming, and 16K VRAM KV growth
+f3dce58cd 2026-11-20 hy4: add Windows NO_BUFFERING cold SSD tier and L3/CCD round-robin CPU pinning
+71576cda5 2026-11-20 hy4: remove duplicate Vt from MLA KV cache via LDS transpose
+1b90c6ba3 2026-11-20 hy4flash: add --dfly-override DFOV0001 loader for distilled DFly2 weights
+02319b88c 2026-11-20 Merge f-hy4sp-dfly (Tree-8 + SpecInfer) with gfx1151 Vt-free MLA & LinMulti optimizations
+02d6976c7 2026-11-20 hy4: add ARM64 NEON dotprod experts, GB10 sm_121 UMA loader, and sm_75/sm_70 CUDA paths
+5cb549498 2026-11-20 hy4flash/sycl: unify Runner logit_rows>=8 for exact plain==DFly2 VRAM cache slot parity
+7218ab255 2026-11-20 hy4flash(cuda): add CUDA Graphs, multi-GPU EP, decode fusions, and Windows MSVC fixes
+7083bfedd 2026-11-20 hy4flash(cuda): add coalesced Host-KV and small-M MLA tile staging with graph p0_dev
+43741b012 2026-11-20 hy4flash(cuda): add native INT8 Tensor Core (m16n8k32) and dp4a S_K x Q8_1 kernels
+e78f6deb9 2026-11-20 hy4flash(cuda): activate all 8 warps in small-M WMMA and MoE GEMMs via warp split-K
+c91f69dd3 2026-11-20 hy4 sycl v4: restore 12 TFLOP/s high-occupancy FP16 XMX GEMM and equalize plain/DFly2 VRAM cache slot count
+7a25e2050 2026-11-20 hy4 sycl v3: SLM-staged A in XMX GEMM, 0-barrier 8-WG prep_q_sk, 0-spill k_gemv_multi + MT=4 gemv_rp, deterministic committed-token adaptive VRAM cache, Xe2 SG32 vision fallback
+ea17341c0 2026-11-20 hy4flash: LinMulti attn/mlp/dfly fusions, fused hc_fin_reduce_norm, wave32 router_topk, fdot2 idx_score, radix dfly_topn, single-pass mla_prep_q_t
+10fdac768 2026-11-20 hy4flash/metal: MPP Flash-MLA, quantized kv_b_proj decode, MPP MoE/vup, dispatch fusion & 32 GB cold-expert cache
+86678c497 2026-11-20 hy4 sycl v2: tiled router/Q8ROW GEMMs, 4-query Flash-MLA XMX, bank-conflict-free SLM, 2-launch hc_pre, SLM prep_q_sk, Q8 VRAM cache, L0 graph + Tc=2048 defaults
+6835de8cf 2026-11-20 hy4flash: all-8-wave HIP WMMA and RDNA4 native INT8 WMMA kernels
+b9b5de913 2026-11-20 hy4flash: drop MLA Vt (-1.6GB), fast fdot2 mla_vup_dec/prep_q_dec, temp wk_bt/wv_b (-1.0GB), batched hc_mix, trim logits & chunk 8192 on UMA
+133821cbf 2026-11-20 hy4flash: gfx1151 all-8-wave MoE/WMMA, packed f16 dequant, fast M<=8 GEMV & dec1 worklist
+f578665ea 2026-11-20 hy4flash: add Tree-8 speculative verification, probabilistic rejection sampling, early-exit draft chain, opt-in tail-skip, and dfly teacher dumper
+6f3496701 2026-11-20 hy4 sycl: split VRAM cache plan/launch for CPU overlap and tune LFU-decay
+ffe7c2002 2026-11-20 hy4 sycl: command_graph replay, multi-tile/INT8 XMX, Flash-MLA XMX, quantized kv_b, multi-slab VRAM expert cache, unified hy4_cpu_experts
+86f2bca78 2026-11-20 hy4flash: port HIP WMMA kernels to RDNA4 (gfx1200/gfx1201)
+8f9cd6ce8 2026-11-20 Merge f-hy4-sycl f96da6f22 (deterministic SYCL iHC mix) into the 0.2.18 branch
+182df445f 2026-11-20 hy4 sycl: fix run-to-run nondeterministic prefill (iHC mix last-finisher), bitwise determinism / window diagnostics
+a35b199e7 2026-11-20 Merge f-hy4-sycl 61e7db340 (batch-invariant split-K) into the 0.2.18 branch
+78d3edce1 2026-11-20 hy4 sycl: batch-invariant MLA split for speculative verify windows
+1bf008fa7 2026-11-20 hy4flash: one vmask definition in mla_attn.hip.cpp (the merge of the DFly2 gfx11 mask and the CUDA mask left two copies: the HIP build failed with a redefinition)
+c7f6aadfb 2026-11-20 Merge f-hy4-cuda a9ed385dd (CUDA mma.sync V masking) into the 0.2.18 branch
+0872deffd 2026-11-20 hy4flash: CUDA MLA attend (mma.sync) masks the V halves of slots after the query before the PV product
+74957f274 2026-11-20 hy4flash: MLA attend (gfx11 WMMA) no longer lets slots after the query reach the PV product; optional batch-invariant split-K
+e3bcd2fc8 2026-11-20 Merge f-hy4-dfly2 (V masking in the WMMA attend, batch-invariant split, spec fixes) into the 0.2.18 branch
+c1a55cf17 2026-11-20 hy4flash: DFly2 verify uses the batch-invariant split-K, --spec-check / --spec-inv, hash and causality tools
+c3dd319af 2026-11-20 hy4flash: MLA attend (gfx11 WMMA) no longer lets slots after the query reach the PV product; optional batch-invariant split-K
+3142b66b9 2026-11-20 Paths in comments, usage lines and READMEs: apps/host and apps/desktop are app/host and app/desktop since the layout move
+cc06e2d26 2026-11-20 GitHub's Windows checks: four tests read source files with \n and failed on a CRLF checkout; the diagnostic step used the old path
+b4a305a1a 2026-11-20 The source Docker build works again: the ignore list stops cutting out engine/
+325d693b0 2026-11-20 Merge f-hy4-dfly2 74fb365e1 (MLA workspace order fix) into the 0.2.18 branch
+196cedb64 2026-11-20 hy4flash: size the MLA split-K workspace after kmax is set (IndexPool layers fell back to the simple attend kernel)
+951a4dd51 2026-11-20 Merge f-hy4-tune 24f0453b0 into the 0.2.18 branch
+968ce013c 2026-11-20 hy4flash: software-pipelined k_head_gemm (prefill q-absorb and v up-projection)
+d7338c5db 2026-11-20 Merge f-hy4-int 3e6c5f620 (the same hy4_fit commit) into the 0.2.18 branch
+3f8e63a70 2026-11-20 hy4_fit: plan the card and the host memory like the engine (HY4-CUDA plan_memory with the growable KV): engine_plan mirrors mask / HY4_KV_DEVPOS / reserve / host need, used beyond the author's 20K; 8 GiB: the card keeps ~0.3 GB for experts and RAM holds 5.7 GB of state; 12 GiB: only the kv_b copies (1.4 GB) are pinned, the rows stay in the card (0.6 GB of experts); 16 GiB and more hold all the state. Expectations moved with the reason: 8+64 reads 3.43 GB (was 2.96), 12+64 is 0.6 / 55.44 / 0 (was 5.08 / 50.96 / 0), 12+32 reads 33.17 GB (was 33.03). The 15%-of-VRAM rule is gone; the cold SSD tier of the CUDA engine is Linux-only (noted)
+da5afcf90 2026-11-20 hy4_fit: plan the card and the host memory like the engine (HY4-CUDA plan_memory with the growable KV): engine_plan mirrors mask / HY4_KV_DEVPOS / reserve / host need, used beyond the author's 20K; 8 GiB: the card keeps ~0.3 GB for experts and RAM holds 5.7 GB of state; 12 GiB: only the kv_b copies (1.4 GB) are pinned, the rows stay in the card (0.6 GB of experts); 16 GiB and more hold all the state. Expectations moved with the reason: 8+64 reads 3.43 GB (was 2.96), 12+64 is 0.6 / 55.44 / 0 (was 5.08 / 50.96 / 0), 12+32 reads 33.17 GB (was 33.03). The 15%-of-VRAM rule is gone; the cold SSD tier of the CUDA engine is Linux-only (noted)
+53b1997e2 2026-11-20 Merge f-hy4-int 57f829dbb into the 0.2.18 branch
+1738f2a5e 2026-11-20 hy4_fit: the pinned host KV state of an 8 GB card at 128K is 5.7 GB (rows + IndexPool + kv_b copies once a prompt passes about 33K positions: HY4-CUDA's growable KV); 8 GiB + 64 GiB reads about 3.0 GB from the SSD
+f9e926eac 2026-11-20 Merge f-hy4-cuda 62781ca54 (growable KV) into the 0.2.18 branch
+b5a42679c 2026-11-20 hy4flash: growable KV state for cards that cannot hold the whole context (short chats in the 128K context run at VRAM speed)
+97a9ee2dd 2026-11-20 Merge f-hy4-sycl 91627b236 (expert tiering) into the 0.2.18 branch
+7ffac7575 2026-11-20 hy4 sycl: expert tiering for experts larger than the page cache (buffered pread misses, O_DIRECT bypass), aligned ring slots
+df7f70ab1 2026-11-20 Merge f-hy4-dfly2 39c9702b2 (final)
+162cc47fc 2026-11-20 hy4flash: finer draft-stage bisect switches and a warm-up test flag (debug only)
+2e95ac706 2026-11-20 Merge f-hy4-tune bcafc2f99 (Engram staged-slot fix) into the 0.2.18 branch
+d1ffa74d2 2026-11-20 hy4flash: Engram synchronous fetch must not reuse a staged slot
+73e82f915 2026-11-20 hy4flash: the tuned decode Engram fetch (tune 3e4e062b7) also masks image positions (vision hook)
+450b80572 2026-11-20 Merge f-hy4-dfly2 (new head) into the 0.2.18 branch
+f1b3db031 2026-11-20 Merge f-hy4-tune (new head) into the 0.2.18 branch
+77b9a6cd7 2026-11-20 Merge f-hy4-sycl (SQ-64, picture path verified) into the 0.2.18 branch
+fa6b3e6dc 2026-11-20 hy4 sycl: SQ-64 on the A750 (S4 experts, S5 trunk RP, SSD tiering, VRAM headroom)
+77b2d7b59 2026-11-20 hy4flash: DFly2 default K=7, --ab-sab worst-case arm, ab restore re-runs only the last 16 prompt positions, bisect / poison debug switches
+f1ea2e930 2026-11-20 settings register: the cold-expert and CPU-dispatch names of the CPU expert pool (STRATA_CPUEXP_COLD_*, COLLAPSE, STRATA_BENCH_K) as research; SETTINGS.md regenerated
+53332cc85 2026-11-20 Merge f-hy4-cuda (CPU runtime dispatch, cold experts tier) into the 0.2.18 branch
+7abd3509b 2026-11-20 hy4flash: SQ-64 on a 64 GB PC with a small card: cold tier in the runner, serve chunk auto, MLA split knob
+bf3d2f68b 2026-11-20 hy4flash: CPU expert pool: cold experts read from the SSD, runtime AVX-512 / AVX2 kernel dispatch
+ee5e6467c 2026-11-20 hy4flash: strata-hy4 --version defaults to the engine number of the 0.2.18 release (0.1.64)
+b8c2df10e 2026-11-20 Merge f-hy4-metal (zstd, embedded kernels, async encode) into the 0.2.18 branch
+fe6977c0d 2026-11-20 hy4flash metal: encode the decode / verify graph in 8 command buffers on the async queue (host encode overlaps GPU execution)
+4581331ec 2026-11-20 hy4flash: the serve chunk is the planner's (chunk 0 = auto); max(chunk, 1) made it 1 once the runner default became auto
+bb7340c38 2026-11-20 hy4flash: HY4_TUNE defaults, lean decode path, probes (bw_test, idx_select_test)
+e593fc2a6 2026-11-20 hy4flash metal: engine reads Section 0 itself (vendored decompress-only zstd), kernel sources embedded in the binary
+e2b111477 2026-11-20 settings register: STRATA_BENCH_GAP_US / MAXT / NO512 and STRATA_CPUEXP_PF / SCHED (CUDA lane) as research; SETTINGS.md regenerated
+a9fb37c64 2026-11-20 Merge f-hy4-cuda 9f3cc07a5 into the 0.2.18 branch
+68f3b514f 2026-11-20 Merge f-hy4-int (SQ-32 removed, defaults) into the 0.2.18 branch
+e5d9f0512 2026-11-20 package_engine: no strata-vision reader check for a Hy4-Flash package (its runner reads pictures itself)
+018f5a7ac 2026-11-20 Hy4-Flash: SQ-32 removed (owner 2026-11-20): three builds, SQ-64 the smallest; the planner never recommends SQ-32 and a PC that cannot hold SQ-64 still gets it with the may-run-slower words and its SSD-read figure at 128K
+17ceb7d3c 2026-11-20 Merge f-hy4-sycl (serve front end, vision) into the 0.2.18 branch
+06c619fb1 2026-11-20 Merge f-hy4-metal (vision port, faster decode kernels) into the 0.2.18 branch
+169b44259 2026-11-20 hy4flash metal: window parity (--par-m), SWA ring slack for the A/B restore, bench scripts
+5b5a8cd8c 2026-11-20 hy4flash: Engram fetch for decode (4 ms/step -> ~1 ms), radix threshold search in IndexPool select, tuning cleanup
+596246d7f 2026-11-20 hy4 sycl: pictures (SigLIP2 ViT on XMX, 3D rope / Engram mask hooks), serve fixes
+58bb60a2d 2026-11-20 settings register: STRATA_HY4_KERNELS (Metal runner) and the four STRATA_CPUEXP_* names (CPU expert pool) enter the register as research; SETTINGS.md regenerated
+bfb17fd14 2026-11-20 Merge f-hy4-vision (final head) into the 0.2.18 branch
+843d392eb 2026-11-20 hy4flash metal: reduced-vocabulary DFly2 draft chain (--spec-rv, default 256), draft profile hook, stb in the Mac sync
+da398ddf8 2026-11-20 hy4flash vision: ViT attention handles 64 keys per iteration (3.26 s -> 2.83 s for a 4125-row picture, parity unchanged)
+354624ebc 2026-11-20 Merge branch 'f-hy4-metal-vis' into f-hy4-metal
+8d09181a7 2026-11-20 hy4flash metal: M<=8 decode / verify kernels (row GEMV with MT == M tokens, distinct-expert MoE, fp32 router per M), 16-bit weight loads
+938a4a79d 2026-11-20 hy4flash metal: ViT attention on the matrix units (materialised scores per query block, MPP QK^T and PV): 2368x1760 picture 21 s -> 4.6 s
+9c3f3532d 2026-11-20 package_engine: a Hy4-Flash (shape hy4) HIP package has no hipBLASLt tuning to check (its runner has its own kernels)
+fc12dfd52 2026-11-20 hy4flash metal: vision wired into the runner (offline --vision/--image and --serve image=), 3D rope hooks, Engram mask, tiled ViT attention; HY4_METAL_IMAGES=1
+e36e94a8e 2026-11-20 hy4flash: prefill streaming in groups for small cards (two alternating scratch buffers, per-group ExpertDev tables)
+7719d2b21 2026-11-20 hy4flash: AVX2 CPU expert kernel, KV placement by card size (rows stay in VRAM when they fit), kernel unit tests build for CUDA
+e71013669 2026-11-20 Merge branch 'f-hy4-metal' into f-hy4-metal-vis
+e6a66baee 2026-11-20 hy4flash metal: vision ViT + adapter on Metal (MPP GEMM, simdgroup_matrix flash attention), picture hooks, ViT parity test
+e206ee8a1 2026-11-20 Merge f-hy4-metal (serve front end) into the 0.2.18 branch
+dac507028 2026-11-20 hy4flash metal: engine line protocol (--serve), --version, --info with drafter= and images=, --export-tokenizer
+0fa338995 2026-11-20 Merge f-hy4-0218 into f-hy4-sycl
+f06ef6cc6 2026-11-20 hy4flash: strata-hy4 --serve / --info / --version / --export-tokenizer for the Intel Arc runner (engine line protocol over the SYCL Runner)
+5572b116a 2026-11-20 hy4flash vision: --info MODEL [--vision SHARD] reports images=1 only when the shard loads; HY4_VIT_PROF stage timing
+99bc25544 2026-11-20 hy4flash: rename the plan_memory local `small` (a macro in the Windows headers: the HIP build on Windows failed)
+65098d3bd 2026-11-20 hy4flash metal: DFly2 drafter and lossless greedy speculative loop (--draft dfly2|off|auto, --spec-k, --ab), --info, M<=8 split-K attention for verify windows
+4de63f14d 2026-11-20 Merge f-hy4-metal into the 0.2.18 branch
+e9418e304 2026-11-20 Merge f-hy4-sycl into the 0.2.18 branch
+970c552b9 2026-11-20 Merge f-hy4-cuda into the 0.2.18 branch
+e97cb698b 2026-11-20 Merge f-hy4-vision into the 0.2.18 branch
+a605fa393 2026-11-20 Merge f-hy4-dfly2 into the 0.2.18 branch
+4c7537095 2026-11-20 Merge f-hy4-tune into the 0.2.18 branch
+f20829a96 2026-11-20 Merge f-hy4-det into the 0.2.18 branch
+e59f744ce 2026-11-20 Merge f-hy4-run into the 0.2.18 branch
+69d521b5c 2026-11-20 hy4flash: --ab (plain vs DFly2 from one prefill), layer trace, worst-case sabotage mode; reduced-vocab chain on by default
+85402e298 2026-11-20 hy4flash: DFly2 drafter and adaptive speculative loop for the Arc runner (port of f-hy4-dfly2 a70c0e8fc), ordered IndexPool key lists, packed MoE router copy
+8601e766b 2026-11-20 Merge f-hy4-int (Hy4-Flash Strata side and runner base) into the 0.2.18 branch
+a828b8ff9 2026-11-20 hy4flash vision: ERR image when the prompt has image placeholders but no image= keys
+882cc79e9 2026-11-19 hy4flash: deterministic iHC mix and ordered IndexPool key lists (same answer every run)
+00410797b 2026-11-19 hy4flash: decode tuning for strata-hy4 on Strix (one-token MoE kernels, fused iHC pre-mix, launch fusions)
+1aecb5b17 2026-11-19 hy4flash: deterministic iHC mix and ordered IndexPool key lists (same answer every run)
+8d8af00eb 2026-11-19 hy4flash vision: gfx11 WMMA GEMM and flash attention for the ViT (2368x1760 picture 20.3 s -> 3.3 s on Strix, parity unchanged)
+6ce488072 2026-11-19 serve: classify the Hy4 image= GEN key for the split-engine test and list the strata-hy4 --info probe among the spawn sites (its environment carries the no-debugger variable)
+5cef05de3 2026-11-19 hy4flash: 128K on small cards (plan_memory, KV / IndexPool / kv_b copies in pinned host memory), VRAM cap test knob, merge of f-hy4-dfly2
+0b5478697 2026-11-19 hy4flash: Arc runner defaults to 128K context and 1024-token chunks (7.14 GiB of 7.54 on the A750)
+872b54e45 2026-11-19 hy4_fit: count the host-side KV state (HY4-CUDA: pinned host memory when it exceeds 15% of VRAM) so 8 GiB + 64 GiB recommends SQ-32 at 128K; test case added
+84ff2b099 2026-11-19 Hy4-Flash: 128K is the default on every card: no smaller context recommended on small cards and no warning (owner 2026-11-19); the planner still places the experts at the chosen context
+4881ed214 2026-11-19 hy4flash: Arc runner defaults to the OpenCL runtime (4x cheaper kernel launches), host-pinned sparse KV for long contexts, one-sub-group router top-k
+16778aed7 2026-11-19 Merge branch 'f-hy4-dfly2' into f-hy4-cuda
+ccecf0df7 2026-11-19 hy4flash: CPU experts default to two-term (hi) int8 activations; bench/parity tooling unchanged
+21b9a2b2f 2026-11-19 hy4flash: host-only picture path test (decode, smart_resize, PIL-bicubic port equal to PIL)
+e50d63407 2026-11-19 hy4flash: deterministic iHC mix and ordered IndexPool key lists, reduced-vocab draft chain, margins and parity tools
+85e4897d8 2026-11-19 hy4_fit: name the per-token growth KV + context workspace (IndexPool included) and record HY4-METAL's M5 Max totals beside Strix's
+0be7de7be 2026-11-19 hy4flash: image input, the Hy4-Flash vision path (SigLIP2 ViT + adapter on the GPU, image rows in prefill, 3D rope, --vision / image= protocol)
+c437e1ac1 2026-11-19 hy4flash: S1.25 codebook LUT init in the NVIDIA GEMM main loop, S1.25 fast CPU expert kernel
+1b8f4ec41 2026-11-19 hy4flash metal: --mm-min, layer-0 intermediate dumps in the refpack names
+3aadb4603 2026-11-19 hy4flash metal: vector x loads in the GEMV kernel
+edab86104 2026-11-19 hy4flash metal: vector x loads and shared x for the expert gate/up rows
+2d06b4c73 2026-11-19 hy4flash metal: weight decode with byte reuse in the GEMV and expert kernels
+5c1bcd6e5 2026-11-19 hy4flash metal: deterministic IndexPool key lists (increasing group order), run-to-run and chunk-size bitwise identical
+15563c375 2026-11-19 hy4flash metal: default chunk 2048, Engram wait per decode step
+5918eb896 2026-11-19 hy4flash metal: split iHC mix for decode (T<=8), per-kernel decode profile, attention without rescale when the max is unchanged
+2ebecc69e 2026-11-19 hy4flash metal: dump the MLP input for router bisecting
+e478c21ec 2026-11-19 hy4flash metal: split-K decode attention
+09cfe8ed6 2026-11-19 hy4flash metal: simdgroup_matrix flash attention kernel (off by default, slower than the simple kernel), attention bench
+f2f9c8314 2026-11-19 hy4flash metal: fp32 simdgroup GEMM for the router, vectorised weight staging in the MPP MoE
+39af744a3 2026-11-19 hy4flash metal: decode bandwidth bench
+ae354f399 2026-11-19 hy4flash metal: fused sublayer norm + iHC post, overlapped independent dispatches
+c852b03f9 2026-11-19 hy4flash metal: MPP grouped MoE for prefill chunks (plan, gather, gate/up, down, combine)
+8c1d4b883 2026-11-19 hy4flash metal: use run/hy4_engram.* (identical copy removed)
+222b5f67f 2026-11-19 hy4flash metal: MPP (Metal 4 matmul2d) prefill GEMM path with fp16 dequant scratch
+3c8004604 2026-11-19 hy4flash metal: layer limit and router dump for bisecting, attention/MoE kernel test, MPP matmul bench
+cfe2dd927 2026-11-19 hy4flash: Metal port of the Hy4-Flash runner (kernels, graph, Mac build, kernel test)
+478963f76 2026-11-19 hy4flash: DFly2 drafter and lossless greedy speculative loop (--draft dfly2)
+f78d8339c 2026-11-19 Hy4-Flash 0.2.18 defaults: 128K context, the drafter on, images on, each with a clean fallback until the engine has it
+6684c4efb 2026-11-19 hy4flash: routed experts on the Arc GPU for prefill (XMX, streamed from the page cache), faster S4 GEMV, 24-group iHC mix
+c9a2daaea 2026-11-19 launch: Runner.model_shape asks the family name, not a method (the shape tests call it on a stand-in)
+5fd906bef 2026-11-19 hy4flash: stream CPU-tier experts to the GPU for large prefill chunks, CUDA fixes for serve, M<=8 decode cap on NVIDIA
+f371db0f8 2026-11-19 hy4flash: SYCL MLA attention, AVX2 CPU routed-expert engine, forced-routing parity option
+2ee8fc907 2026-11-19 hy4flash: hybrid expert placement (VRAM + CPU RAM), fast AVX-512 expert evaluator, --save-logits
+f1d145ecd 2026-11-19 hy4flash: CUDA backend for the runner (sm_80+), expert tiering for cards smaller than the model
+524f64ff3 2026-11-19 hy4flash: SYCL trunk loader repacks S4_K/S8_K to a 16-byte-aligned layout, XMX prefill GEMM (joint_matrix), GEMV, CPU oracle copy
+44524920d 2026-11-19 hy4flash: SYCL runner skeleton for Intel Arc (trunk kernels, indexer, slab loader, graph, CLI)
+e5fb91946 2026-11-19 hy4flash: S1.25 and S1.5 in every linear, embedding and expert path (SQ-32 formats), S2..S8 outputs bit-identical
+0af86c4a4 2026-11-19 Merge f-hy4-run (56d0f9ac1: tiled router GEMM, fused iHC post, 2048-token default chunk, and the serve front end cherry-picked from this branch) into f-hy4-int
+547b26dfe 2026-11-19 Hy4-Flash: test the whole-file hashes and keep the Engram Section 4 hash apart
+d76b24cb9 2026-11-19 Hy4-Flash: whole-file hashes of the Engram and Vision shards (the Engram Section 4 hash is kept apart); app: Hy4-Flash group, version fit, no Flash-Next options for its engine
+462992543 2026-11-19 serve: hy4_kind reads a program name written with either path separator
+3336b1517 2026-11-19 strata launch: Hy4-Flash leaves the Flash-Next steps alone
+ca1224b46 2026-11-19 setup and catalog: Tencent Hy4-Flash family (install_hy4_flash), the engine component as shape hy4, configurable download sources
+1313cf65c 2026-11-19 hy4flash: strata-hy4 --serve, the engine line protocol over Runner (new file hy4_serve.hip.h), and --export-tokenizer, --info, --version
+fef0bc4cb 2026-11-19 hy4flash: fused sublayer norm + iHC post kernel, zero kernel instead of memset
+d7ec9fba4 2026-11-19 hy4flash: tiled fp32 router GEMM for prefill, 2048-token default chunk, per-step host timing
+a1b364acf 2026-11-19 hy4flash: strata-hy4 --serve, the engine line protocol over Runner (new file hy4_serve.hip.h), and --export-tokenizer, --info, --version
+52ceae4a9 2026-11-19 Merge f-hy4-run (bd0be009d: the runner's linear-algebra, MLA attention and Engram I/O kernels) into f-hy4-int
+efc491bc3 2026-11-19 serve: Hy4-Flash as an engine program behind the existing line protocol (engine kind, dialect translator, effort words), with a mock engine and an end-to-end serve test
+7ba9e21de 2026-11-19 Hy4-Flash: the fit rule (hy4_fit) and the tokenizer directory of a .strata file (hy4_tokenizer), with tests
+2a7a62c1b 2026-11-19 hy4flash: linear-algebra, MLA attention and Engram I/O kernels for the GPU runner (WIP snapshot)
+de17f306f 2026-11-19 Merge f-hy4-run (933b9bfd3: Hy4-Flash .strata reader, S_K codecs, Engram reader, gfx1151 runner) into the 0.2.17 release candidate
+bdba7f84a 2026-11-19 hy4flash: IndexPool, background Engram prefetch, profiling in the GPU runner
+423a0960f 2026-11-19 hy4flash: GPU graph runner for hy_v4_flash (gfx1151 HIP) and a CPU oracle
+3e39cae63 2026-11-19 [Quant] Add full 42-layer gradient-checkpointed Scale-QAT deep polish for Hy4-Flash-SQ-64.strata
+599464cb9 2026-11-19 [Quant] Match per-superblock GPTQ scale update for S1.25 and S1.5 in batched GPU encoder
+cab3eae97 2026-11-19 [Quant] Vectorize batched GPU Block-LDL + MACaQ 64-flip + pure-GPU S_K bit-packing (B=32)
+4aafb9157 2026-11-19 [Quant] Fix cold-expert lazy quantization & Cholesky caching in pilot_parity.py
+4dc362978 2026-11-19 [Quant] Add GPU decode_sk_torch (0.5ms/expert), layer-batched Scale-QAT/eval, and cached BF16 eval refs
+f37add3af 2026-11-19 [Quant] Fix H64 symmetric Hessian transform, add MACaQ-R compensation, Q8-INT8 Engram, and CUDA S4_K warp kernel
+a2b5af0b6 2026-11-19 [Engine] Add native Hy4-Flash .strata v1.0 codecs, reader, 4-module Engram, and tools/squant pipeline

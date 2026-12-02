@@ -1,0 +1,92 @@
+gate0217pic_rules.py - r26 (written 2026-11-20 at the desk, NOT RUN on gate data; only its selftest ran, on stored and synthetic
+data): THE PICTURE A/B ON THE PORT (results/r25/STAGE2-PLAN-1119.md, "The picture A/B"; Karl 11-20, verbatim: "drop the GPU arm
+for now; no VRAM given up. Instead, in the picture A/B, run the own CPU reader at about 1,000 and about 2,000 picture tokens and
+judge small-text accuracy (log-pane digits and other small UI text) against time to first word. Use generated screenshots, not my
+screen."). A MEASUREMENT FOR KARL: it gives a table (accuracy against time per arm) and NO ADOPTION RULE; nothing it says switches
+anything. Built from gate 2C-serve's picture part (work/r26/gate-0217s2c/: its arms SP / SV, its reader_src, its picture client
+pic_client.py byte for byte, its machinery) and round 22's picture test (work/r22/pic_budget.py: its 26-px table screenshot, its
+TRANSCRIBE and score). The driver: work/r26/gate-0217pic/gap-gate0217pic.sh (2C-serve's driver, its machinery verbatim, its steps
+replaced: scratch/make_gate0217pic.py, every edit counted). Written down BEFORE any run; the driver freezes this text (and the
+sha256 of every file the gap runs) into rules.txt before the gap opens; `decide` flags a later change. NOTHING SWITCHES.
+
+THE ARMS (make_configs0217pic.py; all THE PORT'S SERVER P2 = results/r26/port0217/r26-port0217-s2.json on engine-r26p0217s2, its
+SERVED form, a CPU picture reader "gpu": false; they differ only in the vision section):
+  PM   gate 2C-serve's SP: the daily's mtmd reader (engine-r22p021/strata-vision) at the daily's budget vision.max_tokens 1000 - THE
+       REFERENCE (tag letter M)
+  P1K  gate 2C-serve's SV: the own reader (engine-r25p0216vision/strata-vision, v0.2.17's own: reader_src) at 1000 (letter K)
+  P2K  P1K at vision.max_tokens 2000, the only change (letter T). The server starts the reader with --max-tokens <vision.max_tokens>
+       (server.py token_limit; --min-tokens only when vision.min_tokens is set, which no arm sets), and the reader scales a picture to
+       at most that many tokens; every picture of the set has far more native tokens, so the limit is the budget.
+THE PICTURES (pic_ab.py make; NO SCREEN IS CAPTURED: drawn by code with fixed seeds, everything made up; the control is round 22's
+generated 26-px table screenshot, its stored copy): S1-S4 log panes at 18 / 16 / 14 / 12 px (12 lines each: times with ms,
+levels, request ids, ms, GB, pids, exit codes, addresses), S5 an editor's menu labels (15 px), tabs (14 px) and status bar (13 px),
+S6 a file list (15 px: name | size | modified), S7 a job table (14 px: hex job id | pid | port | state | uptime), S8 THE CONTROL
+(the 26-px table, 13 rows + 6 log lines at 18 px, pic_budget's TRANSCRIBE). truth.json holds every line; set.json every sha256.
+THE STARTS (each a fresh test server on 8081): pass 1 M1 K1 T1, pass 2 T2 K2 M2 (the order turned: drift falls on both sides);
+  each pic_ab.py ask: per picture its TRANSCRIBE "cold" (the picture's first encode in this fresh test server - the reader is
+  resident from the server's start, so cold is not a fresh reader process) then "repeat" (the same picture, a fresh conversation:
+  the server's encode cache, keyed by the picture's hash, may give the encoded picture back) - 16 requests, 2C-serve's request form (pic_client.py ask_body: Jan's - reasoning effort medium, the standard
+  sampling, a fixed seed per request, the same on every arm).
+THE MEASURES (per arm over its counted starts; the table, INFO for Karl):
+  FIRST WORD (s): the first streamed token of any kind (reasoning or answer: the model starts to speak) - cold (the median over
+  the 8 pictures of each start, then the mean of the starts) and repeat; the first ANSWER token and the end (INFO).
+  SMALL-TEXT ACCURACY on S1-S7 and S8's 6 log lines (pic_ab.py score, the review 11-20's LOWs 1-3): truth and answer NORMALIZED
+  (fence-only and Markdown-rule lines dropped, bullets stripped, each line split on "|" and whitespace runs); the truth lines
+  ALIGNED IN ORDER to the answer lines (the least total edit cost keeping the order; an answer line aligned to no truth line is
+  an INSERTION and costs its length - S8's table rows excepted); the character error rate = the alignment's cost / the summed
+  truth lengths; INSERTED LINES per arm (n); EXACT DIGITS PER FIELD (every field of a truth line found as such in its aligned
+  answer line: n / N; a hex job id is ONE field); lines exact (n / N); per picture and per text size. THE CONTROL S8: table rows
+  exact (n / 13) and fields (n / 65) by pic_budget.score. Cold and repeat answers are both scored (two samples a picture a start).
+  THE SPREAD (L4): first word cold / repeat, CER and inserted lines also per counted start (the arm's two starts side by side).
+  PICTURE TOKENS: each answer's prompt tokens (the picture's tokens + the ask's text).
+REQUIRED CHECKS (FAIL = a check failed; NOT DECIDED = not run / left out, named):
+  before the gap: build_p2 / build8 / buildopts (gate 2B's / 2C-serve's), cfg (make_configs0217pic.py make + check), pins_s2 /
+  pins_pm / pins_p1k / pins_p2k (PINS3 via 2C-serve's pins on the s2 file and the three arms), client_ok (pic_client.py = 2C-serve's
+  e2add73e6d62 byte for byte), picset (the set made now = set.json's shas; the control = the stored copy's sha), reader_src (2C-serve's:
+  the own reader is v0.2.17's own);
+  every server start (2C-serve's start gates): env_ / fenv_ / line_ / fatal_ (a FAIL fails) and foreign_ / void_ / swap_ (the
+  standing swap rule) / rc_ / timeout_ / mem_ (the start left out); after the gap on every counted start: sl_ (5/5 wanted lines, the
+  fork off and v2 on), srvpins_ (the server-process pins), lossless (patchtest.sh on PM.json and the counted slices), lost_answers
+  (#3961's line in no counted start's server log);
+  budget_ok: EVERY answer's prompt tokens in its arm's band - PM and P1K 700-1,150, P2K 1,600-2,150 (the budget + the ask's text,
+  <= 150 tokens) - and P2K's minus P1K's on the same picture >= 500: the budget is what the arm says;
+  answers: each arm at least 1 counted start with all 16 requests answered (else that arm NOT DECIDED, named).
+THE RESULT (verdict.txt): line 1 "PIC-AB DONE - the table for Karl (no adoption rule)" when every REQUIRED check passed, else
+"PIC-AB FAIL (named)" / "PIC-AB NOT DECIDED (named)"; then the table, one line an arm: picture tokens, first word cold / repeat,
+CER, inserted lines, digit fields, lines, the control, each start's values beside the arm's; then NOTHING SWITCHES. table.md:
+the same as a Markdown table (a value with its two starts' values: "mean (start a / start b)") + per picture.
+THE KERNEL-ERROR STOP, THE PRIORITY RULE, THE WINDOW (weekday 07:00-18:00, gate 2B's rule verbatim via 2C-serve's), THE SWAP RULE,
+MemAvailable, foreign GPU users, the lock rules: 2C-serve's machinery, verbatim in the driver; a gate inside a stop's window is
+"seen at the stop" (NOT DECIDED), never a FAIL.
+
+Subcommands: pins CONFIG / armenv EXE CONFIG --sha S [--dump F] [--mock-env F] / startlines LOG [SLOG...] --env F / srvpins --env F
+/ window MINUTES (all 2C-serve's, imported) / client FILE / picset SETDIR / budget OUTDIR / table OUTDIR / rules OUT / decide OUTDIR
+/ selftest DIR (every gate subcommand also takes --gate --gates)
+
+The files this gate runs, imports or reads (sha256, first 16 hex, at the freeze):
+  work/r26/gate-0217pic/gap-gate0217pic.sh cc6dc75267212441
+  work/r26/gate-0217pic/gate0217pic_rules.py cbfd34d07227c5e8
+  work/r26/gate-0217pic/make_configs0217pic.py 5fbdfcb1f4b1b0ff
+  work/r26/gate-0217pic/pic_ab.py 9060588fff79b353
+  work/r26/gate-0217pic/pic_client.py e2add73e6d62ab93
+  work/r26/gate-0217pic/gate-start.sh d97ef0aedbf60bd9
+  work/r26/gate-0217s2c/gate0217s2c_rules.py 38bbf8fe892f3cd2
+  work/r26/gate-0217s2c/make_configs0217s2c.py ceca90e009e9ac9f
+  work/r26/gate-0217id/make_configs0217id.py 1b54c7ecce5c7408
+  work/r22/pic_budget.py fe839bd6dd89dbc6
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  results/r26/port0217/r26-port0217-s2.json 47886f3a099fd3c5
+  results/r25/port0216/r25-port0216-s2.json 626c7496d649a2c0
+  engine-r25p0216vision/strata-vision.SHA256 bfa8fc2ab9d2ce9e
+  engine-r25p0216vision/SOURCE 15a56df5ddb4c860
+  engine-r22p021/strata-vision.SHA256 b8ad721cbec7ef0e
+  /home/USER/ai-speed-testing/basalt-ab/results/pictures/budget/truth.json 513de180e5642538
+  /home/USER/ai-speed-testing/basalt-ab/results/pictures/budget/screenshot-text-3840x2160.png 6dfa28009dfc777d

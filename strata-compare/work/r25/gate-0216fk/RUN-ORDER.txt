@@ -1,0 +1,75 @@
+v0.2.16 PORT - THE FORK'S DIAGNOSTIC SHADOW + THE STOCK q2n CHECK: ONE GPU GAP (written 11-20 by a helper; prepared, NOT RUN)
+Karl 11-20: "the fork's diagnostic shadow switch ... beside the gates" and, for gate 2C-shapes' prefill_fused_iq_test_q2n failure,
+"confirm it on stock v0.2.16". Measurements only: NOTHING SWITCHES, 8080 stays the daily, no result here is a proposal to adopt.
+Background: results/r25/KLSTOCK-RESULT-1119.md (the fork moves long40's NLL by +0.186 on v0.2.16, deterministic, gr_parity passes),
+results/r25/GATE-2C-SHAPES-RESULT-1120.md (q2n at q4_mid / q4_big), results/PORT-V0215-DESK-1118.md (00:25 / 00:45: ruled out).
+
+THE CODE (diagnostic branch, never on the port branch or a served engine)
+  branch r25-port0216-fk, worktree strata-r25p0216fk: r25-port0216 981f2ab47 (39 commits on v0.2.16) + ONE commit
+  d49d1db82 (d49d1db824da856cd6ad75a46775324734b01583) "STRATA_GR_FORK_SHADOW=1 - DIAGNOSTIC ONLY" (KarlGrier noreply, no trailers, not pushed). Compiled only with
+  -DSTRATA_DIAG_SHADOW=ON, which results/r25/port/build-r25p0216fk.sh alone passes.
+  What it does: see include/strata/kernels/gr_shadow.hpp's header and the commit message. In short: at fused_gr_read_multi's fork
+  branch, every fork read first runs upstream's read (the v3 split read with P2H's STRATA_GR_V3=1) of the same inputs into the
+  shadow's own buffers, then the fork as before (the engine uses the fork's results), then a GPU compare of mixed, inject_out,
+  lo (not written by the v3 read: reported, not compared), rs and R_out (when apply), per row, beyond max|fork - upstream| >
+  1e-6 + 1e-4 * max|upstream|; and the fork scratch's quarter counters before (must be 0) and after (0 again). Call sites named:
+  verify.cpp gr_read_group half 0 / 1 (layer, window T, first row, group), the head's final mixer (both fork branches), mtp.cpp's
+  attention / MLP / head reads. Drained after each synchronised verify window / drafter prefill / draft round.
+
+THE BUILDS (done by the helper, under work/r23/nogap-run.sh, one at a time; see the report for the shas)
+  engine-r25p0216fk/strata                5f8920b44ec2   (results/r25/port/build-r25p0216fk.sh all: engine, tests, CPU ctest, shadowtest, pgt)
+  strata-r25p0216fk/build-fk-tests/gr_shadow_selftest   f6da4a67440c   (the shadow's GPU selftest; never run outside the gap)
+  strata-v0216stock/build-q4_mid/prefill_fused_iq_test  6c886052c7cb   (results/r25/port/build-v0216stock-q4mid.sh: stock v0.2.16,
+                                          -DSTRATA_GEOMETRY=q4_mid, the port's q4_mid options, tests ON, that one target)
+  CPU checks: (CUDA_VISIBLE_DEVICES empty) the CPU ctest of build-fk-tests 152 pass / 7 skip / 2 fail of 161 - the
+              two fails are the port's known cuda_spill_guard + check_cuda_spills_unit (the port: 150 / 7 / 2 of 159; +2 = the
+              shadow's CPU tests); gr_shadow_test 62/0 + gr_shadow_off_test 62/0; patch_guard_test on the served pair PASS.
+              The stock q4_mid build: rc 0, its q2n ctest entry = the port's (args + environment), q2n-entry.txt
+
+THE GAP: work/r25/gate-0216fk/gap-gate0216fk.sh (driver; no selftest of its own, kldiag2's form), gate0216fk-start.sh (starter)
+  refusals first (another run, an open gap, the kernel-error marker, kcheck, ANY active build-* unit, gates 2A-2D / fx / klstock /
+  kldiag / kldiag2 still active, the three pinned shas, FK's SOURCE naming the branch head + -DSTRATA_DIAG_SHADOW=ON, the stock
+  build's record + its q2n ctest entry = the port's, P2H, P2F's run and config, gap 8's references); the FK config is P2H with the
+  engine, STRATA_GR_FORK=1, STRATA_GR_FORK_SHADOW=1 and the log path - checked equal to kldiag2's P2F apart from those
+  port_gap4.sh begin with PG_MAY_START = gate 2B's window rule (work/r25/gate-0216s2b/gate0216s2b_rules.py window, verbatim:
+  weekday 07:00-18:00 and Karl's working window; the worst case must end inside it)
+  step 0  the shadow's GPU selftest, card 0 of P2H (the 5080), guard.py + timeout 120 s, then kcheck     ~1 min
+  FK      pf_yardstick.py long40 on FK.json, guard.py + timeout 1500 s, stop_arm, kcheck                ~10-12 min (P2F: 8.6)
+  Q2N     ctest --test-dir strata-v0216stock/build-q4_mid -R '^prefill_fused_iq_test_q2n$' (its own args + env), P2H's
+          cards, guard.py + timeout 300 s, kcheck                                                        ~1 min (port: 5.5 s)
+  port_gap4.sh end (status checked, a critical alert if 8080 is not back), kcheck
+  after (CPU): the shadow verdict (shadow-verdict.txt: FIRST lines per owner, totals, unshadowed reads, the engine's start line,
+  the selftest), FK vs kldiag2's P2F byte for byte (0 of 40 = the shadow did not change the logits), kernel_rule2 / 3 for fk +
+  p2f (INFO: P2F's NLL FAIL is expected), Q2N's verdict beside the port's junit (q2n/verdict.txt)
+  MINUTES: expected ~17 with 8080 down ~16 (begin ~1, selftest ~1, FK ~11, Q2N ~1, end ~1-2); worst case 54 (the driver's
+  WORST: 1500 + 120 + 300 s of limits + 3 x 30 s kills + 20 min begin / end / checks). Start it only when no other gap,
+  gate or build is active; it must start by 17:06 on a weekday to fit the worst case before 18:00.
+
+TO RUN (after the review; Claude):
+  1. the review of: the commit (git -C strata-r25p0216fk show HEAD), build-r25p0216fk.sh, build-v0216stock-q4mid.sh, the driver
+     and the starter (diff the starter against work/r25/kldiag2-1119/kldiag2-start.sh: names only)
+  2. write work/r25/gate-0216fk/gap-gate0216fk.sh.ready with a review line and, on its own line:
+       sha256 b7164d22e6d4
+     (the driver's first 12 hex now; if the review changes the driver, the new sha)
+  3. systemd-run --user --unit=gate0216fk --description="fork shadow + stock q2n diagnostic gap" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216fk/gate0216fk-start.sh
+     then confirm: systemctl --user is-active gate0216fk.service; results/r25/gate-0216fk-starter.log ("start ..."); summary.txt
+  4. results: results/r25/gate-0216fk/result.txt (one line), summary.txt, shadow.log, shadow-verdict.txt, q2n/verdict.txt,
+     kl3.txt; the selftest's own lines in selftest.txt / selftest-shadow.log
+
+READING THE SHADOW LOG (results/r25/gate-0216fk/shadow.log)
+  SHADOW START ...                    the tolerance and the shape; OWNER lines: "verify d0", "mtp d0" (one per verifier / drafter)
+  SHADOW FIRST <owner> win= read= site= layer= half= T= rows= grp= row= out= idx= fork= upstream= maxabs= scale= rel=
+                                      the first record of that owner = the first place the fork's read is not upstream's
+                                      (or counters-before / -after: the fork scratch was not zero before a read / not reset after)
+  SHADOW DIFF / CTR ...               the same form, the first 64 of a window, at most 400 in all
+  SHADOW W <owner> win=k at=window|prefill|draft reads= rows= over= ctr_before= ctr_after= | per output n / maxrel / maxabs /
+                                      bitdiff / nonfinite (lo: not-written-by-upstream with the v3 read)
+  SHADOW TOTAL / END                  per owner at its end; the fork reads that ran without a shadow (must be 0)
+
+THE PREP'S OWN RECORD (11-20)
+  - The first fk build (09:00-09:15, head ad3144fc7) built the engine (08215bb7dc03) but not gr_shadow_selftest (a const pointer
+    compile error; ctest "could not find" it - nothing ran). Fixed by amending the one unpushed commit -> d49d1db82; everything
+    rebuilt 09:16-09:33 (the logs above; the first build's logs in results/r25/port0216fk/prev-ad3144fc7/).
+  - The stock q4_mid build: 09:15-09:16 (31 steps: the prompt kernels + the test at the q4_mid geometry), rc 0.
+  - Dry run 09:34 (under nogap-run, no gap open): 0 refusals; FK.json = P2F apart from the engine and the shadow's keys; the
+    window check ok. Its files: results/r25/gate-0216fk/summary-dry.txt, configs/FK.json (rewritten by the real run).

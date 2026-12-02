@@ -1,0 +1,13 @@
+# Release-day measurements that the profile pack built from inputs-daily-1111.json only approximates (profile_pack.py 1.1 (2026-11-11))
+1. Decode speed at 16K context - no decode of >= 256 tokens after a ~16,384-token prompt in the inputs; the pack shows the nearest: R1-verify20k at 24,240, W3-research at 26,729
+2. Decode speed at 64K context - no decode of >= 256 tokens after a ~65,536-token prompt in the inputs; the pack shows the nearest: R2-report54k at 54,070
+3. MTP acceptance per draft position - no log has STRATA_SPEC_DEPTH=1 lines; only per-request totals exist
+4. The engine's own swap (VmSwap) per run - the monitors record system swap only; the owner's swap rule is about the engine's VmSwap
+5. Short-prompt reading speed on fixed fixtures - today's short-prompt figures are screen workloads (1.4K-5K-token prompts with chat formatting and tool schemas, one request per pass, the chat cache's save inside the prompt time); add pp1k / pp4k cold fixtures, 3 passes
+6. Prompt speed at 128K - nothing above a 66,617-token prompt on the served form; the exactness run's 112K prompt used a pinned smaller cache
+7. Expert placement on the new model - on day one only the screen and the fixtures exist (no served traffic); report the screen figure and say so
+8. Helper GPU memory over time - only the guard's minimum free (one value per run); the helper's own use is flat by design but not sampled
+9. Per-position MTP acceptance at the served sampling - take it on the screen at T 1.0 with thinking on (STRATA_SPEC_DEPTH=1), not on the decode fixtures (T 0.6 / 0.0)
+10. GPU stage table on the served build - today's split on the daily has no GPU stage table (STRATA_VERIFY_PROFILE off); the last stage table is from 11-05 on the engine before the fetch patch; take one profiled screen pass
+11. Seeded repeatability in the served form - seeded requests did not repeat over fresh starts in the 11-10 evening test (with STRATA_DECODE_TIMING=1) and did in the morning one; run the same seeds 3 times on fresh starts, timing switch off
+12. The 512-bit CPU-row switches on the new file - STRATA_NO_IQ4XS512=1 and STRATA_NO_Q50_512=1 against the default (release-day list item 24); on this IQ3_S file the IQ4_XS path acts on one layer only

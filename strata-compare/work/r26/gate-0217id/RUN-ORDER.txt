@@ -1,0 +1,86 @@
+v0.2.17 REBASE IDENTITY GATE - run order (written 2026-11-20 at the desk; nothing here has run but the selftests and the mock;
+the dry run waits for a moment with no gap open). Karl 11-20: "Rebase the port onto v0.2.17 ..., with every new upstream default
+pinned off, and re-run the cheap identity checks (exact7 vs stock v0.2.17, self-repeat) so the stage-2 results carry over. Tell me
+if anything doesn't carry over." The note: results/r26/REBASE-0217.md. NOTHING SWITCHES: 8080 stays the daily (P028x). Every
+verdict is a proposal to Karl. NO .ready YET (Claude writes it after one review).
+
+Files (work/r26/gate-0217id/):
+  gap-gate0217id.sh      the driver (exit 0 done, 1 busy - incl. outside the working window, 2 a bad argument, 3 a kernel
+                         error, 4 port_gap4 end failed, 5 engines still there after 8080 stopped, 6 hard refusal, 7 signal, 8 the
+                         priority rule, 9 another instance). Gate 2A's machinery kept (built from work/r25/gate-0216s2a/
+                         gap-gate0216s2a.sh by work/r26/scratch/make_driver_0217id.py: the refusals, port_gap4.sh begin / end
+                         with PG_MAY_START = the window, the test lock, the kernel-error stop and checks, 8>&- 9>&-, the
+                         priority rule, the watchdog, the deadline, per-run limits, the standing swap rule, MemAvailable,
+                         foreign GPU users, the lock sweep, test_cleanup, the pid file, the signal trap, critical "Strata gaps"
+                         alerts, --dry-run, --mock); removed: the sampled test, the fixtures' state, the CPU ctest (desk), the
+                         GPU unit tests other than patch_guard_test and v2's bits; added: the served start SV
+  gate0217id_rules.py    the rules (docstring = the frozen rule text) and tools: pins (PINS3), armenv (--dump), v2log, e7outs,
+                         e7ref, bytes, window (gate 2B's, verbatim: KARL_NIGHT_1119 or weekday 07:00-18:00), startlines, rules,
+                         decide, selftest. IMPORTS port0211_rules.py (BASE_PRESENT / ABSENT), switch_rules.py (port_pins,
+                         test_form), make_configs0217id.py
+  make_configs0217id.py  P2 (s2 --write, DONE once 11-20 07:3x -> results/r26/port0217/r26-port0217-s2.json, sha256
+                         47886f3a099f...) and the arms P2H, P2OFF, ST, SV (at run time into the gate's configs/)
+  sv_client.py           the served start's client: one request, ~1,300 tokens in (longer than --short-read 64), 256 out
+  gate-start.sh          the starter (a user unit): checks the .ready, waits for the three build units and any open gap, runs a
+                         snapshot of the driver, retries a busy refusal every 15 min for up to 6 h
+  gap-mock-test.sh       the driver and the starter against stubs (scratch/mock only)
+
+0. Before (NOT DONE: Karl 11-20 ~07:05 - no build unit until today's v0.2.16 gates are done). One build at a time, each a user
+   unit under nogap-run, logs in results/r26/port0217/logs/ (nogap-run's own log apart):
+     W=/home/USER/ai-speed-testing/strata-compare
+     systemd-run --user --unit=build-r26p0217 /bin/bash $W/work/r23/nogap-run.sh $W/results/r26/port0217/build-r26p0217-run.log /bin/bash $W/results/r26/port/build-r26p0217.sh engine
+     systemd-run --user --unit=build-v0217stock /bin/bash $W/work/r23/nogap-run.sh $W/results/r26/port0217/build-v0217stock-run.log /bin/bash $W/results/r26/port/build-v0217stock.sh all
+     systemd-run --user --unit=build-r26p0217t /bin/bash $W/work/r23/nogap-run.sh $W/results/r26/port0217/build-r26p0217t-run.log /bin/bash $W/results/r26/port/build-r26p0217.sh tests
+   Then the CPU checks at the desk (CUDA_VISIBLE_DEVICES empty): patch_guard_test on the gate's GGUF + strata-v0115/mtp/rt (the
+   form of results/r25/PREFILL_V2-PORT-0216.md) and the CPU ctest (build-r26p0217.sh ctest), compared with stage 1's
+   KNOWN_CPU_FAILS (REBASE-0217.md).
+   Check again before the gap: 8080 serves the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/):
+     .venv/bin/python -I -B work/r26/gate-0217id/gate0217id_rules.py selftest work/r26/gate-0217id/scratch/selftest   -> 37 / 0
+     .venv/bin/python -I -B work/r26/gate-0217id/sv_client.py selftest work/r26/gate-0217id/scratch/sv-selftest       -> 8 / 0
+     bash work/r26/gate-0217id/gap-mock-test.sh        (every scenario + the starter; "ALL CHECKS PASSED")
+     bash work/r23/nogap-run.sh work/r26/gate-0217id/scratch/dryrun.log /bin/bash work/r26/gate-0217id/gap-gate0217id.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s)" once the builds exist (before them: the build refusals, named). Writes only
+           scratch/gate-dry, scratch/gate-dry-logs, scratch/selftest-dry, scratch/rb-cache; no lock, no GPU query, no kernel
+           check, no request to any port; the research-queue hold file is never read.
+
+2. Review, then write the .ready the starter requires (the sha256, first 12 hex, of every file it names):
+     D=/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217id; W=/home/USER/ai-speed-testing/strata-compare
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; sha256 $(s $D/gap-gate0217id.sh), rules $(s $D/gate0217id_rules.py), mkcfg $(s $D/make_configs0217id.py), svclient $(s $D/sv_client.py), switch $(s $W/work/r23/switch-gap/switch_rules.py), ru $(s $W/work/r23/port0211_rules.py), g17 $(s $W/work/r22/g17_rules.py), s2a $(s $W/results/r25/port0216/r25-port0216-s2.json), p2 $(s $W/results/r26/port0217/r26-port0217-s2.json), starter $(s $D/gate-start.sh)" > $D/gap-gate0217id.sh.ready
+   (The other files the gap runs are sha-recorded in rules.txt at the freeze and flagged by decide if they change.)
+
+3. Start the starter as a user unit (no argument), on a weekday, early enough (the driver's first window check wants the
+   pre-gap estimate + the worst case, 5 + 70 min, before 18:00: start by ~16:40; begin itself by 16:50):
+     systemd-run --user --unit=gate0217id --description="v0.2.17 identity gate" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217id/gate-start.sh
+   Then confirm it runs: systemctl --user status gate0217id (active, its pid) and the first line of
+   results/r26/gate-0217id-starter.log. The pre-gap part (8080 serving) takes ~1 min. To stop it before the gap opens:
+   systemctl --user stop gate0217id (nothing changed).
+
+4. The gap (deadline G17ID_MAX_MIN = 50 min for new steps; GAP_MAX_MIN 70 for port_gap4.sh; a critical alert if the gap is still
+   open 25 min past the deadline). EXPECTED ~31 MIN WITH 8080 DOWN; WORST CASE 70 MIN:
+     step                                          expected   per-run limit (worst)              minimum to start
+     open (begin, engines gone)                    ~1         120 s wait                         -
+     2 patch_guard_test + v2 x 2 cards             ~3         caps 3, v2 10 + 10 min             5 (+ SV's 4)
+     3 exact7 x 4 (ST, P2OFF, P2H, P2H)            ~14        8 each                             5 (+ 4)
+     4 long40 + kernel_rule2 / 3 + p216 bytes      ~9         18                                 10 (+ 4)
+     5 the served start SV (one request)           ~3         8                                  4
+     6 the lock sweep, port_gap4.sh end            ~1         -                                  -
+   (2A's measured steps 11-19: unit tests 1.7 min for six programs, v2 runs ~1 min each, exact7 3.4 min a set, long40 8.7.)
+   A KERNEL ERROR stops it at once: the daily back, a critical alert, exit 3, kwatch NOT cleared.
+
+5. Outputs (results/r26/gate-0217id/): verdict.txt, five lines:
+     1  IDENTITY PASS | IDENTITY FAIL (named) | IDENTITY NOT DECIDED (named)
+     2  CARRY-OVER AS MEASURED (7/7 vs 2A's v0.2.16 reference, 0 of 40 vs 2A's p216) | CARRY-OVER NOT BYTE FOR BYTE (named)
+     3  LONG40 kl2 X, kl3 Y
+     4  V2 5080 X, 4060ti Y
+     5  NOTHING SWITCHES: 2D next, on the rebased engine
+   decision.txt / .json, e7ref.json (the rebased port's exact7 reference, only when the repeat passed), result.txt,
+   result-line.txt, summary.txt, gates.txt, rules.txt, configs/, englog/ (incl. sv.env.json), ut/, pfy/, sv/sv.json,
+   kl-p217.txt, kl3-p217.txt. The starter's log: results/r26/gate-0217id-starter.log.
+
+6. The priority-rule override (only on Karl's word): a dated reason line in
+     /home/USER/ai-speed-testing/strata-compare/tmp/gate0217id-priority-done
+
+7. After: tell Karl the verdict lines (verdict.txt, decision.txt), the CARRY-OVER line first. NOTHING SWITCHES.

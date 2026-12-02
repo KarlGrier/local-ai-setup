@@ -1,0 +1,38 @@
+=== 2026-11-20 09:59:26 gap-gate0216fk.sh : FK (the fork's shadow on long40) + Q2N (stock v0.2.16's q4_mid prefill_fused_iq_test_q2n)
+config FK: engine-r25p0216fk, 54 env keys, GR_FORK=1 SHADOW=1 PREFILL_V2=1 GR_V3=1; = kldiag2's P2F apart from the engine and the shadow's keys
+=== 2026-11-20 09:59:26 port_gap4.sh begin (the window check inside: 54 min must end inside the window: weekday 07:00-18:00 and Karl's working window)
+2026-11-20 09:59:26 port_gap4: hold set; waiting for the running research run to finish
+run-strata: not running
+2026-11-20 10:00:12 port_gap4: gap open: test lock held (pid 2555456), 8080 stopped
+=== 2026-11-20 10:00:12 FK step 0: the shadow's GPU selftest (/home/USER/ai-speed-testing/strata-compare/strata-r25p0216fk/build-fk-tests/gr_shadow_selftest, card GPU-UUID-RTX5080)
+=== 2026-11-20 10:00:13   selftest rc 0: gr_shadow_selftest: 69 checks, 0 failures (32 clean reads)
+=== 2026-11-20 10:00:13 arm FK: pf_yardstick long40 (/home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216fk/configs/FK.json; the shadow log /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216fk/shadow.log)
+  fk: 40 prompts, 40 logit rows
+  fk:   strata: prompt experts: v2 kernels for IQ3_XXS gate/up (17 of 48 layers), IQ4_NL down (39 of 48 layers) (STRATA_PREFILL_V2=1, adapted from Basalt)
+  fk: 2026-11-20T10:08:48 gate0216fk-fk exit=0 514s min_MemAvailable=38.4GiB@52s min_5080_free=7350MiB@15s max_tree_RSS=48.7GiB max_swap_used=2.29GiB min_4060Ti_free=1179MiB ok
+=== 2026-11-20 10:08:48   FK: done (40 logit files)
+=== 2026-11-20 10:08:48 arm Q2N: stock v0.2.16 q4_mid prefill_fused_iq_test_q2n (ctest, cards GPU-UUID-RTX5080,GPU-UUID-RTX4060TI)
+=== 2026-11-20 10:08:54   Q2N: ctest rc 8 (0% tests passed, 1 tests failed out of 1)
+=== 2026-11-20 10:08:54 the gap's arms are done
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-20 10:09:34 port_gap4: WARNING: 0 MB swapped out while P028x started
+2026-11-20 10:09:34 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-20 10:09:34 kernel check after: ok
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216fk/pfy (10-26 rule, 40 prompts, NLL on 36) - bounds: KL mean <= 0.401361, KL p90 <= 0.402547, rows KL > 1 <= 4, changed top-1 <= 5.5, NLL above ref's (4.1273) <= 0.0860
+unfused    KL mean 0.161958  p90 0.365952  rows > 1: 3  changed top-1 5/40  NLL 4.2055 (+0.0782)
+cpushare   KL mean 0.364874  p90 0.215046  rows > 1: 3  changed top-1 5/40  NLL 4.0883 (-0.0390)
+fk         KL mean 0.100351  p90 0.188334  rows > 1: 1  changed top-1 3/40  NLL 4.3132 (+0.1859)  -> FAIL (NLL)
+p2f        KL mean 0.100351  p90 0.188334  rows > 1: 1  changed top-1 3/40  NLL 4.3132 (+0.1859)  -> FAIL (NLL)
+=== 2026-11-20 10:09:35 bytes: FK vs kldiag2's P2F: 0 of 40 first-token logit files differ (the shadow did not change the logits)
+engine start line: yes; log: START yes, 2 owners, 40 windows, 0 DIFF + 0 CTR lines, 0 WARN/ERR, 2 TOTAL lines, unshadowed fork reads: 0
+selftest: PASS (rc 0): gr_shadow_selftest: 69 checks, 0 failures (32 clean reads)
+  SHADOW OWNER mtp d0 on device 0: 752128 bytes of shadow buffers
+  SHADOW OWNER verify d0 on device 0: 752128 bytes of shadow buffers
+  SHADOW TOTAL verify d0 win=40 at=end reads=3880 rows=3880 over=0 ctr_before=0 ctr_after=0 records=0 | mixed n=3880 maxrel=1.25e-06 maxabs=7.63e-06 bitdiff=3880 nonfinite=0 | inject n=3840 maxrel=5.29e-07 maxabs=1.53e-05 bitdiff=3640 nonfinite=0 | lo n=0 maxrel=0 maxabs=0 bitdiff=0 nonfinite=0 not-written-by-upstream=3880 | rs n=3880 maxrel=1.73e-07 maxabs=6.1e-05 bitdiff=2719 nonfinite=0 | R_out n=3760 maxrel=0 maxabs=0 bitdiff=0 nonfinite=0
+  SHADOW TOTAL mtp d0 win=0 at=end reads=0 rows=0 over=0 ctr_before=0 ctr_after=0 records=0 | mixed - | inject - | lo - | rs - | R_out -
+  SHADOW END fork reads without a shadow: 0
+VERDICT NO DIVERGENCE in 3880 fork reads (every output within the tolerance, the counters 0)
+stock: status fail; parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than the ceiling of its class (no-MMQ rule) (timing); the model vs FP32: rel RMS 1.947e-02 worst 5.813e-01
+port (gate 2C-shapes, q4_mid): status fail; parity failed: Q2_0 / Q2_0: the int8-rounded model is further from FP32 than the ceiling of its class (no-MMQ rule) (timing); the model vs FP32: rel RMS 1.947e-02 worst 5.813e-01
+VERDICT stock v0.2.16 FAILS the same way (the same no-MMQ ceiling message): upstream's threshold at the synthetic q4 shape
+=== 2026-11-20 10:09:35 DONE (diagnostic, nothing switched; kernel check ok): FK shadow: NO DIVERGENCE in 3880 fork reads (every output within the tolerance, the counters 0); FK vs kldiag2's P2F: 0 of 40 first-token logit files differ (the shadow did not change the logits); FK KL (INFO): fk KL mean 0.100351 p90 0.188334 rows > 1: 1 changed top-1 3/40 NLL 4.3132 (+0.1859) -> FAIL (NLL); Q2N: stock v0.2.16 FAILS the same way (the same no-MMQ ceiling message): upstream's threshold at the synthetic q4 shape

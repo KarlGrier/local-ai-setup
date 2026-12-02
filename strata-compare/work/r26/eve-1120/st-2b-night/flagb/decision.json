@@ -1,0 +1,215 @@
+{
+ "rules_sha": "72e00ca64f70",
+ "gate2b": "2B NOT DECIDED (cold 128k, cold 200k, warm 16k, warm 128k, warm 200k)",
+ "checks": "PASS",
+ "names": [],
+ "reasons": [],
+ "missing": [],
+ "stopped": [],
+ "seen_at_the_stop": [],
+ "parts": {
+  "decode": "P2 AT LEAST AS FAST",
+  "cold 16k": "P2 AT LEAST AS FAST",
+  "cold 128k": "NOT DECIDED",
+  "cold 200k": "NOT DECIDED",
+  "warm 16k": "NOT DECIDED",
+  "warm 128k": "NOT DECIDED",
+  "warm 200k": "NOT DECIDED",
+  "short": "P2 AT LEAST AS FAST"
+ },
+ "slower_at": [],
+ "not_decided": [
+  "cold 128k",
+  "cold 200k",
+  "warm 16k",
+  "warm 128k",
+  "warm 200k"
+ ],
+ "decode": {
+  "verdict": "P2 AT LEAST AS FAST",
+  "per_slope": [
+   {
+    "slope": 2.3,
+    "verdict": "WITHIN NOISE",
+    "word": "WITHIN NOISE",
+    "change": 0.0,
+    "change_ms": 0.0,
+    "noise": 0.004101219330881976,
+    "base": 166.8441520162019,
+    "arm": 166.8441520162019,
+    "ref_tpw": 3.50249500998004
+   },
+   {
+    "slope": 3.03,
+    "verdict": "WITHIN NOISE",
+    "word": "WITHIN NOISE",
+    "change": 0.0,
+    "change_ms": 0.0,
+    "noise": 0.004101219330881976,
+    "base": 166.8441520162019,
+    "arm": 166.8441520162019,
+    "ref_tpw": 3.50249500998004
+   },
+   {
+    "slope": 4.2,
+    "verdict": "WITHIN NOISE",
+    "word": "WITHIN NOISE",
+    "change": 0.0,
+    "change_ms": 0.0,
+    "noise": 0.004101219330881976,
+    "base": 166.8441520162019,
+    "arm": 166.8441520162019,
+    "ref_tpw": 3.50249500998004
+   }
+  ],
+  "raw": {
+   "verdict": "WITHIN NOISE",
+   "word": "WITHIN NOISE",
+   "change": 0.0,
+   "noise": 0.016
+  },
+  "guards": {
+   "acceptance": "tokens/window 3.502 v 3.502 (+0.00 %, limit 4.45 %) ok",
+   "width": "mean window width (1 + drafts / windows) 4.367 v 4.367, at equal acceptance +0.00 % (limit 0.47 %) ok",
+   "tripped": []
+  },
+  "own_slope": 3.0214933643147166,
+  "net": 0.0,
+  "flag": "",
+  "n": [
+   4,
+   4
+  ],
+  "left": []
+ },
+ "cold": {
+  "16k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "rate": 0.0,
+   "rate_noise": 0.01,
+   "ttft": 0.0,
+   "ttft_noise": 0.01,
+   "n": [
+    3,
+    3
+   ],
+   "left": []
+  },
+  "128k": {
+   "verdict": "NOT DECIDED"
+  },
+  "200k": {
+   "verdict": "NOT DECIDED"
+  }
+ },
+ "warm": {
+  "16k": {
+   "verdict": "NOT DECIDED",
+   "n": [
+    1,
+    3
+   ],
+   "left": [
+    "c16B1 (the cached conversation not reused: f0 read 16017 > its bound 93; f1 read 16050 > its bound 97; f2 read 16077 > its bound 91; f3 read 16100 > its bound 87)",
+    "c16B2 (the cached conversation not reused: f0 read 16017 > its bound 93; f1 read 16050 > its bound 97; f2 read 16077 > its bound 91; f3 read 16100 > its bound 87)"
+   ],
+   "p2_not_reused": [],
+   "b_not_reused": [
+    "c16B1 (f0 read 16017 > its bound 93; f1 read 16050 > its bound 97; f2 read 16077 > its bound 91; f3 read 16100 > its bound 87)",
+    "c16B2 (f0 read 16017 > its bound 93; f1 read 16050 > its bound 97; f2 read 16077 > its bound 91; f3 read 16100 > its bound 87)"
+   ],
+   "p2_failed": []
+  },
+  "128k": {
+   "verdict": "NOT DECIDED",
+   "n": [
+    0,
+    0
+   ],
+   "left": [
+    "c128B1 (no follow-up records: the cold prompt was not answered)",
+    "c128B2 (no follow-up records: the cold prompt was not answered)",
+    "c128B3 (no follow-up records: the cold prompt was not answered)",
+    "c128P1 (no follow-up records: the cold prompt was not answered)",
+    "c128P2 (no follow-up records: the cold prompt was not answered)",
+    "c128P3 (no follow-up records: the cold prompt was not answered)"
+   ],
+   "p2_not_reused": [],
+   "b_not_reused": [],
+   "p2_failed": []
+  },
+  "200k": {
+   "verdict": "NOT DECIDED",
+   "n": [
+    0,
+    0
+   ],
+   "left": [
+    "c200B1 (no follow-up records: the cold prompt was not answered)",
+    "c200B2 (no follow-up records: the cold prompt was not answered)",
+    "c200B3 (no follow-up records: the cold prompt was not answered)",
+    "c200P1 (no follow-up records: the cold prompt was not answered)",
+    "c200P2 (no follow-up records: the cold prompt was not answered)",
+    "c200P3 (no follow-up records: the cold prompt was not answered)"
+   ],
+   "p2_not_reused": [],
+   "b_not_reused": [],
+   "p2_failed": []
+  }
+ },
+ "short": {
+  "verdict": "P2 AT LEAST AS FAST",
+  "n": [
+   3,
+   3
+  ],
+  "left": [],
+  "ttft": 0.0,
+  "ttft_noise": 0.02,
+  "rate": 0.0,
+  "rate_noise": 0.02,
+  "save": "THE SAVE BEFORE A SHORT PROMPT (11-07 amendment: excluded from both short numbers; INFO here): median B 0 ms v P2 0 ms over 24 / 24 counted prompts - below g17's 20-ms judging floor (INFO only)"
+ },
+ "needles": {
+  "B": {
+   "cold": [
+    3,
+    3
+   ],
+   "warm": [
+    12,
+    12
+   ],
+   "short": [
+    36,
+    36
+   ]
+  },
+  "P": {
+   "cold": [
+    3,
+    3
+   ],
+   "warm": [
+    12,
+    12
+   ],
+   "short": [
+    36,
+    36
+   ]
+  }
+ },
+ "startlines": {
+  "verdict": "PASS",
+  "why": "startlines_P2: 16 of 16 counted P2 starts - 5/5 wanted lines (the v2 kernels' line among them), none unwanted, the fork OFF and v2 on in the engine's and the server's environment as each served"
+ },
+ "admissions": {
+  "verdict": "PASS",
+  "why": "admits_P2: every counted P2 decode start admitted (the fetch tier exercised); admissions per window B 0.083 v P2 0.083 (P2 / B 1.00, INFO); B1 200 in 2400 windows; B4 200 in 2400 windows; B5 200 in 2400 windows; B8 200 in 2400 windows; P2 200 in 2400 windows; P3 200 in 2400 windows; P6 200 in 2400 windows; P7 200 in 2400 windows"
+ },
+ "flags": [
+  "warm 16k: the daily re-read a follow-up: a reuse bug on the daily - c16B1 (f0 read 16017 > its bound 93; f1 read 16050 > its bound 97; f2 read 16077 > its bound 91; f3 read 16100 > its bound 87); c16B2 (f0 read 16017 > its bound 93; f1 read 16050 > its bound 97; f2 read 16077 > its bound 91; f3 read 16100 > its bound 87)"
+ ],
+ "result_line": "2B NOT DECIDED (cold 128k, cold 200k, warm 16k, warm 128k, warm 200k) | DECODE P2 AT LEAST AS FAST (2.30 within noise, 3.03 within noise, 4.20 within noise) | COLD 16K P2 AT LEAST AS FAST, 128K NOT DECIDED, 200K NOT DECIDED | WARM 16K NOT DECIDED, 128K NOT DECIDED, 200K NOT DECIDED | SHORT P2 AT LEAST AS FAST | NEEDLES cold B 3/3, P2 3/3; warm B 12/12, P2 12/12; short B 36/36, P2 36/36"
+}

@@ -1,0 +1,17 @@
+v0.2.17 P3 SAMPLED GATE (work/r26/gate-0217p3s/gap-gate0217p3s.sh; rules gate0217p3s_rules.py, frozen f9520e5fd0b7): X = P3 (r26-port0217-p3.json on engine-r26p0217s2 f078f2684360: STRATA_GR_FORK=1, STRATA_POOL_DEP=1, STRATA_PREFILL_V2=1, undeclared_tool_calls call) against the daily as served (configs/P028x.json on engine-r23afetch 153ce47d3ef0) - the P3 sampled gate's sampled part; measurements only, nothing switches
+VERDICT: P3 SAMPLED GATE PASS
+SAMPLED (X = P3 vs R1 = the daily as served, the noise twin R2): PASS - D2(X, R1) 10.142 <= the noise bound 11.345 (band >= it whatever R2 gives)
+THE BASELINE: the daily's arms R1 / R2 ran live in this gap (the P3 sampled gate's form: sq.py has no stored-baseline mode; one scorer over every arm)
+START LINES (P3's served start sqX): PASS - 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork ON and v2 on in the engine's environment as it served (STRATA_GR_FORK=1, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork)
+LOSSLESS (X's config + sqX's slice): PASS; LOST ANSWERS (sqX): PASS
+P3 SAMPLED CHECKS: PASS
+  (info) gapend: INFO the gap's steps ended 17 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) ids: INFO rc 0: ids R2: 16 of 16 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217p3s/sampled/R2/score-ids.json
+  (info) score: INFO rc 0: scored 80 of 80 samples (46260 positions) in 640 s 
+  (info) sampled_decide: INFO exit 0: decision ALL PASS: X PASS
+  (info) info_swap_sqR1: 10:12:37 the step's first swap-out episode (a one-off push-out: logged only)
+  (info) pcie_sqR1: sqR1.englog: 0.40
+  (info) pcie_sqR2: sqR2.englog: 0.40
+  (info) pcie_sqX: sqX.englog: 0.40
+NOT COVERED here: exactness (the identity gate: results/r26/IDENTITY-0217-RESULT-1120.md), the serve gates (2C-serve on P3), speed (the final comparison P3 v the daily), pictures.
+NEXT: the sampled distribution holds on P3 within the noise bound; with 2C-serve on P3 and the speed comparison, the switch proposal is Karl's. Nothing switches (8080 stays the daily); every line here is a proposal to Karl.

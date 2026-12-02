@@ -1,0 +1,55 @@
+c6f6427d9 2026-11-22 engine: fix sm_60 dp4a fallback in vhead_bitplane and libstdc++-11 JVal map
+26350e438 2026-11-22 Release Strata 0.2.19 (Control and engines 0.1.65)
+00dd0cdc6 2026-11-22 hip: fix unified CI build for dflash2, nvfp4_decode_sm120 stub, and strata-inkling Win CRT
+c573b4e6c 2026-11-22 build(metal): add 0.2.19 CUDA/HIP stubs and fix Ninja/OBJCXX build in inkling2 Metal CMake
+d1f409140 2026-11-22 Merge f-0219-sm120: Blackwell sm_120, Ada sm_89, and Ampere sm_86 Flash-Next optimizations
+5462a7923 2026-11-22 perf(inkling2/cuda): Wave A-D loop fusions, W=4 adaptive Beam Tree DSpark, and zero-D2H serve hook
+b44b21f57 2026-11-22 Merge f-0219-ink-hip: AMD HIP Wave-6/7 decode fusions and W=4 Adaptive Beam Tree DSpark
+9a09d1eef 2026-11-22 Merge f-0219-ink-msycl: Metal 4 W=4 Beam Tree DSpark, barrier-free GEMV, and zero-D2H serve hook
+a6adfb9d9 2026-11-22 inkling2(hip): Wave-6/7 decode fusions & W=4 adaptive beam-tree DSpark
+22cea1178 2026-11-22 feat(inkling2/metal): wire dspark_spec_step_greedy adaptive Beam Tree + realized-gain cooldown into strata-inkling
+361a13adf 2026-11-22 perf(inkling2/metal): add W=4 parallel GPU Beam Tree DSpark, Bayes Sparse-MoE sizing, and M<=8 verify kernels
+c0e616850 2026-11-22 Merge f-0219-rdna3 Wave-2: NVFP4 WMMA prefill, em0=8 LDS decode, and gfx1151 Windows defaults
+168dcb093 2026-11-22 cuda/defaults: keep STRATA_HC_Q8 opt-in for 0.000 pts force_check parity
+a2ca43e53 2026-11-22 cuda: sm_120/121/89/86 Wave-2+3 decode/prefill multipliers, partial-cache fix, and defaults
+ce2a51b2e 2026-11-22 cuda/prefill: add MIT sm_120a/121a dense_fp4_tc and upgrade moe_fp4_tc v4
+7c3f971e1 2026-11-22 rdna3: Wave-2 NVFP4 WMMA prefill, IQ2_XS/NVFP4 LDS decode, staged h11p, and gfx1151 Win defaults
+575a752a2 2026-11-22 inkling2: discard raw thinking channel and strip remaining thinking leaks in host
+5d84abe07 2026-11-22 inkling2: enforce no-thinking mode (off only), wire --gpus 2 EP, fix cross-OS packaging entrypoint
+fea568331 2026-11-22 inkling2: fix MSVC atomic fence in ep_dual_gpu and set portable CUDA_ARCHITECTURES
+d3b59978e 2026-11-22 Merge f-0219-rdna3: RDNA3 gfx1100-1151 WMMA, PF_F16=2, WDDM coherent, and OCuLink optimizations
+6d355890f 2026-11-22 Merge f-0219-ink-app: Inkling-2-Mini TUI, Desktop GUI, serve dialect, and packaging
+f8ebab617 2026-11-22 rdna3: keep STRATA_GDN_CHUNKED opt-in on discrete gfx11 (32.6x lower 4K KL)
+9145ea30e 2026-11-22 Merge branch 'f-0219-ink-gguf' into f-0219-int
+c0e8cfa04 2026-11-22 Merge branch 'f-0219-ink-hip' into f-0219-int
+d52480efe 2026-11-21 Update 4 stale Hy4-Flash assertions in serve and tools tests
+5e162c0c3 2026-11-21 hy4flash/sycl: fix SB_FP16_LD stride in Battlemage SG16 XMX & SG32 SIMT kernels
+561d50e80 2026-11-22 Merge branch 'f-0219-ink-msycl' into f-0219-int
+145dc302e 2026-11-22 inkling2/hip: Wave-5 prefill WMMA/MoE/FlashAttn/ShortConv optimizations across RDNA2-4 and iGPUs
+c8f842343 2026-11-22 fix(inkling2/sycl): fix compile errors, VRAM cache eviction race, and OpenCL async/XMX paths
+c2b285b27 2026-11-22 perf(inkling2/metal): add S2..S6 LUTs, 2-pair coalesced sk23 MoE, sk5_mm8 DSpark, and 4-bucket tile planner
+6e546d0a1 2026-11-22 inkling2: reserve full multi-slot SWA/FP8 KV headroom before pinning experts
+c8c82e300 2026-11-22 rdna3: fix STRATA_VERIFY_DEVICE_HITS alias in expert_source and keep opt-in on discrete gfx11
+618e4f511 2026-11-22 inkling2: optimize sm_70 WMMA 4-CTA/SM, 12 GB VRAM fit, AVX2/NEON hybrid SIMD, and GB10 UMA MemAvailable
+cd606e41d 2026-11-22 inkling2: ensure DGX Spark GB10 (sm_121, linux-aarch64) auto-selects SQ-20 UMA
+0080d9f24 2026-11-22 inkling2: add 16-byte hardware P2P roundtrip probe in ep_dual_gpu
+1dc24778f 2026-11-22 inkling2: add CUDA hybrid engine, sm_60..sm_121a TC/WMMA kernels, and DSpark/QA fixes
+c33083fe9 2026-11-22 feat(inkling2/sycl): integrate SG16 predictive hybrid MoE, XMX DPAS acceleration, and 8GB Arc fixes
+a3cdbc542 2026-11-22 feat(inkling2/metal): add Metal 4 matmul2d Neural Accelerator, Split-K GQA, and exact low-rank M_eff DSpark
+8e72886ca 2026-11-22 inkling2(hip): Wave-3/4 WMMA prefill, RDNA4 iu8 MoE, hipBLASLt, Split-KV & Predictive CPU/RAM Hybrid
+431a26db1 2026-11-21 cuda/cpu: sm_120 & sm_86 prefill, decode, DFlash2 TC, and default stack optimizations
+84e2e13aa 2026-11-21 perf(inkling2/hip): Wave-2 native BF16 WMMA, 2x-occupancy Grouped-MoE, split-KV & 1-pass DSpark
+9c862f982 2026-11-21 strata-inkling: unified HF safetensors + GGUF loaders, Graph-Doorbell NUMA offload, and Dual-GPU EP
+c012bb292 2026-11-21 inkling2(metal): flattened BM=32 simdgroup_matrix MoE, 40-core controllers & fused M=1 pipeline
+d99344738 2026-11-21 inkling2: add native NVIDIA CUDA backend (sm_70..sm_121a) with Blackwell mxf4nvf4/mxf8f6f4 TC, INT8 S_K TC, DSpark GPU drafter, and 1..64 batching
+d31256b79 2026-11-21 rdna3: Phase 3 CU-safe/WDDM-safe WMMA DFlash2, rdna_gr, rdna_mmvq, and GDN megakernel
+bbb22af24 2026-11-21 rdna3: Phase 2 native_h11p_kernel (PF_F16=2) and discrete moe_p1a FL=3 across gfx1100-1151
+34b82b540 2026-11-21 rdna3: Phase 1 WDDM coherent alloc, gfx1100-1151 defaults, and AVX512BW+VNNI ZMM dots
+199ecbd7e 2026-11-21 inkling2: complete multi-gen AMD ROCm/HIP backend (RDNA4, RDNA3/3.5, 780M/890M/Strix Halo, RDNA2)
+d8540c133 2026-11-21 inkling2: add TUI, Desktop GUI, control, private HF auth, serving, and Docker support
+c18dd8be2 2026-11-21 inkling2: add Apple Silicon Metal and Intel Arc SYCL SG16 backends
+a46a5823a 2026-11-21 inkling2: apply per-head q_l2_clip and rel_l2_clip scales in CPU backend
+e78cd033c 2026-11-21 cuda: add clean-room bit-plane LM head, INT8 TC dense GEMM, and mxf4nvf4 v2
+1f5f53e14 2026-11-21 inkling2: add standalone strata-inkling v1.1 engine, 1..64 batching, vision, and serving
+b60658cae 2026-11-21 hip: first-class Radeon 780M (gfx1103) and Strix Point (gfx1150) iGPU support with UMA coherent GTT allocation and <=1s TDR/MES guards
+a14c910fe 2026-11-21 Engine: rebase MIT sm_120a/sm_121a mxf4nvf4 prefill and partial-VRAM device hit planning onto 0.2.18

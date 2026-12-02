@@ -1,0 +1,39 @@
+     1	87d2aafbe serve: --side-stash N keeps the cached conversation through unrelated short requests
+     2	bf52f35aa serve: --chat-cache N keeps other conversations in RAM
+     3	a0e23857c serve: --chat-cache keeps the shared-prefix checkpoint with the session when it parks
+     4	0b5ecaf33 serve + web app: Web search switch - web_search / fetch_page run by the server (SearXNG)
+     5	ba16fda33 web search: tell the model today's date (in web_search's description); www. and the bare host are the same site in fetch_page's allow-list
+     6	16c148df2 round 11 A.2: STRATA_ROUTER_Q8K=1 - the doorbell also writes ggml's Q8_K rows of the FFN input (bit for bit quantize_row_q8_K_ref; one block per superblo
+     7	78d963719 round 11 A.2: the Q8_K rounding is ggml's nearest_int bit for bit (magic-number add), also where -127/max overflows
+     8	0b9580d45 round 11 A.2: bsums sum the stored int8 values, as ggml does
+     9	dd8c19e34 round 11 A.2: a NaN product rounds as x86's default NaN does (0)
+    10	6a57acc06 #619 (code only; its docs conflict with 0.1.39's MODELS.md): read qwen4exp.nextn_predict_layers - the architecture check compares the trunk (block_count 
+    11	812602daf round 13 P3.4: serve/model_check.py - the server's fixed template strings checked against the model's tokenizer and template at start
+    12	93999ab86 chat cache: dropped with v0.1.43's non-finite guard (#879) - after a non-finite window the next request also drops every --chat-cache conversation (at th
+    13	969e1c8dd reasoning: a </think> inside a code fence of the reasoning is quoted text - held until the fence closes; a fence the model never closes falls back to the
+    14	92408b4a2 web search: a Tavily fallback when SearXNG fails or returns fewer than 3 results (local; dormant until ~/.config/deep-research/tavily.key exists; deep-re
+    15	eaf000303 web search: the fallback after SearXNG is Exa (Lite), then Tavily (local; each dormant until its key file in ~/.config/deep-research exists; deep-researc
+    16	e0b7e401c chat cache: an owner tag on parked conversations and chat_drop=TAG (local, 2026-10-19)
+    17	41d16808f answer_room continuation on v0.2.15: keep=1 only, on upstream's thinking-budget hold (r25 port of 343f4ef48)
+    18	b9ad8abac round 11 B.1: STRATA_GR_FORK=1 - fork Eddoursul's hyper-connection read (9ef275e + 803e165 + 8290279 + 3d133ba: the down projection split by input slices
+    19	71a0a3f4e round 11 B.1 on v0.1.39: the fork read gets its own scratch - 0.1.39's batched PLE writes its keys into xn_
+    20	c303ccf43 round 13 P2.3: patch guards - every local engine patch's assumptions about the model checked at startup
+    21	3369a59be round 13 P2.3: the gr_fork guard does not check the GGUF's hc weight type (the pack stores them in BF16: iq_pack converts Q8_0) - a false positive found 
+    22	d74ae7340 round 15: the B.3 guard (mmvq_il) goes with B.3 - on v0.1.40.2 STRATA_MMVQ_IL is upstream's own switch (F4, on by default), which the guard must not turn
+    23	8b9f0ab51 sampling: exact speculative sampling for sampled requests (STRATA_SPEC_EXACT=1, off by default)
+    24	f9fc065a2 round 12 B (A1): STRATA_COST_GATE=FILE - a cost-aware draft length: draft d joins the window while the product of its steps' predicted acceptance (a tabl
+    25	7a60d1ca8 cost gate: past the steps its table prices, the window goes on by --spec-min-p (it stopped there: every gated window was capped at 3 drafts above --spec 
+    26	ad12e2174 draft length: STRATA_DRAFT_CUM=1 - Basalt's cumulative, per-request adaptive rule, for greedy and sampled windows (off by default)
+    27	b4b83b329 r23 port: web search keeps v0.2.11's lost-answer guard (#3961) - a round without its end event now ends without one (done reset per round); iq_pack reads
+    28	5600c0623 serve: a request naming the model that is not running gets a clear 400 (config model_not_running; Karl 11-06) ported to v0.2.13: applied cleanly (r22-por
+    29	911a9d369 v0.2.13 port: STRATA_GR_FORK is built for Flash-Next's hyper-connection shape only (Karl 11-09, option (a))
+    30	04e74accc v0.2.13 port: STRATA_MANIFEST records the resolved STRATA_GDN_TC / STRATA_GDN_CONVL2
+    31	9aa7c79aa v0.2.13 port (test only): gr_parity's multi-token part and its real-dimension section take the compiled geometry
+    32	e9fa6d5f2 v0.2.13 port (r23, backlog I, Karl 11-09): STRATA_ADAPT_FETCH beside the helper cache, carried from r23-adaptfetch
+    33	753278f91 v0.2.13 port: shape-following fixes in our guards, stash and test (SHAPES-AUDIT.md F9, F11, F12, the --edge note)
+    34	53feed3a3 patch guards: STRATA_DRAFT_CUM's guard (r25 port, split out of 8331f04f7)
+    35	f80ea370c r22: STRATA_PREFILL_V2 - v2 fused prompt expert kernels for IQ3_XXS gate/up and IQ4_NL down, adapted from Basalt (MIT), src/prefill/moe_fused_iq.cu at d9
+    36	a44a5f566 r22 gap 16: STRATA_PREFILL_V2 takes the current kernels' term - acc = fma(round(d_w * d_x), dot, acc) as native_kernel, not Basalt's fma(round(dot * d_w)
+    37	06ffa5533 v0.2.13 port: STRATA_PREFILL_V2 follows the compiled geometry, as upstream's b273c8006 did for its kernels (Karl 11-09)
+    38	e0cb99079 v0.2.13 port: shape-following fixes in our guards, stash and test (SHAPES-AUDIT.md F9, F11, F12, the --edge note)
+    39	351f41343 serve: config "undeclared_tool_calls": "call" - a well-formed call of an undeclared tool goes out as a call (Karl 11-14)

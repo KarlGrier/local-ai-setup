@@ -1,0 +1,121 @@
+gatehelper_rules.py - r26 (written 2026-11-20 at the desk, NOT RUN on gate data; only its selftest ran, on stored and
+synthetic data): THE HELPER GATE (Karl 11-20: "Bring the helper measurement forward, before the port switch: one short gap on
+the daily (the result doesn't depend on the port). Arms, 4 v 4 on the adjusted metric: today's daily (full helper), the helper
+limited to about half its slots, and no helper at all (main card and CPU only). Report decode for each and the cache hit split
+(main / helper / PCIe / CPU)."). ONE GAP, THREE ARMS, all on engine-r23afetch (153ce47d3ef0, the daily's binary) with
+configs/P028x.json as the base (make_configs_helper.py: the arms and THE ONLY CHANGES, checked key by key):
+  H   (tag letter H)  the daily exactly as served (gate 2B's arm B: P028x's test form + INSTR), --expert-cache-device1 3300
+  HH  (tag letter M)  H with --expert-cache-device1 1650 (about half the helper's slots)
+  H0  (tag letter Z)  H with CUDA_VISIBLE_DEVICES = the RTX 5080 alone and no --expert-cache-device1 (main card and CPU only)
+MEASUREMENTS ONLY: 8080 stays the daily, nothing switches, nothing is built, no served config changes. Built from the reviewed
+decode machinery of work/r26/gate-0217s2d/ (its copy of gate 2B's decode part), COPIED, never edited: base_rules0217s2d.py
+here is that gate's gate0217s2d_rules.py byte for byte (sha256 c64e90947aa2, checked by the selftest and named in the .ready);
+this file imports it for gate 2B's decode rule (dec_rows / adj_at / decode_line: the seeded six, the acceptance-adjusted metric
+with both guards, the verdict at slopes 2.3 / 3.03 / 4.2, the noise model - r24's ADJ), the start counting (start_counts),
+the working window (window_ok: gate 2B's, weekday 07:00-18:00), the client check and the prompt plan. The driver freezes this
+text (and the sha256 of every file the gap runs) into the gate's rules.txt before the gap opens; `decide` flags a later change.
+
+THE ORDER (12 decode starts, an interleaved ABAB-style order across the three arms, 2B's / 2D's idea):
+  H1 M2 Z3 Z4 M5 H6 H7 M8 Z9 Z10 M11 H12   (H = H, M = HH, Z = H0; every arm 4 starts, each arm's starts spread over the gap)
+then THE NEEDLE STARTS (INFO): sH1 sM1 sZ1 - one fresh server of each arm with gate 2B's short prompts (prompt_client.py --short,
+the reviewed client byte for byte: 12 cold prompts of ~300-900 tokens, each with a code to find; every answer checked, as 2B).
+Each start a fresh test server (with_server.sh), confirm_client.py --set main (the seeded six: think-s1, code-s1, W3-s1, R1-s1,
+R4-s1, R4-s2), the decode instrumentation on.
+
+THE DECODE RULE (gate 2B's, UNCHANGED IN METHOD; base_rules0217s2d.decode_line, the strict rule's words): HH vs H and H0 vs H,
+each 4 v 4. Per start t = generated / windows and m = generated ms / windows (r24 start_stats); adjusted time = m - SLOPE x
+(t - H's mean t); adjusted tok/s = 1000 x H's mean t / the mean adjusted time; noise = max(the larger half-range, 2 SE of the
+difference from the pooled per-start sd - at least the fit's 0.29 % -, the 0.3 % floor). THE TWO GUARDS: (1) acceptance beyond
+2 SE (sd at least 3.15 %) -> NOT DECIDED; (2) the window-width mix at equal acceptance beyond 2 SE (sd at least 0.33 %) -> JUDGED
+ON RAW tok/s (1.6 % floor). Each slope's word BETTER / WITHIN NOISE / SLOWER; the decision: FASTER (BETTER at every slope) /
+SLOWER (SLOWER at every slope) / WITHIN NOISE (no slope SLOWER, not all BETTER) / NOT DECIDED (the words differ across the
+slopes with a SLOWER among them, the acceptance guard, fewer than 4 counted starts a side). Reported per arm: raw tok/s and the
+adjusted tok/s at the three slopes (all at H's tokens/window).
+
+THE CACHE HIT SPLIT (per arm: fractions of ALL ROUTED decode entries, the mean over the counted requests - every engine run's
+lines in every counted decode start; the pooled sums as INFO). From the daily's source (strata-r22p028x's object store at
+r23-adaptfetch f381bfdf, the tree engine-r23afetch was built from; src/core/expert_source.cpp expert_pool_dispatch, the
+window path a native pack takes; src/program/generate.cpp the per-request lines):
+  every routed entry (token x expert) of a decode window gets a kind (expert_source.cpp:4986-5113): 0 = the main card's cache
+  holds it (++cache_hits, :5212), 1 = the PCIe share copies its blob for the main card to read (++offload_entries, :5213),
+  2 = a helper GPU computes it (RemoteExperts::begin claims a row the helper's cache holds, :5113; ++offload_entries, :5213),
+  -1 = the CPU pool computes it (++cache_refused, :5222), -2 = a tail-skipped expert (off: STRATA_ROUTE_TAIL_SKIP=0).
+  "decode expert cache hit rate: X% (HITS hits / LOOKUPS lookups); N more read by the GPU over PCIe or from another GPU (P% of
+  all R routed)" (generate.cpp:17799-17808): HITS = cache_hits, LOOKUPS = hits + admitted + refused, N = offload_entries,
+  R = LOOKUPS + N, each the decode's own (the baselines decode_hits0 / decode_look0 / offload0 at :16281-16286, after the
+  prompt). So EXACTLY: main = HITS / R; CPU = (LOOKUPS - HITS) / R; offloaded (PCIe + helper) = N / R (H0: no helper, so
+  PCIe = N / R exactly).
+  "CUDA1: E expert entries, ..." (generate.cpp:17958-17966): E = RemoteExperts::computed() (remote_experts.cpp:297, one per
+  claimed row - the same unit as a kind-2 entry) since the REQUEST began (remote_before at generate.cpp:14351, before the
+  prompt): it also holds the helper's rows of the prompt's own windows (a fresh read of up to --short-read 64 tokens runs in
+  windows; the chunked prompt path takes helper blobs through RemotePrefillSource, which counts no row). There is no
+  decode-only helper counter, so THE HELPER / PCIe SPLIT IS DERIVED:
+    helper = min(E, N - Pd) / R,   PCIe = (N - min(E, N - Pd)) / R
+  with Pd = the decode timing line's "PCIe p" (per layer-window, distinct experts fetched: ++pcie_experts once per fetched blob,
+  expert_source.cpp:5048) x windows x 48 layers - a lower bound on the PCIe entries. The helper share is therefore an upper
+  bound (its prompt-window rows included, at most min(prompt read, 64) x 480 routed rows a request: INFO), the PCIe share a
+  lower bound; main and CPU are exact. A request with no CUDA1 line has helper = 0 (H0 must print none; H / HH must).
+  (Real data, 2B's stored daily starts: B1's first request R = 642240, main 75.57 %, CPU 7.39 %, offloaded 17.04 % =
+  helper 13.05 % + PCIe 3.99 %.)
+
+START LINES ON EVERY COUNTED START (REQUIRED via startlines_all; sl_TAG = armlines on the start's engine-log slice): H / HH:
+"CUDA1: N additional experts" with N = 3300 / 1650 and "CUDA1 context ready"; H0: no "CUDA1" line at all; every arm: "GPU 0:
+NVIDIA GeForce RTX 5080", "expert cache auto: ... -> N slots" and "expert cache N slots" (the main card's cache: the resolved
+slots are reported per start; arms whose main-card slots differ -> a FLAG, as the main cache is a byte budget capped by free
+VRAM), "MiB of VRAM free with everything loaded". VRAM per card (INFO): those lines and an nvidia-smi reading (uuid, used,
+total) taken inside each start's chain after the server is ready.
+START GATES (every server start; 2D's rule): env_TAG (port0211_rules.py envcheck --ngpu 2 | 1 --pins), fenv_TAG (this file's
+armenv: exactly one engine of the daily's binary, every config env key - CUDA_VISIBLE_DEVICES among them - in the engine and
+its server, no fetch / instrumentation / device key behind the config, the engine's --expert-cache-device1 as the config's
+(none for H0), the parent server.py names the config), line_TAG (the fetch=2 start line), fatal_TAG: a FAIL = FAIL (named);
+foreign_ / void_ / swap_ (THE STANDING SWAP RULE) / rc_ / timeout_ / mem_ (MemAvailable < 12 GB twice): the start is LEFT OUT.
+THE KERNEL-ERROR STOP: the starts named by kstop / kfail are not counted; the result says "stopped" and is NOT DECIDED.
+REQUIRED (decide): build_daily, cfg, client_ok, reqplan, promptplan, lost_answers, lossless_H / lossless_HH / lossless_H0,
+startlines_all. INFO: admits_ARM (the fetch admissions), cont_ARM (the continuations), needles, VRAM, pcie_TAG.
+
+THE RESULT (verdict.txt, six lines; decision.txt / .json; result-line.txt):
+  1  HELPER GATE: HH vs H <FASTER | SLOWER | WITHIN NOISE | NOT DECIDED>, H0 vs H <...> (decode, 4 v 4 ...) - or
+     HELPER GATE FAIL (named) / HELPER GATE NOT DECIDED (named) when a REQUIRED check failed / is missing or a stop came
+  2  DECODE per arm: raw tok/s and adjusted tok/s at 2.3 / 3.03 / 4.2 (each against H: the change, the noise, the word)
+  3  HIT SPLIT per arm: main / helper / PCIe / CPU (% of all routed decode entries, means over the counted requests)
+  4  MAIN CACHE AND VRAM per arm (the resolved slots, the helper's experts, VRAM free / used per card)
+  5  NEEDLES (INFO) and the FLAGS
+  6  NOTHING SWITCHES
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  armenv EXE CONFIG --sha S --letter L [--dump F] [--mock-env F] / armlines ENGLOG --letter L [--vram CSV] [--out JSON] /
+  split ENGLOG --letter L / window MINUTES / client FILE / promptplan OUT / order dec|short|all / rules OUT / decide OUTDIR /
+  selftest SCRATCH   (every gate subcommand also takes --gate --gates)
+
+The files this gate runs, imports or reads as configs (sha256, first 16 hex, at the freeze):
+  work/r26/gate-helper/gap-gatehelper.sh 5b09528693809eaa
+  work/r26/gate-helper/gatehelper_rules.py 81b1f67490d0bda1
+  work/r26/gate-helper/base_rules0217s2d.py c64e90947aa27dac
+  work/r26/gate-helper/make_configs_helper.py 2a2d7d299ba0e688
+  work/r26/gate-helper/prompt_client.py 0df9e38709ce830c
+  work/r26/gate-helper/gate-start.sh 9156d024138458a9
+  work/r26/gate-0217s2d/gate0217s2d_rules.py c64e90947aa27dac
+  configs/P028x.json 88e6f86797e2afc3
+  work/r25/gate-0216s2b/prompt_client.py 0df9e38709ce830c
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r24/gaps/r24_rules.py fd0e6ef0b75b1db7
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/basalt_fix_rules.py 57e084be7983d644
+  work/r23/basalt_rules.py 5fb44880d107f797
+  work/r23/sampled-qwen/sq.py 477ca403318425fe
+  work/r23/confirm-0213/confirm0213_rules.py d256719406fa9da5
+  work/r23/confirm-0213/confirm_client.py ed7535323dbe7c7a
+  bringup/lib/run.sh 310c36dcd1ef3945
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/guard.py 77992eb71027afb5
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/gap9_verdicts.py 578dd45559432581
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  results/r25/gate-0216s1/coldplan.json 6d688d1d4c28a5ea
+  engine-r23afetch/SHA256 84fc9d55cd865ba3
+  strata-r22p028x/serve/server.py e0a11399a3c3ad59

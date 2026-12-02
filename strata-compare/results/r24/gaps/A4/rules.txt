@@ -1,0 +1,618 @@
+r24_rules.py - THE RULES AND TOOLS of the r24 gap driver (work/r24/gaps/gap-r24.sh), engine-speed round 1111. Written
+2026-11-13 at the desk; NOT RUN on a gap: only `selftest`, the driver's --dry-run and its --mock test ran. One driver, one
+ARM FILE per gap (work/r24/gaps/arms/<GAP>.json: its arms, steps, minutes and decision text); this file checks an arm
+file, writes the per-step configs, plans the steps, checks every engine as it serves, reads the logs and writes the
+decision. Inputs (binding): results/r24/PLAN-MAIN-1113.md (testing rules), PLAN-EXPERIMENTAL-1113.md (ground rules, X5 X6
+X7 X9 X14), GAP-SCHEDULE-1113.md (P2, P3, the gap table, Karl's answers of 11-13), A0/DESK-A0.md (switches, pool layout).
+MEASUREMENTS ONLY: 8080 stays the daily (configs/P028x.json, engine-r23afetch 153ce47d3ef0), nothing switches, nothing is
+built, no served config changes. A verdict here is a proposal to Karl, never an adoption.
+
+THE CONFIGS (written at run time into the gap's configs/, one per step): configs/P028x.json's TEST FORM (the picture reader
+and its keys stripped, as switch_rules / sq.py strip it), the exe = the gap's engine (ENGINES, by sha256), its own engine
+log, STRATA_DEBUG=1 (server.py's raw-ids line for the client; the engine binary must not read it), then the step's FORM:
+  free     as served (adaptive tier, --pcie-frac auto, the lookup drafter at its default): FREE-RUNNING
+  record   --pcie-frac 0.40 (pinned) + the lookup choice (arm file "lookup": off = --spec 8 --mtp-max-t 7 --suffix-draft 0:
+           verifier and drafter max_t 8, S_mtp 7, 6 drafts = the served sizes (FORMATS.md 13:36, checked against the code);
+           served = unchanged) + STRATA_WINDOW_RECORD=<rec/TAG.wrec>; a fresh start, the plan's fixed order
+  replay   the record form's flags + STRATA_WINDOW_REPLAY=<the record or a fixture> + STRATA_WINDOW_RECORD=<its own>
+           (+ STRATA_WINDOW_REPLAY_DRAFT=1 where the arm file says the drafter's time belongs in the window)
+  placement "held" (KERNEL arms): --adapt-swaps 0 + --expert-cache 2500 (exact7's pin, slots compared between starts);
+           "adaptive" (CACHE-POLICY arms): the tier on - the same token rows, routing recomputed live, each policy decides
+then the arm's own env (None removes a key), args and P1 instrumentation groups (P1_IFACE; a group whose switch name is
+not known yet refuses the step). Every config is rebuilt and compared by `configs --check` before the gap opens.
+EVERY START (one fresh test server, bringup/lib/with_server.sh, 127.0.0.1:8081, PAID_SEARCH_KIND=test, the standard
+sampling T 1.0 / top-p 0.95 / top-k 20 / min-p 0.05 in every request body, checked by the client): `envchk` as it serves
+(exactly one engine of the gap's binary = its sha256; the config's env exactly and no other STRATA_* key; 2 GPUs;
+argv = [exe, --serve, *the config's args]; the parent server.py names this config); `lines` on its engine-log slice
+(exactly one "engine started" line = the config's command line; the EXACT-sampling line; no fatal line; the form's lines:
+pinned share = no PCIe probe / share line; held placement = "STRATA_ADAPT_FETCH is off (the adaptive tier is off)";
+adaptive = the fetch=2 start line; lookup off = no lookup windows; the arm's require / forbid lines; the slot counts);
+the driver's watch (a foreign GPU user, VmSwap > 0 of this gap's engine, MemAvailable < 12 GB on 2 polls in a row, the
+time limit, the client's rc, a leftover after the run, a kernel check). Any FAIL leaves THE START out (named).
+FIXED WORK = a replay start whose client ids equal its record's start's (`samework`), whose own record equals the
+replayed one (fw_harness.py fidelity) and whose logs hold no "MISMATCH - not a faithful replay" / "ERR replay" / STOPPED
+line (the engine's own check against the E line: windows, handed-out tokens, finish); kernel arms also need MATCHED slot
+counts with their base. Its speed number = ms per decode window (the decode-timing line where both sides have it, else generated ms /
+windows from the stats line - the same source on both sides). FREE-RUNNING speed = decode tok/s (generated / generated
+ms, summed over the requests); acceptance and adaptation included.
+THE SPEED RULE (each comparison, interleaved starts): change = mean(arm) / mean(base) - 1 (ms: lower is better; tok/s:
+higher); noise = the larger of the two arms' half-ranges relative to the base mean; BETTER beyond noise / WORSE beyond
+noise / WITHIN NOISE; fewer than the arm file's min_starts complete starts on a side = NOT DECIDED (the short side named).
+With 2-3 starts a side this is a screen (a no-change false alarm of ~10-15 % at 3 v 3, the 11-10 simulation), not proof.
+THE CONTRACTS (a comparison counts only when its contract holds):
+  byte       exact7 (bringup/lib/exact7.sh, pin 2500) of the arm against the base in this gap: 7/7 identical with slots
+             MATCHED = BYTE-IDENTICAL; fewer = DIFFERS (drop, correctness); slots DIFFER = NOT DECIDED (the slot-pin rule)
+  rounding   THE DECODE-PATH CHECK (review 11-13): the arm and the base replayed in the same windows with the top-8 logits,
+             plus a base repeat (fw_harness.py kernelcmp): per position the greedy picks and the top-1 logits, the arm's
+             difference from the base over the larger of the repeat's and A1's width-to-width difference by THE X2 RULE
+             (the whole 95 % interval <= 1.0 = PASS, wholly > 1.0 = FAIL, whatever its width; straddling 1.0 decides
+             only with a half-width <= 0.10, by its point; else NOT DECIDED) = ROUNDING-LEVEL ON THE DECODE PATH; not run = NOT DECIDED. The yardstick KL rule on pf_yardstick
+             long40 (THE PROMPT PATH, experts on the CPU) is a no-regression check only: its FAIL breaks the contract
+  placement  the arm changes only where threads / caches run: outputs unchanged BY DESIGN, NOT TESTED here (said so)
+  policy     a cache-policy arm: the admission read-back (STRATA_ADAPT_FETCH_VERIFY + STRATA_ADAPT_CHECKRES) must report
+             0 differing slots and 0 mismatched windows; outputs differ by tier rounding by design (not judged here)
+  distribution  the Qwen sampled-distribution test (work/r23/sampled-qwen/sq.py, its frozen rule) PASS before the speed
+             result counts (A5, Karl 11-13)
+X8 (P4's binary): its own last line decides EQUALITY (bit equality: EQUALITY PASS / KILL THIS ROUND (correctness) / NOT
+DECIDED, with its exit code, the step's watch FAILs honored); the X8 GRADE (Karl 11-13) is the full read's packed / served time ratio on the width mix
+(A1's width histogram when A1's record exists - the weighted means of the per-width bounds, conservative both ways - else
+the binary's equal-weight line; the decision says which): 95 % upper bound <= 1.01 = SCREEN PASS ("not slower": the freed
+VRAM is worth ~150-190 more expert-cache slots - the next step is a whole-window test with them added, which decides the
+win); 95 % lower bound > 1.01 = KILL THIS ROUND (slower); anything else = NOT DECIDED (resolution too poor).
+PRIVATE GAPS (Karl 11-13: B1, X9): every raw corpus-bearing output (records, traces, request records, engine / server
+logs, configs) lives under tmp/r24-b1-private/ (umask 077: 700 dirs, 600 files); only the decision / summary / gates /
+rules / result text is copied to results/r24/gaps/GAP/. Every gap first runs work/r24/pregap-nvrm-check.sh (0 PASS, 2
+not yet = busy, else refused).
+VERDICT WORDS: comparisons - KEEP CANDIDATE (better beyond noise AND the contract holds: a proposal to Karl, nothing
+switches) / DROP (within noise or worse) / DROP (CORRECTNESS) / NOT DECIDED; experimental items - SCREEN PASS / KILL THIS
+ROUND (the reason) / NOT DECIDED; diagnostics - a READ-OUT or a documented LIMIT. Never "adopted", never "proven".
+Wording per gap is the arm file's "decide" text, frozen into rules.txt with this docstring before the gap opens.
+THE FORCED-PATH FIXTURES and the width-to-width rule: fw_harness.py (its docstring). Until FORMATS.md is adapted, every
+step that records or replays is refused (the gap does not open); A5 and X14ref need no record.
+
+
+THE ARM FILE (frozen):
+{
+ "gap": "A4",
+ "title": "pool screen (+ X5): workers 15 / 12 / 8 with the core and CCD mapping, a CCD-placement arm, --aux-cpus auto",
+ "plan_ref": "GAP-SCHEDULE-1113.md row A4; PLAN-MAIN-1113.md A4; PLAN-EXPERIMENTAL X5; A0 Q7 (15 pinned workers on CPUs 1-15, host on CPU 0; CCD0 = 0-7 + 16-23 with the V-cache, CCD1 = 8-15 + 24-31)",
+ "kind": "fixed",
+ "schedule_min": "30-35",
+ "estimate_min": 26,
+ "max_min": 28,
+ "worst_over": 12,
+ "engine": "r24diag2",
+ "units": [
+  "build-r24diag2"
+ ],
+ "set": "fallback",
+ "lookup": "off",
+ "nvsmi": true,
+ "arms": {
+  "W15": {
+   "desc": "today: 15 workers on CPUs 1-15 (7 on the V-cache CCD0, 8 on CCD1), the host on 0 (no flag)",
+   "env": {},
+   "lines": {
+    "require": [
+     "^strata generate: 15 pool workers on logical processors 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15, the host thread on 0",
+     "aux cpus: .* \\(off at start; "
+    ]
+   }
+  },
+  "W12": {
+   "desc": "--pool-workers 12 --pool-cores 1-6,8-13 (6 + 6 across the CCDs, the host on 0)",
+   "args_set": {
+    "--pool-workers": "12",
+    "--pool-cores": "1-6,8-13"
+   },
+   "lines": {
+    "require": [
+     "^strata generate: 12 pool workers on logical processors 1,2,3,4,5,6,8,9,10,11,12,13, the host thread on 0"
+    ]
+   }
+  },
+  "W8": {
+   "desc": "--pool-workers 8 --pool-cores 1-4,8-11 (4 + 4 across the CCDs)",
+   "args_set": {
+    "--pool-workers": "8",
+    "--pool-cores": "1-4,8-11"
+   },
+   "lines": {
+    "require": [
+     "^strata generate: 8 pool workers on logical processors 1,2,3,4,8,9,10,11, the host thread on 0"
+    ]
+   }
+  },
+  "CCD": {
+   "desc": "--pool-workers 8 --pool-cores 8-15 (all 8 workers on the frequency CCD1, the host on CCD0's CPU 0): placement at W8's count",
+   "args_set": {
+    "--pool-workers": "8",
+    "--pool-cores": "8-15"
+   },
+   "lines": {
+    "require": [
+     "^strata generate: 8 pool workers on logical processors 8,9,10,11,12,13,14,15, the host thread on 0"
+    ]
+   }
+  },
+  "AUX": {
+   "desc": "--aux-cpus auto (the host-made threads - strata-adapt, CUDA's - to CPU 16, the host core's SMT sibling; outputs unchanged by design, aux_cpus.hpp:18)",
+   "args_set": {
+    "--aux-cpus": "auto"
+   },
+   "lines": {
+    "require": [
+     "^strata aux cpus: threads that are neither pool workers nor the host go to CPUs [0-9,]+ \\(on; "
+    ],
+    "forbid": [
+     "off at start; a request.s aux_cpus=1 turns it on"
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "tag": "REC",
+   "kind": "serve",
+   "form": "record",
+   "arm": "W15",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "W15a",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "W15",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "W12a",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "W12",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "W8a",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "W8",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "CCDa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "CCD",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "AUXa",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "AUX",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "W15b",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "W15",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "W12b",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "W12",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "W8b",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "W8",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "CCDb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "CCD",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "AUXb",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "AUX",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  },
+  {
+   "tag": "W15c",
+   "kind": "serve",
+   "form": "replay",
+   "of": "REC",
+   "arm": "W15",
+   "placement": "held",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "groups_opt": [
+    "D"
+   ],
+   "min": 2,
+   "limit": 4
+  }
+ ],
+ "decide": {
+  "min_starts": 2,
+  "compare": [
+   {
+    "name": "workers 12 vs 15",
+    "metric": "ms_window",
+    "base_tags": [
+     "W15a",
+     "W15b",
+     "W15c"
+    ],
+    "arm_tags": [
+     "W12a",
+     "W12b"
+    ],
+    "contract": "placement",
+    "slots_matched": true
+   },
+   {
+    "name": "workers 8 vs 15",
+    "metric": "ms_window",
+    "base_tags": [
+     "W15a",
+     "W15b",
+     "W15c"
+    ],
+    "arm_tags": [
+     "W8a",
+     "W8b"
+    ],
+    "contract": "placement",
+    "slots_matched": true
+   },
+   {
+    "name": "CCD1-only 8 vs spread 8",
+    "metric": "ms_window",
+    "base_tags": [
+     "W8a",
+     "W8b"
+    ],
+    "arm_tags": [
+     "CCDa",
+     "CCDb"
+    ],
+    "contract": "placement",
+    "slots_matched": true,
+    "note": "the same count, another placement: V-cache CCD0 + CCD1 spread against the frequency CCD1 alone"
+   },
+   {
+    "name": "--aux-cpus auto",
+    "metric": "ms_window",
+    "base_tags": [
+     "W15a",
+     "W15b",
+     "W15c"
+    ],
+    "arm_tags": [
+     "AUXa",
+     "AUXb"
+    ],
+    "contract": "placement",
+    "slots_matched": true
+   }
+  ],
+  "readouts": {
+   "tags": [
+    "W15a",
+    "W12a",
+    "W8a",
+    "CCDa",
+    "AUXa",
+    "W15b",
+    "W12b",
+    "W8b",
+    "CCDb",
+    "AUXb",
+    "W15c"
+   ],
+   "nvsmi": [
+    "W15a",
+    "W12a",
+    "W8a",
+    "CCDa",
+    "AUXa",
+    "W15b",
+    "W12b",
+    "W8b",
+    "CCDb",
+    "AUXb",
+    "W15c"
+   ]
+  },
+  "limits": "ROOT-ONLY X5 ARMS, RECORDED AS LIMITS (Karl 11-13: don't ask for root): the 5080 memory clock one step lower (nvidia-smi clock locks need root) and the memory controller's UMC read bandwidth (amd_umc not loaded, perf_event_paranoid 4) are not measured; SM / memory clocks, power, temperature and utilization are only RECORDED (nvidia-smi every 500 ms during each start, the whole start, not only the scored windows). Governor / C-states / spin changes are not in this gap (A0: dropped; spin only on A1's wake tails); hugetlbfs needs root (last, conditional).",
+  "text": "A4 / X5 is a SCREEN: fixed decode work (REC, placement held), interleaved W15 / W12 / W8 / CCD / AUX x 2 and a third W15, ms per window by phase per arm (the decode-timing split), the worker-to-core / CCD mapping from each start's pool line, clocks / power / temperature recorded. WHERE'S THE WALL is a clue, not proof: little change from 15 to 8 workers suggests the RAM bus is the wall; a CPU phase that scales with the workers says it is compute-bound. A worker change is a KEEP CANDIDATE only when faster beyond noise at matched slots; placement arms change no output by design (not tested here). Nothing switches."
+ }
+}
+
+P1_IFACE:
+{
+ "formats_sha": "515ed90b34661a5902a12a11c7689c4a9f85a4b1f707b47d7bd2a89804b162ef",
+ "record_env": "STRATA_WINDOW_RECORD",
+ "replay_env": "STRATA_WINDOW_REPLAY",
+ "replay_draft_env": "STRATA_WINDOW_REPLAY_DRAFT",
+ "logits_env": "STRATA_WINDOW_RECORD_LOGITS",
+ "groups": {
+  "A": {
+   "env": {
+    "STRATA_SPEC_DEPTH": "1"
+   },
+   "args": []
+  },
+  "B": {
+   "env": {
+    "STRATA_DECODE_TIMING": "1"
+   },
+   "args": []
+  },
+  "C": {
+   "env": {
+    "STRATA_DECODE_TIMING": "1"
+   },
+   "args": []
+  },
+  "E": {
+   "env": {
+    "STRATA_DECODE_TIMING": "1"
+   },
+   "args": []
+  },
+  "D": {
+   "env": {
+    "STRATA_POOL_WAKE": "1"
+   },
+   "args": []
+  },
+  "F": {
+   "env": {
+    "STRATA_PCIE_STAMPS": "1"
+   },
+   "args": []
+  },
+  "G": {
+   "env": {},
+   "args": [
+    "--dump-routing-v2",
+    "{trace}"
+   ]
+  },
+  "GX6": {
+   "env": {
+    "STRATA_ROUTE_TRACE_CAND": "32",
+    "STRATA_ROUTE_TRACE_NEXT": "4"
+   },
+   "args": []
+  },
+  "H": {
+   "env": {},
+   "args": []
+  },
+  "I": {
+   "env": {
+    "STRATA_CLOCK_PAIR": "1"
+   },
+   "args": []
+  },
+  "VT": null,
+  "X7": null,
+  "LOOKUP_FIXED": null
+ },
+ "lines": {
+  "balance": "pcie model \\(STRATA_PCIE_BALANCE\\):",
+  "min1": "PCIE_MIN1: \\d+ of this request's \\d+ decode layer-steps",
+  "pcie_mode": null,
+  "replay_on": "replayed recorded request \\d+: \\d+ windows",
+  "record_on": null
+ },
+ "replay_bad": "ERR replay|MISMATCH - not a faithful replay|STOPPED after \\d+ of its \\d+ recorded windows|the decode left the recorded history|committed rows differ from the record",
+ "parse": {
+  "depth_lookup": "spec depth \\(lookup windows\\): accepted/tested(?P<pairs>(?: \\d+/\\d+)+)",
+  "windows": "strata serve: windows \\((?P<src>[a-z]+)\\): (?P<rest>.+)",
+  "bytes": "strata decode bytes: CPU experts (?P<cpu_gb>[\\d.]+) GB \\((?P<cpu_gbs_pool>[\\d.]+) GB/s over (?P<pool_ms>[\\d.]+) ms, (?P<cpu_gbs_decode>[\\d.]+) GB/s over (?P<decode_ms>[\\d.]+) ms\\)(?P<rest>.*)",
+  "intervals": "strata decode intervals per layer-step: (?P<rest>.+)",
+  "wake": "pool wake \\(STRATA_POOL_WAKE\\): (?P<rest>.+)",
+  "ple": "strata decode PLE: the rows' gather (?P<gather_ms>[\\d.]+) ms/window(?P<rest>.*)",
+  "stamps": "pcie stamps \\(STRATA_PCIE_STAMPS=\\d+\\): (?P<w>\\d+) windows read, (?P<s>\\d+) layer-steps \\((?P<p>\\d+) with PCIe blobs, (?P<u>\\d+) unstamped\\)(?P<rest>.*)",
+  "model": "pcie model \\(STRATA_PCIE_BALANCE\\): (?P<rest>.+)",
+  "min1": "PCIE_MIN1: (?P<raised>\\d+) of this request's (?P<steps>\\d+) decode layer-steps",
+  "clock": "clock pair \\(STRATA_CLOCK_PAIR\\): (?P<n>\\d+) windows this request \\((?P<total>\\d+) since the start\\); host steady_clock - GPU globaltimer in \\[(?P<lo>-?\\d+), (?P<hi>-?\\d+)\\] ns \\(width (?P<width>-?\\d+) ns\\)(?P<rest>.*)"
+ }
+}
+PINS:
+{
+ "x8": {
+  "bin": "/home/USER/ai-speed-testing/strata-compare/work/r24/x8/bin/x8_gputest",
+  "sha12": "e2166854f436",
+  "args": [
+   "--manifest",
+   "/home/USER/ai-speed-testing/strata-compare/work/r24/x8/pack/x8_manifest.tsv",
+   "--out",
+   "{out}/x8-result.txt"
+  ]
+ },
+ "x14": {
+  "folder": "/home/USER/ai-speed-testing/strata-compare/work/r24/x14-i7bench",
+  "cmd": "echo 'da9e962cfd78397024223de701a1f8c7574a8491cb2744c80d3376f65fc4a193  ./x14bench' | sha256sum -c --quiet - && ./x14bench --dir . --mem-floor-gib 12 --out ../../../results/r24/gaps/X14ref/x14-result.txt",
+  "bin_sha12": "da9e962cfd78",
+  "out": "../../../results/r24/gaps/X14ref/x14-result.txt"
+ },
+ "b1corpus": {
+  "file": "/home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private/corpus/b1-corpus-1113.jsonl",
+  "sha256": "28adb640cb481507ea0d41c5b8cd1dbcbfdb9ef25b1519e95297fe914abeb804",
+  "requests": 265
+ }
+}
+
+FILES (sha256 first 12):
+  ffa5e5a210b1  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/gap-r24.sh
+  e3a0f1ba3761  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24_rules.py
+  4322800c3fda  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/fw_harness.py
+  30c39b2a1f9f  /home/USER/ai-speed-testing/strata-compare/results/r24/run-copies/arm-A4-1116-020525.json
+  a42a8408d4dd  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24-start.sh
+  355cac03de46  /home/USER/ai-speed-testing/strata-compare/work/r23/afetch-gap/afetch_rules.py
+  7769d16ac1f8  /home/USER/ai-speed-testing/strata-compare/work/r24/pregap-nvrm-check.sh
+  c2616452d3b4  /home/USER/ai-speed-testing/strata-compare/work/r24/schedule/workwin.py
+  18456d4f1599  /home/USER/ai-speed-testing/strata-compare/work/r22/port_gap4.sh
+  97a4dd325fd3  /home/USER/ai-speed-testing/strata-compare/bringup/lib/srv.sh
+  ed7535323dbe  /home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213/confirm_client.py
+  d256719406fa  /home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213/confirm0213_rules.py
+  d846c1338b8e  /home/USER/ai-speed-testing/strata-compare/work/r23/switch-gap/c2_client.py
+  9b7b4c46ca45  /home/USER/ai-speed-testing/strata-compare/bringup/lib/with_server.sh
+  97a4dd325fd3  /home/USER/ai-speed-testing/strata-compare/bringup/lib/srv.sh
+  77992eb71027  /home/USER/ai-speed-testing/strata-compare/bringup/lib/guard.py
+  ce802952abb9  /home/USER/ai-speed-testing/strata-compare/bringup/lib/kcheck.sh
+  a55824969c30  /home/USER/ai-speed-testing/strata-compare/bringup/lib/env.sh
+  f00520ecd4cf  /home/USER/ai-speed-testing/strata-compare/bringup/lib/exact7.sh
+  310c36dcd1ef  /home/USER/ai-speed-testing/strata-compare/bringup/lib/run.sh
+  88895e273abb  /home/USER/ai-speed-testing/strata-compare/bringup/lib/p0_table.py
+  020bf3c3231b  /home/USER/ai-speed-testing/strata-compare/bringup/lib/research_wait.sh
+  18456d4f1599  /home/USER/ai-speed-testing/strata-compare/work/r22/port_gap4.sh
+  0e84054a8a9c  /home/USER/ai-speed-testing/strata-compare/scripts/stopmon.sh
+  a520623bcfe4  /home/USER/ai-speed-testing/strata-compare/scripts/monitor.py
+  27414c243c9c  /home/USER/ai-speed-testing/strata-compare/scripts/evict.py
+  2cff17137bcb  /home/USER/ai-speed-testing/strata-compare/work/r22/pf_yardstick.py
+  9bac97c44a74  /home/USER/ai-speed-testing/strata-compare/work/r22/kernel_rule2.py
+  02fd08dbe12c  /home/USER/ai-speed-testing/strata-compare/work/r22/kernel_rule3.py
+  6edec1519b3d  /home/USER/ai-speed-testing/strata-compare/strata-r22p022n/tools/quant_quality.py
+  88e6f86797e2  /home/USER/ai-speed-testing/strata-compare/configs/P028x.json
+  a18a17b75776  /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh
+  7a5ccdf93354  /home/USER/ai-speed-testing/basalt-ab/scripts/abrun.py
+  1ed78f12bbf9  /home/USER/ai-speed-testing/basalt-ab/scripts/workloads.json
+  e0a11399a3c3  /home/USER/ai-speed-testing/strata-compare/strata-r22p028x/serve/server.py
+  01afd7048267  /home/USER/ai-speed-testing/strata-compare/engine-r24diag2/strata

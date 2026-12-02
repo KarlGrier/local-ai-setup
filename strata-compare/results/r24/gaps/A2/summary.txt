@@ -1,0 +1,332 @@
+=== 2026-11-16 00:27:51 r24 GAP A2: QIL + HC_PERSIST, each alone against the baseline (+ X8's test binary) (work/r24/gaps/gap-r24.sh, arm file arm-A2-1116-002751.json 0b4d48266cdf) - measurements only, nothing switches
+=== 2026-11-16 00:27:52   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 00:27:52   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-16 00:15)
+=== 2026-11-16 00:27:54   r24 selftest: 87 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-16 00:27:54   CONFIGS OK: 23 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-A2-1116-002751.json, engine r24diag2
+=== 2026-11-16 00:27:54   PLAN OK: gap A2 (QIL + HC_PERSIST, each alone against the baseline (+ X8's test binary)), 29 steps (REC, B1, Q1, B2, H1, B3, B4, Q2, B5, H2, B6, HB1, HH, HB2, HCMP, X8, B7, Q3, B8, H3, B9, BPICK, QPICK, HPICK, E7B, E7Q, L40B, L40H, KL), minimums 68 min, estimate 70 min (schedule 40-50), deadline 70 min
+=== 2026-11-16 00:27:54   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A2/rules.txt (38 files sha-recorded)
+=== 2026-11-16 00:27:54   estimate: 70 min with 8080 down (the arm file); deadline 70 min for new steps after the open; 8080 down ~86 min at most
+=== 2026-11-16 00:27:55   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 00:27:55   the working window (86 min worst case): ok: night window (Run GPU work tonight (icon)), until Mon 07:00
+2026-11-16 00:27:55 port_gap4: hold set; waiting for the running research run to finish
+2026-11-16 00:28:40 port_gap4: a chat is being answered on 8080, or a request just finished - the gap waits for it
+2026-11-16 00:29:40 port_gap4: no chat being answered any more - going on
+2026-11-16 00:29:40 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 2308046 (engine 2308060)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-16 00:30:59 port_gap4: gap open: test lock held (pid 2315198), 8080 stopped
+=== 2026-11-16 00:30:59 8080 down: engines left: none MemAvailable 86 GB; deadline 01:40 (70 min)
+=== 2026-11-16 00:30:59 2 the steps of A2: REC B1 Q1 B2 H1 B3 B4 Q2 B5 H2 B6 HB1 HH HB2 HCMP X8 B7 Q3 B8 H3 B9 BPICK QPICK HPICK E7B E7Q L40B L40H KL 
+=== 2026-11-16 00:30:59 start REC: r24a211160027-REC (REC.json, set fallback)
+server ready (guard pid 2315834, server pid 2315849) load_time_s 14.355370017 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-REC_20261116T003100.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2315859: binary 01afd7048267, 32 STRATA_* keys, 45 args
+ENGINE OK (REC): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+REC chain rc 0
+REC: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:32:44   gate start_REC INFO REC chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+=== 2026-11-16 00:32:44 start B1: r24a211160027-B1 (B1.json, set fallback)
+server ready (guard pid 2318647, server pid 2318662) load_time_s 15.377522722 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-B1_20261116T003245.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2318667: binary 01afd7048267, 33 STRATA_* keys, 45 args
+ENGINE OK (B1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+B1 chain rc 0
+B1: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:34:30   gate start_B1 INFO B1 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:34:30 start Q1: r24a211160027-Q1 (Q1.json, set fallback)
+server ready (guard pid 2321603, server pid 2321618) load_time_s 15.377532267 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-Q1_20261116T003431.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2321624: binary 01afd7048267, 34 STRATA_* keys, 45 args
+ENGINE OK (Q1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+Q1 chain rc 0
+Q1: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:36:11   gate start_Q1 INFO Q1 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:36:11 start B2: r24a211160027-B2 (B2.json, set fallback)
+server ready (guard pid 2324411, server pid 2324426) load_time_s 14.353106430 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-B2_20261116T003612.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2324431: binary 01afd7048267, 33 STRATA_* keys, 45 args
+ENGINE OK (B2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+B2 chain rc 0
+B2: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:37:51   gate start_B2 INFO B2 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:37:51 start H1: r24a211160027-H1 (H1.json, set fallback)
+server ready (guard pid 2327188, server pid 2327203) load_time_s 15.366326079 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-H1_20261116T003752.log
+vram after load: 0, 13033 MiB, 2902 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2327208: binary 01afd7048267, 34 STRATA_* keys, 45 args
+ENGINE OK (H1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+H1 chain rc 0
+H1: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:39:36   gate start_H1 INFO H1 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:39:37 start B3: r24a211160027-B3 (B3.json, set fallback)
+server ready (guard pid 2330146, server pid 2330161) load_time_s 15.385137503 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-B3_20261116T003938.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2330169: binary 01afd7048267, 33 STRATA_* keys, 45 args
+ENGINE OK (B3): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+B3 chain rc 0
+B3: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:41:18   gate start_B3 INFO B3 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:41:18 start B4: r24a211160027-B4 (B4.json, set fallback)
+server ready (guard pid 2332940, server pid 2332955) load_time_s 15.383485466 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-B4_20261116T004119.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2332960: binary 01afd7048267, 33 STRATA_* keys, 45 args
+ENGINE OK (B4): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+B4 chain rc 0
+B4: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:42:59   gate start_B4 INFO B4 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:42:59 start Q2: r24a211160027-Q2 (Q2.json, set fallback)
+server ready (guard pid 2335716, server pid 2335731) load_time_s 15.370784652 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-Q2_20261116T004300.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2335887: binary 01afd7048267, 34 STRATA_* keys, 45 args
+ENGINE OK (Q2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+Q2 chain rc 0
+Q2: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:44:40   gate start_Q2 INFO Q2 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:44:40 start B5: r24a211160027-B5 (B5.json, set fallback)
+server ready (guard pid 2338636, server pid 2338651) load_time_s 14.351695136 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-B5_20261116T004442.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2338656: binary 01afd7048267, 33 STRATA_* keys, 45 args
+ENGINE OK (B5): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+B5 chain rc 0
+B5: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:46:20   gate start_B5 INFO B5 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:46:21 start H2: r24a211160027-H2 (H2.json, set fallback)
+server ready (guard pid 2341452, server pid 2341467) load_time_s 15.373747925 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-H2_20261116T004622.log
+vram after load: 0, 13033 MiB, 2902 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2341472: binary 01afd7048267, 34 STRATA_* keys, 45 args
+ENGINE OK (H2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+H2 chain rc 0
+H2: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:48:06   gate start_H2 INFO H2 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:48:06 start B6: r24a211160027-B6 (B6.json, set fallback)
+server ready (guard pid 2344409, server pid 2344424) load_time_s 15.385634211 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-B6_20261116T004807.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2344429: binary 01afd7048267, 33 STRATA_* keys, 45 args
+ENGINE OK (B6): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+B6 chain rc 0
+B6: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:49:47   gate start_B6 INFO B6 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:49:48 start HB1: r24a211160027-HB1 (HB1.json, set fallback)
+server ready (guard pid 2347203, server pid 2347218) load_time_s 15.380300601 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-HB1_20261116T004949.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2347223: binary 01afd7048267, 32 STRATA_* keys, 45 args
+ENGINE OK (HB1): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+HB1 chain rc 0
+HB1: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:51:32   gate start_HB1 INFO HB1 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:51:33 start HH: r24a211160027-HH (HH.json, set fallback)
+server ready (guard pid 2350220, server pid 2350235) load_time_s 15.371121609 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-HH_20261116T005134.log
+vram after load: 0, 13033 MiB, 2902 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2350240: binary 01afd7048267, 33 STRATA_* keys, 45 args
+ENGINE OK (HH): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+HH chain rc 0
+HH: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:53:23   gate start_HH INFO HH chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:53:23 start HB2: r24a211160027-HB2 (HB2.json, set fallback)
+server ready (guard pid 2353144, server pid 2353159) load_time_s 15.391096626 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-HB2_20261116T005324.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2353164: binary 01afd7048267, 32 STRATA_* keys, 45 args
+ENGINE OK (HB2): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+HB2 chain rc 0
+HB2: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:55:08   gate start_HB2 INFO HB2 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:55:08 cpu HCMP: kernelcmp HB1,HB2,HH,A1
+g (greedy-pick mismatch, arm-base over max(repeat, A1's width-to-width)): ratio 0.975 [95 % 0.565, 1.549] over 4525 positions: the interval straddles 1.0 with a half-width 0.492 > 0.1 - NOT DECIDED (resolution; more positions needed); A1's count for a 0.10 half-width 163813
+lt (top-1 logit |difference|, arm-base over max(repeat, A1's width-to-width)): ratio 1.006 [95 % 0.840, 1.228] over 4525 positions: the interval straddles 1.0 with a half-width 0.194 > 0.1 - NOT DECIDED (resolution; more positions needed); A1's count for a 0.10 half-width 3793
+=== 2026-11-16 00:55:14 test binary X8: /home/USER/ai-speed-testing/strata-compare/work/r24/x8/bin/x8_gputest --manifest /home/USER/ai-speed-testing/strata-compare/work/r24/x8/pack/x8_manifest.tsv --out /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A2/X8/x8-result.txt (CUDA_VISIBLE_DEVICES the 5080)
+EQUALITY PASS: bit equality at every claimed width and shape (X8 RESULT: PASS, exit 0)
+=== 2026-11-16 00:55:25 start B7: r24a211160027-B7 (B7.json, set fallback)
+server ready (guard pid 2356462, server pid 2356477) load_time_s 15.383642360 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-B7_20261116T005526.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2356482: binary 01afd7048267, 33 STRATA_* keys, 45 args
+ENGINE OK (B7): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+B7 chain rc 0
+B7: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:57:06   gate start_B7 INFO B7 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:57:06 start Q3: r24a211160027-Q3 (Q3.json, set fallback)
+server ready (guard pid 2359381, server pid 2359396) load_time_s 14.355747273 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-Q3_20261116T005707.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2359401: binary 01afd7048267, 34 STRATA_* keys, 45 args
+ENGINE OK (Q3): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+Q3 chain rc 0
+Q3: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 00:58:46   gate start_Q3 INFO Q3 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 00:58:46 start B8: r24a211160027-B8 (B8.json, set fallback)
+server ready (guard pid 2362156, server pid 2362171) load_time_s 15.371867697 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-B8_20261116T005847.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2362176: binary 01afd7048267, 33 STRATA_* keys, 45 args
+ENGINE OK (B8): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+B8 chain rc 0
+B8: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 01:00:27   gate start_B8 INFO B8 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 01:00:28 start H3: r24a211160027-H3 (H3.json, set fallback)
+server ready (guard pid 2364945, server pid 2364961) load_time_s 15.374308437 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-H3_20261116T010029.log
+vram after load: 0, 13033 MiB, 2902 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2364966: binary 01afd7048267, 34 STRATA_* keys, 45 args
+ENGINE OK (H3): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+H3 chain rc 0
+H3: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 01:02:13   gate start_H3 INFO H3 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 01:02:13 start B9: r24a211160027-B9 (B9.json, set fallback)
+server ready (guard pid 2367956, server pid 2367971) load_time_s 15.376136939 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a211160027-B9_20261116T010214.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2367976: binary 01afd7048267, 33 STRATA_* keys, 45 args
+ENGINE OK (B9): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+B9 chain rc 0
+B9: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 01:03:54   gate start_B9 INFO B9 chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 01:03:54 cpu BPICK: widthcmp B1,B2,same
+differences in the same windows (a switch on vs off), B1 vs B2: g: 4525 positions, mismatches 0; lt: no common positions; positions needed a side for a 0.10 half-width: g None
+=== 2026-11-16 01:04:00 cpu QPICK: widthcmp B1,Q1,same
+differences in the same windows (a switch on vs off), B1 vs Q1: g: 4525 positions, mismatches 0; lt: no common positions; positions needed a side for a 0.10 half-width: g None
+=== 2026-11-16 01:04:06 cpu HPICK: widthcmp B1,H1,same
+differences in the same windows (a switch on vs off), B1 vs H1: g: 4525 positions, mismatches 41; lt: no common positions; positions needed a side for a 0.10 half-width: g 168094
+=== 2026-11-16 01:04:13 exact7 E7B: r24a211160027-E7B (E7B.json) against the stored run g1311101804-x28h
+engine pid 2375384: 29 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 29 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+r24a211160027-E7B-x-math   out 6b251415 (g1311101804-x28h 6b251415) =  ms/round 32.95  prompt ms 439
+r24a211160027-E7B-s-math   out 8c25c022 (g1311101804-x28h 8c25c022) =  ms/round 32.22  prompt ms 441
+r24a211160027-E7B-x-code   out 3585ad6f (g1311101804-x28h 3585ad6f) =  ms/round 24.79  prompt ms 439
+r24a211160027-E7B-s-code   out 2fe9fd9e (g1311101804-x28h 2fe9fd9e) =  ms/round 23.52  prompt ms 480
+r24a211160027-E7B-x-p2000  out 3e219376 (g1311101804-x28h 3e219376) =  ms/round 37.12  prompt ms 1063
+r24a211160027-E7B-x-32k    out 651f56c8 (g1311101804-x28h 651f56c8) =  ms/round 38.85  prompt ms 7198
+r24a211160027-E7B-x-112k   out a393ca0a (g1311101804-x28h a393ca0a) =  ms/round 32.09  prompt ms 24502
+exact7 r24a211160027-E7B: 7/7 identical to g1311101804-x28h
+exact7-slots r24a211160027-E7B: 3238+3300 slots (5080 + 4060 Ti); g1311101804-x28h: 3238+3300 -> MATCHED
+exact7 r24a211160027-E7B: 7/7 identical to g1311101804-x28h, slots MATCHED
+=== 2026-11-16 01:07:31 exact7 E7Q: r24a211160027-E7Q (E7Q.json) against r24a211160027-E7B (this gap's E7B)
+engine pid 2380864: 30 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 30 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+r24a211160027-E7Q-x-math   out 6b251415 (r24a211160027-E7B 6b251415) =  ms/round 32.85  prompt ms 482
+r24a211160027-E7Q-s-math   out 8c25c022 (r24a211160027-E7B 8c25c022) =  ms/round 32.22  prompt ms 442
+r24a211160027-E7Q-x-code   out 3585ad6f (r24a211160027-E7B 3585ad6f) =  ms/round 24.77  prompt ms 448
+r24a211160027-E7Q-s-code   out 2fe9fd9e (r24a211160027-E7B 2fe9fd9e) =  ms/round 23.43  prompt ms 444
+r24a211160027-E7Q-x-p2000  out 3e219376 (r24a211160027-E7B 3e219376) =  ms/round 37.32  prompt ms 1049
+r24a211160027-E7Q-x-32k    out 651f56c8 (r24a211160027-E7B 651f56c8) =  ms/round 39.19  prompt ms 7217
+r24a211160027-E7Q-x-112k   out a393ca0a (r24a211160027-E7B a393ca0a) =  ms/round 32.04  prompt ms 24537
+exact7 r24a211160027-E7Q: 7/7 identical to r24a211160027-E7B
+exact7-slots r24a211160027-E7Q: 3238+3300 slots (5080 + 4060 Ti); r24a211160027-E7B: 3238+3300 -> MATCHED
+exact7 r24a211160027-E7Q: 7/7 identical to r24a211160027-E7B, slots MATCHED
+=== 2026-11-16 01:10:49 long40 L40B: pf_yardstick run L40B.json -> /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A2/pfy40/L40B
+engine pid 2382171: 30 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 1 --pcie-frac 0 --adapt-every 100000 --suffix-draft 0 --prompt-cache 0 --prefill auto --kv fp16 --kv-resident None -> ENV OK
+ENV CHECK OK: 1 engine start(s) (pfy), 30 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-16 01:19:27   gate l40_L40B PASS 40 prompts, 40 logit rows
+=== 2026-11-16 01:19:27 long40 L40H: pf_yardstick run L40H.json -> /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A2/pfy40/L40H
+engine pid 2395839: 31 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 1 --pcie-frac 0 --adapt-every 100000 --suffix-draft 0 --prompt-cache 0 --prefill auto --kv fp16 --kv-resident None -> ENV OK
+ENV CHECK OK: 1 engine start(s) (pfy), 31 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-16 01:28:05   gate l40_L40H PASS 40 prompts, 40 logit rows
+=== 2026-11-16 01:28:05 cpu KL: kl L40B:B,L40H:H
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A2/pfy40 (long40) - bounds: top-1 >= 34 prompts, KL mean <= 0.401361, KL p90 <= 0.365952, rows KL > 1 <= 4
+unfused    top-1 35/40  KL mean 0.161958  p90 0.365952  rows > 1: 3  (max 2.4641, not judged)
+cpushare   top-1 35/40  KL mean 0.364874  p90 0.215046  rows > 1: 3  (max 9.7615, not judged)
+L40B       top-1 35/40  KL mean 0.085689  p90 0.193319  rows > 1: 0  (max 0.9993, not judged)  -> PASS
+L40H       top-1 37/40  KL mean 0.164269  p90 0.211935  rows > 1: 1  (max 4.2789, not judged)  -> PASS
+reference ref in /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A2/pfy40 (10-26 rule, 40 prompts, NLL on 36) - bounds: KL mean <= 0.401361, KL p90 <= 0.402547, rows KL > 1 <= 4, changed top-1 <= 5.5, NLL above ref's (4.1273) <= 0.0860
+unfused    KL mean 0.161958  p90 0.365952  rows > 1: 3  changed top-1 5/40  NLL 4.2055 (+0.0782)
+cpushare   KL mean 0.364874  p90 0.215046  rows > 1: 3  changed top-1 5/40  NLL 4.0883 (-0.0390)
+L40B       KL mean 0.085689  p90 0.193319  rows > 1: 0  changed top-1 5/40  NLL 4.1034 (-0.0239)  -> PASS
+L40H       KL mean 0.164269  p90 0.211935  rows > 1: 1  changed top-1 3/40  NLL 4.3622 (+0.2349)  -> FAIL (NLL)
+=== 2026-11-16 01:28:11 the gap's work took 57 min (deadline 70)
+=== 2026-11-16 01:28:11   gate gapend INFO the gap's steps ended 57 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-16 01:28:11   lock sweep before the end
+=== 2026-11-16 01:28:11 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-16 01:28:16 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-16 01:28:35 port_gap4: WARNING: 27 MB swapped out while P028x started
+2026-11-16 01:28:35 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-16 01:28:36   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-16 01:28:36   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-16 01:28:36   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-16 01:28:36 8080 was down for about 57 min; kernel check after the gap: ok
+QIL (A2, fixed work, time per window at matched work): DROP - ms/window 26.031 -> 26.036 (+0.02 %, noise 0.27 %, 9 v 3 starts); contract (byte): BYTE-IDENTICAL (exact7 7/7, slots MATCHED); engagement not shown (QIL prints no line; it acts in the 2-4-row windows of the 5080 verifier); QIL acts only in 2-4-row windows on the 5080 verifier (A0 Q1); its contract is byte equality, so exact7 must be 7/7 with slots MATCHED
+HC_PERSIST (A2, fixed work, time per window at matched work): DROP (CORRECTNESS) - ms/window 26.031 -> 26.793 (+2.93 %, noise 0.27 %, 9 v 3 starts); contract (rounding): the KL rule on long40 (a prompt-path regression, the base B passes): kl2 PASS, kl3 FAIL; engaged in every counted start (its start lines present); another summation order than GR_FORK: rounding-level on the DECODE PATH is the contract (HCMP: HB1 / HH / HB2 replayed in REC's windows with the top-8 logits, bounded by the base repeat and A1's width-to-width WCMP, the X2 statistic); long40 is a prompt-path no-regression check; its start line must say it ran
+READ-OUT (A2): the P1 lines parsed per start (values in decision.json): bytes in B1, Q1, H1; depth_lookup in B1, Q1, H1; intervals in B1, Q1, H1; ple in B1, Q1, H1; windows in B1, Q1, H1
+WIDTHS (A2, the record REC): 1329 windows by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}; depth accepted/tested {'mtp': {'1': [1055, 1323], '2': [769, 912], '3': [491, 546], '4': [367, 406], '5': [289, 315], '6': [225, 253]}}
+long40 HC_PERSIST (A2): PASS - 40 prompts, 40 logit rows [r24 11-16 01:28]
+OFF = UNCHANGED (exact7 of r24diag2 with every switch unset against P028x's stored g1311101804-x28h, pin 2500, --max-context 131072 = the stored run's; FORMATS.md section 6 item 1) (A2): PASS - exact7 r24a211160027-E7B: 7/7 identical to g1311101804-x28h, slots MATCHED [r24 11-16 01:07]
+GREEDY PICKS B1 vs B2 (the same windows, the same config: the repeat; 0 mismatches expected) (A2): INFO - differences in the same windows (a switch on vs off), B1 vs B2: g: 4525 positions, mismatches 0; lt: no common positions; positions needed a side for a 0.10 half-width: g None [fw]
+GREEDY PICKS B1 vs Q1 (QIL in the same windows: 0 expected for a byte-identical switch) (A2): INFO - differences in the same windows (a switch on vs off), B1 vs Q1: g: 4525 positions, mismatches 0; lt: no common positions; positions needed a side for a 0.10 half-width: g None [fw]
+GREEDY PICKS B1 vs H1 (HC_PERSIST in the same windows: the decode path at the token level, INFO against A1's width-to-width WCMP) (A2): INFO - differences in the same windows (a switch on vs off), B1 vs H1: g: 4525 positions, mismatches 41; lt: no common positions; positions needed a side for a 0.10 half-width: g 168094 [fw]
+X8 EQUALITY (the binary's last line, its exit code, the step's watch) (A2): PASS - EQUALITY PASS: bit equality at every claimed width and shape (X8 RESULT: PASS, exit 0) [r24 11-16 00:55]
+HC_PERSIST DECODE-PATH CHECK (HH vs HB1, bounded by max(HB2 repeat, A1's width-to-width)) (A2): NOTDECIDED - the decode path at the token level (HH vs HB1, repeat HB2): g (greedy-pick mismatch, arm-base over max(repeat, A1's width-to-width)): ratio 0.975 [95 % 0.565, 1.549] over 4525 positions: the interval straddles 1.0 with a half-width 0.492 > 
+long40 B (the base, the prompt path) (A2): PASS - 40 prompts, 40 logit rows [r24 11-16 01:19]
+X8 GRADE (A2): KILL THIS ROUND (slower) - EQUALITY PASS but slower: A1's width histogram (2494 windows of its record REC): ratio 1.0848 [1.0846, 1.0850] (the weighted per-width medians and 95 % bounds), the lower bound > 1.01
+LIMITS (A2): QIL's share of the windows is the record's 2-4-row windows (WIDTHS); HC_PERSIST is NOT DECIDED until its decode-path check ran with A1's width-to-width reference (A1 first); long40 reads the PROMPT path with every expert on the CPU (quant_quality's fixed yardstick), so it is a no-regression check, not the verifier's 96 decode reads; X8 runs only with its pinned binary, alone in its step, and is graded on its own timing lines (the X8 GRADE line).
+DECISION TEXT: Each switch alone against the baseline, interleaved B / QIL / B / HC_PERSIST / B for 3 rounds at fixed work (REC's token histories and widths, placement held: --adapt-swaps 0, --expert-cache 2500, slots compared); the HC_PERSIST decode-path check and X8 run between the second and the third round. Time per decode window at matched work decides speed. QIL counts only as BYTE-IDENTICAL (exact7 7/7, slots MATCHED); HC_PERSIST only as ROUNDING-LEVEL ON THE DECODE PATH (HCMP PASS: the ratio of HH's per-token difference from HB1 to max(the HB2 repeat, A1's width-to-width) passes THE X2 RULE: the data decide when the WHOLE 95 % interval lies on one side of 1.0 (wholly <= 1.0 = PASS, wholly > 1.0 = FAIL), whatever its width; an interval straddling 1.0 decides only with a half-width <= 0.10, then by its point (<= 1.0 PASS, > 1.0 FAIL); straddling with a half-width > 0.10 = NOT DECIDED (resolution)) with its start line present and no long40 regression. KEEP CANDIDATE = faster beyond the starts' noise with the contract holding: a proposal to Karl, nothing switches. X8: EQUALITY from its own last line; the X8 GRADE from its timing (SCREEN PASS = not slower, upper bound <= 1.01; KILL = slower, lower bound > 1.01; else NOT DECIDED); a SCREEN PASS goes on to a whole-window test with the freed VRAM's ~150-190 slots added, which decides the win.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-16 01:28:36 RESULT: DONE (measurements only, nothing switched; 8080 down 57 min; the daily back: PASS; kernel check after: ok): A2: QIL DROP; HC_PERSIST DROP (CORRECTNESS)

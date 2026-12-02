@@ -1,0 +1,219 @@
+===a34979fc9 fix(hip): use hipblaslt_ext::getKernelNameFromAlgo in gemm.cu on ROCm 10.2+
+
+===0435d6950 fix(hip): fix rdna_mmvq.cu header order and link strata_kernels_cpu in strata_split_df2
+
+===2e87c08db Release Strata 0.2.20 (Control and engines 0.1.66)
+
+===5ea521afe Wire RDNA2-4 HIP Unsloth WMMA/DP4A dispatch, v_perm LUT16, and settings register
+
+===f962c5b07 Merge branch 'f-0220-unsloth-xplat': Unsloth and NVFP4 acceleration across Metal, SYCL, and HIP RDNA2-4
+
+===9e3ad2778 Accelerate Unsloth quants and NVFP4 across Metal, SYCL, and HIP RDNA2-4
+Add first-class Unsloth quant (Q2_K, Q3_K, Q4_K, Q5_K, Q6_K, Q8_0, IQ4_XS, IQ3_XXS) and NVFP4 (type 40) support and optimizations across Apple Silicon Metal, Intel Arc SYCL, and AMD RDNA2/3/3.5/4 HIP backends:
+
+- Metal (engine/metal/): Add T_IQ3_XXS, T_Q2_K, T_Q3_K, T_Q8_0, and T_NVFP4 across quant, units (incl. STRATA_METAL_F16), mma, dense_mm, gemv, gemvu, gr (BF16+F32 inject), moe, moeu, and moe_mm (v1/v2/v3/v4/v6 ragged tiles + halved-load W8 for IQ4_XS/IQ4_NL), plus host dispatch (window.cpp, prompt_chain.inc, moe_tiles.h, ref_quant) and parity suites.
+- SYCL (engine/sycl/): Add full NVFP4 (40) decode/dequant/combine with exact s_gate/s_up/s_down tail scales in all branches, hoisted Split<TY>/KqSplit<TY> across all Unsloth/NVFP4 types, opt-in SYCL EXP_MODE=8 with had_block==0 guard, SG16 XMX SLM decoders for Q4_K/Q5_K/Q6_K/IQ4_XS/NVFP4, and expanded parity suites.
+- HIP (engine/include/strata/kernels/hip_unsloth_*.hpp, engine/src/kernels/hip/): Add clean-room RDNA2/3/3.5/4 Wave32 DP4A + hoisted HipSplit<TY> + fused EXP_MODE=8 (had_block==0 guard, 65535-safe grid striding, exact NVFP4 tail scales) and unified gfx11/gfx12 Wave32 WMMA FP16/BF16/INT8 + fused dequant-to-LDS prefill kernels with standalone 5-arch verification harness.
+
+===5d9539b05 native_expert_parity: compare raw block dequantizers before NVFP4 tail scale
+
+===5cf4cd334 Align Q36 expert type mirror, offline split-engine probe, quiet_crash_env, and app snapshot goldens
+
+===e3fe30f75 Merge branch 'f-0220-nvfp4-cuda': NVFP4 decode/prefill fixes and CUDA Unsloth quant acceleration
+
+===3d69a1d3b cuda: harden NVFP4 decode/prefill and accelerate all Unsloth quants
+
+===a1d08e033 Merge branch 'f-0220-unsloth-ink': lossless Unsloth GGUF acceleration and fixes for #6580, #6612..#6633
+
+===4aaa1cbdc inkling2: accelerate Unsloth GGUF quants and fix issues #6580/#6612-#6633
+- Native lossless FMT_GGUF_RAW execution across CUDA (vectorized DP4A Q8_1
+  multi-token M=1..16 kernels), HIP (FP16/WMMA grouped kernels), Metal
+  (simdgroup_matrix + multi-token reuse), SYCL (SG16 + XMX DPAS), and CPU
+  (strata::quant runtime-CPUID SIMD Q8_K/Q8_0 dots); removes lossy SF4
+  repacking for host-spilled GGUF experts.
+- Fix #6633: engage DSpark speculative decoding for greedy and sampled
+  requests in --serve, report drafting=dspark in INFO and 9-field DONE
+  counters, shrink initial DSpark global KV on tight VRAM, and detect
+  --draft dspark in inkling_kind/drafting/server.
+- Fix #6631: translate GUI/TUI multi-GPU main/helper roles into --gpus and
+  --layer-split auto for Inkling-2-Mini.
+- Fix #6630: split Metal Section 4 into <=maxBufferLength multi-buffer chunks
+  (sec4_bufs[4] + chunk_idx) so SQ-15/SQ-20 experts past 1 buffer never
+  fault to token 0.
+- Fix #6627/#6620/#6612: align Inkling chat prompt suffix with closed empty
+  thought span, guard loop detector against structured YAML/JSON, and add
+  slot prompt-end checkpointing (ShortConv + SWA KV + DSpark) for multi-turn
+  prefix reuse.
+- Fix #6618: isolate AVX2/FMA host kernels into ink_host_avx2.cpp behind
+  runtime CPUID dispatch and honor STRATA_ISA_FLOOR across Inkling CMake.
+- Fix #6617: reserve and allocate 2x ping-pong prefill staging buffers before
+  d_sec4 and pinned host arena and clear ws.y_pair on M>=2 hybrid MoE.
+- Fix #6613/#6621: clamp HIP KV grow_pool with host-mapped fallback, add
+  WDDM FP8 auto-KV + chunk capping, tighten Radeon 16 GB fit headroom across
+  all 13 builds x 4-128 GB tiers, and reject mismatched Strata catalog model
+  IDs (+ opt-in --strict-model).
+- Fix #6580: size HIP per-expert MoE scratch to B*top_k with chunking and
+  bounds checks, fix SYCL CpuGroup pair overflow, and NaN-harden top-k8
+  routers across HIP, Metal, and SYCL.
+
+===c53f8e54c Merge branch 'f-0220-unsloth-tiers': 5.6x-6.0x SIMD quantize_q8_K, Unsloth CPU dot speedups, and 4GB-32GB/UMA tier fit
+
+===4414c2988 Optimize Unsloth CPU SIMD quant kernels and all-tier VRAM/RAM planning
+Vectorize quantize_q8_K across AVX2, isolated AVX-512, and ARM64 NEON; optimize cold-expert dot and dot_x4 kernels (Q4_K, Q5_K, Q6_K, Q8_0, IQ4_XS, IQ3_XXS, IQ3_S) with 0 EVEX zmm leakage in AVX2 TUs; add #4870 coverage-based adaptive cache defaults (2/192/0.92 for 15%-65% coverage) and heterogeneous Unsloth slot sizing in generate.cpp; add #6354 auto int8 KV + elastic --kv-resident, 4/6 GB discrete unlock, and full discrete/UMA tier planner + test suite.
+
+===bbced6d49 Merge branch 'f-0220-sweep-6629': fix #6614, #6619, #6623, #6626, #6628, #6629, and #4891
+
+===41aa4c850 Fix #6623, #6614, #6619, #4891, #6629, #6628, and #6626 sweep
+
+===b02efbd48 inkling2: match strata-v1.1 format in fast loader/SSD cap and align HELLO/GEN max_ctx
+
+===e48776049 Merge branch 'f-0220-ink-4tier': Inkling-2-Mini 4-tier parity, Host KV offload, 32K NaN & #6598 fixes, multi-GPU layer-split
+
+===29caf4880 inkling2: unified 4-tier MoE, Host KV Offload, O(1) prefill, layer-split, Metal/HIP/CUDA bug fixes
+
+===eafad26be Merge branch 'f-0220-qwen-wddm' into f-0220-int
+
+===f62be6256 Merge branch 'f-0220-hy4-4tier' into f-0220-int
+
+===53f59c064 engine: fix Windows WDDM VRAM paging, sm_89 defaults, gfx1200/RDNA4 crashes & NaNs, sm_70 V100 kernels, and MSVC CUDA LNK2005
+- Windows WDDM VRAM safety floor & post-cache shrink (#6128, #5915): join warm_gemm_libraries before sizing, enforce per-tier WDDM discrete free-VRAM floors (>=1280 MiB >=16 GB, >=960 MiB 10-12 GB, >=640 MiB 6-8 GB, >=448 MiB 4 GB; opt-out STRATA_WDDM_VRAM_FLOOR=0), raise legacy --vision --vram-reserve-mib 700, reserve 384 MiB late-alloc headroom on WDDM, and include mtp_bind + prefill_mib + late_alloc in both sized_slots and post-memset shrink with 0 slack so Driver 595+/621.01 never pages VRAM to host RAM.
+- Prefill chunk cap & sm_89 / multi-GPU tiny-cache fixes (#5199, #6509, #6208, #6431, #6583): keep bare --prefill auto at 8192 on <=16.5 GiB NVIDIA GPUs so prompt loans do not cannibalize hot expert slots; remove regressive STRATA_L2_PF=1 and conflicting STRATA_QFUSE=1 from sm_89 Ada defaults; extend tiny-cache (<25% resident) swap dampening and 25% Zipf-head pinning to multi-GPU layer splits.
+- RX 9060 XT / gfx1200 RDNA4 fixes (#6254, #6526, #5162, #6127, #5649, #5718): serialize warm_gemm_libraries on Windows HIP to avoid amdhip64_7.dll/rocblas.dll cold-boot 0xC0000005; default DEBUG_HIP_DYNAMIC_QUEUES=0 before first HIP call (opt-out STRATA_HIP_DYNAMIC_QUEUES=1); use __builtin_memcpy in RDNA4 load_int_b2 and hoist Q6KTraits scales into registers to avoid gfx1200 NaNs; add STRATA_VERIFY_TIMEOUT_S (30s HIP default) with one-shot flag re-publish grace.
+- Volta sm_70 opt-in bitwise kernels (PR#6603 STRATA_GR_V70, PR#6604 STRATA_Q8_V70) + PR#6505 cudaGetDevice error checks.
+- Windows MSVC CUDA LNK2005 fix: default CMAKE_CUDA_RUNTIME_LIBRARY=Shared on MSVC across engine/cmake/backends/cuda.cmake and engine/src/inkling2/CMakeLists.txt so strata.exe and strata-inkling.exe link cleanly without cudart_static.lib/cudart.lib collisions.
+
+===231df084a hy4flash/ux: 4-tier adaptive MoE, fast hybrid verify, layer-split, zstd-dec, tokenizer recovery, and #6528/#6556/#6588/#6589/#6602/#6606/#6607/#6610
+
+===762a8b65e Merge branch 'f-0220-8g12g-hy4-ink' into f-0220-int
+
+===7f3b2396c Optimize 8-12 GB consumer GPU fit and hybrid speed for Inkling-2-Mini and HY-4 Flash
+
+===2d6014e61 cuda: fix merge brace in ink_hybrid.cuh and hipMemcpyDefault alias in hy4_convcache.h
+
+===adab4d45e Merge branch 'f-0220-new-issues' into f-0220-int
+
+===49596a06f Merge branch 'f-0220-hy4-backends' into f-0220-int
+
+===e3ef567e3 Merge branch 'f-0220-8g12g-qwen' into f-0220-int
+
+===a6d64514b Merge branch 'f-0220-unsloth-4gb' into f-0220-int
+
+===63b73ba73 Merge branch 'f-0220-multigpu' into f-0220-int
+
+===d28c053e6 perf(low-vram): optimize 8 GB & 12 GB consumer GPUs and unlock 4 GB 0-slot mode
+
+===4aecb6f9b Add Unsloth Inkling-2-Mini GGUFs, unlock 4 GB MoE GPUs, fix #6573 and #6587
+
+===f1eeb5ec7 hy4flash/sycl: Xe2 SG16 XMX, VRAM expert dedup, Tree-8 SpecInfer, radix select, and LCP resume
+
+===f88663384 control/tui/gui: wire multi-GPU HY-4, Inkling, AMD/Intel SYCL selection, Windows ADL dedup, and #6473/#6504
+
+===720ec73ca inkling2: add AMD HIP and Intel SYCL dual-GPU expert parallelism
+
+===cc6294929 engine: fix multi-GPU usage race (#6560), PHB peer fault, SYCL stage_dev, #6427/#6501/#6504, and Win HIP split-2
+
+===40fa01b31 hy4flash: enable multi-GPU across CUDA, AMD HIP, Intel SYCL, and DGX Spark (#6562, #6565, #6568)
+
+===307ccd1ba sm_86: reserve split lend regions before cold complement tail under RAM budget (#6583)
+
+===99ee21575 Merge branch 'f-0220-ink-gguf-ep2' into f-0220-int
+
+===a8e30004a inkling2: native CUDA GGUF (unsloth + ggml-org), full on-GPU cuda-ep2, PR #6586 & #6571
+
+===2a8265942 mtp: add Arabic-script draft vocabulary (--draft-vocab arabic) and auto-detection (#6578)
+
+===5f6c45ff9 hip: guard gfx1103 hipBLASLt auto-table on cwsr_enable!=0 and fall back on pre-launch error (#6574)
+
+===dceb034d5 mtp: support native GGUF experts (Q4_0, IQ4_NL) in drafter (#6582)
+
+===a727ce5d1 sm_86: fix 2-GPU lend-slot mismatch and QFUSE decode regression (#6583), add STRATA_SM86_DOWN_WS (#6581)
+
+===ddca99285 Merge branch 'f-0220-nextgen' into f-0220-int
+# Conflicts:
+#	engine/src/hy4flash/run/hy4_gpu_model.hip.h
+#	engine/src/hy4flash/run/hy4_main.hip.cpp
+#	engine/src/inkling2/cuda/ink_hybrid.cuh
+#	engine/src/inkling2/cuda/ink_runner.cuh
+#	engine/src/inkling2/hip/ink_hip_backend.hip.cpp
+#	engine/src/program/generate.cpp
+
+===26123922c nvfp4: fix sm_120 prefill grid limit (#6576) and grouped down scale (#6577)
+
+===1f6bd2d34 feat(ssd-stream): add 3-tier NVMe streaming and first-class GPU+SSD & CPU+SSD modes
+
+===f81e976cc hy4flash/metal: optimize decode, verify, Tree-8 attention, and prefill kernels on Apple Silicon
+Accelerate HY-4 Flash Metal decode, speculative verification, and prefill while preserving bitwise M-invariance across M=1..8 and Tree-8:
+- Enable split-K Metal 4 MPP Flash-MLA (mla_flash_mpp_part + new mla_flash_mpp_part_tree, S=16) for decode, Tree-8 verify, and DFly2 backbone attention.
+- Replace idx_select, idx_select_tree, and dfly_topn with 4-pass 8-bit radix threshold selection, vectorized int4 emission, and parallel tie-break scan (6.9x faster at T=1, 11.6x faster at M=6).
+- Add simdgroup_matrix Tree-8 IndexPool scorer (idx_score_sg_tree) and vectorized dfly_cand_score.
+- Add format-specialized sk_w8_f4 dequantization (constant-cache LUT for S2/S3, char2 for S8, pure ALU for S4/S5/S6), superblock TG staging in moe2_gu, multi-size concurrent bucketed MoE prefill (moe_plan_b + 128/64/32/16 tiles), block-tiled hc_mix_blk, and Layer-0 GPU overlap with engram_prep for T>=2.
+
+===e9fe5f4bf hy4flash/metal: integrate PR #6539/#6540 conversation slots, SSD spill, cold-expert clamp, and --info fix
+
+===1a2b551ea Merge branch 'f-0220-ink-msycl-gguf' into f-0220-int
+
+===cd34ab66b hy4flash/hip: boost RDNA3/RDNA4/Strix Halo WMMA, mixed static+dynamic vcache, and Threadripper hybrid decode (#6521)
+
+===7a2b207b1 hy4flash/run: integrate portable SSD conversation cache (#6527) and Linux HIP build script
+
+===7031ccaf9 inkling2+hy4: auto-default L0-V1 for Arc B70 oneMKL & native GPU GGUF/safetensors loading on Metal/SYCL/HIP
+
+===e52a7227d Merge branch 'f-0220-ink-ux-gguf' into f-0220-int
+
+===09616de6d inkling2: support local GGUF/.strata import and suppress Qwen engine prompts when shape engine is installed
+
+===c80e05f5a Merge branch 'f-0220-hy4-perf' into f-0220-int
+# Conflicts:
+#	terminal/data/settings-register.json
+
+===0227e8517 inkling2: port hybrid WDDM bounce ring, PCIe miss-sharing, and L3 prefetch (#6520)
+
+===d828037aa hy4: simultaneous PCIe+CPU miss-sharing, D2D vcache, MemAvailable/WDDM fixes (#6556, #6528, #6530, #6563)
+
+===bfb690d85 hy4: split AVX-512 kernels to fix 0xC000001D (#6541) and add NUMA/L3 prefetch
+
+===861e889f5 Merge branch 'f-0220-app-serve' into f-0220-int
+
+===0a8b39376 [GUI] resolve subagent work view (#6516), model server port (#6475), prompt-cache-spread (#6469), and PRs #6390 #6391 #6394
+
+===49f28f17f [TUI] resolve Del reset (#6519), Qwen file detection (#6518), port 8080 probing (#6475), strata connect/OpenCode v2 (#6512), and PRs #6387 #6395 #6451
+
+===f1f91d97b [Engine] serve: fix crash exit codes, tool/MCP parsing, compaction, vision log fd, thread caps, and PRs #6401 #6452 #6471 #6474 #6486 #6544
+
+===44710df59 engine: fix #6489 sm_86/89 staged 128-row prefill tile, #6487 warmup error masking, and update settings register
+
+===14618d7d2 Merge branch 'f-0220-eng-q36' into f-0220-eng-fixes
+
+===d35353903 serve: keep default API requests greedy under MTP (#6536)
+Add request_asks_sampling() and Service.has_mtp so default API requests on MTP-enabled models stay greedy instead of having model-card sampling defaults silently disable MTP drafting, while preserving explicit sampling parameters and temperature=0.
+
+===43da4fda2 q36: integrate --kv (#6430), --peer-device (#6425), GDN checkpoints (#6508), and STRATA_Q36_MTP_SAMPLED (#6536)
+Integrate PR #6430 (--kv fp32|fp16|fp8|fp4 with rotated q4_0 and bit-exact fp32 default), PR #6425 (--peer-device card-1 expert tier, with portable cpu_out mapping, stale h_kind guard on early peer_share return, card-0 staging headroom, graceful E.stage[0..1] fallback, and --prefill hint on OOM), PR #6508 (GDN state checkpoints for longest-common-prefix resume with post-resume invalidation of stale suffix checkpoints), and PR #6536 (STRATA_Q36_MTP_SAMPLED=1 opt-in sampled drafting in single and batch MTP paths).
+
+===3319f9e27 q36: support per-layer head_count_kv arrays (#6522) and staging headroom
+Accept qwen35moe.attention.head_count_kv (and head_count) as either a scalar or a per-layer integer array of length block_count in both check_architecture_qwen35moe and geometry_from_gguf, resolving the non-zero full-attention head count (never blindly reading entry 0), tolerating feed_forward_length == 0 and optional nextn_predict_layers. Add optional headroom to OneSessionInput and HybridIn for card-0 driver/pinned-mapping overhead, plus CPU unit test q36_metadata_test wired into cpu-check.
+
+===7ddb2bfd7 serve,core: wire #6454 Intel free_vram_mib helper and #6534 prefixing checkpoint tests
+
+===64363f680 Merge branch 'f-0220-eng-sycl' into f-0220-eng-fixes
+
+===534802c8d engine: integrate #6406, #6529, #6550, #6523 and fix #6515, #6431, #6462, #6423, #6417, #6493, #6533, #6470
+
+===7aaa789a9 feat(nextgen): apply NextGen integration across engine, qwen35, hy4flash, and inkling2
+
+===062b6ec72 sycl: persistent SSD spill (PR #6538), GENI/cvec bounds checks (#6493), and DEVICE_LOST guard (#6445)
+
+===f44ed40b8 sycl: Battlemage grouped routed-expert prefill and weight reuse (PR #6567)
+
+===4de1074d8 sycl: Battlemage GDN recurrence pairing and prefill tiling (PR #6566)
+
+===e7391915e sycl: Xe3 Panther Lake unified memory pool, telemetry, and BMG kernel routing (PR #6453, #6454, #6455)
+
+===1f1057b3f sycl: preserve message-boundary checkpoints for branching follow-ups (PR #6534, #6533)
+
+===7aab1f93a sycl: add SSD conversation spill tier (PR #6524)
+
+===0f1738e61 engine: integrate #6547, #6548, #6538, #6465 (batched MTP, QSA stream batch, persistent spill, bounded swap)
+
+===ad4c565e8 engine: integrate #6549, #6532, #6543, #6545, #6546, #6554
+

@@ -1,0 +1,71 @@
+THE REPRO GAP, DESIGN B (work/r23/repro-gap/gap-repro1111.sh; rules repro_rules.py; Karl 11-11 'design B ... Not A'): seeded think-s1 / code-s1 / R1-s1 / R4-s1 on fresh starts of the daily's engine (engine-r23afetch 153ce47d3ef0): B1 D (as served) -> B2 DP (--pcie-frac 0.40) -> B3 DPS (+ --suffix-draft 0) -> B4 DPX (+ --adapt-swaps 0 + STRATA_IQ_MT_MIN=1); B1-B3 always, B4 only when a B3 like pair differed (Design B); measurements only
+STEP B1 D (the daily as served) (repro gap, 2026-11-11): DOES NOT REPEAT (SHORT ONLY) - ids differ across fresh starts on R1-s1, R4-s1; per request: think-s1 REPEATS (identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)); code-s1 REPEATS (identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)); R1-s1 DOES NOT REPEAT (D1 vs D2 (one schedule: 0.55 0.55->0.40; the same earlier outputs): ids differ from position 285 (3764 vs 3814 ids); 3 like pairs differ); R4-s1 NOT DECIDED (no like pair (an earlier request differs between the starts on one schedule); groups D1 | D2 | D3)
+STEP B2 DP (D + --pcie-frac 0.40) (repro gap, 2026-11-11): DOES NOT REPEAT (SHORT ALSO) - ids differ across fresh starts on think-s1, code-s1, R1-s1, R4-s1; per request: think-s1 DOES NOT REPEAT (DP1 vs DP2 (one schedule: fixed; the same earlier outputs): ids differ from position 217 (1536 vs 1536 ids); 2 like pairs differ); code-s1 REPEATS WITHIN THE HISTORY (groups DP1 DP3 | DP2; like pairs identical: DP1=DP3; the others differ after an earlier request differed); R1-s1 DOES NOT REPEAT (DP1 vs DP3 (one schedule: fixed; the same earlier outputs): ids differ from position 596 (3693 vs 3662 ids)); R4-s1 NOT DECIDED (no like pair (an earlier request differs between the starts on one schedule); groups DP1 | DP2 | DP3)
+STEP B3 DPS (D + --pcie-frac 0.40 --suffix-draft 0) (repro gap, 2026-11-11): REPEATS - all 4 requests identical (ids and work) on 3 starts (DPS1 DPS2 DPS3); per request: think-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)); code-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)); R1-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)); R4-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s))
+STEP B4 DPX (D + --pcie-frac 0.40 --suffix-draft 0 --adapt-swaps 0 + STRATA_IQ_MT_MIN=1) (repro gap, 2026-11-11): NOT RUN (B4 runs only when a B3 like pair differed (B3 REPEATS))
+EXPLANATION (repro gap, 2026-11-11): cause 1 (the per-start PCIe share) NOT CONFIRMED (with the share fixed (B2) a short request still differs on like starts: think-s1 DP1 vs DP2 (one schedule: fixed; the same earlier outputs): ids differ from position 217 (1536 vs 1536 ids); 2 like pairs differ); cause 3 (the lookup drafter) CONFIRMED (the lookup drafter is involved: B2's long requests differ on like starts, and with --suffix-draft 0 (B3) all 4 repeat, ids and work; --suffix-draft 0 removes the drafter entirely, so this does not single out its timing-based window policy); step B4 not run (B4 runs only when a B3 like pair differed (B3 REPEATS)). Nothing changes on the daily (Karl 11-11: keep it adaptive; identical outputs on the live 8080 are not required)
+
+B1 D (the daily as served): DOES NOT REPEAT (SHORT ONLY) - ids differ across fresh starts on R1-s1, R4-s1
+  starts: D1 clean [0.55 0.55->0.40], D2 clean [0.55 0.55->0.40], D3 clean [0.55 0.55->0.40]
+  think-s1  REPEATS - identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)
+  code-s1   REPEATS - identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)
+  R1-s1     DOES NOT REPEAT - D1 vs D2 (one schedule: 0.55 0.55->0.40; the same earlier outputs): ids differ from position 285 (3764 vs 3814 ids); 3 like pairs differ
+  R4-s1     NOT DECIDED - no like pair (an earlier request differs between the starts on one schedule); groups D1 | D2 | D3
+B2 DP (D + --pcie-frac 0.40): DOES NOT REPEAT (SHORT ALSO) - ids differ across fresh starts on think-s1, code-s1, R1-s1, R4-s1
+  starts: DP1 clean [fixed], DP2 clean [fixed], DP3 clean [fixed]
+  think-s1  DOES NOT REPEAT - DP1 vs DP2 (one schedule: fixed; the same earlier outputs): ids differ from position 217 (1536 vs 1536 ids); 2 like pairs differ
+  code-s1   REPEATS WITHIN THE HISTORY - groups DP1 DP3 | DP2; like pairs identical: DP1=DP3; the others differ after an earlier request differed
+  R1-s1     DOES NOT REPEAT - DP1 vs DP3 (one schedule: fixed; the same earlier outputs): ids differ from position 596 (3693 vs 3662 ids)
+  R4-s1     NOT DECIDED - no like pair (an earlier request differs between the starts on one schedule); groups DP1 | DP2 | DP3
+B3 DPS (D + --pcie-frac 0.40 --suffix-draft 0): REPEATS - all 4 requests identical (ids and work) on 3 starts (DPS1 DPS2 DPS3)
+  starts: DPS1 clean [fixed [4586 slots]], DPS2 clean [fixed [4586 slots]], DPS3 clean [fixed [4586 slots]]
+  think-s1  REPEATS - identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)
+  code-s1   REPEATS - identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)
+  R1-s1     REPEATS - identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)
+  R4-s1     REPEATS - identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)
+B4 DPX (D + --pcie-frac 0.40 --suffix-draft 0 --adapt-swaps 0 + STRATA_IQ_MT_MIN=1): NOT RUN - B4 runs only when a B3 like pair differed (B3 REPEATS)
+
+PREDICTIONS (REPRO-1111 section 7, information):
+  P1 (B1) think-s1 and code-s1 REPEAT WITHIN THE SHARE: HOLDS (REPEATS, REPEATS)
+  P2 (B1) a D start on a stored schedule gives that schedule's stored think-s1 / code-s1 ids: HOLDS (D1 think-s1 = conf-B4, D1 think-s1 = C2-B1, D1 think-s1 = C2-B2, D1 code-s1 = conf-B4, D2 think-s1 = conf-B4, D2 think-s1 = C2-B1, D2 think-s1 = C2-B2, D2 code-s1 = conf-B4, D3 think-s1 = conf-B4, D3 think-s1 = C2-B1, D3 think-s1 = C2-B2, D3 code-s1 = conf-B4)
+  P3 (B1) R1-s1 DOES NOT REPEAT: HOLDS (DOES NOT REPEAT)
+  P4 (B2) think-s1 and code-s1 REPEAT: FAILS (DOES NOT REPEAT, REPEATS WITHIN THE HISTORY)
+  P5 (B2) DP's think-s1 is a class of its own (not the stored class 1): HOLDS (3 of 3 DP starts differ from conf-B4's)
+  P6 (B2, 'most likely') R1-s1 still DOES NOT REPEAT: HOLDS (DOES NOT REPEAT)
+  P7 (B3) all 4 REPEAT: HOLDS (REPEATS)
+
+(info) schedule D1: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us)
+(info) schedule D2: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us)
+(info) schedule D3: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us)
+(info) schedule DP1: slots 4585, no probe, no share change
+(info) schedule DP2: slots 4585, no probe, no share change
+(info) schedule DP3: slots 4585, no probe, no share change
+(info) schedule DPS1: slots 4586, no probe, no share change
+(info) schedule DPS2: slots 4586, no probe, no share change
+(info) schedule DPS3: slots 4586, no probe, no share change
+(info) B1 think-s1: work - D1 D2 D3: work identical
+(info) B1 code-s1: work - D1 D2 D3: work identical
+(info) B1 R1-s1: work - no two starts with identical ids
+(info) B1 R4-s1: work - no two starts with identical ids
+(info) B1 speed (INFO, decode tok/s per start; not a verdict): think-s1 D1 173.6, D2 173.4, D3 173.7; code-s1 D1 189.6, D2 189.6, D3 189.7; R1-s1 D1 169.7, D2 167.7, D3 167.9; R4-s1 D1 144.6, D2 142.7, D3 148.4
+(info) B2 think-s1: work - DP1 DP3: work identical
+(info) B2 code-s1: work - DP1 DP3: work identical
+(info) B2 R1-s1: work - no two starts with identical ids
+(info) B2 R4-s1: work - no two starts with identical ids
+(info) B2 speed (INFO, decode tok/s per start; not a verdict): think-s1 DP1 172.0, DP2 169.4, DP3 171.8; code-s1 DP1 180.5, DP2 191.3, DP3 180.5; R1-s1 DP1 161.6, DP2 171.7, DP3 164.2; R4-s1 DP1 146.4, DP2 144.3, DP3 168.1
+(info) B3 think-s1: work - DPS1 DPS2 DPS3: work identical
+(info) B3 code-s1: work - DPS1 DPS2 DPS3: work identical
+(info) B3 R1-s1: work - DPS1 DPS2 DPS3: work identical
+(info) B3 R4-s1: work - DPS1 DPS2 DPS3: work identical
+(info) B3 speed (INFO, decode tok/s per start; not a verdict): think-s1 DPS1 173.8, DPS2 173.9, DPS3 173.9; code-s1 DPS1 175.4, DPS2 175.3, DPS3 175.5; R1-s1 DPS1 163.1, DPS2 163.3, DPS3 163.3; R4-s1 DPS1 154.4, DPS2 154.7, DPS3 154.5
+(info) stored conf-B1: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.45 (51 us), think-s1#0: 0.45 -> 0.40 (46 us); think-s1 1536 ids, code-s1 512 ids
+(info) stored conf-B4: slots 4585, probe 55.7 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (47 us); think-s1 1536 ids, code-s1 512 ids
+(info) stored conf-B5: slots 4585, probe 57.5 GB/s -> 0.55, think-s1#0: 0.55 -> 0.45 (54 us); think-s1 1536 ids, code-s1 512 ids
+(info) stored C2-B1: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us); think-s1 1536 ids
+(info) stored C2-B2: slots 4585, probe 57.8 GB/s -> 0.55, think-s1#0: 0.55 -> 0.40 (46 us); think-s1 1536 ids
+(info) gapend: INFO the gap's steps ended 15 min after the open (the gates after this line are the end's and the CPU checks')
+(info) notrun_B4: INFO B4 runs only when a B3 like pair differed (B3 REPEATS)
+(info) step_B1: INFO rc 14: STEP B1 D (the daily as served) (repro gap, now): DOES NOT REPEAT (SHORT ONLY) - ids differ across fresh starts on R1-s1, R4-s1; per request: think-s1 REPEATS (identical ids and work on 3 starts (D1 D2 D3), 1 schedule(s)); code-s1 REPEATS (identical ids and work on 3 starts (D1 D2 D3), 1 sche
+(info) step_B2: INFO rc 14: STEP B2 DP (D + --pcie-frac 0.40) (repro gap, now): DOES NOT REPEAT (SHORT ALSO) - ids differ across fresh starts on think-s1, code-s1, R1-s1, R4-s1; per request: think-s1 DOES NOT REPEAT (DP1 vs DP2 (one schedule: fixed; the same earlier outputs): ids differ from position 217 (1536 vs 1536 i
+(info) step_B3: INFO rc 0: STEP B3 DPS (D + --pcie-frac 0.40 --suffix-draft 0) (repro gap, now): REPEATS - all 4 requests identical (ids and work) on 3 starts (DPS1 DPS2 DPS3); per request: think-s1 REPEATS (identical ids and work on 3 starts (DPS1 DPS2 DPS3), 1 schedule(s)); code-s1 REPEATS (identical ids and work on 3
+Measurements only: nothing changes on the daily (Karl 11-11: keep it adaptive; identical outputs on the live 8080 are not required).

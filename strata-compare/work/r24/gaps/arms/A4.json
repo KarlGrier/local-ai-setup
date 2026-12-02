@@ -1,0 +1,55 @@
+{
+ "gap": "A4",
+ "title": "pool screen (+ X5): workers 15 / 12 / 8 with the core and CCD mapping, a CCD-placement arm, --aux-cpus auto",
+ "plan_ref": "GAP-SCHEDULE-1113.md row A4; PLAN-MAIN-1113.md A4; PLAN-EXPERIMENTAL X5; A0 Q7 (15 pinned workers on CPUs 1-15, host on CPU 0; CCD0 = 0-7 + 16-23 with the V-cache, CCD1 = 8-15 + 24-31)",
+ "kind": "fixed",
+ "schedule_min": "30-35",
+ "estimate_min": 26,
+ "max_min": 28,
+ "worst_over": 12,
+ "engine": "r24diag2",
+ "units": ["build-r24diag2"],
+ "set": "fallback",
+ "lookup": "off",
+ "nvsmi": true,
+ "arms": {
+  "W15": {"desc": "today: 15 workers on CPUs 1-15 (7 on the V-cache CCD0, 8 on CCD1), the host on 0 (no flag)", "env": {},
+          "lines": {"require": ["^strata generate: 15 pool workers on logical processors 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15, the host thread on 0", "aux cpus: .* \\(off at start; "]}},
+  "W12": {"desc": "--pool-workers 12 --pool-cores 1-6,8-13 (6 + 6 across the CCDs, the host on 0)", "args_set": {"--pool-workers": "12", "--pool-cores": "1-6,8-13"},
+          "lines": {"require": ["^strata generate: 12 pool workers on logical processors 1,2,3,4,5,6,8,9,10,11,12,13, the host thread on 0"]}},
+  "W8": {"desc": "--pool-workers 8 --pool-cores 1-4,8-11 (4 + 4 across the CCDs)", "args_set": {"--pool-workers": "8", "--pool-cores": "1-4,8-11"},
+         "lines": {"require": ["^strata generate: 8 pool workers on logical processors 1,2,3,4,8,9,10,11, the host thread on 0"]}},
+  "CCD": {"desc": "--pool-workers 8 --pool-cores 8-15 (all 8 workers on the frequency CCD1, the host on CCD0's CPU 0): placement at W8's count", "args_set": {"--pool-workers": "8", "--pool-cores": "8-15"},
+          "lines": {"require": ["^strata generate: 8 pool workers on logical processors 8,9,10,11,12,13,14,15, the host thread on 0"]}},
+  "AUX": {"desc": "--aux-cpus auto (the host-made threads - strata-adapt, CUDA's - to CPU 16, the host core's SMT sibling; outputs unchanged by design, aux_cpus.hpp:18)", "args_set": {"--aux-cpus": "auto"},
+          "lines": {"require": ["^strata aux cpus: threads that are neither pool workers nor the host go to CPUs [0-9,]+ \\(on; "], "forbid": ["off at start; a request.s aux_cpus=1 turns it on"]}}
+ },
+ "steps": [
+  {"tag": "REC", "kind": "serve", "form": "record", "arm": "W15", "placement": "held", "groups": ["A", "B", "C"], "min": 2, "limit": 4},
+  {"tag": "W15a", "kind": "serve", "form": "replay", "of": "REC", "arm": "W15", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4},
+  {"tag": "W12a", "kind": "serve", "form": "replay", "of": "REC", "arm": "W12", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4},
+  {"tag": "W8a", "kind": "serve", "form": "replay", "of": "REC", "arm": "W8", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4},
+  {"tag": "CCDa", "kind": "serve", "form": "replay", "of": "REC", "arm": "CCD", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4},
+  {"tag": "AUXa", "kind": "serve", "form": "replay", "of": "REC", "arm": "AUX", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4},
+  {"tag": "W15b", "kind": "serve", "form": "replay", "of": "REC", "arm": "W15", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4},
+  {"tag": "W12b", "kind": "serve", "form": "replay", "of": "REC", "arm": "W12", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4},
+  {"tag": "W8b", "kind": "serve", "form": "replay", "of": "REC", "arm": "W8", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4},
+  {"tag": "CCDb", "kind": "serve", "form": "replay", "of": "REC", "arm": "CCD", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4},
+  {"tag": "AUXb", "kind": "serve", "form": "replay", "of": "REC", "arm": "AUX", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4},
+  {"tag": "W15c", "kind": "serve", "form": "replay", "of": "REC", "arm": "W15", "placement": "held", "groups": ["A", "B", "C"], "groups_opt": ["D"], "min": 2, "limit": 4}
+ ],
+ "decide": {
+  "min_starts": 2,
+  "compare": [
+   {"name": "workers 12 vs 15", "metric": "ms_window", "base_tags": ["W15a", "W15b", "W15c"], "arm_tags": ["W12a", "W12b"], "contract": "placement", "slots_matched": true},
+   {"name": "workers 8 vs 15", "metric": "ms_window", "base_tags": ["W15a", "W15b", "W15c"], "arm_tags": ["W8a", "W8b"], "contract": "placement", "slots_matched": true},
+   {"name": "CCD1-only 8 vs spread 8", "metric": "ms_window", "base_tags": ["W8a", "W8b"], "arm_tags": ["CCDa", "CCDb"], "contract": "placement", "slots_matched": true,
+    "note": "the same count, another placement: V-cache CCD0 + CCD1 spread against the frequency CCD1 alone"},
+   {"name": "--aux-cpus auto", "metric": "ms_window", "base_tags": ["W15a", "W15b", "W15c"], "arm_tags": ["AUXa", "AUXb"], "contract": "placement", "slots_matched": true}
+  ],
+  "readouts": {"tags": ["W15a", "W12a", "W8a", "CCDa", "AUXa", "W15b", "W12b", "W8b", "CCDb", "AUXb", "W15c"],
+               "nvsmi": ["W15a", "W12a", "W8a", "CCDa", "AUXa", "W15b", "W12b", "W8b", "CCDb", "AUXb", "W15c"]},
+  "limits": "ROOT-ONLY X5 ARMS, RECORDED AS LIMITS (Karl 11-13: don't ask for root): the 5080 memory clock one step lower (nvidia-smi clock locks need root) and the memory controller's UMC read bandwidth (amd_umc not loaded, perf_event_paranoid 4) are not measured; SM / memory clocks, power, temperature and utilization are only RECORDED (nvidia-smi every 500 ms during each start, the whole start, not only the scored windows). Governor / C-states / spin changes are not in this gap (A0: dropped; spin only on A1's wake tails); hugetlbfs needs root (last, conditional).",
+  "text": "A4 / X5 is a SCREEN: fixed decode work (REC, placement held), interleaved W15 / W12 / W8 / CCD / AUX x 2 and a third W15, ms per window by phase per arm (the decode-timing split), the worker-to-core / CCD mapping from each start's pool line, clocks / power / temperature recorded. WHERE'S THE WALL is a clue, not proof: little change from 15 to 8 workers suggests the RAM bus is the wall; a CPU phase that scales with the workers says it is compute-bound. A worker change is a KEEP CANDIDATE only when faster beyond noise at matched slots; placement arms change no output by design (not tested here). Nothing switches."
+ }
+}

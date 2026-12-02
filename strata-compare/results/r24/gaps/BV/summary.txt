@@ -1,0 +1,71 @@
+=== 2026-11-17 22:29:49 r24 GAP BV: block-verification sizing capture (logging only): the drafter's exact q lists + the target's top-64 head logits at every verify row of sampled MTP windows, 3 record starts of the seeded six (work/r24/gaps/gap-r24.sh, arm file arm-BV-1117-222949.json c637fee04c06) - measurements only, nothing switches
+=== 2026-11-17 22:29:50   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-17 22:29:50   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-17 22:15)
+=== 2026-11-17 22:29:53   r24 selftest: 150 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-17 22:29:53   CONFIGS OK: 3 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-BV-1117-222949.json, engine r24diag3
+=== 2026-11-17 22:29:53   PLAN OK: gap BV (block-verification sizing capture (logging only): the drafter's exact q lists + the target's top-64 head logits at every verify row of sampled MTP windows, 3 record starts of the seeded six), 3 steps (BQ1, BQ2, BQ3), minimums 10 min, estimate 17 min (schedule 15-20), deadline 24 min
+=== 2026-11-17 22:29:53   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/BV/rules.txt (36 files sha-recorded)
+=== 2026-11-17 22:29:54   estimate: 17 min with 8080 down (the arm file); deadline 24 min for new steps after the open; 8080 down ~36 min at most
+=== 2026-11-17 22:29:55   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-17 22:29:55   the working window (36 min worst case): ok: work window (Karl 11-17 22:29: open night - BV, X11S, the #01 plan, BV sizing + token-recycling desk; overrides the 18:00 pause, desk included), until Wed 07:00
+2026-11-17 22:29:55 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 1202513 (engine 1202529)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-17 22:31:13 port_gap4: gap open: test lock held (pid 1211885), 8080 stopped
+=== 2026-11-17 22:31:13 8080 down: engines left: none MemAvailable 87 GB; deadline 22:55 (24 min)
+=== 2026-11-17 22:31:13 2 the steps of BV: BQ1 BQ2 BQ3 
+=== 2026-11-17 22:31:13 start BQ1: r24bv11172229-BQ1 (BQ1.json, set main)
+server ready (guard pid 1212327, server pid 1212344) load_time_s 14.333059848 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24bv11172229-BQ1_20261117T223114.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 1212349: binary 4d6cc4bcab82, 33 STRATA_* keys, 43 args
+ENGINE OK (BQ1): 1 engine, binary 4d6cc4bcab82, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+BQ1 chain rc 0
+BQ1: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-17 22:33:30   gate start_BQ1 INFO BQ1 chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+=== 2026-11-17 22:33:31 start BQ2: r24bv11172229-BQ2 (BQ2.json, set main)
+server ready (guard pid 1216852, server pid 1216867) load_time_s 15.361325781 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24bv11172229-BQ2_20261117T223332.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 1216872: binary 4d6cc4bcab82, 33 STRATA_* keys, 43 args
+ENGINE OK (BQ2): 1 engine, binary 4d6cc4bcab82, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+BQ2 chain rc 0
+BQ2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-17 22:35:48   gate start_BQ2 INFO BQ2 chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+=== 2026-11-17 22:35:48 start BQ3: r24bv11172229-BQ3 (BQ3.json, set main)
+server ready (guard pid 1221456, server pid 1221471) load_time_s 15.349654094 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24bv11172229-BQ3_20261117T223549.log
+vram after load: 0, 15411 MiB, 523 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 1221476: binary 4d6cc4bcab82, 33 STRATA_* keys, 43 args
+ENGINE OK (BQ3): 1 engine, binary 4d6cc4bcab82, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+BQ3 chain rc 0
+BQ3: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-17 22:38:05   gate start_BQ3 INFO BQ3 chain rc 0; 6 client record(s)
+RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587}
+=== 2026-11-17 22:38:05 the gap's work took 6 min (deadline 24)
+=== 2026-11-17 22:38:06   gate gapend INFO the gap's steps ended 6 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-17 22:38:06   lock sweep before the end
+=== 2026-11-17 22:38:06 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-17 22:38:11 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-17 22:38:27 port_gap4: no swap-out while P028x started
+2026-11-17 22:38:27 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-17 22:38:27   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-17 22:38:27   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-17 22:38:27   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-17 22:38:27 8080 was down for about 7 min; kernel check after the gap: ok
+READ-OUT (BV): the P1 lines parsed per start (values in decision.json): depth_lookup in BQ1, BQ2, BQ3; windows in BQ1, BQ2, BQ3 - the per-depth acceptance lines (P1 A) of each start; the sizing itself is built at the desk from rec/BQn.wrec (W + L lines) and rec/BQn.qlist (Q lines), joined by (req, seq)
+RECORD (BQ1: rows, accepted count, bonus, the top-64 logits per row) (BV): PASS - RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587} [fw]
+RECORD (BQ2) (BV): PASS - RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587} [fw]
+RECORD (BQ3) (BV): PASS - RECORD OK: 8 requests, 2508 windows, 8703 committed tokens, by source x T {'first:1': 8, 'mtp:1': 8, 'mtp:2': 356, 'mtp:3': 720, 'mtp:4': 440, 'mtp:5': 202, 'mtp:6': 187, 'mtp:7': 587} [fw]
+START LINES (BQ1: the q-list start line, a count line with MTP windows, no copy failure) (BV): PASS - BQ1: the start lines as configured (slots (4467, 3300)) [r24 11-17 22:33]
+START LINES (BQ2) (BV): PASS - BQ2: the start lines as configured (slots (4467, 3300)) [r24 11-17 22:35]
+START LINES (BQ3) (BV): PASS - BQ3: the start lines as configured (slots (4467, 3300)) [r24 11-17 22:38]
+LIMITS (BV): The gap captures; it sizes nothing by itself. At the desk (work/day-1117/bv/bv_size.py, its selftest first): for every MTP window, p_t = the target's final distribution of row t rebuilt from the record's top-64 logits by the sampler's own chain (top_k 20, then top_p 0.95, min_p 0.05, temperature 1.0; the R line's pen_* show no penalties, the confirm client sends no logit bias) - within rounding: the L lines print 6 significant digits, so the 2^24 counts are not rebuilt bit for bit and a top_p / min_p cut can flip at the margin; q_t = the Q line's exact counts / 2^24. Then the expected accepted length of token verification (the engine's rule) and of block verification (Sun et al. 2024) on the same drafts. PRICING: block verification keeps the same drafts and the same widths, so each window computes the same rows: the decode-time gain is the committed-tokens gain at the record's own widths (plus a commit / catch-up cost per extra accepted row, small). The 11-17 cross-start time model (10.38 + 3.03 ms per token per window) charges the wider windows that come with higher acceptance between starts and is reported only as a pessimistic bound. NOT SIZED by this capture: STRATA_DRAFT_CUM's threshold reacting to the higher acceptance (wider windows), and the served mix's lookup windows (this record runs lookup off: point-mass drafts gain nothing), which dilute the gain. COMPLETENESS before any number counts (bv_size.py size): every MTP window with T > 1 has T L lines of 64 entries and T - 1 Q lines summing to 2^24 that hold its drafts, and the Q totals equal the engine's per-request count lines; and the predicted per-depth acceptance (windows that reached depth d) matches the record's observed acceptance within its sampling error. STRATA_WINDOW_RECORD_QLIST is logging only (a device-to-host copy of the q lists on the drafter's stream before the verify launch; nothing it reads is written), shown by code review - sampled free-running starts cannot be compared token for token. The logits copy slows each window by a few ms: no time from this gap counts. The record form pins the share at 0.40 (the served settled share) and runs lookup off. LOW-CONFIDENCE scope: the 6 seeded requests, 3 starts.
+DECISION TEXT: BV is a CAPTURE (logging only): done when the three records validate and every start's line gate passes (the q-list start line, a count line with MTP windows, no copy failure). The block-verification sizing (the predicted gain in committed tokens per window = decode time at the same widths, against the +3 % Phase C bar) is a desk item after it, with its own completeness and acceptance checks. Nothing is built from it without Karl's OK.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-17 22:38:27 RESULT: DONE (measurements only, nothing switched; 8080 down 7 min; the daily back: PASS; kernel check after: ok): BV: read-outs only

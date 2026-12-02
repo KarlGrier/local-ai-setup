@@ -1,0 +1,7 @@
+FIXTURES NOT AVAILABLE (RECL: env_RECL, line_RECL, rec_RECL, rc_RECL FAIL; FO: skipped; CTL: skipped; FX: skipped; FXalt: skipped; FXf: skipped; FXbroken: skipped; FXrep: skipped; fix_FIX FAIL: not built: RECL did not run clean (env FAIL, line FAIL, rec FAIL); twin det (FX vs FXrep) not compared; twin ctl (FO vs CTL) not compared; twin fx (FX vs FXalt) not compared; twin blind (FXf vs FXbroken) not compared)
+TWIN FX vs FXalt: not compared
+PREMISE determinism None; row independence: ctl not compared, fx not compared, blind not compared
+NEGATIVE CONTROL FXf vs FXbroken: not compared
+CTL FO vs CTL: not compared
+INFO FX vs FXbroken: not compared | FXdf vs FXdb not run (optional, as time allowed)
+NOTHING SWITCHES: the fixtures gate checks the port's rollback on the diagnostic engine engine-r25p0216rr, which is never served; the daily stays P028x; a switch needs every stage-2 gate and Karl's OK

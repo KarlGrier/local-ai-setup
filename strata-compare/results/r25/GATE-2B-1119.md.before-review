@@ -1,0 +1,254 @@
+# v0.2.16 port, gate 2B (speed): built at the desk, not run (2026-11-19)
+
+**The gate:** work/r25/gate-0216s2b/ (driver gap-gate0216s2b.sh, rules gate0216s2b_rules.py, configs make_configs0216s2b.py,
+the prompt client prompt_client.py, starter gate-start.sh, mock gap-mock-test.sh, RUN-ORDER.txt). Plan:
+results/r25/STAGE2-PLAN-1119.md "2B". Nothing ran on a GPU. No engine, server or client ran against a port. Nothing switched.
+No `.ready` was written.
+
+**A measurement gate.** Per part it reports "P2 at least as fast" or "P2 slower". No line of it is a pass that switches
+anything.
+
+## The arms
+
+- **B** = the daily as served: configs/P028x.json's test form on engine-r23afetch (153ce47d3ef0) + stage 1's decode
+  instrumentation (STRATA_DEBUG=1, STRATA_DECODE_TIMING=1, STRATA_SPEC_DEPTH=1). This is stage 1's B, unchanged.
+- **P2** = results/r25/port0216/r25-port0216-s2.json's test form on engine-r25p0216s2 (f2a94d8c83a9) + the same
+  instrumentation. This is stage 1's P recipe applied to the stage-2 config.
+  - STRATA_PREFILL_V2=1 and STRATA_GR_FORK=0 (B has the fork at 1, as the daily does).
+  - Both arms: --max-context 262144, STRATA_ADAPT_FETCH=2.
+- **Both arms are served starts on the test port 8081**, as in stage 1, with a fresh server for every start.
+- `make_configs0216s2b.py check` re-checks every run that:
+  - the s2 file is still exactly gate 2A's recipe of the s1 config (2A's `s2_problems`, copied verbatim);
+  - P2 = B apart from the paths, the port's keys, the fork, and PINS2 pins only.
+- `pins` checks PINS2 (27 pins, 4 keys) on the s2 file and on the gate's P2.json.
+- The start tags keep stage 1's letters: B = the daily, P = P2. The decode tag "P2" is the second start (arm P), as in stage 1.
+
+## The steps, their tools and their verdict rules
+
+**Before the gap (CPU, 8080 serving, ~1 min).**
+- The refusals and busy checks of 2A:
+  - the window;
+  - the build units (build-r25p0216s2 / s2t / rr / rr-tests; a build next to a speed gate loads the CPU);
+  - the research queue, the priority rule, the lock;
+  - no model server but the daily, nothing on 8081;
+  - nvidia-smi and the card map.
+- build_p2, build8 and buildopts, on the port's tree only. 2B runs no stock engine.
+- The rules' selftest; cfg; pins / pins_p2; reqplan (the seeded six).
+- **promptplan (new):** the three cold texts' sha256, lines, seeds and needles must equal stage 1's stored
+  results/r25/gate-0216s1/coldplan.json. This guarantees the same work as stage 1.
+- The rules are frozen into rules.txt.
+- No CPU tests, unit tests, exact7 or KL: those are 2A / 2C.
+
+**1. Cold prompts 16K / 128K / 200K.** Stage 1's part, unchanged in method.
+- 18 fresh servers in stage 1's turned order (per pass: B P2 / P2 B / B P2).
+- prompt_client.py's cold step is stage 1's cold_client.py request: the same text, body, seed and record fields.
+- Rule (stage 1's `cold_size`, copied): change = mean(P2) / mean(B) - 1 on the engine's prompt tok/s and on the client's TTFT.
+  - Noise = max(the larger half-range, 2 SE of the pooled per-start sd, a 1 % floor).
+  - The prompt token counts must match within 2 %.
+  - **P2 SLOWER** if either measure is slower beyond noise (named); NOT DECIDED with fewer than 2 starts a side.
+- Expected: P2's v2 kernels win back stage 1's ~2 %.
+
+**2. Warm follow-ups.** DESIGNED HERE; see below.
+- They run in the same 18 cold starts, after the cold prompt.
+- Four short user turns are appended to the cached conversation:
+  - f0 "repeat the code": **uncounted**. It is the process's first small chunk, and its first-use cost is reported as INFO.
+  - f1 the note's line number, f2 its colour, f3 its place: **counted**.
+- Per follow-up:
+  - TTFT (client clock);
+  - the stats line: reused + read = the new tokens, read ms;
+  - the chat-cache save logged before it (none is expected: the conversation continues);
+  - **warm** = reused >= 98 % of the previous request's prompt + completion tokens.
+- Per start: the mean TTFT of its 3 counted follow-ups, and new-token prompt tok/s = their read tokens / their read ms (both
+  net of any save).
+- Rule: the cold rule's form, with:
+  - a 3 % floor (sub-second times; the engine log has 1-ms resolution on ~40-token reads);
+  - the arms' mean new tokens within max(3 tokens, 5 %), and their mean context within 2 %.
+- **P2 SLOWER** also when a counted P2 follow-up is **not warm**: it read its cached conversation again.
+- A failed P2 follow-up gives NOT DECIDED plus a FLAG.
+- A B start whose follow-ups failed or were not warm is left out (named).
+- The client's exit code covers the cold request only (stage 1's rule). A follow-up failure never voids the cold measurement.
+
+**3. Short prompts (under 1,024 tokens).** DESIGNED HERE; see below.
+- 6 fresh servers (B P2 / P2 B / B P2). Each sends 12 fresh conversations, each its own text, at ~300 / 500 / 700 / 900
+  tokens:
+  - round 0 is **uncounted** (the first use of each size in the process: INFO);
+  - rounds 1-2 are the **8 counted** prompts.
+- **Karl's 11-07 amendment applies** (work/r22/g17_rules.py). Each new conversation parks the one before it, so the numbers
+  exclude the chat-cache save logged just before the request:
+  - TTFT minus the save;
+  - engine read tok/s on (read ms minus the save).
+- The save is reported as its own INFO line, the median per arm. At ~1K-token conversations it is below g17's 20-ms judging
+  floor. If it reaches 20 ms or more, a FLAG asks for review; it is not judged here.
+- Per start: the mean net TTFT of its 8 counted prompts, and its engine prompt tok/s.
+- Rule: the cold rule's form with a 2 % floor; summed prompt tokens within 2 %.
+- A start counts only if all 8 counted prompts answered cold (<= 64 tokens reused).
+- Also INFO: the per-size TTFTs and the warm-up round.
+
+**4. Decode.** Stage 1's part, unchanged in method.
+- B1 P2 P3 B4 B5 P6 P7 B8, a fresh server each.
+- confirm_client.py --set main: the seeded six.
+- **The metric:** r24's acceptance-adjusted metric (r24_rules.py ADJ, imported).
+- **The two guards:** acceptance (NOT DECIDED) and the window-width mix (JUDGED ON RAW tok/s).
+- **The slopes:** the verdict is computed at slopes 2.3 / 3.03 / 4.2.
+  - Each slope's word: **BETTER / WITHIN NOISE / SLOWER** (SLOWER = r24's WORSE).
+  - **P2 AT LEAST AS FAST** = NOT SLOWER at all three; **P2 SLOWER** = SLOWER at all three.
+  - If the slopes disagree, the result is NOT DECIDED (stage 1's rule).
+- Raw tok/s, the comparison's own slope and r24's net FLAG are reported beside it.
+- admits_P2 (stage 1's admits_P) and WORK PER REQUEST (INFO) are kept.
+- This is the decode verdict **without the fork**. Stage 1's "at least as fast" had it on, worth +2.3 / +2.7 % when adopted.
+
+**5. Start lines and the environment on every counted P2 start** (2A's rule, now on all 16 P2 starts: 4 decode, 9 cold,
+3 short).
+- `armenv --dump` writes each start's engine and server environment from /proc (englog/TAG.env.json).
+- After the gap, `sl_TAG` requires:
+  - all five wanted start lines, **the v2 kernels' line among them**;
+  - none of the unwanted lines;
+  - STRATA_GR_FORK=0 and STRATA_PREFILL_V2=1 in both the engine and the server.
+- **startlines_P2:** a FAIL on any counted P2 start = FAIL (named); a counted P2 start that was never checked = NOT DECIDED.
+- Every start also runs envcheck / armenv (the fork and v2 keys as configured) and the fetch start line.
+
+**After the gap (stage 1's).** lost_answers, lossless (P2's config, the counted P2 slices) and cont_P (P2's decode starts) are
+REQUIRED.
+
+**NEEDLES (INFO, as stage 1).** Every answer is checked, per arm:
+- the cold codes;
+- the follow-ups' code / line / colour / place;
+- the short prompts' codes.
+
+A wrong answer is named. If P2 has more wrong answers than B, a FLAG is raised.
+
+## The verdict
+
+verdict.txt has seven lines. Line 1:
+- `2B FAIL (named) [- and P2 SLOWER AT ...]`: a REQUIRED check or a start gate failed;
+- `2B: P2 SLOWER AT <parts> [- and not decided: ...]`;
+- `2B NOT DECIDED (named)`;
+- `2B: P2 AT LEAST AS FAST IN EVERY PART`.
+
+Then DECODE (its decision and the word at each slope), COLD 16K / 128K / 200K, WARM 16K / 128K / 200K, SHORT, NEEDLES, and
+NOTHING SWITCHES.
+
+Example result line:
+`2B: P2 SLOWER AT DECODE | DECODE P2 SLOWER (2.30 slower, 3.03 slower, 4.20 slower) | COLD 16K P2 AT LEAST AS FAST, ... |
+WARM ... | SHORT ... | NEEDLES cold B 9/9, P2 9/9; warm B 36/36, P2 36/36; short B 36/36, P2 36/36`.
+
+## Time with 8080 down
+
+**Expected ~51 min:**
+
+| step | min |
+|---|---|
+| open | 1 |
+| cold + warm, 18 starts | 25.5 |
+| short, 6 starts | 6.5 |
+| decode, 8 starts | 17 |
+| end | 1 |
+
+The basis:
+- stage 1's measured starts on 11-19: 16K 57 s, 128K 83 s, 200K 98 s (18 cold starts in 23.9 min); a decode start 2.1 min;
+  port_gap4.sh end 20 s;
+- the follow-ups add ~4-8 s a cold start (C256's follow-ups at 200K: ~37 tokens read in 160-190 ms);
+- a short start ~66 s.
+
+**Worst case 95 min:**
+- the deadline is 75 min (G2B_MAX_MIN);
+- + the longest overrun of a step started inside its minimum (a 200K cold start: 6 - 3 = 3);
+- + the end ~8, the open's wait ~2, slack.
+
+Every step before the decode keeps the decode's 8 x 3 min free.
+- The watchdog alerts only past the deadline + the worst overrun + 5 min (100 min after the open), as 2A does.
+- The working window: start by 16:15 (pre-gap 10 + 95); begin by 16:25.
+
+For comparison: stage 1's whole gap was 67 min, with decode, cold, exact7, KL and the unit tests.
+
+## What was copied from where
+
+- **The driver's machinery** comes from gate 2A's driver (work/r25/gate-0216s2a/gap-gate0216s2a.sh), all of it kept:
+  - the refusals; port_gap4.sh begin / end with PG_MAY_START; the test lock; the 8>&- 9>&- rule;
+  - the kernel-error stop and kernel checks; the watchdog past the worst case; the deadline and per-run limits;
+  - the standing swap rule, MemAvailable, the foreign-GPU-user check, the card map against nvidia-smi;
+  - the lock sweep, the pid file, the signal trap, the critical "Strata gaps" alerts, --dry-run and --mock;
+  - srvrun with `armenv --dump`.
+  - Removed: 2A's unit tests, exact7, long40, the sampled part and the CPU ctest.
+- **cstart / dstart / counted_p / the after-checks (lossless, lost, cont_P)** come from stage 1's driver; sstart is new.
+- **The rules:**
+  - from stage 1's gate0216s1_rules.py: dec_rows, adj_at, decode_line (the words for P2), admissions, work_line, cold_order,
+    rel_noise, cold_size;
+  - from gate 2A's gate0216s2a_rules.py: pins (PINS2), armenv (--dump), startlines_state, window_ok, decide's stop scope.
+- **The configs:** stage 1's B / P recipes and checks, plus 2A's s2 recipe check.
+- **The client:** prompt_client.py = stage 1's cold_client.py (haystack, body, post_stream: unchanged) + C256's follow-up form
+  (work/r24/gaps/c256_client.py --kind long) + C256's fresh-prompt form (--kind normal p4k) + g17's PARK_RE (the save line).
+  The settle between requests (0.5 s) is confirm_client.py's ENG_SETTLE_S.
+- **The starter and the mock:** 2A's, with the .ready keys of this gate:
+  - sha256 (the driver), rules, mkcfg, client, r24, cr, dclient, switch, ru, g17;
+  - sq (the test-form builder), s1, s2, s1plan (stage 1's cold plan), starter.
+
+## Designed here (said plainly)
+
+- **The warm follow-ups.** I searched work/r22, r23, r24 and results/ for "warm" in gate drivers and clients:
+  - Every gate's "warm-up" is the screen's first workload, or a process-warm repeat (bp90).
+  - Only C256 (11-14) sent follow-up turns on a cached conversation. It used them for needles and the cache-reuse check on one
+    arm, not to compare TTFT between arms.
+  - So the comparison is new:
+    - the four questions (f0 uncounted);
+    - the 98 % reuse rule against the previous request (C256 compared with the first read);
+    - the 3 % floor;
+    - the new-token tolerance;
+    - "not reused on P2 = P2 SLOWER".
+- **The short prompts:**
+  - their own six starts. Putting them in the 16K cold starts would put a 16K conversation's park into the first one, and would
+    change stage 1's cold method;
+  - the uncounted warm-up round (C256's stored log: a 4K prompt took 1,706 ms as its process's first and 1,011 ms after);
+  - the 2 % floor;
+  - judging the engine tok/s as well as TTFT;
+  - the 11-07 amendment applied to them.
+- **The 75 / 95-min sizing and the line-1 wording** are mine.
+
+## Desk results
+
+- `prompt_client.py selftest`: **29 checks, 0 failures**. They include that the cold texts are stage 1's stored plan, the short
+  sizes, and the cold, warm and short runs on a fake server (reuse, failures, the save taken out).
+- `gate0216s2b_rules.py selftest`: **51 checks, 0 failures** (~6 s).
+  - **On stage 1's real stored gate, this file's copies of its rules reproduce stage 1's numbers to the digit:**
+    - decode 165.29 -> 165.75 / 166.09 / 166.63, WITHIN NOISE / WITHIN NOISE / BETTER;
+    - cold -2.59 / -2.21 / -2.12 % (P2 SLOWER at each).
+  - The GBAL comparison equals r24's compare_adjusted.
+  - The warm and short parts were tested on records written by the real client.
+- `--dry-run`: **0 refusals.** It writes only into scratch/.
+- `gap-mock-test.sh`: **70 checks, ALL CHECKS PASSED** (~17 min). The first run had 2 failures, both in the test, not the
+  driver: the decode stub copied GBAL's stored start lines (with the daily's v2 line) into P2's decode logs, and DR's
+  deadline was off by a second. The driver was not changed.
+  - Each step has a FAIL or slower scenario:
+    - decode D (2 % slower);
+    - cold CS (128K 5 %);
+    - warm WS (200K 25 %), WN (not reused), WF (a P2 follow-up fails);
+    - short SS (10 %), SP (a 60-ms save on P2: excluded, FLAG);
+    - NW (wrong needles);
+    - start lines SL (no v2 line on all 16), SL1 (on sP2 only), UW (an unwanted line);
+    - FK / FK2 (the fork on in the engine / in the server only);
+    - F3 (fatal + lost answers), CM (a continuation miss + admissions 0).
+  - The machinery scenarios: V (swap / swap-in / memory), NT (timeout + no server), DL, DR (the decode's reserve), WD (the
+    watchdog), S2 / PM / MQ / OQ / B8 (hard refusals), WW / WE / WB / K / J / HF / I / H / HP (busy, held, priority), KE / KS / KA
+    (kernel errors), N, K2, T.
+  - The starter: 14 scenarios.
+
+## Open questions and things I was unsure of
+
+1. **The warm and short designs** (above) are new and need the review's eye. In particular:
+   - "a P2 follow-up not reused = P2 SLOWER" (not NOT DECIDED);
+   - the uncounted f0 and warm-up round;
+   - the floors.
+2. **SHORT judges TTFT and engine prompt tok/s**, as the cold rule does. The brief said "TTFT on B vs P2". Judging TTFT alone
+   would mean dropping one condition in `short_part`.
+3. **The cold step stays a fresh server's first request** (stage 1's method), so its TTFT includes first-use costs, as stage
+   1's did. Only the warm and short rows exclude them, through their uncounted first requests.
+4. **A left-out start makes line 1 NOT DECIDED** even when its part still decided on the remaining starts. This is stage 1's
+   conservative rule, kept.
+5. **Not verified live:**
+   - the follow-ups' cache reuse on P2's v0.2.16 server. C256 showed it on the daily: 37 tokens read, everything else reused;
+   - the park line on P2. Its format is the same in both trees' generate.cpp (checked);
+   - stage 1's stored cold records show the v0.2.16 server returns usage with stream_options.
+6. **The build units include the rr builds** (build-r25p0216rr / rr-tests), so a running record / replay build delays 2B.
+7. **FakeServer lives in prompt_client.py.** The selftests and the mock stub use it; the real run never does.
+
+Measured and drafted with Claude Code.

@@ -434,6 +434,14 @@ AMENDMENT_1107 = ("AMENDMENT 2026-11-07 (Karl; applies from now on, not to finis
                   "gap): per-workload prompt numbers exclude the chat-cache save and are taken on the engine clock; the "
                   "overall screen rule stays on the client clock minus the save at -1 %; the save is judged as its own line "
                   "(its two levels taken into account); INFO flag: a workload's outside-engine time worse in every pass")
+# 11-10 (Karl, after the v0.2.13 baseline gate and HUNT-1110; text only here - each future gate's rules implement it):
+AMENDMENT_1110 = ("AMENDMENT 2026-11-10 (Karl; for future gates only, not finished ones; recorded before the next "
+                  "gate runs): the per-workload DECODE no-loss rule - when the two arms give identical outputs "
+                  "(exact), judge it on seeded requests (same token ids, so the same drafts and windows); when "
+                  "outputs may differ (rounding-level switches), judge it on time per decode window at matched work. "
+                  "The overall decode geomean rule (g16) stays as it is. Reason: on unseeded T 1.0 requests the "
+                  "per-workload rule fired in 7 of 17 stored near-null pairs (draft-acceptance sampling noise; "
+                  "results/r23/port-0213/HUNT-1110.txt).")
 PARK_RE = re.compile(r"chat cache: parked a conversation of (\d+) tokens \((\d+) checkpoints?, (\d+) MiB\) in (\d+) ms")
 ENGP_RE = re.compile(r"strata serve: prompt (\d+) tokens = (\d+) reused \+ (\d+)(?: of \d+)? read in (\d+) ms")
 # The stored band: every `chat cache: parked` line of the r22 / r23 screens up to 11-07 (872 saves; built by

@@ -1,0 +1,169 @@
+{
+ "gap": "B1",
+ "title": "routing-trace capture over the full private corpus (DS Harness + Jan) + the 6 seeded requests + R2-report54k, and the trace's overhead on a slice",
+ "plan_ref": "GAP-SCHEDULE-1113.md row B1; PLAN-MAIN-1113.md B1; PLAN-EXPERIMENTAL X6 / X7; A0 section 4 G (the v2 record)",
+ "kind": "capture",
+ "schedule_min": "35-45 (Karl 11-13: one gap of about 80 min)",
+ "estimate_min": 89,
+ "max_min": 87,
+ "worst_over": 33,
+ "engine": "r24diag2",
+ "units": [
+  "build-r24diag2"
+ ],
+ "set": "main",
+ "lookup": "served",
+ "arms": {
+  "B": {
+   "desc": "the served switches, the share pinned at 0.40, the lookup drafter as served, adaptation on (cache sizing unchanged)",
+   "env": {}
+  }
+ },
+ "steps": [
+  {
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "lookup": "served",
+   "client": "corpus",
+   "tag": "SLOFF",
+   "corpus": "slice",
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 13,
+   "limit": 24
+  },
+  {
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "lookup": "served",
+   "client": "corpus",
+   "tag": "CAP",
+   "corpus": "full",
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "G",
+    "GX6",
+    "I"
+   ],
+   "min": 59,
+   "limit": 88
+  },
+  {
+   "kind": "serve",
+   "form": "record",
+   "arm": "B",
+   "placement": "adaptive",
+   "lookup": "served",
+   "client": "corpus",
+   "tag": "SLON",
+   "corpus": "slice",
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "G",
+    "GX6",
+    "I"
+   ],
+   "min": 14,
+   "limit": 26
+  },
+  {
+   "tag": "TRC",
+   "kind": "cpu",
+   "tool": "tracecheck",
+   "args": [
+    "CAP"
+   ],
+   "min": 0.5,
+   "limit": 5
+  },
+  {
+   "tag": "TRCS",
+   "kind": "cpu",
+   "tool": "tracecheck",
+   "args": [
+    "SLON"
+   ],
+   "min": 0.3,
+   "limit": 3
+  }
+ ],
+ "decide": {
+  "min_starts": 1,
+  "compare": [
+   {
+    "name": "TRACE OVERHEAD (SLON vs SLOFF, the slice)",
+    "diagnostic": true,
+    "metric": "tok_s",
+    "base_tags": [
+     "SLOFF"
+    ],
+    "arm_tags": [
+     "SLON"
+    ],
+    "min_starts": 1,
+    "contract": "none",
+    "flag_over": 0.03,
+    "contract_text": "a diagnostic (the same requests with the trace on vs off): no contract",
+    "note": "free-running at the same requests (one start a side: a coarse screen); the extra router pass can shift timing-dependent PCIe sharing and placement - the share is pinned (0.40); the widths, hit rate, admissions and slot counts per start are in the read-out"
+   }
+  ],
+  "gate_lines": {
+   "RECORD SLOFF (the slice, no trace: X9's fixed slice, its first requests = the seeded six)": "rec_SLOFF",
+   "RECORD SLON": "rec_SLON",
+   "RECORD CAP (the seeded six + R2-report54k + the full corpus)": "rec_CAP",
+   "THE v2 TRACE READ BACK (CAP: framing, LAYER records a window, CAND / NEXT counts)": "trc_TRC",
+   "THE v2 TRACE READ BACK (SLON)": "trc_TRCS"
+  },
+  "readouts": {
+   "tags": [
+    "SLOFF",
+    "SLON",
+    "CAP"
+   ],
+   "record": "SLOFF"
+  },
+  "limits": "X10 LOW-CONFIDENCE (Karl 11-13): the corpus has only 3 sessions, 2 of them one-shot Jan runs of the same prompt - every X10 result from this capture is marked LOW-CONFIDENCE. Corpus sources: DS Harness + Jan only. The overhead pair is one start a side on the slice (session 0's first 18 steps after the seeded six; a screen), SLOFF before and SLON after CAP (CAP goes second so a slice overrun cannot push the capture past the deadline; SLON is skipped first if CAP runs long - the overhead is then NOT DECIDED). Every raw output (records, traces, request records, engine / server logs, configs) stays under tmp/r24-b1-private/ (700 / 600); only this decision's text is under results/. Replay results from this capture are causal only when they use text available at the time; hindsight results are UPPER BOUNDS (main plan B1). X7's zero census is not in engine-r24diag2 (not run).",
+  "text": "B1 is a CAPTURE, not a verdict: one --dump-routing-v2 trace (+ STRATA_ROUTE_TRACE_CAND=32, STRATA_ROUTE_TRACE_NEXT=4, clock pairs) over the full private corpus in recorded order after the 6 seeded requests and R2-report54k (the long-research request) (CAP: a fresh start, the share pinned at 0.40, cache sizing unchanged, adaptation on, per-request time limits), and the trace's overhead measured on a slice (the seeded six + session 0's first 18 steps) with the same requests off vs on (SLOFF before CAP, SLON after it: a FLAG above 3 %); SLOFF's window record is X9's fixed slice. It qualifies the data for causal replay (C1, cache policy, X10-X12; X10 LOW-CONFIDENCE) or names why not."
+ },
+ "private_dir": "/home/USER/ai-speed-testing/strata-compare/tmp/r24-b1-private",
+ "corpus": {
+  "full": {
+   "session0": "all",
+   "sessions": [
+    1,
+    2
+   ],
+   "extra": [
+    {
+     "name": "R2-s1",
+     "source": "abrun:research4",
+     "of": "R2-report54k",
+     "seed": 7400001,
+     "limit_s": 600
+    }
+   ]
+  },
+  "slice": {
+   "session0": 18,
+   "sessions": []
+  },
+  "req_limit": {
+   "min_s": 180,
+   "factor": 3,
+   "add_s": 60,
+   "max_s": 1800
+  },
+  "note": "Karl 11-13: the full corpus (session 0's 263 DS Harness agent steps + the 2 Jan requests, ~50 min of recorded model time + the seeded six) in ONE capture (CAP); the logging overhead off vs on on a ~10-min slice: session 0's first 18 steps (9.8 min recorded) after the seeded six - the two Jan requests (8.0 and 3.0 min recorded) would have doubled the slice, so they are in CAP only; the 6 seeded requests (R1-s1 = R1-verify20k is the long-research request) come first in every start; CAP also sends R2-s1 = R2-report54k (abrun's research4 report-writing call, ~54K tokens, 4096 max, thinking medium, seed 7400001: the long-research request, coordinator 11-13) as a seventh request right after the seeded six, limit 600 s; not in the slice"
+ }
+}

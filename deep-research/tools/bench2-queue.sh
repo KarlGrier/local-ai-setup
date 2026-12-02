@@ -24,9 +24,14 @@ day() { [ -e run/night-ok ] && return 0; local h=$(date +%-H); [ $h -ge 9 ] && [
 wait_day() { while ! day; do [ -e tmp/bench2.stop ] && exit 0; sleep 300; done; }
 SC=/home/USER/ai-speed-testing/strata-compare
 avail() { awk '/MemAvailable/{printf "%d", $2/1048576}' /proc/meminfo; }
+STEAM_GUARD=$SC/bringup/lib/steam-guard.sh   # 11-13 (Karl, "Close Steam first"): exit 3 + the line while Steam runs
 ensure_strata() {   # Strata up (on demand), and its chat cache emptied if memory is short (same config, ~15 s)
+  # (while Steam runs strata-ensure.sh refuses a start: exit 3, "strata: Close Steam first: ..." in this log)
   env -u HTTP_PROXY -u HTTPS_PROXY $SC/configs/usability/bin/strata-ensure.sh "Deep research" >> $LOG 2>&1 || { say "Strata not ready"; return 1; }
   if [ "$(avail)" -lt 20 ] && curl -s -m 5 http://127.0.0.1:8080/metrics | grep -q '"state": "idle"'; then
+    # 11-13: not while Steam runs - its start would be refused and leave Strata down; Strata keeps serving
+    local steam; steam=$(bash "$STEAM_GUARD" check 2> /dev/null < /dev/null)
+    if [ $? = 3 ]; then say "MemAvailable $(avail) GB, but not restarting Strata: ${steam:-Close Steam first}"; return 0; fi
     say "MemAvailable $(avail) GB: restarting Strata to empty its chat cache"
     (cd $SC && STRATA_PORT=8080 ./run-strata.sh stop) >> $LOG 2>&1
     for i in $(seq 60); do pgrep -f "(^|/)llama-server( |$)|strata --serve" > /dev/null || break; sleep 1; done

@@ -1,0 +1,435 @@
+{
+ "_comment": "profile_pack.py inputs for the pack of the daily build, 2026-11-11: configs/P028x.json as served since 2026-11-09 20:06 = P028x on the fetch build (engine-r23afetch, sha 153ce47d3ef0) + STRATA_HC_UPMIX=1 + STRATA_ADAPT_FETCH=2. Every measured set is that build in its test form (the served config minus the picture reader): the v0.2.13 gate's B arm (11-10), the switch gap's B (11-10), the confirmation gap's B starts with STRATA_DECODE_TIMING=1 (11-10), the ADAPT_FETCH gap's F2 + the adoption check's S2 (11-09), and the served log since the switch. Older builds appear only in quoted comparison lines and in the already-tried list, labelled. Made by scratch-1111/make_inputs.py; the 11-10 inputs (inputs-flashnext.json) are unchanged.",
+ "title": "Profile pack: Qwen3.8-Flash-Next (IQ3_S GSQ-RCO) on the daily Strata build (P028x + U + ADAPT_FETCH=2), one desktop PC",
+ "date": "2026-11-11",
+ "root": "/home/USER/ai-speed-testing/strata-compare",
+ "output": "/home/USER/ai-speed-testing/strata-compare/results/qwen4/PROFILE-PACK-daily-1111.md",
+ "release_day_list_out": "/home/USER/ai-speed-testing/strata-compare/work/qwen4-kit/profile-pack/release-day-measurements-daily-1111.txt",
+ "display_roots": [
+  [
+   "/home/USER/.claude/projects/-home-USER-ai-speed-testing/memory",
+   "notes/"
+  ],
+  [
+   "/home/USER/ai-speed-testing/strata-compare",
+   ""
+  ],
+  [
+   "/home/USER/ai-speed-testing",
+   "../"
+  ]
+ ],
+ "source_roots": {
+  "": "/home/USER/ai-speed-testing/strata-compare",
+  "notes/": "/home/USER/.claude/projects/-home-USER-ai-speed-testing/memory/",
+  "../": "/home/USER/ai-speed-testing/"
+ },
+ "private_words": [
+  "karl",
+  "grier"
+ ],
+ "strict_sources": true,
+ "intro": "**What this is.** How a 512-expert MoE model runs on one desktop PC with 24 GB of VRAM over two GPUs and 96 GB of RAM: Qwen3.8-Flash-Next (published as a preview of the Qwen4 architecture) as the ISTA-DASLab GSQ-RCO IQ3_S GGUF, on the Strata engine (upstream v0.2.8) plus the owner's patch series (build label **P028x**) on the **fetch build** (upstream's STRATA_ADAPT_FETCH, run beside the helper GPU) with STRATA_HC_UPMIX=1 (U) and STRATA_ADAPT_FETCH=2: **the daily build**, served locally on 127.0.0.1 since 2026-11-09 20:06. All routed experts sit in pinned RAM (46.8 GiB); the main GPU caches 18.7 % of them and a helper GPU another 13.4 %. Because routing is skewed, and because the fetch build keeps often-routed experts that it had to read over PCIe in the main GPU's cache, those two caches serve about 85 % of the routed expert work during decode (the 11-10 screen, section 5). Everything served is lossless by the owner's rule: no switch that changes outputs beyond rounding, and outputs should repeat run to run (an open question on this build: section 3 and section 9). **Sources:** every speed, placement, memory and timing figure in sections 4-8 was measured on the daily in its test form (the served config without the picture reader) on 2026-11-09 to 11-11: the v0.2.13 port's baseline gate, whose B arm is the daily (11-10 18:34-19:14); the switch gap (11-10 morning); the decode confirmation gap (11-10 21:42-21:53, with the decode-timing switch on); the ADAPT_FETCH gap's =2 arm and the adoption check (11-09); and the served log since the switch. Figures of other builds appear only in quoted comparison lines and in the already-tried list, each labelled with its build. This file is the test run of a generator that will write the same pack for Qwen4 on its release day; section 10 lists what today's files only approximate.",
+ "hardware": {
+  "main_gpu": "NVIDIA RTX 5080 16 GB, PCIe Gen5 x16 (runs the model; no display attached)",
+  "helper_gpu": "NVIDIA RTX 4060 Ti 8 GB on a chipset PCIe Gen4 x4 link (a second expert cache only)",
+  "cpu": "AMD Ryzen 9 9950X3D, 16 cores / 32 threads, AVX-512",
+  "ram": "96 GB DDR5-6000 (about 77 GB/s measured); the desktop display runs on the CPU's integrated graphics",
+  "storage": "Samsung 9100 PRO 2 TB NVMe (Gen5 x4), holds the model files",
+  "source": [
+   "/home/USER/.claude/projects/-home-USER-ai-speed-testing/memory/pc-hardware.md",
+   [
+    8,
+    9,
+    10,
+    11,
+    12,
+    20
+   ]
+  ]
+ },
+ "config": "/home/USER/ai-speed-testing/strata-compare/configs/P028x.json",
+ "engine_dir": "/home/USER/ai-speed-testing/strata-compare/engine-r23afetch",
+ "engine_label": "the daily = P028x on the fetch build: upstream Strata v0.2.8 + the owner's patch series (P028x, served since 2026-10-30) + upstream's STRATA_ADAPT_FETCH commit and the owner's patch that runs it beside the helper GPU; served since 2026-11-09 20:06 with STRATA_HC_UPMIX=1 (since 11-09 11:39) and STRATA_ADAPT_FETCH=2. What the fetch patch does: when the main GPU has to read a missed expert from RAM over PCIe and that expert is routed clearly more often than the least-used expert in that layer of the main GPU's cache, the engine keeps the copy in that cache slot instead of dropping it after the window.",
+ "verify_engine_sha": true,
+ "engine_notes": [
+  "The patch series carries, among others: exact speculative sampling (STRATA_SPEC_EXACT), the cost-aware draft gate and cumulative draft length, the fork hyper-connection read (STRATA_GR_FORK), Basalt-derived v2 prompt-expert kernels made bit-identical to the stock path (STRATA_PREFILL_V2), the router's Q8_K doorbell rows (STRATA_ROUTER_Q8K), a chat cache that parks conversations in RAM, and upstream 0.2.7's new defaults pinned off [[src:configs/P028x.json:58]].",
+  "The fetch build (`v0.2.8 + 31` in SOURCE) is P028x's 28 commits plus three: upstream's STRATA_ADAPT_FETCH commit (24c6c2f68, from v0.2.12, which turns the switch off when a helper GPU is present); the owner's patch f381bfdf5 that runs it beside the helper (the PCIe share's pick list leaves out experts the helper holds, admissions go to the main GPU's cache only, per-request admission counters and an optional read-back check in serve mode) [[src:results/r23/ADAPTFETCH-DESK-1109.md:12-14]] [[src:results/r23/ADAPTFETCH-DESK-1109.md:37-58]]; and one commit to the Python server only (an HTTP 400 for a request that names a model which is not loaded), not in the engine binary [[src:strata-r22p028x/serve/server.py:7341]].",
+  "With the switch unset the fetch build is bitwise P028x: exact7 7/7 at matched slots, 0 of 40 long-prompt first-token logit files differ [[src:results/r23/adaptfetch/gap/decision.txt:3]]. With =2 the GPU computes a different set of experts than P028x would, which changes outputs at rounding level [[src:results/r23/ADAPTFETCH-DESK-1109.md:53-57]]; a served-mode sampled-distribution test (D2 1.83 against a noise bound of 11.35) and a read-back of the 91,345 slots admitted in a check run (0 differ) passed [[src:results/r23/adaptfetch/gap/decision.txt:14-16]]. exact7 runs without adaptation, where the switch does not act [[src:results/r23/ADAPTFETCH-DESK-1109.md:102-103]]; it gave 7/7 with =2 set as well [[src:results/r23/afetch-adopt/summary.txt:55]].",
+  "Exactness on the daily's own switches, 11-10: exact7 7/7 between the adoption check's run of the daily form (=2 + U) and the v0.2.13 port's run with the same switches, at matched slots [[src:results/r23/port-0213/gate/decision.txt:31]].",
+  "**Repeatability (open).** In the served form, seeded requests repeated token for token over two fresh starts in the 11-10 morning test (8 of 8; STRATA_DEBUG=1) [[src:results/r23/port-0213/switch-gap/decision.txt:10]], but not in the evening test, which ran with STRATA_DECODE_TIMING=1 as well: first differences at tokens 2-163, short prompts included, and the same on the fetch-off fallback [[src:results/r23/port-0213/confirm/decision.txt:4]]. The owner's rule is that outputs repeat run to run; the desk check (the timing switch first, then timing-dependent expert placement: adaptive swaps, the live PCIe share, fetch admissions) has not run yet [[src:results/r23/port-0213/REPRO-PLAN-1111.md:19-34]]. exact7 (no adaptation, a fixed slot count) repeats.",
+  "The engine reports `engine 0.1.54` as its session version even though the tree is v0.2.8 + 31; the SOURCE file names the branch commit.",
+  "The served config file keeps the name P028x.json, and its own comment line still describes the build before the fetch patch [[src:configs/P028x.json:58]]; its `exe` names the fetch build [[src:configs/P028x.json:2]]."
+ ],
+ "model_first_shard": "/home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+ "gguf_reader_dir": "/home/USER/ai-speed-testing/strata-compare/strata-v0213stock/tools",
+ "path_labels": {
+  "/home/USER/ai-speed-testing/strata-compare/bringup/out/r20a/pack": "the engine's native pack built from the GGUF (dense weights, expert blobs, tokenizer)",
+  "/home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf": "the model's GGUF, shard 1 of 2",
+  "/home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf": "the model's GGUF, shard 2 of 2 (the per-layer embedding table)",
+  "/home/USER/ai-speed-testing/strata-compare/strata-cstar18/data/expert-profile.bin": "the expert routing-frequency profile shipped in the Strata tree",
+  "/home/USER/ai-speed-testing/strata-compare/strata-v0115/mtp/rt": "the MTP draft-layer pack (one draft layer + a reduced-vocabulary draft head)",
+  "/home/USER/ai-speed-testing/strata-compare/configs/r12-cost-gate.txt": "the cost-gate table fitted on this PC"
+ },
+ "arg_notes": {
+  "--pack": "dense weights and expert blobs in the engine's own layout",
+  "--native": "read the GGUF's tensors natively (no conversion)",
+  "--ple-gguf": "per-layer embedding table, rows read directly from the SSD",
+  "--expert-profile": "order in which the GPU expert cache is filled at start",
+  "--expert-cache": "main-GPU expert cache sized to the free VRAM minus the reserve (4,585 slots here)",
+  "--prefill": "prompt read in chunks of up to 16,384 tokens",
+  "--spec": "up to 7 MTP drafts per verify window (window up to 8 tokens)",
+  "--spec-min-p": "a draft is kept while its draft probability >= 0.5 (the cost gate and cumulative rule decide on top)",
+  "--mtp": "multi-token-prediction draft layer",
+  "--max-context": "context limit (the model's header allows 262,144)",
+  "--kv": "int8 KV cache",
+  "--kv-resident": "32,768 of the 131,072 KV cells per attention layer stay in VRAM; the rest stream from pinned RAM",
+  "--ple-inflight": "per-layer-embedding rows read ahead",
+  "--vram-reserve-mib": "VRAM kept free on the main GPU when the cache is sized",
+  "--chat-cache": "up to 16 parked conversations (prompt state) for follow-up requests",
+  "--chat-cache-mib": "RAM budget for parked conversations",
+  "--expert-cache-device1": "the helper GPU holds 3,300 experts (static; filled at start)",
+  "--conversation-cache-mib": "upstream 0.2.3's automatic conversation cache off (it parks synchronously)",
+  "--vision": "picture input on; the picture reader runs on the CPU in its own process"
+ },
+ "env_notes": {
+  "STRATA_IO_THREADS": "file-reading threads for the expert arena and the PLE rows",
+  "CUDA_MODULE_LOADING": "CUDA lazy module loading (less VRAM at start)",
+  "CUDA_VISIBLE_DEVICES": "GPU 0 = the RTX 5080 (main), GPU 1 = the RTX 4060 Ti (helper)",
+  "STRATA_SPEC_EXACT": "exact speculative sampling: sampled requests draft from the draft model's own q and verify by accept / residual / bonus (patch series)",
+  "STRATA_GR_V3": "hyper-connection read split over two kernels (upstream; rounding level)",
+  "STRATA_PF_FUSED": "prompt experts on the fused int8 kernels",
+  "STRATA_SIDE_MIXER": "the mixer's input-only work on graph branches (exact; owner's upstream PR)",
+  "STRATA_ROUTER_Q8K": "the router's doorbell kernel also writes the CPU pool's Q8_K activation rows (patch series)",
+  "STRATA_GR_FORK": "fork hyper-connection read (patch series)",
+  "STRATA_QSA_SPLIT_ATTN": "decode attention split across blocks on the int8 mma path (rounding level)",
+  "STRATA_MMVQ_IL": "interleaved quantized mat-vec kernels for the dense layers",
+  "STRATA_ADAPT_LAG": "the adaptive expert tier's swaps are used once two windows old",
+  "STRATA_DISJOINT_ADAPT": "the main cache never promotes an expert the helper already holds",
+  "STRATA_COST_GATE": "cost-aware draft length: prices draft steps 1-3 from this PC's measured row costs (patch series)",
+  "STRATA_PREFILL_CPU_SHARE": "prompt chunks below the MAX send 40 % of the expert work to the CPU",
+  "STRATA_MMVQ_IL_ROWS": "per-layer row table for the interleaved mat-vec kernels (tuned on this PC)",
+  "STRATA_PREFILL_CPU_SHARE_MAX": "the CPU share applies only to prompt chunks under 1,792 tokens",
+  "STRATA_DRAFT_CUM": "cumulative draft length: drafting continues while the product of the drafts' acceptance estimates stays above an adaptive threshold (adapted from Basalt; patch series)",
+  "STRATA_PREFILL_V2": "v2 prompt-expert kernels (adapted from Basalt; bit-identical to the stock path in this build)",
+  "STRATA_DEQUANT_WIDE": "wide dequantization of the prompt's dense weights (bit-exact)",
+  "STRATA_DEFAULTS": "pins the 0.2.6 per-card defaults (0.2.7's new ones off)",
+  "STRATA_ROUTE_PRIOR": "0 = off: routing bias toward cached experts (adds KL)",
+  "STRATA_PROMPT_ATTN_IMMA": "0 = off: int8 tensor-core prompt attention (failed the owner's top-1 check)",
+  "STRATA_PREFILL_LAYER_MAJOR": "0 = off: layer-major prompt reading (0.2.7 default for layer splits)",
+  "STRATA_PLE_AUTO_RAM": "0 = off: keep the PLE table on the SSD (direct reads) instead of RAM",
+  "STRATA_ROUTE_TAIL_SKIP": "0 = off: upstream's lossy skip of low-ranked missed experts",
+  "STRATA_ADAPT_ASYNC": "0 = off: the asynchronous adaptive tier (not repeatable run to run)",
+  "STRATA_HC_UPMIX": "hyper-connection up projection fused with its mix in one kernel, prompt path (upstream opt-in; exact here)",
+  "STRATA_ADAPT_FETCH": "2 = a missed expert that the main GPU read over PCIe is copied into the main cache when it is routed at least 1 and 0.5 more than the layer's least-used resident expert; in a layer where that ran, the adaptive tier's own swaps skip the experts the share can fetch (upstream v0.2.12 opt-in + the owner's helper-aware patch)"
+ },
+ "sampling_note": "Every client path and every measurement arm uses these, except the decode fixtures' own temperatures (section 4). The GGUF header suggests the same temperature / top-p / top-k [[src:notes/sampling-settings-everywhere.md:11]]",
+ "measurement_form_note": "**Measured form.** The speed, placement and memory runs used the served config without the picture reader (`--vision` and its CPU process off); args, env and engine are otherwise identical (the gate's and the switch gap's B, and the 11-09 F2 / S2, below). The decode-timing starts (the confirmation gap's B) add STRATA_DECODE_TIMING=1 and STRATA_DEBUG=1 (section 8).",
+ "compare_configs": [
+  {
+   "name": "B (v0.2.13 gate)",
+   "path": "/home/USER/ai-speed-testing/strata-compare/results/r23/port-0213/gate/configs/B.json",
+   "what": "the gate's B arm, the daily's test form: the served config minus the picture reader"
+  },
+  {
+   "name": "B (switch gap)",
+   "path": "/home/USER/ai-speed-testing/strata-compare/results/r23/port-0213/switch-gap/configs/B.json",
+   "what": "the same"
+  },
+  {
+   "name": "B (confirmation gap)",
+   "path": "/home/USER/ai-speed-testing/strata-compare/results/r23/port-0213/confirm/configs/B.json",
+   "what": "the same + the decode-timing switches (section 8)"
+  },
+  {
+   "name": "F2 (ADAPT_FETCH gap, 11-09)",
+   "path": "/home/USER/ai-speed-testing/strata-compare/results/r23/adaptfetch/gap/configs/F2.json",
+   "what": "the same form, a day earlier"
+  },
+  {
+   "name": "S2 (adoption check, 11-09)",
+   "path": "/home/USER/ai-speed-testing/strata-compare/results/r23/afetch-adopt/S2.json",
+   "what": "the same"
+  }
+ ],
+ "speed_note": "Engine clock (the engine's own prompt and decode timers), cold prompts (nothing reused). **Fixtures** start a fresh engine for each test (Basalt's method): pp16k = a 16,676-token prompt + up to 32 tokens; pp64k = a 66,617-token prompt + 1 token; decode = three short-prompt texts with thinking off (conv 38 tokens at T 0.6 up to 1,200 tokens; struct 98 tokens at T 0.0 up to 8,192; prose 19 tokens at T 0.6 up to 1,200). **Screen** = 9 workloads in 3 groups, each pass on one fresh engine after one warm-up request, at the served sampling with thinking on: W1-think / W2-code / W3-research (short and long prompts, fixed 3,072 / 3,072 / 2,048 tokens), A-edit / B-write (agent tool-call turns), R1-verify20k / R2-report54k / R3-extract5k / R4-agent33k (research-style long prompts). 'Short prompt' = the screen's cold 1.4K-5K-token prompts; 'short-context decode' = W1 / W2 (110-125-token prompts) and the decode fixtures. All five sets are the daily in its test form; **B** and **B-screen** (the v0.2.13 gate's B arm, 3 passes) are the main ones, **B-screen-sw** (one pass) and **F2** / **F2-screen** (11-09) repeat the same form on other days.",
+ "speed_sets": [
+  {
+   "name": "B",
+   "kind": "fixture",
+   "label": "the daily: pp16k / pp64k / decode, 3 cold passes each, in the v0.2.13 gate (11-10 18:55-19:14; its bp90 rows 'M')",
+   "files": [
+    "results/r23/port-0213/gate/bp90/cold-M.jsonl"
+   ]
+  },
+  {
+   "name": "B-screen",
+   "kind": "screen",
+   "label": "the daily: the 9-workload screen, 3 passes, in the v0.2.13 gate (11-10 18:34-18:51)",
+   "files": [
+    "results/r23/port-0213/gate/speed/B[123][nar].jsonl"
+   ]
+  },
+  {
+   "name": "B-screen-sw",
+   "kind": "screen",
+   "label": "the daily: the same screen, one pass, in the switch gap (11-10 11:41)",
+   "files": [
+    "results/r23/port-0213/switch-gap/speed/B1[nar].jsonl"
+   ]
+  },
+  {
+   "name": "F2",
+   "kind": "fixture",
+   "label": "the daily's form on 11-09: decode 3 passes in the ADAPT_FETCH gap (17:54-18:03) + 1 pass of pp16k / pp64k / decode in the adoption check (20:02-20:05)",
+   "files": [
+    "results/r23/adaptfetch/gap/bp90/F2-decode-*.jsonl",
+    "results/r23/afetch-adopt/bp90/S2-*.jsonl"
+   ]
+  },
+  {
+   "name": "F2-screen",
+   "kind": "screen",
+   "label": "the daily's form on 11-09: the screen, 3 passes, in the ADAPT_FETCH gap (its arm F2, 18:13-18:34)",
+   "files": [
+    "results/r23/adaptfetch/gap/speed/F2[123][nar].jsonl"
+   ]
+  }
+ ],
+ "primary_fixture_set": "B",
+ "primary_screen_set": "B-screen",
+ "context_targets": {
+  "16K": 16384,
+  "64K": 65536
+ },
+ "context_tolerance": 0.15,
+ "min_decode_tokens": 256,
+ "speed_extra_notes": [
+  "Two workloads (W1-think, R1-verify20k) are two engine requests each: the server ends the thinking pass at its room limit and continues the answer in a second request that reuses the first's state (it reads 19 new tokens) [[src:results/r23/port-0213/gate/speed/B1n.englog:3-10]]. The numbers above count the whole reply, and the server adds the continuation's ~90 ms prompt read to the prompt time, so R1-verify20k's prompt rate reads ~1.6 % low (pass 1: 4,525.7 tok/s for the reply vs 4,601.4 for its first engine request) [[src:results/r23/port-0213/gate/speed/B1r.englog:2-9]] [[src:results/r23/port-0213/gate/speed/B1r.jsonl:1]]; W1-think's 111-token prompt rate means nothing for the same reason.",
+  "The engine's prompt time of a screen request also holds the chat cache's save of the previous conversation, logged just before it: 3-10 ms before most workloads, 50 ms before R2-report54k (R1's 24K conversation, 578 MiB) and 106 ms before R3-extract5k (R2's 54K conversation, 1,238 MiB) in pass 1 [[src:results/r23/port-0213/gate/speed/B1r.englog:16-17]] [[src:results/r23/port-0213/gate/speed/B1r.englog:24-25]]. R3-extract5k's 5,012-token prompt therefore reads 3,728.9 tok/s, about 4,048 without the save. The gate's own per-workload prompt numbers subtract it [[src:results/r23/port-0213/gate/decision.txt:6]]; the save's time by size is in section 9 (Serving).",
+  "The struct fixture (T 0.0, repetitive structured text) accepts ~96 % of drafts, so its 230-239 tok/s is the upper end; W1 / W2 at T 1.0 with thinking are the realistic short-context decode.",
+  "Noise, as the spread of the daily's 3 passes in the gate: screen decode geomean 3.3 % (passes 170.8 / 176.4 / 170.8 tok/s) [[src:results/r23/port-0213/gate/decision.txt:4]], screen prompt geomean noise 1.1 % (the larger of the gate's two arms) [[src:results/r23/port-0213/gate/decision.txt:8]]; fixtures conv 3.0 %, struct 3.8 %, prose 6.1 %, pp16k 1.6 %, pp64k 0.0 % [[src:results/r23/port-0213/gate/bp90/report.md:13]]. The other runs of the same form agree within that: the switch gap's one screen pass (11-10 morning) decoded 170.4 tok/s [[src:results/r23/port-0213/switch-gap/decision.txt:33]], the ADAPT_FETCH gap's three (11-09) 174.8 [[src:results/r23/adaptfetch/gap/decision.txt:13]].",
+  "**How =2 came to be served** (11-09, against the P028x engine before the fetch patch, with U). The gap's frozen rule made =1 (screen decode +10.2 %) its proposal and failed =2 on one per-workload prompt check, R4-agent33k -0.1 % against a 0.1 % noise [[src:results/r23/adaptfetch/gap/decision.txt:4-5]] [[src:results/r23/adaptfetch/gap/decision.txt:12-13]]. The owner adopted =2 as a recorded exception for this decision only, with the rule unchanged: the loss is on the prompt path, which ADAPT_FETCH does not touch; =2 had the higher decode (+12.7 %); both quality checks passed [[src:results/r23/adaptfetch/OWNER-EXCEPTION-1109.md:28-35]]."
+ ],
+ "speed_summary_lines": [
+  {
+   "file": "results/r23/port-0213/gate/decision.txt",
+   "pattern": "^speed screen decode: P ",
+   "label": "v0.2.13 gate, screen decode geomean of 3 passes (client clock): B = the daily, P = the v0.2.13 port (not served)"
+  },
+  {
+   "file": "results/r23/port-0213/gate/decision.txt",
+   "pattern": "^speed screen prompt: P ",
+   "label": "Same gate, screen prompt geomean (client clock minus the chat-cache save)"
+  },
+  {
+   "file": "results/r23/port-0213/gate/bp90/report.md",
+   "pattern": "^\\| the daily \\(P028x test form",
+   "label": "Same gate, the fixtures as Basalt's table reports them: mean (min-max, spread) of 3 cold passes; the blend is Basalt's token-weighted decode"
+  },
+  {
+   "file": "results/r23/port-0213/gate/bp90/report.md",
+   "pattern": "^- the daily \\(P028x test form, the fetch build\\), cold",
+   "label": "Same fixtures against Basalt PR #90's published row (Basalt on an RTX 5080 on PCIe 4.0 x16, 9950X3D, 64 GB)"
+  },
+  {
+   "file": "results/r23/port-0213/switch-gap/decision.txt",
+   "pattern": "^INFO screen speed \\(one pass each",
+   "label": "Switch gap (11-10 morning), one screen pass: B = the daily, P = the v0.2.13 port"
+  }
+ ],
+ "engine_logs": [
+  {
+   "label": "screen B, the daily (v0.2.13 gate, 11-10 18:34-18:51; 3 passes, one warm-up request each)",
+   "files": [
+    "results/r23/port-0213/gate/englog/B[123].englog"
+   ],
+   "big_routed": 200000
+  },
+  {
+   "label": "decode fixtures B, the daily (same gate, conv / struct / prose x3)",
+   "files": [
+    "results/r23/port-0213/gate/englog/bpM-decode-[123].englog"
+   ],
+   "no_big": true
+  },
+  {
+   "label": "seeded requests B, the daily (confirmation gap starts B1 / B4 / B5, 11-10 21:42-21:53; STRATA_DECODE_TIMING=1)",
+   "files": [
+    "results/r23/port-0213/confirm/englog/B1.englog",
+    "results/r23/port-0213/confirm/englog/B4.englog",
+    "results/r23/port-0213/confirm/englog/B5.englog"
+   ],
+   "big_routed": 200000
+  },
+  {
+   "label": "screen B, the daily, one pass (switch gap, 11-10 11:41)",
+   "files": [
+    "results/r23/port-0213/switch-gap/englog/scrB1.englog"
+   ],
+   "big_routed": 200000
+  },
+  {
+   "label": "screen F2, the daily's form on 11-09 (ADAPT_FETCH gap, 3 passes, one warm-up request each)",
+   "files": [
+    "results/r23/adaptfetch/gap/englog/scr-F2[123].englog"
+   ],
+   "big_routed": 200000
+  },
+  {
+   "label": "decode fixtures F2, the daily's form on 11-09 (same gap)",
+   "files": [
+    "results/r23/adaptfetch/gap/englog/bp-F2-decode-[123].englog"
+   ],
+   "no_big": true
+  },
+  {
+   "label": "served log on the daily, 11-09 20:06 - 11-11 08:03 (10 engine starts)",
+   "path": "/home/USER/ai-speed-testing/strata-compare/logs/engine-P028x.log",
+   "from_line": 238213,
+   "to_line": 239335,
+   "big_routed": 200000,
+   "details": true
+  }
+ ],
+ "placement_notes": [
+  "Decode only. The prompt pass works differently: it borrows 3,231 of the main GPU's cache slots for its chunks [[src:results/r23/port-0213/gate/englog/B1.englog:41]] (section 7), and chunks under 1,792 tokens send 40 % of the expert work to the CPU.",
+  "What the fetch patch does on the daily: with STRATA_ADAPT_FETCH=2 a missed expert that the main GPU read over PCIe is kept in the main cache when it is routed clearly more often than the layer's least-used resident expert [[src:results/r23/port-0213/gate/englog/B1.englog:47]]: about 82 admissions per verify window on the 11-10 screen (1,290,347 in 15,644 windows over the 3 passes' `fetch:` lines) [[src:results/r23/port-0213/gate/englog/B1.englog]] [[src:results/r23/port-0213/gate/englog/B2.englog]] [[src:results/r23/port-0213/gate/englog/B3.englog]], 84 on the decode fixtures and 86 on the seeded requests, while the adaptive tier's own swaps run at about 0.6 per window (=2 keeps them out of the layers where admissions ran) [[src:work/qwen4-kit/profile-pack/scratch-1111/report-confirmB.txt:6]]. Against the same screen on the P028x engine before the fetch patch (11-09, the same args with U), the main cache's share of routed entries rose from 62.6 to 67.3 % and the CPU's fell from 14.4 to 9.4 %; the helper's (17.3 %) and the PCIe share (about 6 %) stayed [[src:results/r23/adaptfetch/gap/fetchstats.txt:5]] [[src:results/r23/adaptfetch/gap/fetchstats.txt:9]].",
+  "Admissions land only in the main (RTX 5080) cache. The helper's experts are static (filled at start), and the owner's patch makes the PCIe share's pick list leave out experts the helper holds; without that, the picks would go to the helper and never be fetched [[src:results/r23/ADAPTFETCH-DESK-1109.md:21-30]] [[src:results/r23/ADAPTFETCH-DESK-1109.md:53-55]].",
+  "The served log since the switch is mostly long generations: its 21 requests with >= 200,000 routed entries hold 99.8 % of its routed entries and 351,419 of its 352,113 generated tokens, so it leans to long-context decode; read the screen as the main figure."
+ ],
+ "placement_summary_lines": [
+  {
+   "file": "results/r23/adaptfetch/gap/fetchstats.txt",
+   "pattern": "^F2 B3:",
+   "label": "The ADAPT_FETCH gap's own count, screen F2 (the daily's form, 11-09; cross-check of the F2 row)"
+  },
+  {
+   "file": "results/r23/adaptfetch/gap/fetchstats.txt",
+   "pattern": "^P B3:",
+   "label": "The same gap's screen on the P028x engine before the fetch patch (same args, 11-09; the 'before' of the patch)"
+  },
+  {
+   "file": "results/r23/adaptfetch/gap/fetchstats.txt",
+   "pattern": "^P B2:",
+   "label": "The same gap's decode fixtures on the P028x engine before the fetch patch"
+  }
+ ],
+ "mtp_note": "Drafting: one MTP draft layer (837 MiB of VRAM) with a 40,525-token draft head, `--spec 7` (verify windows of up to 8 tokens), `--spec-min-p 0.5`, the cost gate pricing draft steps 1-3 and the cumulative draft-length rule past them; exact speculative sampling. The engine also drafts from earlier repeats in the context (prompt lookup, `--suffix-draft`, default 3); those drafts are logged apart and subtracted below.",
+ "mtp_extra_notes": [
+  "The cumulative rule's threshold adapts per request between 0.371 and its floor 0.265 [[src:results/r23/port-0213/gate/englog/B1.englog:52]]; the 'drafts per MTP window' column shows where it settles for each kind of text: greedy and low-temperature fixtures ~4.4, the screen and the seeded requests at T 1.0 with thinking ~3.4-3.6.",
+  "The served log is mostly long research-style generations; its acceptance is lower than the screen's and not comparable with it."
+ ],
+ "mtp_summary_lines": [
+  {
+   "file": "work/qwen4-kit/profile-pack/scratch-1111/report-confirmB.txt",
+   "pattern": "^24 requests",
+   "label": "Decode-timing pass on the daily (section 8): mean verify-window width T and tokens per window (tok/w)"
+  }
+ ],
+ "engine_start_log": "/home/USER/ai-speed-testing/strata-compare/results/r23/port-0213/gate/englog/B1.englog",
+ "guard_logs": [
+  "bringup/out/logs/server_g1311101804-B[123]_*.log",
+  "bringup/out/logs/server_g1311101804-bpM-*.log",
+  "bringup/out/logs/server_c1311102142-B[145]_*.log"
+ ],
+ "monitor_sys_csv": [
+  "bringup/out/logs/monitor-g1311101804-B[123].sys.csv",
+  "bringup/out/logs/monitor-g1311101804-bpM-*.sys.csv",
+  "bringup/out/logs/monitor-c1311102142-B[145].sys.csv"
+ ],
+ "memory_summary_lines": [
+  {
+   "file": "results/r23/port-0213/gate/summary.txt",
+   "pattern": "8080 down: engines left: none MemAvailable",
+   "label": "RAM available with no engine loaded (the v0.2.13 gate's open, 11-10 18:05)"
+  },
+  {
+   "file": "results/r23/port-0213/gate/summary.txt",
+   "pattern": "swapped out while P028x started",
+   "label": "Restart of the served engine after the gate (11-10 19:19)"
+  },
+  {
+   "file": "results/r23/port-0213/switch-gap/summary.txt",
+   "pattern": "no swap-out while P028x started",
+   "label": "Restart of the served engine after the switch gap (11-10 11:47)"
+  },
+  {
+   "file": "results/r23/port-0213/confirm/summary.txt",
+   "pattern": "no swap-out while P028x started",
+   "label": "Restart of the served engine after the confirmation gap (11-10 22:09)"
+  }
+ ],
+ "memory_notes": [
+  "The owner's guard stops a run if the main GPU's free memory falls under 300 MiB or MemAvailable under 12 GiB [[src:bringup/lib/guard.py:7-8]] [[src:notes/memavailable-floor.md:8]]; every run above ended `ok`.",
+  "Swap: about 0.4 GiB of other programs' pages were swapped out before the gate's runs and none moved inside them. The confirmation gap's first start (B1) pushed 104 MiB more out in three 1-second steps while the engine loaded (seconds 10-12 of the run, 1,109 -> 1,213 MiB); no further swap-out followed in it or in the two later starts (B5 ended 17 MiB lower) [[src:bringup/out/logs/monitor-c1311102142-B1.sys.csv:11-13]]. The owner's swap rule fails a run on the engine's own swap or on sustained swap traffic inside it, and logs a run's first one-off push-out of other programs' idle pages rather than failing it [[src:notes/kernel-oops-pinned-memory.md:51]]; the monitors record system swap only, not the engine's own. One restart of the served engine (after the gate) pushed 86 MB out (quoted above).",
+  "The served config adds the CPU picture reader (about 1 GB of RAM in its own process), not in these runs [[src:notes/memavailable-floor.md:29-30]].",
+  "VRAM use is flat by design: the main GPU's expert cache takes all but the reserve at start, so its free memory is the reserve's remainder (about 435-500 MiB) whatever the context; the KV cells past 32,768 per attention layer live in 1.55 GiB of pinned RAM allocated at start, so a 64K prompt costs prompt time and a little RSS (51.5 vs 51.2 GiB for 16K), not VRAM. The screen runs' RSS (54.3 GiB) includes the conversations parked by the chat cache. The fetch patch adds about 260 bytes of VRAM, carved after the cache is sized, so the main cache keeps its 4,585 slots [[src:results/r23/ADAPTFETCH-DESK-1109.md:58]]."
+ ],
+ "decode_timing": {
+  "report": "/home/USER/ai-speed-testing/strata-compare/work/qwen4-kit/profile-pack/scratch-1111/report-confirmB.txt",
+  "config": "/home/USER/ai-speed-testing/strata-compare/results/r23/port-0213/confirm/configs/B.json",
+  "notes": [
+   "**Measured on the daily, 11-10 21:42-21:53:** the confirmation gap's three B starts (B1, B4, B5), each a fresh engine with STRATA_DECODE_TIMING=1 and STRATA_DEBUG=1, running 6 seeded requests at the served sampling (think-s1 1,536 tokens with thinking; code-s1 512; W3-s1 2,048 after a 26.7K prompt; R1-s1 up to 4,096 after 24.2K; R4-s1 / R4-s2 tool calls after 33.4K) = 8 engine runs per start [[src:results/r23/port-0213/confirm/decision.txt:1]] [[src:results/r23/port-0213/confirm/summary.txt:8]]. The split pools all 24 runs, window-weighted; none is left out (these starts had no warm-up request). It was read from the three engine logs by a desk script that keeps the 11-05 timing report's parsing (scratch-1111/timing_report.py). There is no GPU stage table: these starts ran without STRATA_VERIFY_PROFILE.",
+   "Reading it: a window is a serial chain per layer. The GPU runs the dense part of a layer (GDN mixer, hyper-connection reads, router) while the CPU pool idles; then the CPU pool computes the layer's missed experts while the GPU mostly waits [[src:results/r23/decode-timing/ANALYSIS.md:11-14]] (the 11-05 analysis, on the P028x engine before the fetch patch; the structure is the same). In that 11-05 profile the GPU's serial part was 98-99 % busy with 1.5-3 us of launch gaps per layer, so only kernel work shortens it [[src:results/r23/decode-timing/ANALYSIS.md:15-17]].",
+   "On the daily the GPU-reach wait (9.10 ms) is the largest part and the CPU pool (8.62 ms) second. The 11-05 pass on the engine before the fetch patch, without U, had them the other way round (CPU 9.67, GPU-reach 9.60 of 23.17 ms, 4.91 CPU experts per layer-window against 3.90 here; quoted below), but it ran a different request mix (the 9-workload screen with the GPU profile on), so read that comparison loosely.",
+   "Per engine request (the report's last lines): the window grows with its width and context, think-s1's first pass (137-token prompt, 2.89 tokens per window) 17.39 ms and R1-s1's continuation at 27K (4.88 tokens per window) 27.78 ms, i.e. 6.0 and 5.7 ms per token. The CPU part moves most (5.61 -> 12.76 ms, with 2.36 -> 6.20 CPU experts per layer-window), the GPU-reach wait less (8.28 -> 10.24 ms) [[src:work/qwen4-kit/profile-pack/scratch-1111/report-confirmB.txt:12-19]].",
+   "Per start: 21.07-22.55 ms per window; the slowest start (B5, GPU-reach 9.70 against 8.81-8.82 ms in the other two) is the one whose live PCIe share settled at 0.45 instead of 0.40 [[src:work/qwen4-kit/profile-pack/scratch-1111/report-confirmB.txt:7-10]] [[src:results/r23/port-0213/confirm/decision.txt:33]]: one start, so a hint, not a finding."
+  ]
+ },
+ "timing_summary_lines": [
+  {
+   "file": "results/r23/decode-timing/t2/report-T2dv.txt",
+   "pattern": "^11 requests",
+   "label": "For comparison only: the 11-05 timing pass on the P028x engine before the fetch patch, without U (one 9-workload screen pass with the GPU profile on, which runs ~2 % slow)"
+  },
+  {
+   "file": "results/r23/port-0213/confirm/decision.txt",
+   "pattern": "the settled PCIe share per start",
+   "label": "The live PCIe share each confirmation start settled at (B = the daily; P, PX, FP, FX = other builds)"
+  }
+ ],
+ "already_tried": "/home/USER/ai-speed-testing/strata-compare/work/qwen4-kit/profile-pack/already-tried-daily-1111.txt",
+ "tried_intro": "One line per idea: status, the measured result, and where it was measured. ADOPTED = in the served config; REJECTED = measured and dropped; PARKED = measured or built, waiting; NOT MEASURED / DESK ONLY = estimate or reading only; INFO = a measured fact. 'The daily' = the build of this pack; 'P028x' = the same v0.2.8 port before the fetch patch, on which most 'vs P028x' lines ran; older lines name their round or release. Many upstream switches since v0.2.9 exist only on the port branches (v0.2.10-v0.2.13), not on the daily's v0.2.8 base; their lines say so.",
+ "release_day_static": [
+  [
+   "Short-prompt reading speed on fixed fixtures",
+   "today's short-prompt figures are screen workloads (1.4K-5K-token prompts with chat formatting and tool schemas, one request per pass, the chat cache's save inside the prompt time); add pp1k / pp4k cold fixtures, 3 passes"
+  ],
+  [
+   "Prompt speed at 128K",
+   "nothing above a 66,617-token prompt on the served form; the exactness run's 112K prompt used a pinned smaller cache"
+  ],
+  [
+   "Expert placement on the new model",
+   "on day one only the screen and the fixtures exist (no served traffic); report the screen figure and say so"
+  ],
+  [
+   "Helper GPU memory over time",
+   "only the guard's minimum free (one value per run); the helper's own use is flat by design but not sampled"
+  ],
+  [
+   "Per-position MTP acceptance at the served sampling",
+   "take it on the screen at T 1.0 with thinking on (STRATA_SPEC_DEPTH=1), not on the decode fixtures (T 0.6 / 0.0)"
+  ],
+  [
+   "GPU stage table on the served build",
+   "today's split on the daily has no GPU stage table (STRATA_VERIFY_PROFILE off); the last stage table is from 11-05 on the engine before the fetch patch; take one profiled screen pass"
+  ],
+  [
+   "Seeded repeatability in the served form",
+   "seeded requests did not repeat over fresh starts in the 11-10 evening test (with STRATA_DECODE_TIMING=1) and did in the morning one; run the same seeds 3 times on fresh starts, timing switch off"
+  ],
+  [
+   "The 512-bit CPU-row switches on the new file",
+   "STRATA_NO_IQ4XS512=1 and STRATA_NO_Q50_512=1 against the default (release-day list item 24); on this IQ3_S file the IQ4_XS path acts on one layer only"
+  ]
+ ],
+ "guard_key_labels": {
+  "min_MemAvailable": "MemAvailable",
+  "min_5080_free": "main GPU free VRAM",
+  "max_tree_RSS": "server + engine RSS",
+  "max_swap_used": "system swap in use (pages swapped before the runs)",
+  "min_4060Ti_free": "helper GPU free VRAM"
+ }
+}

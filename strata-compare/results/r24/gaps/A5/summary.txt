@@ -1,0 +1,119 @@
+=== 2026-11-16 02:30:04 r24 GAP A5: draft policy: STRATA_SPEC_COST=1 alone (COST_GATE and DRAFT_CUM unset) against the served policy (work/r24/gaps/gap-r24.sh, arm file arm-A5-1116-023004.json ca9599800e66) - measurements only, nothing switches
+=== 2026-11-16 02:30:06   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 02:30:06   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-16 02:15)
+=== 2026-11-16 02:30:07   r24 selftest: 87 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-16 02:30:07   CONFIGS OK: 6 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-A5-1116-023004.json, engine r24diag
+=== 2026-11-16 02:30:07   PLAN OK: gap A5 (draft policy: STRATA_SPEC_COST=1 alone (COST_GATE and DRAFT_CUM unset) against the served policy), 13 steps (SB1, SC1, SB2, SC2, SB3, SC3, SPD, SQR1, SQX1, SQR2, SQIDS, SQSC, SQDEC), minimums 39 min, estimate 19 (no sampled test: not faster) / 43 (faster: + the sampled test) min (schedule 20-25), deadline 50 min
+=== 2026-11-16 02:30:07   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+=== 2026-11-16 02:30:08   gate sqderive FAIL derive REFUSED:   R1: is not x28h.json + {'exe': '/home/USER/ai-speed-testing/strata-compare/engine-r24diag/strata', 'args': ['--pack', '/home/USER/ai-speed-testing/strata-compare/bringup/out/r20a/pack', '--native', '/home/USER/ai-speed-testing/strata-compare/models/ISTA-GSQ-RCO/IQ3_S/Qwen3.8-Flash-
+=== 2026-11-16 02:30:08 NOT STARTED (hard): the sampled test could not be derived: derive REFUSED:   R1: is not x28h.json + {'exe': '/home/USER/ai-speed-testing/strata-compare/engine-r24diag/strata', 'args': ['--pack', '/home/USER/ai-speed-testing/strata-compare/bringup/out/r20a/pac - nothing changed
+=== 2026-11-16 08:59:11 r24 GAP A5: draft policy: STRATA_SPEC_COST=1 alone (COST_GATE and DRAFT_CUM unset) against the served policy (work/r24/gaps/gap-r24.sh, arm file arm-A5-1116-085910.json ca9599800e66) - measurements only, nothing switches
+=== 2026-11-16 08:59:12   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 08:59:12   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-16 08:45)
+=== 2026-11-16 08:59:13   r24 selftest: 87 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-16 08:59:13   CONFIGS OK: 6 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-A5-1116-085910.json, engine r24diag
+=== 2026-11-16 08:59:13   PLAN OK: gap A5 (draft policy: STRATA_SPEC_COST=1 alone (COST_GATE and DRAFT_CUM unset) against the served policy), 13 steps (SB1, SC1, SB2, SC2, SB3, SC3, SPD, SQR1, SQX1, SQR2, SQIDS, SQSC, SQDEC), minimums 39 min, estimate 19 (no sampled test: not faster) / 43 (faster: + the sampled test) min (schedule 20-25), deadline 50 min
+=== 2026-11-16 08:59:13   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+=== 2026-11-16 08:59:14   gate sqderive PASS derive OK: 3 arm configs + the scorer in /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A5/sq/cfg; /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A5/sq/spec.json (spec sha 44f062c175086535) 
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A5/rules.txt (42 files sha-recorded)
+=== 2026-11-16 08:59:14   estimate: 19 (no sampled test: not faster) / 43 (faster: + the sampled test) min with 8080 down (the arm file); deadline 50 min for new steps after the open; 8080 down ~64 min at most
+=== 2026-11-16 08:59:15   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 08:59:15   the working window (64 min worst case): ok: work window (weekday hours 07:00-18:00), until Mon 18:00
+2026-11-16 08:59:15 port_gap4: hold set; waiting for the running research run to finish
+2026-11-16 09:00:00 port_gap4: a chat is being answered on 8080, or a request just finished - the gap waits for it
+2026-11-16 09:01:00 port_gap4: no chat being answered any more - going on
+2026-11-16 09:01:00 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 2894830 (engine 2894844)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-16 09:02:19 port_gap4: gap open: test lock held (pid 2903810), 8080 stopped
+=== 2026-11-16 09:02:19 8080 down: engines left: none MemAvailable 86 GB; deadline 09:52 (50 min)
+=== 2026-11-16 09:02:19 2 the steps of A5: SB1 SC1 SB2 SC2 SB3 SC3 SPD SQR1 SQX1 SQR2 SQIDS SQSC SQDEC 
+=== 2026-11-16 09:02:19 start SB1: r24a511160859-SB1 (SB1.json, set main)
+server ready (guard pid 2904373, server pid 2904390) load_time_s 14.365772761 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a511160859-SB1_20261116T090220.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 2904395: binary 2a7a5006b8a2, 31 STRATA_* keys, 37 args
+ENGINE OK (SB1): 1 engine, binary 2a7a5006b8a2, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+SB1 chain rc 0
+SB1: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:04:25   gate start_SB1 INFO SB1 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:04:25 start SC1: r24a511160859-SC1 (SC1.json, set main)
+server ready (guard pid 2908825, server pid 2908840) load_time_s 14.355113397 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a511160859-SC1_20261116T090426.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 2908845: binary 2a7a5006b8a2, 30 STRATA_* keys, 37 args
+ENGINE OK (SC1): 1 engine, binary 2a7a5006b8a2, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+SC1 chain rc 0
+SC1: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:06:31   gate start_SC1 INFO SC1 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:06:31 start SB2: r24a511160859-SB2 (SB2.json, set main)
+server ready (guard pid 2913154, server pid 2913169) load_time_s 15.381817223 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a511160859-SB2_20261116T090632.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 2913174: binary 2a7a5006b8a2, 31 STRATA_* keys, 37 args
+ENGINE OK (SB2): 1 engine, binary 2a7a5006b8a2, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+SB2 chain rc 0
+SB2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:08:37   gate start_SB2 INFO SB2 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:08:37 start SC2: r24a511160859-SC2 (SC2.json, set main)
+server ready (guard pid 2917464, server pid 2917489) load_time_s 14.360751339 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a511160859-SC2_20261116T090838.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 2917494: binary 2a7a5006b8a2, 30 STRATA_* keys, 37 args
+ENGINE OK (SC2): 1 engine, binary 2a7a5006b8a2, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+SC2 chain rc 0
+SC2: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:10:44   gate start_SC2 INFO SC2 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:10:44 start SB3: r24a511160859-SB3 (SB3.json, set main)
+server ready (guard pid 2921888, server pid 2921903) load_time_s 15.386081664 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a511160859-SB3_20261116T091045.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 2921908: binary 2a7a5006b8a2, 31 STRATA_* keys, 37 args
+ENGINE OK (SB3): 1 engine, binary 2a7a5006b8a2, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+SB3 chain rc 0
+SB3: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:12:50   gate start_SB3 INFO SB3 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:12:50 start SC3: r24a511160859-SC3 (SC3.json, set main)
+server ready (guard pid 2926215, server pid 2926230) load_time_s 14.365853161 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a511160859-SC3_20261116T091251.log
+vram after load: 0, 15413 MiB, 522 MiB 1, 6605 MiB, 1285 MiB 
+engine pid 2926235: binary 2a7a5006b8a2, 30 STRATA_* keys, 37 args
+ENGINE OK (SC3): 1 engine, binary 2a7a5006b8a2, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 6 of 6 requests (main); server.out / engine.out copied
+SC3 chain rc 0
+SC3: the start lines as configured (slots (4467, 3300)) -> PASS
+=== 2026-11-16 09:14:56   gate start_SC3 INFO SC3 chain rc 0; 6 client record(s)
+=== 2026-11-16 09:14:56 cpu SPD: speedcheck SPEC_COST,a5speed
+SPEC_COST speed part: WITHIN NOISE - tok/s 167.686 -> 166.873 (-0.48 %, noise 1.45 %, 3 v 3 starts) -> no sampled test (nothing to adopt)
+=== 2026-11-16 09:15:01 skipped SQR1 (gate a5speed is FAIL (gate:a5speed=PASS))
+=== 2026-11-16 09:15:01   gate skip_SQR1 INFO when: gate a5speed is FAIL (gate:a5speed=PASS)
+=== 2026-11-16 09:15:01 skipped SQX1 (gate a5speed is FAIL (gate:a5speed=PASS))
+=== 2026-11-16 09:15:01   gate skip_SQX1 INFO when: gate a5speed is FAIL (gate:a5speed=PASS)
+=== 2026-11-16 09:15:01 skipped SQR2 (gate a5speed is FAIL (gate:a5speed=PASS))
+=== 2026-11-16 09:15:01   gate skip_SQR2 INFO when: gate a5speed is FAIL (gate:a5speed=PASS)
+=== 2026-11-16 09:15:01 skipped SQIDS (gate a5speed is FAIL (gate:a5speed=PASS))
+=== 2026-11-16 09:15:01   gate skip_SQIDS INFO when: gate a5speed is FAIL (gate:a5speed=PASS)
+=== 2026-11-16 09:15:01 skipped SQSC (gate sqids_SQIDS is not written (gate:sqids_SQIDS=PASS))
+=== 2026-11-16 09:15:01   gate skip_SQSC INFO when: gate sqids_SQIDS is not written (gate:sqids_SQIDS=PASS)
+=== 2026-11-16 09:15:01 skipped SQDEC (gate sqsc_SQSC is not written (gate:sqsc_SQSC=PASS))
+=== 2026-11-16 09:15:01   gate skip_SQDEC INFO when: gate sqsc_SQSC is not written (gate:sqsc_SQSC=PASS)
+=== 2026-11-16 09:15:01 the gap's work took 12 min (deadline 50)
+=== 2026-11-16 09:15:01   gate gapend INFO the gap's steps ended 12 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-16 09:15:01   lock sweep before the end
+=== 2026-11-16 09:15:01 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-16 09:15:06 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-16 09:15:21 port_gap4: no swap-out while P028x started
+2026-11-16 09:15:21 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-16 09:15:22   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-16 09:15:22   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-16 09:15:22   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-16 09:15:22 8080 was down for about 13 min; kernel check after the gap: ok
+SPEC_COST (A5, free-running, decode tok/s): DROP - tok/s 167.686 -> 166.873 (-0.48 %, noise 1.45 %, 3 v 3 starts); contract (distribution): the sampled-distribution test: not run; engagement shown by the env check only (SPEC_COST prints no line in serve); the served policy's DRAFT_CUM start line is absent in every SPEC_COST start; free-running (acceptance and adaptation included); SPEC_COST's table starts cold in every process (serve has no seeding), so each start's first requests are its warm-up - the per-request numbers are in decision.json
+READ-OUT (A5): the P1 lines parsed per start (values in decision.json): none found
+SPEED PART (would it be adopted?) (A5): FAIL - SPEC_COST speed part: WITHIN NOISE - tok/s 167.686 -> 166.873 (-0.48 %, noise 1.45 %, 3 v 3 starts) -> no sampled test (nothing to adopt) [r24 11-16 09:14]
+THE SAMPLED-DISTRIBUTION TEST (sq.py's frozen rule, X1 vs R1 + R2) (A5): not run - 
+LIMITS (A5): the sampled test runs only when the speed part says SPEC_COST is faster beyond noise (nothing to adopt otherwise: the schedule's 'only if it would be adopted'); then Karl's rule holds: no speed result counts before it PASSes. SPEC_COST stacked on COST_GATE + DRAFT_CUM is never run (A0 Q4; upstream-issue list U1).
+DECISION TEXT: A5 compares the served draft policy with SPEC_COST=1 alone, free-running, 3 interleaved starts each. SPEC_COST is a KEEP CANDIDATE only if it is faster beyond noise AND the sampled-distribution test PASSes; faster with the test FAILing = DROP (CORRECTNESS); faster with the test not decided = NOT DECIDED (the speed result does not count yet); not faster = DROP, with the sampled test not run. Nothing switches.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-16 09:15:22 RESULT: DONE (measurements only, nothing switched; 8080 down 13 min; the daily back: PASS; kernel check after: ok): A5: SPEC_COST DROP

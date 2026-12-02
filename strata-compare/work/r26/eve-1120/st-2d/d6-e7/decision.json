@@ -1,0 +1,283 @@
+{
+ "rules_sha": "24b997aa02db",
+ "part": "v6",
+ "gate": "2D-v17-6",
+ "arm": "PR",
+ "change": {
+  "--short-read": "16"
+ },
+ "verdict": "2D-v17-6 PR: NOT ADOPTABLE - NOT EXACT (exact7) - the TTFT numbers are INFO; awaits the long-text NLL rule (Karl's, being built: the rounding-level judge)",
+ "adoptable": "NO (not exact)",
+ "checks": "PASS",
+ "names": [],
+ "reasons": [],
+ "missing": [],
+ "stopped": [],
+ "seen_at_the_stop": [],
+ "exactness": {
+  "verdict": "NOT EXACT",
+  "line": "NOT EXACT - exact7 part: NOT EXACT - exact7: 6/7 identical (x-112k differs), slots MATCHED; P2 reproduced the reference 7/7 in this gap (e7_ctl PASS); FROZEN 16K (P2F v PRF, the FX freeze): 8 EXACT, 16 EXACT, 24 EXACT, 32 EXACT, 48 EXACT, 64 EXACT, 128 EXACT, 512 EXACT; the served set's LP (INFO): 8 EXACT, 16 EXACT, 24 EXACT, 32 EXACT, 48 EXACT, 64 EXACT, 128 EXACT, 512 EXACT; NOT EXACT = not adoptable under 2D's bit-exact rule (no rounding-level rule here: awaits the long-text NLL rule (Karl's, being built: the rounding-level judge))",
+  "not_exact": [
+   "exact7: 6/7 identical (x-112k differs), slots MATCHED; P2 reproduced the reference 7/7 in this gap (e7_ctl PASS)"
+  ],
+  "not_decided": []
+ },
+ "speed": {
+  "follow-ups": "FASTER"
+ },
+ "followups": {
+  "16k-8": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 103.0,
+   "arm_ms": 103.0,
+   "change": 0.0,
+   "noise": 0.03,
+   "word": "WITHIN NOISE",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "16k-16": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 155.25,
+   "arm_ms": 155.25,
+   "change": 0.0,
+   "noise": 0.03,
+   "word": "WITHIN NOISE",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "16k-24": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 207.25,
+   "arm_ms": 152.25,
+   "change": -0.26537997587454765,
+   "noise": 0.03,
+   "word": "BETTER",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "16k-32": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 259.25,
+   "arm_ms": 152.75,
+   "change": -0.41080038572806166,
+   "noise": 0.03,
+   "word": "BETTER",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "16k-48": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 363.24999999999994,
+   "arm_ms": 153.5,
+   "change": -0.5774260151410874,
+   "noise": 0.03,
+   "word": "BETTER",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "16k-64": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 467.5,
+   "arm_ms": 154.25,
+   "change": -0.670053475935829,
+   "noise": 0.03,
+   "word": "BETTER",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "16k-128": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 157.5,
+   "arm_ms": 157.5,
+   "change": 0.0,
+   "noise": 0.03,
+   "word": "WITHIN NOISE",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "16k-512": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 176.75,
+   "arm_ms": 176.75,
+   "change": 0.0,
+   "noise": 0.03,
+   "word": "WITHIN NOISE",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "128k-8": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 103.0,
+   "arm_ms": 103.0,
+   "change": 0.0,
+   "noise": 0.03,
+   "word": "WITHIN NOISE",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "128k-16": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 155.25,
+   "arm_ms": 155.25,
+   "change": 0.0,
+   "noise": 0.03,
+   "word": "WITHIN NOISE",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "128k-24": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 207.25,
+   "arm_ms": 152.25,
+   "change": -0.26537997587454765,
+   "noise": 0.03,
+   "word": "BETTER",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "128k-32": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 259.25,
+   "arm_ms": 152.75,
+   "change": -0.41080038572806166,
+   "noise": 0.03,
+   "word": "BETTER",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "128k-48": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 363.24999999999994,
+   "arm_ms": 153.5,
+   "change": -0.5774260151410874,
+   "noise": 0.03,
+   "word": "BETTER",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "128k-64": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 467.5,
+   "arm_ms": 154.25,
+   "change": -0.670053475935829,
+   "noise": 0.03,
+   "word": "BETTER",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "128k-128": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 157.5,
+   "arm_ms": 157.5,
+   "change": 0.0,
+   "noise": 0.03,
+   "word": "WITHIN NOISE",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "128k-512": {
+   "n": [
+    4,
+    4
+   ],
+   "p2_ms": 176.75,
+   "arm_ms": 176.75,
+   "change": 0.0,
+   "noise": 0.03,
+   "word": "WITHIN NOISE",
+   "exact": "EXACT",
+   "exact_reply": "EXACT"
+  },
+  "left": [],
+  "offplan": [],
+  "answers": {
+   "P": [
+    192,
+    192
+   ],
+   "R": [
+    192,
+    192
+   ]
+  },
+  "by_length": {
+   "8": "EXACT",
+   "16": "EXACT",
+   "24": "EXACT",
+   "32": "EXACT",
+   "48": "EXACT",
+   "64": "EXACT",
+   "128": "EXACT",
+   "512": "EXACT"
+  },
+  "speed": "FASTER",
+  "slow": [],
+  "nd": []
+ },
+ "frozen": {
+  "verdict": "EXACT",
+  "by_length": {
+   "8": "EXACT",
+   "16": "EXACT",
+   "24": "EXACT",
+   "32": "EXACT",
+   "48": "EXACT",
+   "64": "EXACT",
+   "128": "EXACT",
+   "512": "EXACT"
+  },
+  "line": "THE FROZEN SET (16K, the FX freeze: P2F x 2, PRF x 2, the negative control PNF when needed): EXACT - PRF = P2F at every length and round (2 v 2 starts); P2F repeats; slots [3238] in every start; the negative control differs at L8 r1, L8 r2, L16 r1, L16 r2 (the probe sees a path change)"
+ },
+ "startlines": {
+  "verdict": "PASS",
+  "why": "startlines_all: 21 of 21 counted starts - 5/5 wanted lines, none unwanted, the fork off and v2 on, the part's keys as each arm's (--short-read 16 in every PR / PRF engine's argv, 64 in every P2 / P2F engine's, 0 in PNF's)"
+ },
+ "flags": [],
+ "result_line": "2D-v17-6 PR: NOT ADOPTABLE - NOT EXACT (exact7) - the TTFT numbers are INFO; awaits the long-text NLL rule (Karl's, being built: the rounding-level judge) | EXACTNESS NOT EXACT | TTFT FASTER | 16K: 8 wn (same path), 16 wn (same path), 24 better, 32 better, 48 better, 64 better, 128 wn (same path), 512 wn (same path) | 128K: 8 wn (same path), 16 wn (same path), 24 better, 32 better, 48 better, 64 better, 128 wn (same path), 512 wn (same path) | TTFT ms P2->PR (INFO, the counted rows' means): 16K 8: 103->103, 16: 155->155, 24: 207->152, 32: 259->153, 48: 363->154, 64: 468->154, 128: 158->158, 512: 177->177 | 128K 8: 103->103, 16: 155->155, 24: 207->152, 32: 259->153, 48: 363->154, 64: 468->154, 128: 158->158, 512: 177->177; NEEDLES P2 192/192, PR 192/192"
+}

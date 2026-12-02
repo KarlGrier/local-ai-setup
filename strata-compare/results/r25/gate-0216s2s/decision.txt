@@ -1,0 +1,27 @@
+v0.2.16 PORT GATE 2C-SHAPES (work/r25/gate-0216s2s/gap-shape0216.sh; rules shape_rules0216.py, frozen 1921bc4e14dd): upstream's geometry parity programs at flash_next / q4_mid / q4_big / q4_deep and a load + answer smoke per q4 shape, on r25-port0216 with P2's settings - a measurement, nothing switches
+VERDICT: 2C-SHAPES FAIL (q4_mid, q4_big); also not decided: q4_deep
+
+flash_next (reference): PASS - builds build rc 0, parity programs 94 pass / 2 skip / 0 fail
+q4_mid: FAIL - builds full shape build rc 0, 4-layer build rc 0, parity programs 92 pass / 2 skip / 2 fail (1 known), loads and answers yes; failed: parity: 1 failure(s)
+q4_big: FAIL - builds full shape build rc 0, 4-layer build rc 0, parity programs 92 pass / 2 skip / 2 fail (1 known), loads and answers yes; failed: parity: 1 failure(s)
+q4_deep: NOT DECIDED - builds full shape build rc 0, 4-layer build rc 0, parity programs 92 pass / 2 skip / 2 fail (1 known); cut by the deadline: 1 not run / cut, none of the finished ones failed, loads and answers yes; not decided: parity programs 92 pass / 2 skip / 2 fail (1 known); cut by the deadline: 1 not run / cut, none of the finished ones failed
+
+FAILS (each with its program):
+  q4_mid: prefill_fused_iq_test_q2n (FAIL: Failed 5.53886 s)
+  q4_big: prefill_fused_iq_test_q2n (FAIL: Failed 7.7438 s)
+
+INFO (guards / manifest / env from the smoke records; known failures):
+  q4_mid: gguf_geometry_test fails as known (its fixture is Flash-Next's (embedding_length 2560, ...): at another compiled shape it ref)
+  q4_mid guards: GUARDS AS EXPECTED
+  q4_mid manifest: MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+  q4_mid env: ENV CHECK OK
+  q4_big: gguf_geometry_test fails as known (its fixture is Flash-Next's (embedding_length 2560, ...): at another compiled shape it ref)
+  q4_big guards: GUARDS AS EXPECTED
+  q4_big manifest: MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+  q4_big env: ENV CHECK OK
+  q4_deep: gguf_geometry_test fails as known (its fixture is Flash-Next's (embedding_length 2560, ...): at another compiled shape it ref)
+  q4_deep: cut by the deadline (prefill_fused_iq_test_edge cut at 60 s (its 600-s cap shortened by the deadline; rc 124)): 1 entry excused (not run / the cut program: prefill_fused_iq_test_edge); every finished entry judged
+  q4_deep guards: GUARDS AS EXPECTED
+  q4_deep manifest: MANIFEST GDN PINS AS CONFIGURED (0 / 0)
+  q4_deep env: ENV CHECK OK
+NOTHING SWITCHES: 2C-shapes is a measurement; the port becomes the Qwen4 day-one base only on Karl's word; the daily stays P028x

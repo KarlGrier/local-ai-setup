@@ -1,0 +1,20 @@
+#!/bin/bash
+# bwrap shim for DS Harness's tool sandbox (Karl 2026-11-10). DS Harness runs every agent shell command as
+# `bwrap <its file-effect profile> -- <command>`, found through PATH; `ds-harness serve` puts this folder first in PATH.
+# Added to every call:
+#   --unshare-net: the command gets its own empty network namespace (no internet, no 127.0.0.1 services). Only the DS
+#     Harness process itself makes the model connection (127.0.0.1 and the one exempt host, see ds-harness serve).
+#   the DS Harness credentials file and service log masked with an empty file, so a shell command cannot read the
+#     provider key or the page token.
+# DS Harness's own mounts come first and stay as they are; the masks go after them, just before its "--" separator.
+set -u
+REAL=/usr/bin/bwrap
+DS=${DSH_HOME:-$HOME/.dsh-deepseek}
+extra=(--unshare-net)
+for f in "$DS/.credentials.yaml" "$DS/service.log"; do [ -e "$f" ] && extra+=(--ro-bind /dev/null "$f"); done
+out=(); put=0
+for a in "$@"; do
+  if [ $put = 0 ] && [ "$a" = "--" ]; then out+=("${extra[@]}" --); put=1; else out+=("$a"); fi
+done
+[ $put = 1 ] || out=("${extra[@]}" "$@")
+exec "$REAL" "${out[@]}"

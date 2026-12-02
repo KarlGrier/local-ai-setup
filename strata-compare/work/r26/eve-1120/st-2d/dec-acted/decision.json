@@ -1,0 +1,94 @@
+{
+ "rules_sha": "24b997aa02db",
+ "part": "v1",
+ "gate": "2D-v17-1",
+ "arm": "PL",
+ "change": {
+  "STRATA_L2_PF": "1"
+ },
+ "verdict": "2D-v17-1 FAIL (acted_e7)",
+ "adoptable": "NO (a check failed)",
+ "checks": "FAIL",
+ "names": [
+  "acted_e7"
+ ],
+ "reasons": [
+  "acted_e7: FAIL NOT ACTED: no L2_PF line"
+ ],
+ "missing": [],
+ "stopped": [],
+ "seen_at_the_stop": [],
+ "exactness": {
+  "verdict": "EXACT",
+  "line": "EXACT - exact7 7/7 vs the identity gate's reference (7/7 identical, slots MATCHED)",
+  "not_exact": [],
+  "not_decided": []
+ },
+ "speed": {
+  "decode": "FASTER"
+ },
+ "decode": {
+  "verdict": "FASTER",
+  "per_slope": [
+   {
+    "slope": 2.3,
+    "verdict": "BETTER",
+    "word": "BETTER",
+    "change": 0.020418459568151137,
+    "change_ms": -0.020009888469474046,
+    "noise": 0.004101219330881976,
+    "base": 166.8441520162019,
+    "arm": 170.25085258832718,
+    "ref_tpw": 3.50249500998004
+   },
+   {
+    "slope": 3.03,
+    "verdict": "BETTER",
+    "word": "BETTER",
+    "change": 0.020418459568151137,
+    "change_ms": -0.020009888469474046,
+    "noise": 0.004101219330881976,
+    "base": 166.8441520162019,
+    "arm": 170.25085258832718,
+    "ref_tpw": 3.50249500998004
+   },
+   {
+    "slope": 4.2,
+    "verdict": "BETTER",
+    "word": "BETTER",
+    "change": 0.020418459568151137,
+    "change_ms": -0.020009888469474046,
+    "noise": 0.004101219330881976,
+    "base": 166.8441520162019,
+    "arm": 170.25085258832718,
+    "ref_tpw": 3.50249500998004
+   }
+  ],
+  "raw": {
+   "verdict": "BETTER",
+   "word": "BETTER",
+   "change": 0.020418459826247126,
+   "noise": 0.016
+  },
+  "guards": {
+   "acceptance": "tokens/window 3.502 v 3.502 (+0.00 %, limit 4.45 %) ok",
+   "width": "mean window width (1 + drafts / windows) 4.367 v 4.367, at equal acceptance +0.00 % (limit 0.47 %) ok",
+   "tripped": []
+  },
+  "own_slope": 2.9949282809776503,
+  "net": 0.020418459568151137,
+  "flag": "",
+  "n": [
+   4,
+   4
+  ],
+  "left": [],
+  "loose": true
+ },
+ "startlines": {
+  "verdict": "PASS",
+  "why": "startlines_all: 8 of 8 counted starts - 5/5 wanted lines, none unwanted, the fork off and v2 on, the part's keys as each arm's (the L2_PF line on every PL start, none on P2's)"
+ },
+ "flags": [],
+ "result_line": "2D-v17-1 FAIL (acted_e7) | EXACTNESS EXACT | DECODE FASTER (2.30 better, 3.03 better, 4.20 better) | WORK PER REQUEST (INFO, P2 v PL): no counted decode start's records"
+}

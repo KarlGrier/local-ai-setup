@@ -1,0 +1,65 @@
+v0.2.17 PICTURE A/B (the CPU picture readers at ~1,000 and ~2,000 picture tokens) - run order (written 2026-11-20 at the desk; nothing
+here has run but the selftests, the mock and --dry-run, each under work/r23/nogap-run.sh). Plan: results/r25/STAGE2-PLAN-1119.md,
+"The picture A/B". Karl 11-20, verbatim: "drop the GPU arm for now; no VRAM given up. Instead, in the picture A/B, run the own CPU
+reader at about 1,000 and about 2,000 picture tokens and judge small-text accuracy (log-pane digits and other small UI text)
+against time to first word. Use generated screenshots, not my screen." NOTHING SWITCHES: 8080 stays the daily. NO .ready YET.
+
+THE ARMS (make_configs0217pic.py; all P2 = results/r26/port0217/r26-port0217-s2.json on engine-r26p0217s2 in its served form, a
+CPU reader "gpu": false; only the vision section differs):
+  PM   gate 2C-serve's SP: the daily's mtmd reader engine-r22p021/strata-vision (4829c210f71d), vision.max_tokens 1000 - the reference
+  P1K  gate 2C-serve's SV: the own reader engine-r25p0216vision/strata-vision (v0.2.17's own: reader_src), vision.max_tokens 1000
+  P2K  P1K with vision.max_tokens 2000 (the only change)
+  HOW THE BUDGET IS SET: server.py starts the reader with "--max-tokens <vision.max_tokens>" (token_limit; the default without the
+  key: GPU 1024, CPU 300) and "--min-tokens <vision.min_tokens>" only when that key is set (#767); no arm sets min_tokens - every
+  picture of the set has far more native tokens. CONFIRMED FROM THE ANSWERS: budget_ok (every answer's prompt tokens in its arm's
+  band: PM / P1K 700-1,150, P2K 1,600-2,150; P2K above P1K by >= 500 on every picture). 2C-serve's SP / SV transcribe answers at
+  1,000 reported 1,050 prompt tokens (11-20).
+THE PICTURES (pic_ab.py make; drawn by code, fixed seeds, everything made up; NO SCREEN IS CAPTURED): S1-S4 log panes at 18 / 16 /
+  14 / 12 px, S5 menu labels / tabs / status bar (15 / 14 / 13 px), S6 a file list (15 px), S7 a job table with hex ids (14 px),
+  all 2560x1440; S8 the control - round 22's 3840x2160 build dashboard (the 26-px table + a log pane at 18 px), its stored copy
+  (basalt-ab/results/pictures/budget/). truth.json, set.json (every sha256); picset checks them and makes the set again (the same
+  bytes).
+THE STARTS: M1 K1 T1 T2 K2 M2 (each a fresh test server); per start pic_ab.py ask: each picture's TRANSCRIBE cold, then repeat (a
+  fresh conversation, the same picture) - 16 requests in 2C-serve's form (pic_client.py ask_body: Jan's, reasoning medium, the
+  standard sampling, a fixed seed per request).
+THE TABLE (verdict.txt, table.md; no adoption rule): per arm - picture tokens; FIRST WORD cold / repeat (the first streamed token,
+  reasoning or answer; the first answer token too); small-text CER; exact digit fields; lines exact; the control's table rows /
+  fields; per picture CER / fields / first word cold.
+
+Files (work/r26/gate-0217pic/):
+  gap-gate0217pic.sh      the driver ([--dry-run | --mock]); written by scratch/make_gate0217pic.py from gate 2C-serve's reviewed
+                          driver (ab5adc85565b), every edit counted (20 + the renames): its machinery verbatim, its steps replaced
+  gate0217pic_rules.py    the rules (docstring = the frozen rule text) and the table; 2C-serve's pins / armenv / startlines /
+                          srvpins / window imported read-only (work/r26/gate-0217s2c/gate0217s2c_rules.py)
+  make_configs0217pic.py  PM / P1K / P2K from 2C-serve's SP / SV recipes (imported read-only); `check`: the only change
+  pic_ab.py               the screenshots, the asks, the score (selftest with a fake server)
+  pic_client.py           gate 2C-serve's picture client, byte for byte (e2add73e6d62; its ask_body)
+  gate-start.sh           the starter (a user unit, no argument): checks gap-gate0217pic.sh.ready, waits for the build units and
+                          any open gap, runs a snapshot of the driver, retries a busy refusal every 15 min for 6 h
+  gap-mock-test.sh        the driver and the starter against stubs (scratch/mock only); 2C-serve's stub section + this gate's
+  scratch/make_gate0217pic.py (+ scratch/mock_part.py)   the generator of the driver, the starter and the mock (--check)
+
+0. Before: engine-r26p0217s2 = f078f2684360 = its recorded build; the readers (4829c210f71d; the own one = its SHA256 file); no build
+   unit active; no gap open; 8080 serves the daily.
+1. Desk checks (CPU only, under nogap-run):
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r26/gate-0217pic
+     bash $W/work/r23/nogap-run.sh $D/scratch/pab-selftest.log $W/.venv/bin/python -I -B $D/pic_ab.py selftest $D/scratch/pab-selftest
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/gate0217pic_rules.py selftest $D/scratch/selftest
+     bash $W/work/r23/nogap-run.sh $D/scratch/dryrun.log /bin/bash $D/gap-gate0217pic.sh --dry-run
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log /bin/bash $D/gap-mock-test.sh
+     $W/.venv/bin/python -I -B $D/scratch/make_gate0217pic.py --check
+2. Review, then the .ready the starter requires:
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; sha256 $(s $D/gap-gate0217pic.sh), rules $(s $D/gate0217pic_rules.py), mkcfg $(s $D/make_configs0217pic.py), pab $(s $D/pic_ab.py), pclient $(s $D/pic_client.py), r2c $(s $W/work/r26/gate-0217s2c/gate0217s2c_rules.py), mk2c $(s $W/work/r26/gate-0217s2c/make_configs0217s2c.py), dclient $(s $W/work/r23/confirm-0213/confirm_client.py), switch $(s $W/work/r23/switch-gap/switch_rules.py), ru $(s $W/work/r23/port0211_rules.py), g17 $(s $W/work/r22/g17_rules.py), sq $(s $W/work/r23/sampled-qwen/sq.py), mkid $(s $W/work/r26/gate-0217id/make_configs0217id.py), pb $(s $W/work/r22/pic_budget.py), s2a $(s $W/results/r25/port0216/r25-port0216-s2.json), s2 $(s $W/results/r26/port0217/r26-port0217-s2.json), starter $(s $D/gate-start.sh)" > $D/gap-gate0217pic.sh.ready
+   NOTE: the rules import 2C-serve's live rules file (r2c): a change there (the staged tool-call rule, when merged) changes its sha
+   and the .ready must be written again after that review.
+3. Start (a weekday, 07:00 to ~16:55: the first window check wants 10 + 55 = 65 min):
+     systemd-run --user --unit=gate0217pic --description="v0.2.17 picture A/B" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217pic/gate-start.sh
+   then: systemctl --user status gate0217pic and the first line of results/r26/gate-0217pic-starter.log.
+4. The gap: open ~1, M1 K1 T1 T2 K2 M2 ~3 min each (a server ~1, 16 picture requests ~2; 2C-serve's picture requests took
+   3.3-11 s), the end ~1 -> EXPECTED ~20 MIN WITH 8080 DOWN; deadline 35 (GPIC_MAX_MIN); a start begins only with 3 min left, its
+   limit 8; WORST CASE 55 (GAP_MAX_MIN). Pre-gap ~2 min (8080 serving).
+5. Outputs (results/r26/gate-0217pic/): verdict.txt (line 1 PIC-AB DONE / FAIL / NOT DECIDED, one line an arm, NOTHING SWITCHES),
+   table.md, decision.txt / .json, result.txt, summary.txt, gates.txt, rules.txt, configs/, englog/, pictures/set + pictures/TAG/
+   answers.jsonl, with_server/, foreign/.
+6. After: the table to Karl - he judges accuracy against time. NOTHING SWITCHES.

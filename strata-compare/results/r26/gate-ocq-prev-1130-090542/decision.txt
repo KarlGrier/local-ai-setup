@@ -1,0 +1,66 @@
+THE OCQ EXACTNESS GATE (Karl 11-23: bit-exact against the current pool, fixtures + twin replay; else NLL + KL): OCQ NOT AVAILABLE (ON: foreign_ON FAIL; ONrep: foreign_ONrep FAIL; FXon: foreign_FXon FAIL) | STRATA_IQ_MT_MIN=1 only on the control arms CTLmt / ONmt; every other arm runs the served rule (unset), all with P3's STRATA_POOL_DEP=1; OFF = engine-r26p0217rr (OWN_CPU_QUANT=OFF), ON = engine-r26p0217rr-ocq (OWN_CPU_QUANT=ON)
+
+CONDITION 1 (the natural replay through both pools: OFF vs ON byte-identical over the whole replay): HOLDS - byte-identical, 5437 rows compared
+CONDITION 2 (the twin: the changed-rejected-rows fixture FX through both pools, FXoff vs FXon byte-identical over the whole replay): HOLDS - byte-identical, 5448 rows compared
+CONDITION 3 (the negative control is seen: OFF vs CTLmt (STRATA_IQ_MT_MIN=1, a known rounding-level change inside the CPU pool) differ): HOLDS - they first differ at request 0 window 0 row 0 (pos 24223): L/X differ (5437 differing row(s))
+ARMS: RECL ok; OFF ok; OFFrep ok; ON foreign_ON FAIL; ONrep foreign_ONrep FAIL; CTLmt ok; FXoff ok; FXon foreign_FXon FAIL; ONmt foreign_ONmt FAIL
+SLOTS: RECL (3238, 3300), OFF (3238, 3300), OFFrep (3238, 3300), CTLmt (3238, 3300), FXoff (3238, 3300)
+PAIR det_off (OFF vs OFFrep): OFF vs OFFrep: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L at %.9g, X)
+PAIR det_on (ON vs ONrep): ON vs ONrep: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L at %.9g, X)
+PAIR exact (OFF vs ON): OFF vs ON: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L at %.9g, X)
+PAIR exact_fx (FXoff vs FXon): FXoff vs FXon: BYTE-IDENTICAL - 1433 windows, 5448 compared rows (g, L at %.9g, X)
+PAIR control (OFF vs CTLmt): OFF vs CTLmt: DIFFER - first at request 0 window 0 row 0 (pos 24223): L/X differ; 5437 differing row(s) of 5437 compared; e.g. req 0 window 0 row 0 (L/X), req 0 window 1 row 0 (L/X), req 0 window 1 row 1 (L/X); differing rows: req 0 window 0 row 0 (L/X), req 0 window 1 row 0 (L/X), req 0 window 1 row 1 (L/X), req 0 window 1 row 2 (L/X), req 0 window 1 row 3 (L/X), req 0 window 2 row 0 (L/X)
+PAIR info_mt (CTLmt vs ONmt) INFO: CTLmt vs ONmt: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L at %.9g, X)
+GATE fix_FIX PASS FIXTURES OK: 7 of 7 forced rejections (mtp 1, mtp 5, mtp 6, lookup 7, mtp 2, mtp 3, mtp 4) in FX.wrec; FXalt.wrec = FX with the 7 fixture windows' 12 rejected rows replaced; CTLalt.wrec = RECL with 609 natural rejections
+GATE env_RECL PASS ENGINE OK (RECL): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=unset, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_M
+GATE line_RECL PASS RECL: the start lines as configured (slots [3238, 3300], 0 replayed)
+GATE rec_RECL PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE env_OFF PASS ENGINE OK (OFF): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN 
+GATE line_OFF PASS OFF: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_OFF PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_OFF PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_OFF PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_OFF PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_OFFrep PASS ENGINE OK (OFFrep): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_M
+GATE line_OFFrep PASS OFFrep: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_OFFrep PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_OFFrep PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_OFFrep PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_OFFrep PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_ON PASS ENGINE OK (ON): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN u
+GATE line_ON PASS ON: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_ON PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_ON PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_ON PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_ON PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_ONrep PASS ENGINE OK (ONrep): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MI
+GATE line_ONrep PASS ONrep: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_ONrep PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_ONrep PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_ONrep PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_ONrep PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_CTLmt PASS ENGINE OK (CTLmt): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MI
+GATE line_CTLmt PASS CTLmt: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_CTLmt PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_CTLmt PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_CTLmt PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_CTLmt PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_FXoff PASS ENGINE OK (FXoff): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MI
+GATE line_FXoff PASS FXoff: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_FXoff PASS RECORD OK: 4 requests, 1433 windows, 4423 committed tokens
+GATE fid_FXoff PASS FIDELITY OK: 1433 windows, 4423 committed tokens, identical
+GATE rows_FXoff PASS ROWS OK: 5448 rows (the sum of T), every W line with its '| g' picks, 5448 L lines of 8 ids and 5448 X lines - one each per row
+GATE same_FXoff PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_FXon PASS ENGINE OK (FXon): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN
+GATE line_FXon PASS FXon: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_FXon PASS RECORD OK: 4 requests, 1433 windows, 4423 committed tokens
+GATE fid_FXon PASS FIDELITY OK: 1433 windows, 4423 committed tokens, identical
+GATE rows_FXon PASS ROWS OK: 5448 rows (the sum of T), every W line with its '| g' picks, 5448 L lines of 8 ids and 5448 X lines - one each per row
+GATE same_FXon PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_ONmt PASS ENGINE OK (ONmt): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN
+GATE line_ONmt PASS ONmt: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_ONmt PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_ONmt PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_ONmt PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_ONmt PASS SAME WORK: 3 requests, 4429 generated ids identical
+NOTHING SWITCHES: the OCQ exactness gate compares the CPU pool built OWN_CPU_QUANT=OFF and ON on the record / replay diagnostic engines, which are never served; the daily stays P3; adopting ON needs its speed gap and Karl's OK

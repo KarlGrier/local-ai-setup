@@ -18,7 +18,9 @@ start)
   L=$2 CFG=$3
   if [ -n "$(listener)" ]; then echo "port $PORT is in use (pid $(listener)): refusing to start"; exit 1; fi
   SRV=$($WS/.venv/bin/python -c "import json; print(json.load(open('$CFG'))['server'])")
-  LOG=$WS/bringup/out/logs/server_${L}_$(date +%Y%m%dT%H%M%S).log
+  # 11-13 (r24 verify SHOULD 2): SRV_LOG_DIR = another folder for the server log (a private gap's); unset = as before
+  SLD=${SRV_LOG_DIR:-$WS/bringup/out/logs}; mkdir -p "$SLD"
+  LOG=$SLD/server_${L}_$(date +%Y%m%dT%H%M%S).log
   ENVS=$($WS/.venv/bin/python -c "import json; print(' '.join(f'{k}={v}' for k,v in json.load(open('$CFG')).get('env',{}).items()))")
   echo "# $(date -Is) label=$L cfg=$CFG server=$SRV env=$ENVS exe=$($WS/.venv/bin/python -c "import json; print(json.load(open('$CFG'))['exe'])")" > "$LOG"; cat "$CFG" >> "$LOG"
   t0=$(date +%s.%N)

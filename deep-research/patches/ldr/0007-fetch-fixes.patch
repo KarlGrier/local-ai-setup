@@ -1,0 +1,494 @@
+--- a/local_deep_research/research_library/downloaders/html.py
++++ b/local_deep_research/research_library/downloaders/html.py
+@@ -14,6 +14,7 @@
+ from .base import BaseDownloader, ContentType, DownloadResult
+ from .extraction.pipeline import extract_content_with_metadata
+ from .extraction import fetch_guard as _fetch_guard  # deep-research patch 0006 (2026-11-03): fetch guard
++from .extraction import fetch_fixes as _fetch_fixes  # deep-research patch 0007 (2026-11-30): fetch fixes (LDR_FETCH_FIXES=1)
+ from ...constants import BROWSER_USER_AGENT
+ from ...security import sanitize_error_for_client
+ 
+@@ -29,6 +30,9 @@
+     ):
+         super().__init__(timeout)
+         self.session.headers.update({"User-Agent": BROWSER_USER_AGENT})
++        if _fetch_fixes.ON:
++            # patch 0007: a browser's Accept / Accept-Language / Sec-Fetch-* set beside the Chrome agent string
++            self.session.headers.update(_fetch_fixes.HTML_HEADERS)
+         self.language = language
+ 
+     def can_handle(self, url: str) -> bool:
+@@ -61,6 +65,8 @@
+             return None
+ 
+         self._guard_skip = None
++        self._fx_archived = None  # patch 0007
++        self._fx_memo = None
+         try:
+             html_content = self._fetch_html(url)
+             if not html_content:
+@@ -69,6 +75,12 @@
+             extracted = self._extract_content(html_content, url)
+             if extracted:
+                 text = self._format_extracted_content(extracted)
++                if self._fx_archived:
++                    # patch 0007: an archived copy says so first
++                    text = _fetch_fixes.labelled(text, self._fx_archived)
++                if _fetch_fixes.ON:
++                    # patch 0007: get_metadata() reuses the page just read (no second fetch, retry or archive round)
++                    self._fx_memo = (url, html_content)
+                 return text.encode("utf-8")
+ 
+             return None
+@@ -91,6 +103,8 @@
+             )
+ 
+         self._guard_skip = None
++        self._fx_archived = None  # patch 0007
++        self._fx_memo = None
+         try:
+             html_content = self._fetch_html(url)
+             if not html_content:
+@@ -108,6 +122,13 @@
+             if not text.strip():
+                 return DownloadResult(skip_reason="Extracted content is empty")
+ 
++            if self._fx_archived:
++                # patch 0007: an archived copy says so first
++                text = _fetch_fixes.labelled(text, self._fx_archived)
++            if _fetch_fixes.ON:
++                # patch 0007: get_metadata() reuses the page just read (no second fetch, retry or archive round)
++                self._fx_memo = (url, html_content)
++
+             return DownloadResult(
+                 content=text.encode("utf-8"),
+                 is_success=True,
+@@ -127,8 +148,43 @@
+             )
+ 
+     def _fetch_html(self, url: str) -> Optional[str]:
+-        """Fetch raw HTML content from URL."""
++        """Fetch raw HTML content from URL.
++
++        patch 0007: off (LDR_FETCH_FIXES unset), one try exactly as before. On: an HTTP 429 / 503 is tried again (up to
++        2 more times; Retry-After when <= 30 s, else 5 s then 15 s) and a 403 / 404 / 410 reads the Internet Archive's
++        copy when it is at most LDR_FETCH_ARCHIVE_MAX_DAYS old (download() then labels the text).
++        """
++        self._fx_archived = None
++        if not _fetch_fixes.ON:
++            return self._fetch_html_once(url)
++        tries = 1 + len(_fetch_fixes.RETRY_WAITS)
++        for attempt in range(tries):
++            html = self._fetch_html_once(url)
++            resp = self._fx_resp
++            if html is not None or resp is None:
++                return html
++            status, retry_after = resp
++            if status in _fetch_fixes.RETRY_ON and attempt < tries - 1:
++                wait = _fetch_fixes.retry_wait(retry_after, attempt)
++                if wait is None:
++                    logger.info(f"[FETCH-FIX] HTTP {status} asks for a longer wait than {_fetch_fixes.RETRY_AFTER_MAX:.0f} s: not tried again: {url}")
++                    return None
++                logger.info(f"[FETCH-FIX] HTTP {status}: try {attempt + 2} of {tries} in {wait:.0f} s: {url}")
++                time.sleep(wait)
++                continue
++            if status in _fetch_fixes.ARCHIVE_ON:
++                html, ts = _fetch_fixes.archive_fetch(self.session, url, self.timeout)
++                if html:
++                    self._fx_archived = ts
++                return html
++            return None
++        return None
++
++    def _fetch_html_once(self, url: str) -> Optional[str]:
++        """Fetch raw HTML content from URL - one try (LDR's own _fetch_html; patch 0007 renamed it and, with
++        LDR_FETCH_FIXES=1 only, reads text / markdown / JSON and notes a failed status for the retry / archive step)."""
+         logger.debug(f"Static fetch: {url}")
++        self._fx_resp = None
+         domain = urlparse(url).netloc
+         engine_type = f"html_download_{domain}"
+ 
+@@ -166,6 +222,23 @@
+                             raise
+                         self.rate_tracker.record_outcome(**ok)
+                         return response.text
++                    if _fetch_fixes.ON and _fetch_fixes.texty(content_type):
++                        # patch 0007: text/plain, markdown and JSON are read as text (wrapped for the extraction)
++                        ok = dict(
++                            engine_type=engine_type,
++                            wait_time=wait_time,
++                            success=True,
++                            retry_count=1,
++                            search_result_count=1,
++                        )
++                        try:
++                            response._content = _fetch_guard.read_body(response, url, t0)
++                        except _fetch_guard.PageSkipped:
++                            self.rate_tracker.record_outcome(**ok)
++                            raise
++                        self.rate_tracker.record_outcome(**ok)
++                        logger.info(f"[FETCH-FIX] {content_type.split(';')[0].strip()} read as text: {url}")
++                        return _fetch_fixes.wrap_text(response.text, content_type)
+                     logger.warning(
+                         f"Unexpected content type for HTML download: {content_type}"
+                     )
+@@ -178,6 +251,9 @@
+                     retry_count=1,
+                     error_type=f"HTTP_{response.status_code}",
+                 )
++                if _fetch_fixes.ON:
++                    # patch 0007: the status and Retry-After, for _fetch_html's retry / archive step
++                    self._fx_resp = (response.status_code, response.headers.get("retry-after"))
+                 return None
+             finally:
+                 response.close()
+@@ -251,7 +327,9 @@
+ 
+     def get_metadata(self, url: str) -> Dict[str, Any]:
+         """Get metadata about the page."""
+-        html_content = self._fetch_html(url)
++        # patch 0007 (LDR_FETCH_FIXES=1): the page download() just read is reused (no second fetch, retry or archive round)
++        memo, self._fx_memo = getattr(self, "_fx_memo", None), None
++        html_content = memo[1] if memo and memo[0] == url else self._fetch_html(url)
+         if not html_content:
+             return {}
+ 
+--- a/local_deep_research/research_library/downloaders/direct_pdf.py
++++ b/local_deep_research/research_library/downloaders/direct_pdf.py
+@@ -6,12 +6,53 @@
+ from urllib.parse import urlparse
+ from loguru import logger
+ 
++import weakref
++
+ from .base import BaseDownloader, ContentType, DownloadResult
++from .extraction import fetch_fixes as _fetch_fixes  # deep-research patch 0007 (2026-11-30): fetch fixes (LDR_FETCH_FIXES=1)
++from ...constants import BROWSER_USER_AGENT
+ 
+ 
+ class DirectPDFDownloader(BaseDownloader):
+     """Downloader for direct PDF links."""
+ 
++    def __init__(self, *args, **kwargs):
++        super().__init__(*args, **kwargs)
++        # patch 0007: the last HTTP status this session saw, for the archive fallback (LDR_FETCH_FIXES=1 only)
++        self._fx_status = None
++        if _fetch_fixes.ON:
++            ref = weakref.ref(self)   # (the session's hook does not keep the downloader alive)
++
++            def _fx_note_status(response, *args, **kwargs):
++                me = ref()
++                if me is not None:
++                    me._fx_status = response.status_code
++
++            self.session.hooks["response"].append(_fx_note_status)
++
++    def _fx_download_for_text(self, url: str):
++        """patch 0007: LDR's own download; with LDR_FETCH_FIXES=1, after a 403 / 404 / 410 the Internet Archive's copy
++        (at most LDR_FETCH_ARCHIVE_MAX_DAYS old). Returns (the PDF's bytes or None, the snapshot's timestamp or None)."""
++        self._fx_status = None
++        got = self._download_pdf(url)
++        if got or not _fetch_fixes.ON:
++            return got, None
++        if self._fx_status == 403 and _fetch_fixes.PDF_BROWSER_AFTER_403:
++            # (Karl 11-30: LDR's own agent string first; a browser's only after a 403, one more call of LDR's PDF loop)
++            logger.info(f"[FETCH-FIX] PDF 403 with LDR's agent string: one more try with a browser's: {url}")
++            self._fx_status = None
++            got = super()._download_pdf(
++                url, headers=dict(_fetch_fixes.PDF_ACCEPT, **{"User-Agent": BROWSER_USER_AGENT})
++            )
++            if got:
++                return got, None
++        if self._fx_status in _fetch_fixes.ARCHIVE_ON:
++            try:
++                return _fetch_fixes.archive_fetch(self.session, url, self.timeout, want_pdf=True)
++            except Exception as e:  # noqa: BLE001 - e.g. the fetch guard's cap: no archived copy, the fetch fails as before
++                logger.info(f"[FETCH-FIX] archived PDF for {url} not used: {type(e).__name__}")
++        return None, None
++
+     def can_handle(self, url: str) -> bool:
+         """Check if URL is a direct PDF link using proper URL parsing."""
+         try:
+@@ -47,11 +88,13 @@
+     ) -> Optional[bytes]:
+         """Download PDF directly from URL."""
+         if content_type == ContentType.TEXT:
+-            # Download PDF and extract text
+-            pdf_content = self._download_pdf(url)
++            # Download PDF and extract text (patch 0007: an archived copy says so first)
++            pdf_content, archived = self._fx_download_for_text(url)
+             if pdf_content:
+                 text = self.extract_text_from_pdf(pdf_content)
+                 if text:
++                    if archived:
++                        text = _fetch_fixes.labelled(text, archived)
+                     return text.encode("utf-8")
+             return None
+         return self._download_pdf(url)
+@@ -61,11 +104,13 @@
+     ) -> DownloadResult:
+         """Download content and return detailed result with skip reason."""
+         if content_type == ContentType.TEXT:
+-            # Download PDF and extract text
+-            pdf_content = self._download_pdf(url)
++            # Download PDF and extract text (patch 0007: an archived copy says so first)
++            pdf_content, archived = self._fx_download_for_text(url)
+             if pdf_content:
+                 text = self.extract_text_from_pdf(pdf_content)
+                 if text:
++                    if archived:
++                        text = _fetch_fixes.labelled(text, archived)
+                     return DownloadResult(
+                         content=text.encode("utf-8"), is_success=True
+                     )
+--- a/local_deep_research/advanced_search_system/tools/fetch/__init__.py
++++ b/local_deep_research/advanced_search_system/tools/fetch/__init__.py
+@@ -586,6 +586,10 @@
+                     _store.add_fetch(None, url, title, focus, content, "NOT RELEVANT")
+                 return f"NOT RELEVANT (no spans matched focus at {url})"
+ 
++            # patch 0007 (LDR_FETCH_FIXES=1): an archived copy's label stays first in the summary (the extraction drops banners)
++            from ....research_library.downloaders.extraction import fetch_fixes as _fetch_fixes
++
++            summary = _fetch_fixes.keep_label(content, summary)
+             cite_idx = _register_in_collector(collector, url, title, summary)
+             if _store is not None:
+                 _store.add_fetch(cite_idx, url, title, focus, content, summary)
+--- a/local_deep_research/deep/claims.py
++++ b/local_deep_research/deep/claims.py
+@@ -67,6 +67,12 @@
+     for line in (extraction or "").splitlines():
+         q = line.strip().strip("-•*> ").strip()
+         q = q[1:-1].strip() if len(q) > 2 and q[0] in "\"“'" and q[-1] in "\"”'" else q
++        # deep-research patch 0007 (2026-11-30, LDR_FETCH_FIXES=1): an archived copy's label line is not a quote from the page
++        if q.startswith("[Archived copy from "):
++            from ..research_library.downloaders.extraction import fetch_fixes as _fetch_fixes
++
++            if _fetch_fixes.ON:
++                continue
+         if len(q) >= MIN_QUOTE_CHARS and not q.upper().startswith("NOT RELEVANT"):
+             out.append(q)
+     return out
+--- /dev/null
++++ b/local_deep_research/research_library/downloaders/extraction/fetch_fixes.py
+@@ -0,0 +1,220 @@
++"""deep-research patch 0007 (2026-11-30): the LDR fetch fixes, measured on 11-30 on 1,310 of the bench2 test runs' URLs
++(strata-compare results/r26/LDR-FETCH-RESULT-1130.md: the failure list's usable share 6 % -> 27 %). Karl's go 11-30.
++
++ALL OFF unless LDR_FETCH_FIXES=1 (read when ldr-web starts). Off, LDR fetches exactly as before (patch 0006 included).
++On:
++  headers  HTMLDownloader's session adds a browser's Accept / Accept-Language / Upgrade-Insecure-Requests / Sec-Fetch-* set
++           (it already sends Chrome's agent string). PDFs keep LDR's own agent string; only after a 403 one more call of
++           LDR's PDF loop with a browser's agent string + a PDF Accept header (PDF_BROWSER_AFTER_403, from the 11-30 re-run).
++  retry    HTML: an HTTP 429 or 503 is tried again, up to 2 more times (Retry-After when it is <= 30 s, else 5 s then 15 s;
++           a longer Retry-After is not waited for). Timeouts and connection errors are not retried (Karl: "429/503 retry").
++  text     HTML: a 200 with text/plain, text/markdown or JSON is read as text (wrapped in <pre> for LDR's extraction).
++  archive  HTML pages and PDF text requests: on a 403 / 404 / 410 the Internet Archive's closest snapshot is read as the
++           page, when it is at most LDR_FETCH_ARCHIVE_MAX_DAYS days old (default 365). The text then STARTS WITH
++             [Archived copy from YYYY-MM-DD, not the live page; prices, stock and dates may be out of date]
++           archive.org gets at most one request every 2 s from this process; availability answers are kept in memory.
++           Not for a private-scope session or a URL with credentials. The fetch tool's summary keeps the label first.
++Log lines: "[FETCH-FIX] ..." (INFO) in the ldr-web / research logs.
++"""
++import datetime
++import html as _html
++import json
++import os
++import re
++import threading
++import time
++from typing import Optional, Tuple
++from urllib.parse import quote, urlsplit
++
++from loguru import logger
++
++from . import fetch_guard as _fetch_guard
++
++
++def _env_int(name: str, default: int) -> int:
++    try:
++        return int(os.environ.get(name, "") or default)
++    except ValueError:
++        logger.warning("fetch fixes: {} is not a whole number; using {}", name, default)
++        return default
++
++
++ON = os.environ.get("LDR_FETCH_FIXES", "0") == "1"
++MAX_DAYS = _env_int("LDR_FETCH_ARCHIVE_MAX_DAYS", 365)
++# (Karl 11-30: PDFs keep LDR's own agent string; a browser's only after a 403 if the 11-30 PDF re-run shows it rescues more
++# PDFs than it breaks. It did: 9 rescued, 0 broken of 110 PDFs, pool-weighted +22 / -0; Chrome from the start: +22 / -26)
++PDF_BROWSER_AFTER_403 = True
++
++HTML_HEADERS = {"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
++                "Accept-Language": "en-US,en;q=0.9", "Upgrade-Insecure-Requests": "1", "Sec-Fetch-Dest": "document",
++                "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Site": "none", "Sec-Fetch-User": "?1"}
++PDF_ACCEPT = {"Accept": "application/pdf,application/octet-stream;q=0.9,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.9"}
++RETRY_ON = (429, 503)
++RETRY_WAITS = (5.0, 15.0)
++RETRY_AFTER_MAX = 30.0
++ARCHIVE_ON = (403, 404, 410)
++TEXT_TYPES = ("text/plain", "text/markdown", "text/x-markdown", "application/json", "+json")
++ARCHIVE_API = "https://archive.org/wayback/available?url="
++ARCHIVE_RAW = "https://web.archive.org/web/{ts}id_/{url}"
++ARCH_GAP_S = 2.0
++AVAIL_MAX = 5000
++LABEL = "[Archived copy from {date}, not the live page; prices, stock and dates may be out of date]"
++LABEL_HEAD = "[Archived copy from "
++_WAYBACK_TS = re.compile(r"/web/(\d{14})(?:[a-z]{2}_)?/")
++
++
++def texty(content_type: str) -> bool:
++    return any(t in content_type for t in TEXT_TYPES)
++
++
++def wrap_text(text: str, content_type: str) -> str:
++    """a text / markdown / JSON body as HTML LDR's extraction reads (JSON indented first)"""
++    if "json" in content_type:
++        try:
++            text = json.dumps(json.loads(text), indent=1, ensure_ascii=False)
++        except ValueError:
++            pass
++    return "<html><body><pre>" + _html.escape(text) + "</pre></body></html>"
++
++
++def retry_wait(retry_after: Optional[str], attempt: int) -> Optional[float]:
++    """seconds to wait before the next try (a Retry-After in seconds, else RETRY_WAITS), or None when the server asks for
++    longer than RETRY_AFTER_MAX"""
++    ra = (retry_after or "").strip()
++    wait = float(ra) if ra.isdecimal() and ra.isascii() else RETRY_WAITS[min(attempt, len(RETRY_WAITS) - 1)]
++    return None if wait > RETRY_AFTER_MAX else wait
++
++
++def label(ts: str) -> str:
++    return LABEL.format(date=f"{ts[:4]}-{ts[4:6]}-{ts[6:8]}")
++
++
++def labelled(text: str, ts: str) -> str:
++    return label(ts) + "\n\n" + text
++
++
++def keep_label(content: str, summary: str) -> str:
++    """the fetch tool's extraction summary of an archived copy keeps its label first (the extraction model's rules drop
++    banners; review 11-30 MUST 1)"""
++    if not (ON and summary and content.startswith(LABEL_HEAD)) or summary.startswith(LABEL_HEAD):
++        return summary
++    if summary.strip().upper().startswith("NOT RELEVANT"):   # (re-review 11-30 MUST: LDR and deep/ test for that prefix)
++        return summary
++    return content.split("\n", 1)[0] + "\n" + summary
++
++
++_arch_lock = threading.Lock()
++_arch_next = [0.0]
++_avail: dict = {}
++_avail_lock = threading.Lock()
++
++
++def _arch_wait() -> None:
++    with _arch_lock:
++        now = time.monotonic()
++        t = max(now, _arch_next[0])
++        _arch_next[0] = t + ARCH_GAP_S
++    if t > now:
++        time.sleep(t - now)
++
++
++def _lookup(session, url: str, timeout: float) -> Optional[str]:
++    """the closest snapshot's timestamp (YYYYMMDDhhmmss) or None; an API error is not remembered (not an answer)"""
++    with _avail_lock:
++        if url in _avail:
++            return _avail[url]
++    _arch_wait()
++    try:
++        r = session.get(ARCHIVE_API + quote(url, safe=""), timeout=timeout)
++        try:
++            if r.status_code != 200:
++                logger.info("[FETCH-FIX] archive lookup: HTTP {}", r.status_code)
++                return None
++            c = (r.json().get("archived_snapshots") or {}).get("closest") or {}
++            ts = c.get("timestamp") if c.get("available") and str(c.get("status")) == "200" else None
++        finally:
++            r.close()
++    except Exception as e:  # noqa: BLE001 - any failure: no archive copy, the fetch fails as before
++        logger.info("[FETCH-FIX] archive lookup failed: {}", type(e).__name__)
++        return None
++    if ts is not None and not (isinstance(ts, str) and len(ts) >= 8 and ts[:8].isdigit()):
++        ts = None
++    with _avail_lock:
++        if len(_avail) >= AVAIL_MAX:
++            _avail.clear()
++        _avail[url] = ts
++    return ts
++
++
++def age_days(ts: str) -> Optional[int]:
++    try:
++        return (datetime.date.today() - datetime.datetime.strptime(ts[:8], "%Y%m%d").date()).days
++    except ValueError:
++        return None
++
++
++def archive_fetch(session, url: str, timeout: float, want_pdf: bool = False) -> Tuple[Optional[object], Optional[str]]:
++    """(content, snapshot timestamp): the page's HTML (str), or the PDF's bytes when want_pdf; (None, None) when there is no
++    snapshot, it is older than MAX_DAYS, or it is not the right kind. The fetch guard's caps apply to the archived body too
++    (its PageSkipped propagates, as for the live page). Never for a session allowed onto private addresses (the PRIVATE_ONLY
++    egress scope: a lab host's URL does not go to archive.org) or a URL that carries credentials."""
++    if getattr(session, "allow_private_ips", False) or urlsplit(url).username:
++        logger.info("[FETCH-FIX] no archive lookup (private scope or credentials in the URL)")
++        return None, None
++    ts = _lookup(session, url, timeout)
++    if not ts:
++        logger.info("[FETCH-FIX] no archived copy of {}", url)
++        return None, None
++    age = age_days(ts)
++    if age is None or age > MAX_DAYS:
++        logger.info("[FETCH-FIX] the archived copy of {} is {} days old (limit {}): not used", url, age, MAX_DAYS)
++        return None, None
++    _arch_wait()
++    t0 = time.monotonic()
++    try:
++        r = session.get(ARCHIVE_RAW.format(ts=ts, url=url), timeout=timeout, allow_redirects=True, stream=True)
++    except Exception as e:  # noqa: BLE001
++        logger.info("[FETCH-FIX] archived copy of {} not read: {}", url, type(e).__name__)
++        return None, None
++    try:
++        if r.status_code != 200:
++            logger.info("[FETCH-FIX] archived copy of {}: HTTP {}", url, r.status_code)
++            return None, None
++        m = _WAYBACK_TS.search(r.url or "")
++        if r.history and not m:   # (re-review 11-30 LOW: redirected somewhere without a capture date - its age is unknown)
++            logger.info("[FETCH-FIX] the archived copy of {} redirected to a page without a capture date: not used", url)
++            return None, None
++        if m and m.group(1) != ts:   # (review 11-30 SHOULD 2: Wayback redirected to another capture - its date and age count)
++            ts = m.group(1)
++            age = age_days(ts)
++            if age is None or age > MAX_DAYS:
++                logger.info("[FETCH-FIX] the archived copy of {} redirected to one {} days old (limit {}): not used", url, age,
++                            MAX_DAYS)
++                return None, None
++        try:
++            r._content = _fetch_guard.read_body(r, url, t0)
++        except _fetch_guard.PageSkipped:
++            raise
++        except Exception as e:  # noqa: BLE001 (review 11-30 SHOULD 3: a broken read is no archived copy, as on the live path)
++            logger.info("[FETCH-FIX] archived copy of {} not read: {}", url, type(e).__name__)
++            return None, None
++        if want_pdf:
++            if r.content[:5] == b"%PDF-":
++                logger.info("[FETCH-FIX] archived PDF from {} ({} days old) used for {}", ts[:8], age, url)
++                return r.content, ts
++            return None, None
++        ct = r.headers.get("content-type", "").lower()
++        try:
++            if "html" in ct or "xhtml" in ct:
++                content = r.text
++            elif texty(ct):
++                content = wrap_text(r.text, ct)
++            else:
++                return None, None
++        except Exception as e:  # noqa: BLE001 (review 11-30 SHOULD 3: e.g. a RecursionError in json.loads)
++            logger.info("[FETCH-FIX] archived copy of {} not decoded: {}", url, type(e).__name__)
++            return None, None
++        logger.info("[FETCH-FIX] archived copy from {} ({} days old) used for {}", ts[:8], age, url)
++        return content, ts
++    finally:
++        r.close()

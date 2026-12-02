@@ -1,0 +1,213 @@
+gate0217p3f_rules.py - r26 (written 2026-11-23 at the desk by work/r26/gate-0217p3f/scratch/make_gate0217p3f.py from gate 2B's
+reviewed rules, NOT RUN on gate data; only its selftest ran, on stored and synthetic data): THE FINAL SPEED COMPARISON P3 V THE
+DAILY (Karl 11-19: "Before any switch, the final port-vs-daily speed comparison uses exactly the config that would be served";
+Karl 11-21: P3 is that config). A MEASUREMENT GATE: it reports, per part, "P3 at least as fast" or "P3 slower" (2B's words) and,
+beside them, the plain words faster / within noise / slower; nothing it says switches anything - the switch proposal is Karl's.
+The arms: B = the daily as served (configs/P028x.json on engine-r23afetch 153ce47d3ef0) and P3 = the port's served config as
+served (results/r26/port0217/r26-port0217-p3.json on engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits: STRATA_GR_FORK=1,
+STRATA_POOL_DEP=1, STRATA_PREFILL_V2=1, "undeclared_tool_calls": "call", v0.2.17's other defaults pinned off). Both as served
+starts on the test port 8081, as 2B. The driver: work/r26/gate-0217p3f/gap-gate0217p3f.sh (started by gate-start.sh); the
+configs: make_configs0217p3f.py; the prompt client: prompt_client.py; the decode client: work/r23/confirm-0213/confirm_client.py
+(the seeded six). The model: gate 2B (work/r25/gate-0216s2b/; results/r25/GATE-2B-RESULT-1120.md), its machinery, rules and words with the
+arm P2 -> P3 (the start tags keep 2B's letters: B = the daily, P = P3 - so the decode starts are still B1 P2 P3 B4 B5 P6 P7 B8,
+the letter the arm, the digit the place), PLUS the mid-size part (7 below), the plain words (8) and the two parts A / B (9).
+Written down BEFORE any run; the driver freezes this text (and the sha256 of every file the gap runs) into the gate's rules.txt
+before the gap opens; `decide` flags a later change. NOTHING SWITCHES: 8080 stays the daily.
+
+ARMS (make_configs0217p3f.py, at run time into OUTDIR/configs) - EXACTLY AS SERVED (review S3, Karl 11-19): B = configs/P028x.json
+as written (its --vision flag and vision block - the daily's mtmd reader at 1,000, on the CPU -, every key, arg and env value)
+and P3 = r26-port0217-p3.json as written (its --vision and its own reader at 2,000, on the CPU), each + INSTR (STRATA_DEBUG=1,
+STRATA_DECODE_TIMING=1, STRATA_SPEC_DEPTH=1: the stats lines the decode metric needs, 2B's) and its own log. INSTR is THE ONE
+DEVIATION from the served files (2B's arms also stripped the picture reader; these keep it). No picture is ever sent. Both at
+--max-context 262144, --prefill auto:16384, STRATA_ADAPT_FETCH=2, STRATA_PREFILL_V2=1; the fork 1 on both. THE PICTURE READER'S
+START (INFO, a FLAG when the arms differ): rdr_TAG = the reader processes running as each start served, after its env checks
+and before its client (none are sent pictures) - both arms must look alike (the reader at server start on both, or on neither).
+
+0 BEFORE THE GAP (no GPU; REQUIRED unless INFO; a failure is a refusal before anything starts):
+  build_p3   engine-r26p0217s2/strata = f078f2684360 = its SHA256 file = strata-r26p0217/build-r26/strata; SOURCE names "v0.2.17 +
+             39 commits (branch r26-port0217 HEAD)" at the worktree's HEAD now; 39 commits on v0.2.17; the worktree clean
+  build8 / buildopts   the port's configure log says "windows hold up to 8 rows"; strata-r26p0217/build-r26/CMakeCache.txt has
+             no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF; the SOURCE file names STRATA_OWN_CPU_QUANT=OFF (2B's, the port's
+             tree only)
+  cfg        make_configs0217p3f.py make + check (P3 = make_p3.py's output from P2 - its check and its build -, P2 = its recipe
+             from 2A's P2; B / P3 their recipes)
+  pins / pins_p3   PINS3 at P3's values (the identity gate's list: 2A's 27 pins + v0.2.17's eight, with STRATA_GR_FORK=1 - the
+             fork ON, Karl 11-21 - and STRATA_POOL_DEP=1 - Karl's 11-21 adoption -; 35 pins and 4 keys, the counts derived from
+             the lists) on r26-port0217-p3.json AND on the gate's P3.json
+  promptplan the prompt plan (prompt_client.py plan): the three cold texts' sha256, lines, seeds and needles = stage 1's stored
+             plan (results/r25/gate-0216s1/coldplan.json: the same work as stage 1 and 2B); the short set 12 prompts (8 counted),
+             each under 1,024 tokens and each its own text; the follow-ups 4 (3 counted); THE MID-SIZE SET 3 prompts (24k / 32k /
+             45k: each est. within 10 % of its size, each past the 16,384-token prefill chunk, each its own text, none a cold
+             prompt's, the first token's top 20 logprobs asked for)
+  warm_render the warm conversation (2B's LOW 2) rendered to the same ids by the daily's server tree and by the port's
+             (strata-r26p0217/terminal); a mismatch is a hard refusal
+  reqplan    (INFO; a refusal if not made) confirm0213_rules.py plan: the seeded six
+1 COLD PROMPTS 16K / 128K / 200K, B vs P3 - STAGE 1'S PART, UNCHANGED IN METHOD: 18 fresh test servers (3 passes in turned
+  order, per pass per size B P3 (odd passes) / P3 B (even)), ONE cold prompt each as its first request (stage 1's text, body and
+  record: prompt_client.py's cold step = stage 1's cold_client.py). Per start: the engine's prompt tok/s (read / read ms of the
+  stats line) and the client's TTFT. A start counts when its start gates are clean, the request answered with its stats line
+  and the read was cold (<= 64 tokens reused). Per size: change = mean(P3) / mean(B) - 1 (TTFT: positive = P3 slower), noise =
+  the largest of the two arms' half-ranges relative to B's mean, 2 standard errors of the difference (the pooled per-start
+  sd) and a 1.0 % floor; the two arms' mean prompt token counts within 2 %.
+    P3 AT LEAST AS FAST  prompt tok/s not below B's beyond noise AND TTFT not above B's beyond noise
+    P3 SLOWER            prompt tok/s below beyond noise, or TTFT above beyond noise (named which)
+    NOT DECIDED          fewer than 2 counted starts on a side, or the token counts differ
+2 WARM FOLLOW-UPS 16K / 128K / 200K, B vs P3 (DESIGNED HERE - no earlier gate compared warm turns between arms; the form is
+  gap C256's --kind long, work/r24/gaps/c256_client.py: follow-up turns of one conversation that must reuse its cached
+  context): in the same 18 cold starts, after the cold prompt, four short user turns appended to that conversation (the history =
+  the prompt + the model's own answers): f0 (repeat the code) UNCOUNTED - the process's first small chunk (its first-use cost
+  is INFO), then f1 / f2 / f3 (the note's line number, colour, place) COUNTED. THE READ-COUNT RULE (review 11-19, SHOULD 3;
+  it replaced a 98 %-of-the-context rule that let partial re-reads through): a follow-up is REUSED when its engine read count
+  <= (its prompt tokens - the previous request's prompt tokens) + 64 - the new part (the previous answer + the new message)
+  plus 64 tokens for template / checkpoint boundaries (the margin is the coordinator's call). Every answered follow-up is
+  judged by it, f0 INCLUDED (SHOULD 2; only f0's time is uncounted); on P3 also: its read <= B's median read of the same
+  follow-up at the same size + 64. Per start: the mean TTFT of its 3 counted follow-ups
+  minus any chat-cache save logged before them (none expected: the conversation continues) and the new-token prompt tok/s
+  (their read tokens / their read ms minus the save). A start counts when its start gates are clean and its 3 counted
+  follow-ups answered with their stats lines and TTFTs, every follow-up reused. Per size, the cold rule's form with a 3 % floor (sub-second
+  times, 1-ms engine-log resolution); the two arms' mean new tokens within max(3 tokens, 5 %, the 64-token read margin) and their mean context within 2 %.
+    P3 AT LEAST AS FAST  as the cold rule
+    P3 SLOWER            as the cold rule, OR any P3 follow-up (f0 included) NOT REUSED - its read above its bound or above B's
+                         read + 64 (named) - with the FLAG "follow-up re-read defect: a follow-up must read only the last answer
+                         + the new message" (SHOULD 1)
+    NOT DECIDED          fewer than 2 counted starts a side, the work differs, or a P3 follow-up failed (named; a FLAG). A B
+                         start whose follow-up failed is left out (named); a B start whose follow-up was NOT REUSED is left out
+                         AND FLAGged: "the daily re-read a follow-up: a reuse bug on the daily" (LOW 1)
+3 SHORT PROMPTS (chunks under 1,024 tokens: v2's new staged path on P3, MMQ on the daily; DESIGNED HERE - C256's --kind normal
+  p4k form, fresh prompts each its own text): 6 fresh test servers (3 passes, B P3 / P3 B / B P3), each 12 cold prompts of
+  ~300 / 500 / 700 / 900 tokens: round 0 UNCOUNTED (the first use of each size in the process: INFO), rounds 1-2 COUNTED (8).
+  THE 11-07 AMENDMENT (Karl, work/r22/g17_rules.py): prompt numbers exclude the chat-cache save logged just before the request
+  (each new conversation parks the one before it) - TTFT minus the save (the client clock) and the engine's read tok/s on
+  (read ms minus the save). Per start: the mean net TTFT of its 8 counted prompts and its engine prompt tok/s (their read tokens
+  / their read ms minus the saves). A start counts when its start gates are clean and all 8 counted prompts answered with stats
+  lines and TTFTs, each cold (<= 64 tokens reused). The cold rule's form with a 2 % floor; the arms' summed prompt tokens within
+  2 %. The save itself: its median per arm (INFO; the sizes here are below g17's 20-ms judging floor - one of 20 ms or more is
+  a FLAG for review, never judged here).
+4 DECODE, B vs P3 - STAGE 1'S PART, UNCHANGED IN METHOD: 4 v 4 free-running starts (B1 P2 P3 B4 B5 P6 P7 B8; the letter is the
+  arm, the digit the start's place) on the seeded six (confirm0213_rules.py's plan: think-s1, code-s1, W3-s1, R1-s1, R4-s1,
+  R4-s2), THE ACCEPTANCE-ADJUSTED METRIC as work/r24/gaps/r24_rules.py defines it (ADJ, imported; results/r24/BASE-DRIFT-1117.md):
+  per start t = generated / windows and m = generated ms / windows over its engine runs (the stats lines); adjusted time = m -
+  SLOPE x (t - the base's mean t); adjusted tok/s = 1000 x the base's mean t / the mean adjusted time; the speed rule on the
+  adjusted times with noise = max(the larger half-range, 2 standard errors of the difference from the per-start sd - the
+  comparison's pooled sd, at least the fit's 0.29 % residual -, the 0.3 % floor). THE TWO GUARDS (r24's): (1) acceptance -
+  mean tokens per window beyond 2 SE with the per-start sd at least 3.15 % -> NOT DECIDED; (2) the window-width mix (1 + drafts /
+  windows, at equal acceptance: width - 0.832 x (t - the base's mean t)) beyond 2 SE with sd at least 0.33 % -> JUDGED ON RAW
+  tok/s (the speed rule with a 1.6 % floor). THE SLOPES (Karl 11-18): the verdict is computed at 2.3, 3.03 and 4.2; each slope's
+  word is BETTER / WITHIN NOISE / SLOWER (r24's WORSE); the decision at each is SLOWER or NOT SLOWER; the three agree -> that
+  decision; they disagree -> NOT DECIDED. Raw tok/s beside it, with the comparison's own pooled slope (a read-out). Fewer than 4
+  counted starts a side -> NOT DECIDED.
+    P3 AT LEAST AS FAST  NOT SLOWER at every slope (or, the width guard tripped, raw not slower)
+    P3 SLOWER            SLOWER at every slope (or, judged raw, raw slower)
+    NOT DECIDED          the slopes disagree, the acceptance guard tripped, or too few starts
+  P3 has the fork ON (Karl 11-21; it was off in 2B's P2) and STRATA_POOL_DEP=1: this is the decode verdict on exactly the
+  config that would be served.
+  r24's net FLAG (adjusted BETTER at 3.03 with the implied net at P3's own acceptance not positive, both guards ok) as stage 1.
+  admits_P3 (REQUIRED, stage 1's admits_P): each counted P3 decode start's "fetch: N admissions in W windows" lines sum to N > 0;
+  0 -> NOT DECIDED. WORK PER REQUEST (INFO, stage 1's).
+5 START LINES AND THE ENVIRONMENT ON EVERY P3 START (gate 2A's rule, now on every counted P3 start - the 4 decode, 9 cold, 3
+  short and 3 mid-size ones): sl_TAG = all five of port0211's wanted start lines - the Q8_K doorbell, EXACT sampling, the cumulative draft
+  length, the cost gate AND the v2 kernels' line - none of the unwanted lines, AND THE FORK ON: the engine's environment read
+  from /proc as it served (armenv --dump -> englog/TAG.env.json) holds STRATA_GR_FORK=1 and STRATA_PREFILL_V2=1 in the engine
+  and its server (v0.2.17 prints no line for the fork). startlines_P3 (REQUIRED) = every counted P3 start's sl_ PASS; one FAIL
+  -> FAIL (named); a counted P3 start without its sl_ -> NOT DECIDED.
+6 AFTER THE GAP (CPU; stage 1's): lost_answers (#3961's line in no counted P3 start's server log), lossless (patchtest.sh lossless
+  on P3's config and the counted P3 starts' engine-log slices), cont_P (the answer_room continuations in P3's decode starts:
+  >= 1, all resumed; work/r22/gap9_verdicts.py cont) - all REQUIRED.
+7 MID-SIZE COLD PROMPTS 24K / 32K / 45K - THE FINITE-LOGITS CHECK (DESIGNED HERE - Karl's insurance after the v0.2.20 desk
+  check, results/r26/UPSTREAM-0220-DESK-1123.md: upstream's #879 / #6576, non-finite logits on 24K-45K prompts): 6 fresh test
+  servers (per size B then P3, one start each), each ONE cold prompt of ~24,000 / 32,000 / 45,000 tokens (prompt_client.py
+  --mid: the cold prompt's form and generator, its own seed and needle, 32 tokens, thinking off, the standard sampling) at THE
+  CONFIGS' OWN PREFILL CHUNKING (--prefill auto:16384 as configured - long40 read in 8K chunks; these read in 2 / 2 / 3 chunks of
+  16,384), with "logprobs": true, "top_logprobs": 20. THE DETECTOR IS THE ENGINE'S OWN #879 CHECK (review S1): the engine checks
+  every window's logits, the prompt's last row included, prints "non-finite logits (#879) ..." and ends the request DONE nonfinite,
+  which both servers raise as "the engine's logits became non-finite (#879)". So a non-finite logit shows as nf_TAG (the driver: a
+  "#879" / "non-finite" / "nonfinite" line in the start's engine-log slice or server log - none in any of 2B's 32 server logs)
+  and as the request's error (the record's finite false). The LP entries CANNOT show a NaN: both servers drop every LP line with
+  a non-finite value; the record checks what they can show (prompt_client.py lp_state): present, the first entry the reply's
+  first token, the entries spelling the reply (one missing - the servers' way with a NaN line - is NOT DECIDED, named), the
+  first token with its 20 top logprobs, every value finite. Per start also: the needle (the access code), TTFT and the engine's
+  prompt tok/s (INFO: one start a side, not judged). Karl's negative-control rule (11-19): the engine's detector is not
+  exercised here by a broken variant (that needs a diagnostic build) - noted for Karl.
+    finite_mid (REQUIRED)  FAIL = ANY non-finite value or #879 line on EITHER arm (named; Karl: "Any non-finite logit = FAIL");
+                           NOT DECIDED = a start left out, unanswered, with no logprobs to judge or without its #879 check;
+                           PASS = all six finite, no #879 line
+    needle_mid (REQUIRED)  FAIL = a P3 needle wrong (named); NOT DECIDED = a P3 start not judged; PASS = P3's three right. A
+                           wrong B needle is a FLAG (the daily's answer), never P3's failure.
+  nf_ is a start gate (a FAIL = FAIL, named); every counted P3 mid start is one of step 5's starts (its start lines, lossless).
+8 THE PLAIN WORDS (verdict line PLAIN; INFO beside the rule's words, from each part's own numbers): faster = the part is P3 AT
+  LEAST AS FAST and a measure is better beyond its noise (cold / warm / short: TTFT below or prompt tok/s above beyond noise;
+  decode: BETTER at every slope, or the raw word when judged on raw) - named; within noise = P3 AT LEAST AS FAST otherwise
+  (decode: a slope BETTER is named); slower = P3 SLOWER; not decided = NOT DECIDED or not in this part.
+9 THE TWO PARTS (Karl's weekday window: either part begun by ~17:00 ends by 18:00; the whole gate in one gap begins by 16:15):
+  `--part-a` = 1 cold + 2 warm + 7 mid-size (24 starts); `--part-b` = 3 short + 4 decode (14 starts); no part argument = all
+  (38 starts). Each part is its own gap with its own outputs (results/r26/gate-0217p3f-a / -b; all: results/r26/gate-0217p3f)
+  and the same rules, judged only on its own parts: the parts it does not run say "in part A" / "in part B" (never NOT
+  DECIDED), the REQUIRED list is the part's (cont_P and admits_P3 with the decode; finite_mid and needle_mid with the
+  mid-size prompts; the rest in both). A decision needs both parts' verdicts (or the whole gate's).
+NEEDLES (INFO, as stage 1): every answer checked - the cold needle (the code), the follow-ups (the code, the line, the colour,
+  the place), the short and the mid-size prompts' codes - per arm; a wrong one is named; P3 wrong more often than B -> a FLAG.
+
+START GATES (every server start; stage 1's rule): env_TAG (port0211_rules.py envcheck --ngpu 2 --pins), fenv_TAG (this file's
+armenv: one engine of the arm's binary sha, the fetch / instrumentation / fork / v2 / v0.2.17-pin keys -
+STRATA_POOL_DEP among them - as configured in the engine and its server, the parent server.py's --config; --dump: the environment for step 5), line_TAG (switch_rules.py startline: the fetch=2
+start line; only when the start served), fatal_TAG (no fatal GPU error / stall / engine restart / non-finite line), nf_TAG (the mid-size starts: no #879 /
+non-finite line, 7): a FAIL =
+FAIL (named). foreign_ / void_ / swap_ (THE STANDING SWAP RULE, Karl 10-26 / 10-27, as work/ds41/tune/tunearm.sh applies it: an
+engine of this gate with VmSwap > 0, or swap-ins in 5 samples in a row (2 s apart) while swap use is not falling adding up to
+>= 4 MB, or swap-outs in 5 samples in a row adding up to >= 4 MB after the step's first swap-out episode (a new episode after
+>= 30 s without swap-outs; the first one is logged only, info_swap_TAG) / rc_ / timeout_ / mem_ (MemAvailable < 12 GB on 2
+polls in a row): the start is LEFT OUT -> its part counts without it, and the gate line names it (INCOMPLETE). THE
+KERNEL-ERROR STOP as 2B: every gate inside the stop's window or of the step it names is "seen at the stop" (INCOMPLETE,
+stopped first), never a FAIL reason.
+
+THE RESULT (verdict.txt: nine lines; decision.txt / .json; result-line.txt). Line 1, in this order (PFX = "SPEED", or "SPEED
+(part A: cold, warm, mid)" / "SPEED (part B: short, decode)"):
+  PFX FAIL (named) [- and P3 SLOWER AT ...]    a REQUIRED check or a start gate failed (the measurement may not be P3's), the
+                                              finite check or a P3 needle at mid size among them
+  PFX: P3 SLOWER AT <parts> [- and not decided: ...]   a part is P3 SLOWER (decode, cold 16k / 128k / 200k, warm 16k / 128k /
+                                              200k, short)
+  PFX NOT DECIDED (named)                     a part NOT DECIDED, a REQUIRED check not run / not decided, a start left out, or a
+                                              stop (kernel error, the priority rule)
+  PFX: P3 AT LEAST AS FAST IN EVERY PART      every REQUIRED check passed and every part (of this run) is P3 AT LEAST AS FAST
+  Lines 2-8: DECODE (its decision and the word at each slope) / COLD 16K, 128K, 200K / WARM 16K, 128K, 200K / SHORT / MID (the
+  finite check and the needles) / PLAIN (faster / within noise / slower / not decided, each part named) / NEEDLES; line 9:
+  NOTHING SWITCHES. All are measurements reported to Karl; no line here is a pass that switches anything.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  pins CONFIG / armenv EXE CONFIG --sha S [--dump F] [--mock-env F] / startlines STARTLOG [SERVERLOG...] --env F
+  promptplan OUT / warmrender CFG_B CFG_P3 / window MINUTES / decode OUTDIR / prompts OUTDIR / rules OUT / decide OUTDIR [--quiet]
+  selftest SCRATCH
+  (every gate subcommand also takes --gate --gates)
+
+The files this gate runs, imports or reads as configs (sha256, first 16 hex, at the freeze):
+  work/r26/gate-0217p3f/gap-gate0217p3f.sh 79ec92423c11e72a
+  work/r26/gate-0217p3f/gate0217p3f_rules.py 1a4275ba4c905acb
+  work/r26/gate-0217p3f/make_configs0217p3f.py 3c38a8b20ab4a559
+  work/r26/gate-0217p3f/prompt_client.py bdcc39d6ab6b3c27
+  work/r26/gate-0217p3f/gate-start.sh 27946b39e2831e85
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r24/gaps/r24_rules.py fd0e6ef0b75b1db7
+  work/r23/confirm-0213/confirm0213_rules.py d256719406fa9da5
+  work/r23/confirm-0213/confirm_client.py ed7535323dbe7c7a
+  work/r23/switch-gap/c2_client.py d846c1338b8efaa9
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/sampled-qwen/sq.py 477ca403318425fe
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/gap9_verdicts.py 578dd45559432581
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  results/r26/port/build-r26p0217.sh 3e5c17336fb79fd7
+  work/r26/p3/make_p3.py 634e3bbcc6caa32b
+  work/r26/gate-0217id/make_configs0217id.py 1b54c7ecce5c7408
+  configs/P028x.json 88e6f86797e2afc3
+  results/r25/port0216/r25-port0216-s2.json 626c7496d649a2c0
+  results/r26/port0217/r26-port0217-s2.json 47886f3a099fd3c5
+  results/r26/port0217/r26-port0217-p3.json 70b7a1133538ec8d
+  results/r25/gate-0216s1/coldplan.json 6d688d1d4c28a5ea
+  strata-r22p028x/serve/server.py e0a11399a3c3ad59
+  strata-r26p0217/terminal/serve/server.py 2ddc04c05638bc1d

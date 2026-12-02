@@ -1,0 +1,121 @@
+v0.2.17 FIXTURES GATE (rule (c), exact, IN THE TEST-ONLY mt MODE) - run order (written 11-20 by Claude at the desk; NOTHING here
+has run for real - only the rules' and fwfx.py's selftests, the --mock test and the driver's --dry-run ran). Karl 11-20 ~13:05
+(results/r25/GATE-CP-RESULT-1120.md): "Fixtures: (c) exact, with the CPU pool forced onto the multi-row kernels
+(STRATA_IQ_MT_MIN=1) for the test only; the served config keeps upstream's rule. Rebase the record/replay branch onto v0.2.17
+first and run it once there. All three must hold: the changed-rejected-rows twin byte-identical, the natural-rejection twin
+byte-identical, and the broken variant FAILS." The note: results/r26/GATE-0217FX-PLAN.md. A CORRECTNESS GATE OF THE PORT'S
+ROLLBACK on the DIAGNOSTIC engine engine-r26p0217rr (never served). NOTHING SWITCHES: 8080 stays the daily.
+
+Files (work/r26/gate-0217fx/), ALL WRITTEN BY scratch/make_gate0217fx.py from the reviewed work/r25/gate-0216fx/ (run 2's form;
+every change a counted replacement or a marked block there; run it again after any change to it, never edit the outputs):
+  gap-gate0217fx.sh      the driver - r25's machinery verbatim, renamed (exit 0 done, 1 busy - incl. outside the working window,
+                         2 a bad argument, 3 a kernel error, 4 port_gap4 end failed, 5 engines still there after 8080 stopped,
+                         6 hard refusal, 7 signal, 8 the priority rule, 9 another instance); new: the engine check also wants
+                         HEAD = r26-port0217's head 351f41343 + exactly 5 rr commits; the identity gate's files in the file check
+  gate0217fx_rules.py    the rules (docstring = the frozen rule text) and tools: configs (+ STRATA_IQ_MT_MIN=1 on every arm, P2
+                         without it, PINS3 on every arm), pins (PINS3), window (gate 2B's window_ok VERBATIM - the selftest compares
+                         the source text), envchk (+ STRATA_IQ_MT_MIN=1 in every engine AND its server, named on its own), lines,
+                         samework, arms, twins, rules, decide (Karl's three conditions), selftest. IMPORTS read-only: fwfx.py, gate
+                         2B's gate0216s2b_rules.py (window_ok only), the identity gate's gate0217id_rules.py (PINS3) and
+                         make_configs0217id.py (s2_problems), switch_rules.py (test_form), r24_rules.py (samework)
+  fwfx.py                the record harness, r25's + the twin's `lag` (condition 3) and the toy engine's fault_reqs knob
+  gate-start.sh          the starter (a user unit): checks the .ready, waits for the build units (build-r26p0217rr first) and any
+                         open gap, runs a snapshot of the driver, retries a busy refusal every 15 min for up to 6 h
+  gap-mock-test.sh       the driver and the starter against stubs (scratch/mock only; fake engines are copies of sleep named
+                         g17fxmock-eng, never strata*)
+
+THE ARMS (each a fresh test server on 8081; EVERY ONE with STRATA_IQ_MT_MIN=1 and the frozen form --expert-cache 2500
+--pcie-frac 0 --adapt-swaps 0, STRATA_ADAPT_FETCH=0; P2 = results/r26/port0217/r26-port0217-s2.json's test form on
+engine-r26p0217rr): RECL (the record, live, on v0.2.17) -> FIX (CPU: FX, FXalt, CTLalt from THIS gap's RECL; all 7 forced
+rejections required) -> FO CTL FX FXalt FXf FXbroken FXrep (required) -> FXdf FXdb (optional, INFO). Nothing of v0.2.16's is read.
+
+THE VERDICT (verdict.txt, 7 lines; line 1 ALWAYS ends " | STRATA_IQ_MT_MIN=1 is a TEST-ONLY mode of this gate (...); the served
+config keeps upstream's rule (STRATA_IQ_MT_MIN unset)"):
+  1 FIXTURES PASS (all three conditions hold ...) | FIXTURES FAIL (a rollback leak: condition 1: ... ; condition 2: ...) |
+    FIXTURES NOT DECIDED (premise: ... | blind fixtures: ...) | FIXTURES NOT AVAILABLE (named)
+  2 CONDITION 1 (the changed-rejected-rows twin FX vs FXalt byte-identical over the whole replay): HOLDS / DOES NOT HOLD / NOT JUDGED
+  3 CONDITION 2 (the natural-rejection twin FO vs CTL - the replays of RECL and CTLalt - byte-identical over the whole replay)
+  4 CONDITION 3 (the broken variant FAILS: FXf vs FXbroken, STRATA_WINDOW_FAULT=norollback, differ in the window right after the
+    first changed window, as the fault predicts)
+  5 PREMISE (determinism FX = FXrep, required; row independence with the mt mode)   6 INFO   7 NOTHING SWITCHES
+  PASS only when 1, 2, 3 and determinism hold. A premise failure (a kept row of a changed window moving even with the mt mode,
+  or FX != FXrep) = NOT DECIDED. A blind broken variant (byte-identical, or its leak not where the fault predicts) = NOT DECIDED
+  (blind fixtures, Karl 11-19). A leak in condition 1 or 2 = FAIL, the first leaking window and row named.
+
+0. Before (check again before starting):
+   - engine-r26p0217rr BUILT by the unit build-r26p0217rr (results/r26/port/build-r26p0217rr.sh; built 11-20 13:34-13:40:
+     dc9a58817ebb, window tests 3/3 in results/r26/port0217rr/wrtest.log; the rebase review CLEAN WITH LOWS,
+     work/day-1118/review-s1/r0217/rr/REVIEW-NOTES.txt): engine-r26p0217rr/strata = its
+     SHA256 file = strata-r26p0217rr/build-rr/strata; SOURCE "v0.2.17 + 44 commits (branch r26-port0217-rr <HEAD now>: ..."; the
+     worktree clean, HEAD = 351f41343 + 5 (11-20 13:20: 06e22fbfc8236ecfb014239347382e210ca1d457); its configure log
+     results/r26/port0217rr/logs/build-rr-configure.log says 8-row windows AND STRATA_DIAG_FAULTS=ON; build-rr/CMakeCache.txt
+     STRATA_DIAG_FAULTS:BOOL=ON, STRATA_OWN_CPU_QUANT:BOOL=OFF, no STRATA_MMQ; the binary holds the fault line and the X / %.9g
+     formats (the driver checks all of this and refuses otherwise - exit 6, final: start the starter only after the build).
+   - the rebase review of r26-port0217-rr done (if it changes the branch, the engine is rebuilt; the driver checks SOURCE
+     against HEAD at run time; nothing in the .ready names the engine).
+   - every build unit inactive; 8080 serves the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR; no gap open.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/; ONLY through nogap-run.sh):
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217fx/scratch/selftest.log /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217fx/gate0217fx_rules.py selftest /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217fx/scratch/selftest
+        -> "gate0217fx selftest: 67 checks, 0 failure(s)" (11-20 13:36; r25's had 42; it runs fwfx.py's own selftest - alone:
+           "fwfx selftest: 32 checks, 0 failure(s)", r25's 29)
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217fx/scratch/dryrun.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217fx/gap-gate0217fx.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (11-20 13:41, on the BUILT engine engine-r26p0217rr
+           dc9a58817ebb: build_rr PASS = r26-port0217 351f41343 + 5 rr commits, buildopts_rr PASS, cfg PASS with the engine's
+           sha, pins PASS 35 pins / 4 keys, the rules frozen: 23 files; the 54-min window inside the weekday hours). Before the
+           build the engine's checks would refuse (missing / not the recorded build, buildopts_rr, the configs' engine sha);
+           outside the window its check counts as one. Writes only scratch/gate-dry, scratch/gate-dry-logs,
+           scratch/selftest-dry, scratch/rb-cache; no lock, no GPU query, no kernel check, no request to any port
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217fx/scratch/mock.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217fx/gap-mock-test.sh
+        -> "gap-mock-test: 62 checks, ALL CHECKS PASSED" (11-20 13:36-13:42, 327 s; 36 driver scenarios - r25's 32 + BQ, MT,
+           MS, SM - and 13 starter scenarios - r25's 12 + S1e; r25's had 57 checks; writes only scratch/mock)
+     (scratch/selftest.log holds the first selftest run, 13:35: 2 failures in the selftest's own expectations - the PINS3 count
+     35, not 36, and a FLAG check that matched "FLAG rules" - fixed in make_gate0217fx.py; scratch/selftest2.log is the passing
+     run.)
+
+2. Review, then write the .ready the starter requires (the sha256, first 12 hex, of every file it names). NOT WRITTEN:
+     D=/home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217fx; W=/home/USER/ai-speed-testing/strata-compare
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; sha256 $(s $D/gap-gate0217fx.sh), rules $(s $D/gate0217fx_rules.py), fwfx $(s $D/fwfx.py), fwh $(s $W/work/r24/gaps/fw_harness.py), r24 $(s $W/work/r24/gaps/r24_rules.py), s2b $(s $W/work/r25/gate-0216s2b/gate0216s2b_rules.py), mkid $(s $W/work/r26/gate-0217id/make_configs0217id.py), g17id $(s $W/work/r26/gate-0217id/gate0217id_rules.py), switch $(s $W/work/r23/switch-gap/switch_rules.py), cr $(s $W/work/r23/confirm-0213/confirm0213_rules.py), dclient $(s $W/work/r23/confirm-0213/confirm_client.py), s2a $(s $W/results/r25/port0216/r25-port0216-s2.json), s2 $(s $W/results/r26/port0217/r26-port0217-s2.json), build $(s $W/results/r26/port/build-r26p0217rr.sh), starter $(s $D/gate-start.sh)" > $D/gap-gate0217fx.sh.ready
+   (The other files the gap runs - sq.py, c2_client.py, afetch_rules.py, with_server.sh, srv.sh, kcheck.sh, port_gap4.sh,
+   workwin.py - are sha-recorded in rules.txt at the freeze and flagged by decide if they change.)
+
+3. Start the starter as a user unit (no argument) - ON A WEEKDAY between 07:00 and 17:05 (the driver's first window check wants
+   the pre-gap 5 min + the worst case 49 min = 54 min before 18:00, i.e. by 17:06; begin itself by 17:11; the starter's own
+   30-s settle comes first). KARL_NIGHT_1119 (gate 2B's rule, kept verbatim) is over: no night or weekend run without a window
+   Karl opens AND a rule change he OKs.
+     systemd-run --user --unit=gate0217fx --description="v0.2.17 fixtures gate" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217fx/gate-start.sh
+   Then confirm it runs: systemctl --user status gate0217fx (active, its pid) and the first line of
+   results/r26/gate-0217fx-starter.log ("start (pid N): ... waiting for the build units ... and for no gap being open").
+   The pre-gap part (8080 serving) takes < 1 min. A busy refusal (incl. outside the window) is retried every 15 min for up to
+   6 h; exits 3, 4, 5, 6, 8 and 9 are final. To stop it before the gap opens: systemctl --user stop gate0217fx.
+
+4. The gap (deadline G17FX_MAX_MIN = 32 min for new steps; GAP_MAX_MIN 49 for port_gap4.sh; a critical alert if the gap is still
+   open 22 min past the deadline). EXPECTED ~18 MIN WITH 8080 DOWN (the required arms; ~22 with the optional pair); WORST CASE
+   49 MIN:
+     step                                          expected   per-run limit (worst)   minimum to start
+     open (begin, engines gone)                    ~1         120 s wait              -
+     RECL (record, live)                           ~2         6 min                   3 + 7 x 3 (every later required arm)
+     FIX (CPU: FX, FXalt, CTLalt)                  seconds    -                       -
+     FO CTL FX FXalt FXf FXbroken FXrep (replays)  ~2 each    6 min each              3 + 3 x (the required arms after it)
+     FXdf FXdb (optional, INFO)                    ~2 each    6 min each              3
+     the lock sweep, port_gap4.sh end              ~1         -                       -
+   (MEASURED: the r25 run 2 of this gate, 11-20 02:06-02:26, the same ten arms in the frozen form: every start 1:50, the ten in
+   18.5 min, 8080 down 19 min; the coupling gap 11-20: its STRATA_IQ_MT_MIN=1 starts FXmt / FXaltmt 1:55 each, +4 s. v0.2.17
+   itself is unmeasured here: the limits stay r25's, budgeted at ~2.5 a start.) Worst case = the deadline 32 + the longest
+   overrun of a step started inside its minimum (6 - 3 = 3) + the end ~8 + the open's wait ~2 + ~4 slack = 49 min
+   (WORST_OVER 17). A required arm that does not start ends the GPU steps at once. A KERNEL ERROR stops it at once: the daily
+   back, a critical alert, exit 3, kwatch NOT cleared; the verdict is NOT AVAILABLE (stopped).
+
+5. Outputs (results/r26/gate-0217fx/): verdict.txt (the 7 lines above), decision.txt / .json (the conditions, the arms, the
+   slots, every pair with its first difference, lag and differing rows, the record gates, the env gates), result.txt,
+   result-line.txt (= line 1), summary.txt, gates.txt, rules.txt, configs/, rec/, fw/, twin/, lines/, englog/, req/, foreign/,
+   with_server/. The ntfy note leads with line 1. The starter's log: results/r26/gate-0217fx-starter.log.
+
+6. The priority-rule override (only on Karl's word): a dated reason line in
+     /home/USER/ai-speed-testing/strata-compare/tmp/gate0217fx-priority-done
+
+7. After: tell Karl the verdict lines 1-4. PASS: the port's rollback holds exactly on v0.2.17 in the mt mode (all three of his
+   conditions). FAIL: the first leaking window and row are named per condition - desk first, nothing switches. NOT DECIDED:
+   premise (a coupling the mt mode did not remove, or non-determinism) or blind fixtures - desk first. NOTHING SWITCHES; the
+   served config keeps upstream's STRATA_IQ_MT_MIN rule (pricing the mt mode for the daily is Karl's later item).

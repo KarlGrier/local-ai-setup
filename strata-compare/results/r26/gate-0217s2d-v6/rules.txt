@@ -1,0 +1,282 @@
+gate0217s2d_rules.py - r26 (written 2026-11-20 at the desk, NOT RUN on gate data; only its selftest ran, on stored and
+synthetic data; v6 added 11-20 afternoon by scratch/v6/edit_rules.py, every edit counted): GATE 2D-v17, v0.2.17'S NEW DEFAULTS ONE AT A TIME (results/r25/STAGE2-PLAN-1119.md 2D item 3, Karl 11-20:
+"each must be bit-exact on our setup, the 2D method"; results/r26/GATE-0217-2C-2D.md). Six gaps, each ONE ARM judged ON ITS
+OWN against P2 (results/r26/port0217/r26-port0217-s2.json on engine-r26p0217s2 f078f2684360: every v0.2.17 default pinned off),
+each later part refused until the earlier part's verdict exists:
+  2D-v17-1 (v1)  PL = P2 with STRATA_L2_PF=1         (P2 pins 0)  a DECODE default   tag letter L
+  2D-v17-2 (v2)  PQ = P2 with STRATA_Q80_ROWS1=1     (P2 pins 0)  a DECODE default   tag letter Q
+  2D-v17-3 (v3)  PE = P2 with STRATA_EXP_MODE=8      (P2 pins 0)  a DECODE default   tag letter E
+  2D-v17-4 (v4)  PD = P2 with STRATA_POOL_DEP=1      (P2 pins 0)  a DECODE default   tag letter D
+  2D-v17-5 (v5)  PS = P2 without STRATA_PREFILL_CPU_SHARE / _MAX / _AUTO: the link-aware CPU prompt share   tag letter S
+  2D-v17-6 (v6)  PR = P2 with the engine argument --short-read 16 (P2 pins 64)  the FOLLOW-UP read  tag letter R  (Karl 11-20:
+                 "--short-read: yes, price it as the sixth 2D part ... measure time to first token on short follow-ups (8-512
+                 new tokens) at a long cached context, plus exactness")
+The values are v0.2.17's own defaults (engine/src/core/nv_defaults.cpp:68 / 70 / 72 - the sm_120 table, which does not apply on
+the 5080 + 4060 Ti anyway: generate.cpp:4333 wants equal compute capabilities, and STRATA_DEFAULTS=026 leaves it out -;
+engine/src/kernels/cpu/pool.cpp:854: on unless "0"). The driver: work/r26/gate-0217s2d/gap-gate0217s2d.sh PART (started by
+gate-start.sh PART); the configs: make_configs0217s2d.py; the prompt client: prompt_client.py (gate 2B's reviewed client, byte
+for byte); the decode client: work/r23/confirm-0213/confirm_client.py (the seeded six). Built from the reviewed gate 2D
+(work/r25/gate-0216s2d/: its machinery, its exact7 against a reference with the P2 control, its verdict form and its STRICT
+"faster" rule, its cold method) and gate 2B (work/r25/gate-0216s2b/: its decode 4 v 4 on the seeded six with the
+acceptance-adjusted metric and its guards, the verdict at slopes 2.3 / 3.03 / 4.2, and its short-prompt part). Written down
+BEFORE any run; the driver freezes this text (and the sha256 of every file the gap runs) into the gate's rules.txt before the gap
+opens; `decide` flags a later change. NOTHING SWITCHES: 8080 stays the daily (P028x); adoption is Karl's call.
+
+WHAT EACH SWITCH DOES (read 11-20 in the port's source, strata-r26p0217 at 351f41343):
+  STRATA_L2_PF (core/verify.cpp:1531-1581; read once, atoi, 0 = off) - while a decode / verify window's graph waits for the CPU
+    experts' rows, a low-priority side stream pulls the NEXT layer's dense weights into L2 with prefetch hints. "The hints read
+    and write nothing: the window's values are the same bits" (its comment). Only a window of one group, not a batch window,
+    not under the stage profiler and not the all-resident graph (our windows: the doorbell graph with CPU / PCIe experts, so it
+    acts). It prints, once a process, "strata: STRATA_L2_PF=1: next-layer dense-weight L2 prefetch while the window waits for
+    CPU experts (largest layer N MiB)" - the proof it engaged (sl_ and acted_e7).
+  STRATA_Q80_ROWS1 (kernels/cuda/native_mmvq.cu:1384 q8_0_rows1; static, "1".. on) - the one-row-per-block Q8_0 dense matvec
+    ("each row keeps its own partial sums: the two-row kernel's bits", nv_defaults.cpp) on a device of class 3 (the 12.0 card;
+    the 4060 Ti is not class 3). This pack has ONE Q8_0 dense tensor (the GGUF header, read 11-20: blk.47.ffn_down_shexp.weight;
+    the pack index keeps it Q8_0), so it can act on one matvec per token at most: a speed change within noise is expected. It
+    prints no line: the proof is the engine's environment (armenv / envcli).
+  STRATA_EXP_MODE (kernels/cuda/iq_kernels.cu:6190 exp_mode; static atoi; a value >= 0 is used on every card) - the grouped
+    native experts' kernel layout: 0 = kExpModeDefault (the CUDA layout, v0.2.16's on both cards), 8 = the mode-8 kernel (the
+    group's activations in shared memory with SwiGLU + q8_1 fused). Upstream: "exact against the CUDA layout on UD-Q4_K_XL"
+    (nv_defaults.cpp) and "bitwise equal" on P100 / P40; but its own parity test says "mode 8 and the CUDA layout differ in
+    summation order" on gfx1151 (native_grouped_parity.cpp:394). Our pack is IQ3_XXS / IQ3_S / IQ2_S / IQ4_XS gate/up and IQ4_NL
+    down: THIS GATE MEASURES WHETHER IT IS BIT-EXACT HERE. No line: the proof is the environment.
+  STRATA_POOL_DEP (kernels/cpu/pool.cpp:854; on unless "0"; =0 takes v0.2.16's two-phase batch, pool.cpp:1458) - the CPU
+    pool's per-expert dependency queue: the same per-expert work in another order of starting ("0.1.63: bit-exact, window
+    -2.9 %", its comment). No line: the proof is the environment.
+  THE LINK-AWARE CPU PROMPT SHARE (prefill/prefill.cpp:489 link_rule_env / link_rule_on, :3794 arm_cpu_share;
+    include/strata/prefill/share_rules.hpp link_rule) - it applies to the DEFAULT-ARMED share only: arm_cpu_share arms the
+    default when STRATA_PREFILL_CPU_SHARE is unset (cpu_share_explicit() == -2), and cpu_share_max() / cpu_share_nt() take the
+    link rule's limit / expert width only while STRATA_PREFILL_CPU_SHARE_MAX / _NT are unset. P2 sets STRATA_PREFILL_CPU_SHARE=0.4
+    and _MAX=1792 (and _AUTO=0), so the rule is inert in P2; the arm removes the three keys (v0.2.17's default form). That
+    changes what the CPU does to prompt chunks below the limit: P2 = a FIXED share 0.4 of the experts the card lacks, on chunks
+    under 1,792 tokens; PS = the MEASURED share (`auto`: each layer's CPU and GPU times decide how many experts the CPU takes -
+    "no measured time then changes which experts the CPU takes" only with --draft-costs, which these configs do not pass) on
+    chunks up to the link rule's limit (3,072 at least; F = the missing experts' bytes / the link; a fast link keeps 3,072
+    and the pool's own 8-token experts), and chunks between 1,792 and the limit move from the fused (streamed) kernels to the
+    staged entry ("strata: prompt kernels: chunks of N tokens or more run ... the fused kernels" names N). It prints "prefill:
+    CPU share rule: the card's link reads ..." and "prefill: the CPU share is ON by default for prompt chunks up to N tokens
+    (... answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K)" at the start of every
+    engine process (the proof, sl_ / acted_e7). THE EXACTNESS, SAID PLAINLY (the code's own expectation, no rule invented here):
+    a row the CPU computes (kq512 / kq256 / the per-token dot) is not the GPU kernels' bits, and the arm moves rows between them
+    (and the share is measured, so even a repeat of the arm may move different rows): bits MAY CHANGE AT ROUNDING LEVEL wherever
+    a prompt chunk is below the limit - exact7's prompt items (x-p2000's 2,048-token chunk: P2 streams it, PS stages it with the
+    share; the short items' 256-token chunks: both share, 0.4 fixed v measured). Karl's rule for 2D is BIT-EXACT: exact7 7/7 is
+    required; a difference is NOT EXACT and the arm NOT ADOPTABLE; no rounding-level (KL) rule is applied - that would be a new
+    rule, Karl's call.
+  --short-read (program/generate.cpp, read 11-20: windows_ok(a, b) - "b - a > req_short_read" -> batched; the cuts {reread_to,
+    root_at, message_at, turn_at, n - 1}: a request's fresh tokens are read in PARTS, cut at the last <|im_start|> (turn_at, a
+    checkpoint there) and before the last token, "each part below is decided on its own") - a part of at most N fresh tokens
+    goes through the decode (verify) windows, a longer one is read batched (the staged fused entry on this build: "shorter
+    chunks run 48 on the staged fused entry"). P2 pins 64 (v0.2.16's value here). v0.2.17's default for a CUDA 12.0 card with
+    every layer fused-only and the staged entry on is 16 (include/strata/prefill/staged_fo_rule.hpp:47 kSm120ShortRead; its
+    BW-12 numbers: "a piece of 17 to 64 tokens reads in about 125-175 ms batched whatever its length, while the windows cost
+    about 6.5 ms a token"). THE ARM SETS --short-read 16 EXPLICITLY: generate.cpp resolves the default silently (no line
+    prints o.short_read), so no start line can show it resolved to 16 here; by the code's inputs it does (every layer on the
+    staged fused entry - the start line -; device 0 = the 5080, cc 12.0; STRATA_SM120_PERF unset), and 16 is then the value
+    whichever card is current when generate.cpp asks. --serve only: the CLI (exact7) never reads it, so exact7 must stay 7/7.
+    WHERE IT ACTS: a fresh part of 17-64 tokens moves from the windows (P2) to the batched read (PR); <= 16 and > 64 take the
+    same path on both arms. THE EXACTNESS, SAID PLAINLY: the windows and the batched kernels are different kernels, so the
+    17-64-token parts' K/V rows (and so the first token) may differ in bits; this gate reports EXACT / NOT EXACT per length and
+    invents no rounding-level rule (Karl's long-text NLL check, being built, will be the rounding-level judge).
+
+THE BUILDS AND THE REFERENCES (before the gap; a failure is a hard refusal unless noted):
+  build_p2 / build8 / buildopts  engine-r26p0217s2 = its SHA256 file = strata-r26p0217/build-r26/strata, SOURCE "v0.2.17 + 39
+             commits (branch r26-port0217 HEAD)", 39 commits on v0.2.17, the tree clean, its configure log's 8-row windows, no
+             STRATA_MMQ, STRATA_OWN_CPU_QUANT=OFF; AND the binary's sha = the reference's engine_sha (f078f2684360)
+  cfg        make_configs0217s2d.py make + check (P2 = 2B's P2 recipe on r26's file, P2H = the identity gate's P2H, THE ONLY CHANGE)
+  pins / pins_p2 / pins_p2h   PINS3 (the identity gate's: 2A's 27 + v0.2.17's eight, and the 4 keys) on r26-port0217-s2.json,
+             P2.json and P2H.json
+  pins_arm / pins_armh        PINS3 on the arm's served and CLI configs with the part's one exception (v1-v4: the key at the
+             default's value; v5: the three share keys unset - STRATA_PREFILL_CPU_SHARE_AUTO is one of PINS3's eight; v6: the
+             engine argument --short-read 16 in place of P2's 64)
+  client_ok  prompt_client.py = gate 2B's reviewed client (sha256 0df9e38709ce) byte for byte
+  e7ref_ok   the identity gate's exact7 reference results/r26/gate-0217id/e7ref.json (g17id11201025-p217a): its engine_sha = this
+             binary; its config_sha = the sha256 of the identity gate's stored configs/P2H.json; this gate's P2H = that stored
+             config (the log and the comment apart); each of its 7 stored outputs hashes to its recorded value now
+  reqplan    (v1-v4) confirm0213_rules.py plan: the seeded six (a refusal if not made)
+  promptplan (v5) the 16k cold text = stage 1's stored plan (results/r25/gate-0216s1/coldplan.json); 12 short prompts, 8
+             counted, each under 1,024 tokens and its own text; the follow-ups 4, 3 counted (2B's check, for 16k)
+  srplan     (v6) sr_client.py's plan: the 16k and 128k cold texts = stage 1's stored plan; 24 follow-ups (8 lengths x 3
+             rounds, 16 counted); EVERY planned user turn exactly L tokens and the assistant header 7 by the reference tokenizer
+             of the port's tree (terminal/tools/strata_tokenizer.py with the pack's tokenizer files: the server's own)
+  prev_first (v2-v6) the part before wrote its verdict (results/r26/gate-0217s2d-v{N-1}/verdict.txt): one at a time, in order
+STEP 1 EXACT7 at pin 2500 on the arm's CLI form (XH; bringup/lib/exact7.sh REF=g17id11201025-p217a, port0211_rules.py e7gate),
+  every item's engine checked as it starts (envcli --mode e7 --kill: env_LABEL_e7) - gate 2D's / 2A's machinery:
+  e7_arm     the arm vs the reference: PASS = 7/7 identical with slots MATCHED; FAIL = fewer at MATCHED slots; slots not MATCHED
+             = NOT DECIDED (the 10-22 slot-pin rule); a run whose items did not all write an output (rc_e7LABEL) or that was
+             left out = NOT DECIDED
+  e7_ctl     ONLY WHEN e7_arm FAILED at matched slots after a clean run: P2H again vs the same reference in this gap. PASS = the
+             reference reproduces today, so the difference is the switch's -> NOT EXACT; FAIL = it does not -> NOT DECIDED (a
+             FLAG); not run (the deadline) -> NOT DECIDED
+  guards     "strata patch guards: 7 checked, 0 off" in the arm's x-math (REQUIRED)
+  acted_e7   (REQUIRED for v1 and v5; v2-v4 print no line, their proof is envcli) v1: the L2_PF line in at least one of the
+             arm's 7 items' logs (which items lack it: INFO); v5: "the CPU share is ON by default" AND "CPU share rule:" in each
+             of x-p2000 / x-32k / x-112k (the limit they name: INFO)
+STEP 2, v1-v4: DECODE, P2 vs the arm - GATE 2B'S DECODE, UNCHANGED IN METHOD (Karl 11-20: "decode 4 v 4 against P2 on the seeded
+  six with the acceptance-adjusted metric and its guards, the verdict at slopes 2.3 / 3.03 / 4.2"): 8 fresh test servers
+  P1 X2 X3 P4 P5 X6 X7 P8 (the letter the arm, the digit the start's place), each confirm_client.py --set main (the seeded six:
+  think-s1, code-s1, W3-s1, R1-s1, R4-s1, R4-s2). Per start t = generated / windows and m = generated ms / windows over its
+  engine runs (r24_rules.py start_stats); adjusted time = m - SLOPE x (t - P2's mean t); adjusted tok/s = 1000 x P2's mean t /
+  the mean adjusted time; noise = max(the larger half-range, 2 SE of the difference from the pooled per-start sd - at least the
+  fit's 0.29 % -, the 0.3 % floor) (r24's ADJ). THE TWO GUARDS (r24's): (1) acceptance - mean tokens per window beyond 2 SE with
+  the per-start sd at least 3.15 % -> NOT DECIDED; (2) the window-width mix at equal acceptance beyond 2 SE with sd at least
+  0.33 % -> JUDGED ON RAW tok/s (the speed rule with a 1.6 % floor). Each slope's word: BETTER / WITHIN NOISE / SLOWER.
+  THE STRICT "FASTER" RULE (gate 2D's form, copied: faster beyond noise on EVERY measured axis - 2D asked prompt tok/s AND TTFT
+  at both sizes; here the axes are the three slopes):
+    FASTER        BETTER at 2.3, 3.03 AND 4.2 (judged raw: raw BETTER), both guards ok
+    SLOWER        SLOWER at every slope (judged raw: raw SLOWER)
+    WITHIN NOISE  no slope SLOWER and not all BETTER
+    NOT DECIDED   SLOWER at some slopes only (the verdict depends on the slope: Karl 11-18, it must hold for every slope), the
+                  acceptance guard tripped, or fewer than 4 counted starts a side
+  (INFO) whether the looser form would hold (no slope SLOWER and BETTER at 3.03), and r24's net FLAG (adjusted BETTER at 3.03
+  with the implied net at the arm's own acceptance not positive).
+  admits (REQUIRED, judged in decide as 2B's admits_P2) every counted decode start's "fetch: N admissions in W windows" lines
+  sum to N > 0 (both arms); cont_P / cont_X (REQUIRED) the answer_room continuations in each arm's decode starts: >= 1, all resumed
+  (work/r22/gap9_verdicts.py cont; 2B's cont_P). WORK PER REQUEST (INFO, 2B's).
+STEP 2, v5: THE SHORT-PROMPT ROWS AND COLD 16K, P2 vs PS (the share acts on prompt chunks below its limit):
+  SHORT - GATE 2B'S SHORT PART, UNCHANGED IN METHOD: 6 fresh test servers (3 passes, P S / S P / P S), each 12 cold prompts of
+    ~300 / 500 / 700 / 900 tokens (prompt_client.py --short: round 0 uncounted, rounds 1-2 counted = 8); the 11-07 amendment
+    (the chat-cache save before each new conversation excluded from both numbers); per start the mean net TTFT of its 8 counted
+    prompts and its engine prompt tok/s; noise = 2B's rel_noise with its 2 % floor; the arms' summed prompt tokens within 2 %.
+  COLD 16K - GATE 2D'S COLD METHOD AT 16K: 8 fresh test servers, 4 passes in turned order (P then S on odd passes, S then P on
+    even), each the 16k cold prompt (stage 1's text and needle) then 2B's 4 follow-ups (INFO); per start the engine's prompt
+    tok/s and the client's TTFT; 2B's counting; noise with the 1 % floor; token counts within 2 %. Its chunks are above the
+    share's limit (P2's 1,792; PS's link-rule limit, >= 3,072), so the share should not act there: it is the "not slower" row.
+  Each row: FASTER = TTFT below P2's beyond noise AND prompt tok/s above beyond noise (gate 2D's strict form, both measures);
+  SLOWER = either beyond noise the wrong way (named); WITHIN NOISE otherwise; NOT DECIDED = fewer than 2 counted starts a side,
+  or the work differs. THE v5 SPEED RULE (designed here; an open question for Karl): FASTER = SHORT FASTER and COLD 16K FASTER
+  or WITHIN NOISE; SLOWER = either row SLOWER.
+  NEEDLES (INFO, 2B's / 2D's): every answer checked (the short prompts' codes, the cold code, the follow-ups); the arm wrong
+  more often than P2 -> a FLAG. WARM 16K (INFO, 2D's): the follow-ups' TTFT and 2B's read-count rule (a re-read is a FLAG).
+STEP 2, v6: THE FOLLOW-UPS, P2 vs PR (the --short-read part; designed here, Karl 11-20). 16 fresh test servers, 4 passes in
+  turned order at each size (pass k: f16 P R, f128 P R on odd passes, R P on even), each sr_client.py --size 16k / 128k: stage
+  1's cold prompt (the same text, body and record), then 24 FOLLOW-UPS THAT EACH BRANCH FROM THAT CACHED CONTEXT (the cold user
+  message + one new user message): each reuses the cold prompt's own turn checkpoint (P0 - 7 tokens) and reads a user turn of
+  EXACTLY L tokens (the part --short-read decides on) + the 7-token assistant header (6 through the windows on both arms, the
+  last one the first decode window); L = 8, 16, 24, 32, 48, 64, 128, 512; round 0 uncounted (each length's first use), rounds
+  1-2 counted; every follow-up asks logprobs (the top 20). A row's context never holds another row's tokens.
+  ON PLAN (every counted row): reused = P0 - 7, read = L + 7, prompt = P0 + L - else the row is left out of that length (named).
+  TTFT per start and length = the mean of its 2 counted rows (the client's clock, net of a save before it - none expected);
+  noise = 2B's rel_noise with 2B's warm floor (3 %); each length at each size: BETTER (PR's TTFT below P2's beyond noise) /
+  SLOWER / WITHIN NOISE; NOT DECIDED with fewer than 3 counted starts a side.
+  THE v6 SPEED RULE (the brief's; L2 of the review 11-20): FASTER = BETTER at 24, 32, 48 AND 64 tokens (where it acts) at
+  both sizes AND no length SLOWER; SLOWER = a length WHERE IT ACTS slower (named); a SLOWER at 8 / 16 / 128 / 512 (the same
+  path on both arms: the in-run noise control) is a tripped control -> NOT DECIDED, never SLOWER; NOT DECIDED also = a length not
+  decided (named); else WITHIN NOISE. The headline marks the same-path cells "(same path)".
+  THE PER-LENGTH EXACTNESS (the direct check on the path it changes) - S1 of the review 11-20: the SERVED P2 does not repeat
+  across fresh starts (the seeded six on v1-v4: up to 4 distinct outputs of one request over 4 P2 starts at identical slots -
+  in-run timing: the adaptive tier, the fetch admissions, the PCIe picks), so the served LP comparison cannot decide; it stays
+  as INFO (below). THE DECIDING SET IS FROZEN, beside the served starts, at 16k only: the fixtures gate's FX freeze
+  (results/r26/gate-0217fx/configs/FX.json: P2 + --expert-cache 2500 --pcie-frac 0 --adapt-swaps 0 + STRATA_ADAPT_FETCH=0;
+  NOT its test settings - no STRATA_IQ_MT_MIN, no window record / replay), the configs P2F (--short-read 64) and PRF (16), two
+  starts each (x16P1 x16R1 x16R2 x16P2), the same sr_client.py follow-ups; per length and counted round the first token's
+  logprobs entry (its token, its logprob and the top 20 with theirs - the engine's LP line, 6 decimals: generate.cpp
+  emit_lp_line) as the fingerprint fp1:
+    - P2F's two starts identical fp1 at every length and round, AND the same expert-cache slot count ("expert cache N slots")
+      in every frozen start - else NOT DECIDED (the frozen form does not repeat);
+    - PRF = P2F at 8 / 16 / 128 / 512 (the same path on both) - else NOT DECIDED;
+    - at 24 / 32 / 48 / 64: a PRF start != P2F -> NOT EXACT at that length;
+    - PRF = P2F at 24-64 -> EXACT only if THE NEGATIVE CONTROL (one start of PNF = P2F at --short-read 0: every part batched,
+      x16N1 - run in the gap ONLY in this case, `fzneed`) differs from P2F at 8 or 16 (the probe tells the windows from the
+      batched read); the control the same at 8 and 16, or not run -> NOT DECIDED.
+  EXACT here means no difference in what the engine records (6 decimals of the top-20 logprobs), not a bitwise compare of the
+  logits. THE SERVED SET'S per-length LP comparison (P2's 4 starts as its own control, PR's 4 equal -> "EXACT"): INFO only.
+  v6's EXACTNESS = exact7 (7/7 required, as every part) AND the frozen set EXACT at every length; NOT EXACT = exact7 NOT EXACT
+  or a frozen length NOT EXACT -> NOT ADOPTABLE under 2D's bit-exact rule, the TTFT numbers INFO, "awaits the long-text NLL
+  rule" said.
+  NEEDLES (INFO): every follow-up's answer (code / colour / place); the arm wrong more often than P2 -> a FLAG.
+START LINES ON EVERY COUNTED START (REQUIRED via startlines_all; 2B's rule + the arm): all five of port0211's wanted lines (the
+  v2 line among them), none of the unwanted, the fork 0 and v2 1 in the engine's and the server's environment as it served
+  (armenv --dump); AND the part's keys in that environment (engine and server) as the start's arm has them (P: P2's pins; the
+  arm: its value, or unset for v5's three); v1: the L2_PF line on every arm start, none on a P2 start; v5: the default-share and
+  the share-rule lines on every PS start, no default-share line on a P2 start; v6: the engine's own argv (armenv --dump) has
+  --short-read 16 on a PR start and 64 on a P2 start (the "staged fused entry" start line: INFO); the frozen set (S1): 64 on a
+  P2F start, 16 on a PRF start, 0 on the control PNF's.
+AFTER THE GAP (CPU): lost_answers (#3961's line in no counted start's server log), lossless_P / lossless_X (patchtest.sh lossless
+  on each arm's config and its counted starts' engine-log slices) - REQUIRED; v6 (S1): lossless_FP / lossless_FR / lossless_FN
+  the same on each frozen config that served (a FAIL = FAIL; the frozen slices are not in lossless_P / _X).
+
+START GATES (every server start, every CLI job; 2D's rule): env_TAG (port0211_rules.py envcheck --ngpu 2 --pins on a served
+start; envcli on a CLI job), fenv_TAG (this file's armenv: one engine of the binary's sha, the fetch / instrumentation / fork /
+v2 / v0.2.17 / share keys as configured in the engine and its server, the parent's --config), line_TAG (the fetch=2 start line - v6's frozen starts x16*: fzline, NO fetch=2 line, the freeze;
+only when the start served), fatal_TAG: a FAIL = FAIL (named). foreign_ / void_ / swap_ (THE STANDING SWAP RULE, Karl 10-26 /
+10-27, as work/ds41/tune/tunearm.sh applies it: an engine of this gate with VmSwap > 0, or swap-ins in 5 samples in a row (2 s
+apart) while swap use is not falling adding up to >= 4 MB, or swap-outs in 5 samples in a row adding up to >= 4 MB after the
+step's first swap-out episode (a new episode after >= 30 s without swap-outs; the first one is logged only, info_swap_TAG) /
+rc_ / timeout_ / mem_ (MemAvailable < 12 GB on 2 polls in a row): the start or run is LEFT OUT -> NOT DECIDED where it was
+needed (named). THE KERNEL-ERROR STOP as 2D: every gate inside the stop's window or of the step it names is "seen at the stop"
+(NOT DECIDED, stopped first), never a FAIL reason.
+
+THE EXACTNESS VERDICT: EXACT = e7_arm PASS (7/7 at matched slots). NOT EXACT = e7_arm FAIL at matched slots with e7_ctl PASS.
+Otherwise NOT DECIDED (named). THE BASIS, named in the result text: exact7's seven items (four short prompts with their decode,
+x-p2000 / x-32k / x-112k: the prompt path, K/V streaming past 32,768 cells, and their decode) at pin 2500; long40 is not part
+of this gate (Karl 11-20: exact7 + the guards).
+
+THE RESULT (verdict.txt, six lines; decision.txt / .json; result-line.txt). Line 1, in this order:
+  2D-v17-N FAIL (named)                      a REQUIRED check or a start gate failed (the measurement may not be the arm's)
+  2D-v17-N ARM: NOT ADOPTABLE - NOT EXACT    the exactness was decided NOT EXACT (also when other parts are not decided)
+  2D-v17-N ARM: NOT ADOPTABLE - SLOWER ...   the speed SLOWER (named)
+  2D-v17-N NOT DECIDED (named)               a REQUIRED check, the exactness or the speed not decided, a start left out, a stop
+  2D-v17-N ARM: ADOPTABLE - EXACT, FASTER ...   every REQUIRED check passed, EXACT, FASTER, no FLAG on the arm (a PROPOSAL:
+                                             Karl decides, nothing switches)
+  2D-v17-N ARM: NOT ADOPTABLE - WITHIN NOISE ... / AS MEASURED - a FLAG ...   otherwise
+  Lines 2-6: EXACTNESS (the verdict, exact7 and its basis) / DECODE (v1-v4: the decision and the word at each slope) or SHORT
+  and COLD 16K (v5) or TTFT (v6: the word at each length and size) / WORK (v1-v4, INFO) or NEEDLES (v5, INFO) or THE TTFT
+  NUMBERS (v6, INFO) / PROMPTS NOT MEASURED (v1-v4) or DECODE NOT MEASURED (v5, v6) / NOTHING SWITCHES. Before any switch the final port-vs-daily comparison runs on exactly the config that would be served (Karl
+  11-19); the defaults together are left to it.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  pins CONFIG [--part P] / armenv EXE CONFIG --sha S [--dump F] [--mock-env F] / client FILE / refs P2H --sha S
+  promptplan OUT / srplan OUT / window MINUTES / acted PROF LABEL --part P / e7outs PROF LABEL / startlines STARTLOG [SERVERLOG...] --env F
+  --letter L --part P / decode OUTDIR --part P / prompts OUTDIR --part P / sread OUTDIR --part P / rules OUT / decide OUTDIR --part P / selftest
+  (every gate subcommand also takes --gate --gates)
+
+The files this gate runs, imports or reads as configs, references and switch sources (sha256, first 16 hex, at the freeze):
+  work/r26/gate-0217s2d/gap-gate0217s2d.sh 576296eb7799c9f8
+  work/r26/gate-0217s2d/gate0217s2d_rules.py edb436145bd55d46
+  work/r26/gate-0217s2d/make_configs0217s2d.py 850f0f5131fd82d3
+  work/r26/gate-0217s2d/prompt_client.py 0df9e38709ce830c
+  work/r26/gate-0217s2d/gate-start.sh c27e8de0d45d9223
+  work/r25/gate-0216s2b/prompt_client.py 0df9e38709ce830c
+  work/r25/gate-0216s2b/gate0216s2b_rules.py 16b59b5eb6e4e030
+  work/r25/gate-0216s2d/gate0216s2d_rules.py 22ccf932663ba0a4
+  work/r25/gate-0216s2b/make_configs0216s2b.py c57cefcf00748f6d
+  work/r26/gate-0217id/make_configs0217id.py 1b54c7ecce5c7408
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r24/gaps/r24_rules.py fd0e6ef0b75b1db7
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/basalt_rules.py 5fb44880d107f797
+  work/r23/basalt_fix_rules.py 57e084be7983d644
+  work/r23/sampled-qwen/sq.py 477ca403318425fe
+  work/r23/confirm-0213/confirm0213_rules.py d256719406fa9da5
+  work/r23/confirm-0213/confirm_client.py ed7535323dbe7c7a
+  bringup/lib/exact7.sh f00520ecd4cf9a5a
+  bringup/lib/run.sh 310c36dcd1ef3945
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/guard.py 77992eb71027afb5
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/lib/p0_table.py 88895e273abb65e8
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/gap9_verdicts.py 578dd45559432581
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  results/r26/port/build-r26p0217.sh 3e5c17336fb79fd7
+  results/r25/port0216/r25-port0216-s2.json 626c7496d649a2c0
+  results/r26/port0217/r26-port0217-s2.json 47886f3a099fd3c5
+  results/r25/gate-0216s1/coldplan.json 6d688d1d4c28a5ea
+  results/r26/gate-0217id/e7ref.json 8a9658955e2084c1
+  results/r26/gate-0217id/configs/P2H.json 4472a39392158792
+  work/r26/gate-0217s2d/sr_client.py f913a580aa263166
+  strata-r26p0217/terminal/tools/strata_tokenizer.py 847b510673945008
+  strata-r26p0217/engine/src/core/nv_defaults.cpp 4c35843691006ca8
+  strata-r26p0217/engine/src/core/verify.cpp 27229c6b2ba7008f
+  strata-r26p0217/engine/src/kernels/cuda/native_mmvq.cu e91658e176d8c9e4
+  strata-r26p0217/engine/src/kernels/cuda/iq_kernels.cu 170a2e14009d9dbc
+  strata-r26p0217/engine/src/kernels/cpu/pool.cpp 447c3cc13675440c
+  strata-r26p0217/engine/src/prefill/prefill.cpp 3f05092034ddfdcc
+  strata-r26p0217/engine/include/strata/prefill/share_rules.hpp aa6558e267441ec1
+  strata-r26p0217/engine/include/strata/prefill/staged_fo_rule.hpp 4e4ec5943888304e
+  strata-r26p0217/engine/src/program/generate.cpp 136363070826c640

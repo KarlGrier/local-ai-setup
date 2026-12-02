@@ -1,0 +1,237 @@
+=== 2026-11-20 14:10:20 v0.2.17 FIXTURES GATE, RULE (c) (work/r26/gate-0217fx/gap-gate0217fx.sh): the port's rollback on the diagnostic engine engine-r26p0217rr in the fixtures' frozen form and the TEST-ONLY mt mode (STRATA_IQ_MT_MIN=1 on every arm; the served config keeps upstream's rule) - RECL, then the replays FO CTL FX FXalt FXf FXbroken FXrep (+ FXdf FXdb, optional) - Karl's three conditions (FX = FXalt and FO = CTL byte-identical, the broken variant FAILS), the premise; nothing switches
+=== 2026-11-20 14:10:20   the working window: a 54-min run from Fri 14:10 ends 15:04, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Fri 18:00)
+=== 2026-11-20 14:10:21   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-20 14:00)
+=== 2026-11-20 14:10:21   gate build_rr PASS engine-r26p0217rr dc9a58817ebb = r26-port0217 351f41343 + 5 rr commits: v0.2.17 + 44 commits (branch r26-port0217-rr 06e22fbfc8236ecfb014239347382e210ca1d457: r26-port0217 351f41343 + the r24 P2 window record / replay ported + STRAT
+=== 2026-11-20 14:10:21   gate buildopts_rr PASS build-rr: 8-row windows, STRATA_DIAG_FAULTS=ON (configure + cache), OWN_CPU_QUANT off, no MMQ; the binary holds the fault line and the X / %.9g formats
+=== 2026-11-20 14:10:21   files, the engine (dc9a58817ebb), the tree and port_gap4.sh checked
+=== 2026-11-20 14:10:22   gate0217fx selftest: 68 checks, 0 failure(s)
+=== 2026-11-20 14:10:22   CONFIG CHECK OK: 10 arms = P2's test form (r26-port0217-s2.json, its recipe of 2A's P2) on engine-r26p0217rr in the frozen form (--expert-cache 2500 --pcie-frac 0 --adapt-swaps 0, STRATA_ADAPT_FETCH=0) + the TEST-ONLY mt mode STRATA_IQ_MT_MIN=1 (P2 itself without it: the served config keeps upstream's rule) + STRATA_DEBUG=1 + each arm's record / replay / logits (8) / fault keys, nothing else; PINS
+r26-port0217-s2.json: all 35 pins and all 4 keys (PINS3, the identity gate's) -> PASS
+=== 2026-11-20 14:10:23   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen into /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217fx/rules.txt: 23 files' sha256
+=== 2026-11-20 14:10:23   estimate: ~18 min with 8080 down (open 1, 8 required starts ~2 each - r25 run 2: 1:50 a start, the coupling gap's mt starts 1:55 -, the end 1; the optional pair ~4 more); deadline 32 min for new steps after the gap opens; 8080 down 49 min at most; the pre-gap work ~1 min before it (8080 serving)
+=== 2026-11-20 14:10:23   the working window: a 49-min run from Fri 14:10 ends 14:59, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Fri 18:00)
+2026-11-20 14:10:23 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 3385622 (engine 3385638)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-20 14:11:42 port_gap4: gap open: test lock held (pid 3434958), 8080 stopped
+=== 2026-11-20 14:11:42 8080 down: engines left: none MemAvailable 88 GB; deadline 14:43 (32 min)
+=== 2026-11-20 14:11:42 server g17fx11201410-RECL (RECL.json)
+server ready (guard pid 3435411, server pid 3435426) load_time_s 15.360044706 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17fx11201410-RECL_20261120T141143.log
+engine pid 3435447: binary dc9a58817ebb, 62 STRATA_* keys, 45 args
+ENGINE OK (RECL): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=unset, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 in the engine and its server (the test-only mt mode)
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+RECL chain rc 0
+RECL: the start lines as configured (slots [3238, 3300], 0 replayed) -> PASS
+=== 2026-11-20 14:13:31   gate start_RECL INFO RECL chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1443 windows, 4617 committed tokens
+  H line fault=absent (want absent); replay=0 -> PASS
+  FIXTURES OK: 7 of 7 forced rejections (mtp 1, mtp 5, mtp 6, lookup 7, mtp 2, mtp 3, mtp 4) in FX.wrec; FXalt.wrec = FX with the 7 fixture windows' 16 rejected rows replaced; CTLalt.wrec = RECL with 644 natural rejections' 1199 rejected rows replaced; every committed sequence RECL's
+=== 2026-11-20 14:13:32 server g17fx11201410-FO (FO.json)
+server ready (guard pid 3438622, server pid 3438637) load_time_s 15.358121516 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17fx11201410-FO_20261120T141333.log
+engine pid 3438670: binary dc9a58817ebb, 64 STRATA_* keys, 45 args
+ENGINE OK (FO): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 in the engine and its server (the test-only mt mode)
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FO chain rc 0
+FO: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-20 14:15:26   gate start_FO INFO FO chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1443 windows, 4617 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1443 windows, 4617 committed tokens, identical
+  ROWS OK: 5816 rows (the sum of T), every W line with its '| g' picks, 5816 L lines of 8 ids and 5816 X lines - one each per row
+  SAME WORK: 3 requests, 4626 generated ids identical
+=== 2026-11-20 14:15:27 server g17fx11201410-CTL (CTL.json)
+server ready (guard pid 3441785, server pid 3441821) load_time_s 15.362714105 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17fx11201410-CTL_20261120T141528.log
+engine pid 3441847: binary dc9a58817ebb, 64 STRATA_* keys, 45 args
+ENGINE OK (CTL): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 in the engine and its server (the test-only mt mode)
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+CTL chain rc 0
+CTL: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-20 14:17:22   gate start_CTL INFO CTL chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1443 windows, 4617 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1443 windows, 4617 committed tokens, identical
+  ROWS OK: 5816 rows (the sum of T), every W line with its '| g' picks, 5816 L lines of 8 ids and 5816 X lines - one each per row
+  SAME WORK: 3 requests, 4626 generated ids identical
+=== 2026-11-20 14:17:22 server g17fx11201410-FX (FX.json)
+server ready (guard pid 3445122, server pid 3445137) load_time_s 15.357578908 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17fx11201410-FX_20261120T141723.log
+engine pid 3445163: binary dc9a58817ebb, 64 STRATA_* keys, 45 args
+ENGINE OK (FX): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 in the engine and its server (the test-only mt mode)
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FX chain rc 0
+FX: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-20 14:19:17   gate start_FX INFO FX chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+  ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+  SAME WORK: 3 requests, 4626 generated ids identical
+=== 2026-11-20 14:19:18 server g17fx11201410-FXalt (FXalt.json)
+server ready (guard pid 3448126, server pid 3448143) load_time_s 15.355582351 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17fx11201410-FXalt_20261120T141919.log
+engine pid 3448306: binary dc9a58817ebb, 64 STRATA_* keys, 45 args
+ENGINE OK (FXalt): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 in the engine and its server (the test-only mt mode)
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FXalt chain rc 0
+FXalt: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-20 14:21:12   gate start_FXalt INFO FXalt chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+  ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+  SAME WORK: 3 requests, 4626 generated ids identical
+=== 2026-11-20 14:21:13 server g17fx11201410-FXf (FXf.json)
+server ready (guard pid 3451373, server pid 3451390) load_time_s 15.360189649 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17fx11201410-FXf_20261120T142114.log
+engine pid 3451412: binary dc9a58817ebb, 65 STRATA_* keys, 45 args
+ENGINE OK (FXf): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=norollback), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 in the engine and its server (the test-only mt mode)
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FXf chain rc 0
+FXf: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-20 14:23:08   gate start_FXf INFO FXf chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+  H line fault=norollback (want norollback); replay=1 -> PASS
+  FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+  ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+  SAME WORK: 3 requests, 4626 generated ids identical
+=== 2026-11-20 14:23:09 server g17fx11201410-FXbroken (FXbroken.json)
+server ready (guard pid 3454581, server pid 3454598) load_time_s 15.353227890 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17fx11201410-FXbroken_20261120T142310.log
+engine pid 3454619: binary dc9a58817ebb, 65 STRATA_* keys, 45 args
+ENGINE OK (FXbroken): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=norollback), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 in the engine and its server (the test-only mt mode)
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FXbroken chain rc 0
+FXbroken: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-20 14:25:03   gate start_FXbroken INFO FXbroken chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+  H line fault=norollback (want norollback); replay=1 -> PASS
+  FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+  ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+  SAME WORK: 3 requests, 4626 generated ids identical
+=== 2026-11-20 14:25:04 server g17fx11201410-FXrep (FXrep.json)
+server ready (guard pid 3457839, server pid 3457854) load_time_s 15.347773335 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17fx11201410-FXrep_20261120T142505.log
+engine pid 3457875: binary dc9a58817ebb, 64 STRATA_* keys, 45 args
+ENGINE OK (FXrep): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 in the engine and its server (the test-only mt mode)
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FXrep chain rc 0
+FXrep: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-20 14:26:58   gate start_FXrep INFO FXrep chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+  ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+  SAME WORK: 3 requests, 4626 generated ids identical
+=== 2026-11-20 14:26:59 server g17fx11201410-FXdf (FXdf.json)
+server ready (guard pid 3461020, server pid 3461042) load_time_s 15.365999314 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17fx11201410-FXdf_20261120T142700.log
+engine pid 3461063: binary dc9a58817ebb, 65 STRATA_* keys, 45 args
+ENGINE OK (FXdf): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=depth), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 in the engine and its server (the test-only mt mode)
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FXdf chain rc 0
+FXdf: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-20 14:28:54   gate start_FXdf INFO FXdf chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+  H line fault=depth (want depth); replay=1 -> PASS
+  FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+  ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+  SAME WORK: 3 requests, 4626 generated ids identical
+=== 2026-11-20 14:28:54 server g17fx11201410-FXdb (FXdb.json)
+server ready (guard pid 3464219, server pid 3464236) load_time_s 15.353972788 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17fx11201410-FXdb_20261120T142855.log
+engine pid 3464258: binary dc9a58817ebb, 65 STRATA_* keys, 45 args
+ENGINE OK (FXdb): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=depth), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 in the engine and its server (the test-only mt mode)
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FXdb chain rc 0
+FXdb: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-20 14:30:49   gate start_FXdb INFO FXdb chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+  H line fault=depth (want depth); replay=1 -> PASS
+  FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+  ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+  SAME WORK: 3 requests, 4626 generated ids identical
+=== 2026-11-20 14:30:50 the gap's work took 19 min (deadline 32)
+=== 2026-11-20 14:30:50   gate gapend INFO the gap's steps ended 19 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-20 14:30:50   lock sweep before the end
+=== 2026-11-20 14:30:50 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-20 14:30:55 port_gap4: memory back: MemAvailable 88 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-20 14:31:12 port_gap4: no swap-out while P028x started
+2026-11-20 14:31:12 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-20 14:31:12   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-20 14:31:12 8080 was down for about 19 min; kernel check after the gap: ok
+  twins: det: identical; ctl: identical; fx: identical; blind: after; info_broken: after; info_depth: after
+  twin_det PASS FX vs FXrep: BYTE-IDENTICAL - 1450 windows, 5827 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+  twin_ctl PASS FO vs CTL: BYTE-IDENTICAL - 1443 windows, 4617 compared rows (g, L, X), 1199 rows masked in 644 changed window(s)
+  twin_fx PASS FX vs FXalt: BYTE-IDENTICAL - 1450 windows, 5811 compared rows (g, L, X), 16 rows masked in 7 changed window(s)
+  twin_blind FAIL FXf vs FXbroken: DIFFER - first at request 0 window 2 row 0 (pos 24225): g/L/X differ: A ROLLBACK LEAK (the changed rows' content reached a later window); 5750 differing row(s) of 5811 compared; first changed window request 0 window 1; the first difference 1 window(s) after it
+  twin_info_broken INFO FX vs FXbroken: DIFFER - first at request 0 window 2 row 0 (pos 24225): L/X differ: A ROLLBACK LEAK (the changed rows' content reached a later window); 5798 differing row(s) of 5811 compared; first changed window request 0 window 1; the first difference 1 window(s) after it
+  twin_info_depth INFO FXdf vs FXdb: DIFFER - first at request 0 window 2 row 0 (pos 24225): L/X differ: A ROLLBACK LEAK (the changed rows' content reached a later window); 5750 differing row(s) of 5811 compared; first changed window request 0 window 1; the first difference 1 window(s) after it
+THE FIXTURES GATE (rule (c) exact; Karl 11-20 ~13:05: all three conditions must hold): FIXTURES PASS (all three conditions hold: (1) FX = FXalt byte-identical - 5811 rows compared (g, L at %.9g, X: the full row), 16 masked in the 7 fixture windows; (2) FO = CTL byte-identical - 4617 rows compared, 1199 masked in 644 natural rejections; (3) the broken variant FAILS - FXf vs FXbroken first differ in the window right after the first changed window; determinism FX = FXrep) | STRATA_IQ_MT_MIN=1 is a TEST-ONLY mode of this gate (the CPU pool forced onto its multi-row kernels, Karl 11-20); the served config keeps upstream's rule (STRATA_IQ_MT_MIN unset)
+
+CONDITION 1 (the changed-rejected-rows twin: FX vs FXalt byte-identical over the whole replay): HOLDS - byte-identical
+CONDITION 2 (the natural-rejection twin: FO vs CTL (the replays of RECL and CTLalt) byte-identical over the whole replay): HOLDS - byte-identical
+CONDITION 3 (the broken variant FAILS: FXf vs FXbroken (STRATA_WINDOW_FAULT=norollback) differ in the window right after the first changed window, as the fault predicts): HOLDS - they first differ at request 0 window 2 row 0 (pos 24225): g/L/X differ, the window right after the first changed window (request 0 window 1)
+ARMS: RECL ok; FO ok; CTL ok; FX ok; FXalt ok; FXf ok; FXbroken ok; FXrep ok; FXdf ok; FXdb ok
+SLOTS: RECL (3238, 3300), FO (3238, 3300), CTL (3238, 3300), FX (3238, 3300), FXalt (3238, 3300), FXf (3238, 3300), FXbroken (3238, 3300), FXrep (3238, 3300), FXdf (3238, 3300), FXdb (3238, 3300)
+PAIR det (FX vs FXrep): FX vs FXrep: BYTE-IDENTICAL - 1450 windows, 5827 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+PAIR ctl (FO vs CTL, masked by CTLalt.changes.json): FO vs CTL: BYTE-IDENTICAL - 1443 windows, 4617 compared rows (g, L, X), 1199 rows masked in 644 changed window(s)
+PAIR fx (FX vs FXalt, masked by FXalt.changes.json): FX vs FXalt: BYTE-IDENTICAL - 1450 windows, 5811 compared rows (g, L, X), 16 rows masked in 7 changed window(s)
+PAIR blind (FXf vs FXbroken, masked by FXalt.changes.json): FXf vs FXbroken: DIFFER - first at request 0 window 2 row 0 (pos 24225): g/L/X differ: A ROLLBACK LEAK (the changed rows' content reached a later window); 5750 differing row(s) of 5811 compared; first changed window request 0 window 1; the first difference 1 window(s) after it; differing rows: req 0 window 2 row 0 (g/L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (L/X), req 0 window 3 row 3 (L/X)
+PAIR info_broken (FX vs FXbroken, masked by FXalt.changes.json) INFO: FX vs FXbroken: DIFFER - first at request 0 window 2 row 0 (pos 24225): L/X differ: A ROLLBACK LEAK (the changed rows' content reached a later window); 5798 differing row(s) of 5811 compared; first changed window request 0 window 1; the first difference 1 window(s) after it; differing rows: req 0 window 2 row 0 (L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (g/L/X), req 0 window 3 row 3 (L/X)
+PAIR info_depth (FXdf vs FXdb, masked by FXalt.changes.json) INFO: FXdf vs FXdb: DIFFER - first at request 0 window 2 row 0 (pos 24225): L/X differ: A ROLLBACK LEAK (the changed rows' content reached a later window); 5750 differing row(s) of 5811 compared; first changed window request 0 window 1; the first difference 1 window(s) after it; differing rows: req 0 window 2 row 0 (L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (g/L/X), req 0 window 3 row 3 (L/X)
+GATE fix_FIX PASS FIXTURES OK: 7 of 7 forced rejections (mtp 1, mtp 5, mtp 6, lookup 7, mtp 2, mtp 3, mtp 4) in FX.wrec; FXalt.wrec = FX with the 7 fixture windows' 16 rejected rows replaced; CTLalt.wrec = RECL with 644 natural rejections
+GATE env_RECL PASS ENGINE OK (RECL): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=unset, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_M
+GATE rec_RECL PASS RECORD OK: 4 requests, 1443 windows, 4617 committed tokens
+GATE fault_RECL PASS H line fault=absent (want absent); replay=0
+GATE env_FO PASS ENGINE OK (FO): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1
+GATE rec_FO PASS RECORD OK: 4 requests, 1443 windows, 4617 committed tokens
+GATE fid_FO PASS FIDELITY OK: 1443 windows, 4617 committed tokens, identical
+GATE rows_FO PASS ROWS OK: 5816 rows (the sum of T), every W line with its '| g' picks, 5816 L lines of 8 ids and 5816 X lines - one each per row
+GATE same_FO PASS SAME WORK: 3 requests, 4626 generated ids identical
+GATE fault_FO PASS H line fault=absent (want absent); replay=1
+GATE env_CTL PASS ENGINE OK (CTL): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=
+GATE rec_CTL PASS RECORD OK: 4 requests, 1443 windows, 4617 committed tokens
+GATE fid_CTL PASS FIDELITY OK: 1443 windows, 4617 committed tokens, identical
+GATE rows_CTL PASS ROWS OK: 5816 rows (the sum of T), every W line with its '| g' picks, 5816 L lines of 8 ids and 5816 X lines - one each per row
+GATE same_CTL PASS SAME WORK: 3 requests, 4626 generated ids identical
+GATE fault_CTL PASS H line fault=absent (want absent); replay=1
+GATE env_FX PASS ENGINE OK (FX): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1
+GATE rec_FX PASS RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+GATE fid_FX PASS FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+GATE rows_FX PASS ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+GATE same_FX PASS SAME WORK: 3 requests, 4626 generated ids identical
+GATE fault_FX PASS H line fault=absent (want absent); replay=1
+GATE env_FXalt PASS ENGINE OK (FXalt): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MI
+GATE rec_FXalt PASS RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+GATE fid_FXalt PASS FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+GATE rows_FXalt PASS ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+GATE same_FXalt PASS SAME WORK: 3 requests, 4626 generated ids identical
+GATE fault_FXalt PASS H line fault=absent (want absent); replay=1
+GATE env_FXf PASS ENGINE OK (FXf): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=norollback), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT
+GATE rec_FXf PASS RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+GATE fid_FXf PASS FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+GATE rows_FXf PASS ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+GATE same_FXf PASS SAME WORK: 3 requests, 4626 generated ids identical
+GATE fault_FXf PASS H line fault=norollback (want norollback); replay=1
+GATE env_FXbroken PASS ENGINE OK (FXbroken): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=norollback), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_
+GATE rec_FXbroken PASS RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+GATE fid_FXbroken PASS FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+GATE rows_FXbroken PASS ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+GATE same_FXbroken PASS SAME WORK: 3 requests, 4626 generated ids identical
+GATE fault_FXbroken PASS H line fault=norollback (want norollback); replay=1
+GATE env_FXrep PASS ENGINE OK (FXrep): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MI
+GATE rec_FXrep PASS RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+GATE fid_FXrep PASS FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+GATE rows_FXrep PASS ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+GATE same_FXrep PASS SAME WORK: 3 requests, 4626 generated ids identical
+GATE fault_FXrep PASS H line fault=absent (want absent); replay=1
+GATE env_FXdf PASS ENGINE OK (FXdf): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=depth), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN
+GATE rec_FXdf PASS RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+GATE fid_FXdf PASS FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+GATE rows_FXdf PASS ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+GATE same_FXdf PASS SAME WORK: 3 requests, 4626 generated ids identical
+GATE fault_FXdf PASS H line fault=depth (want depth); replay=1
+GATE env_FXdb PASS ENGINE OK (FXdb): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=depth), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN
+GATE rec_FXdb PASS RECORD OK: 4 requests, 1450 windows, 4617 committed tokens
+GATE fid_FXdb PASS FIDELITY OK: 1450 windows, 4617 committed tokens, identical
+GATE rows_FXdb PASS ROWS OK: 5827 rows (the sum of T), every W line with its '| g' picks, 5827 L lines of 8 ids and 5827 X lines - one each per row
+GATE same_FXdb PASS SAME WORK: 3 requests, 4626 generated ids identical
+GATE fault_FXdb PASS H line fault=depth (want depth); replay=1
+NOTHING SWITCHES: the fixtures gate checks the port's rollback on the diagnostic engine engine-r26p0217rr in the test-only mt mode, which is never served; the daily stays P028x; a switch needs every stage-2 gate and Karl's OK
+=== 2026-11-20 14:31:13 RESULT: DONE (the port's rollback, rule (c); nothing switched; 8080 down 19 min; kernel check after: ok): FIXTURES PASS (all three conditions hold: (1) FX = FXalt byte-identical - 5811 rows compared (g, L at %.9g, X: the full row), 16 masked in the 7 fixture windows; (2) FO = CTL byte-identical - 4617 rows compared, 1199 masked in 644 natural rejections; (3) the broken variant FAILS - FXf vs FXbroken first differ in the window right after the first changed window; determinism FX = FXrep) | STRATA_IQ_MT_MIN=1 is a TEST-ONLY mode of this gate (the CPU pool forced onto its multi-row kernels, Karl 11-20); the served config keeps upstream's rule (STRATA_IQ_MT_MIN unset)

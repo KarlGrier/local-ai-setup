@@ -1,0 +1,93 @@
+=== 2026-11-11 13:04:18 an earlier attempt's outputs moved to /home/USER/ai-speed-testing/strata-compare/results/r23/pr-afetch/gap-prev-1111-130418
+=== 2026-11-11 13:04:18 PR GAP (work/r23/pr-afetch-gap/gap-pr-afetch.sh, Karl 11-11): upstream main + the PR's patch (engine-pr-afetch 4e4bd70e6821) with the helper cache on - force_check.py gen, VF, U1 F1 F2 U2, FAULT; upstream's GPU ctest entries; exact7 unset vs stock v0.2.13 (INFO) - measurements only, nothing switches
+=== 2026-11-11 13:04:18   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-11 13:01)
+=== 2026-11-11 13:04:18   files, the engine (4e4bd70e6821 at c6b3f3971f9f), the tree, build-tests, the stored exact7 reference and port_gap4.sh checked
+=== 2026-11-11 13:04:21   pr_rules selftest: 63 checks, 0 failure(s)
+=== 2026-11-11 13:04:21   CONFIG OK: FC.json = ST.json key for key + exe /home/USER/ai-speed-testing/strata-compare/engine-pr-afetch/strata (4e4bd70e6821), profile_src /home/USER/ai-speed-testing/strata-compare/strata-cstar18/data/expert-profile.bin; 41 env keys, the helper cache 3300 slots
+=== 2026-11-11 13:04:24   ctestsplit /home/USER/ai-speed-testing/strata-compare/strata-pr-afetch/build-tests: 286 registered entries = 116 without the CUDA runtime (3 interpreted) + 170 with it
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r23/pr-afetch/gap/rules.txt sha f384f75c33ad
+=== 2026-11-11 13:04:24   estimate: ~45 min with 8080 down (open 2, the seven force_check runs ~20 at ~3 min a run (VF ~2), the 170 GPU ctest entries ~17 (cap 20), exact7 ~4, the end 2); deadline 50 min for new runs after the gap opens; 8080 down ~65 min at most
+2026-11-11 13:04:24 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 1056943 (engine 1056957)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-11 13:05:42 port_gap4: gap open: test lock held (pid 1235008), 8080 stopped
+=== 2026-11-11 13:05:43 8080 down: engines left: none MemAvailable 86 GB; deadline 13:55 (50 min)
+=== 2026-11-11 13:05:43 2 force_check.py on FC.json: gen, VF (the read-back), U1 F1 F2 U2 (score --path decode), FAULT (the harness check)
+=== 2026-11-11 13:05:43 force_check gen: gen (FC.json, engine 4e4bd70e6821)
+engine pid 1235403: 41 env keys (gen) -> ENV OK
+ENV CHECK OK: 1 engine start(s) (gen): 41 env keys as configured, no other STRATA_*, the args as force_check.py builds them, binary 4e4bd70e6821
+=== 2026-11-11 13:07:48   gate rc_gen PASS force_check exit 0: long28k: 28564 prompt, 800 forced tokens
+lines gen: PASS - 14 requests, 11200 generated, 138.2 tok/s (engine), PCIe share 0.40
+SET OK: 14 items, 11200 forced tokens
+subset /home/USER/ai-speed-testing/strata-compare/results/r23/pr-afetch/gap/fc/SET-VF.json: 10 items of /home/USER/ai-speed-testing/strata-compare/results/r23/pr-afetch/gap/fc/SET.json
+=== 2026-11-11 13:07:48   counts gen: yes
+=== 2026-11-11 13:07:48 force_check VF: score with STRATA_ADAPT_FETCH=2 STRATA_ADAPT_FETCH_VERIFY=1 STRATA_ADAPT_CHECKRES=1 (FC.json, engine 4e4bd70e6821)
+engine pid 1239654: 47 env keys (score, STRATA_ADAPT_CHECKRES STRATA_ADAPT_FETCH STRATA_ADAPT_FETCH_VERIFY) -> ENV OK
+ENV CHECK OK: 1 engine start(s) (score): 47 env keys as configured, no other STRATA_*, the args as force_check.py builds them, binary 4e4bd70e6821
+=== 2026-11-11 13:09:48   gate rc_VF PASS force_check exit 0: chat8k: 800 positions
+lines VF: PASS - 10 requests, 8000 generated, 85.0 tok/s (engine), 164888 admissions in 2934 windows (56.20 per window), PCIe share 0.40
+read-back VF: PASS - 167112 admitted slots read back, 0 differ, 0 also on a helper, 0 slots not unique, 0 pending-copy targets; residency tables compared before 2816 windows, 0 mismatches
+=== 2026-11-11 13:09:48 force_check U1: score (FC.json, engine 4e4bd70e6821)
+engine pid 1243520: 44 env keys (score) -> ENV OK
+ENV CHECK OK: 1 engine start(s) (score): 44 env keys as configured, no other STRATA_*, the args as force_check.py builds them, binary 4e4bd70e6821
+=== 2026-11-11 13:12:04   gate rc_U1 PASS force_check exit 0: long28k: 800 positions
+lines U1: PASS - 14 requests, 11200 generated, 122.2 tok/s (engine), PCIe share 0.40
+=== 2026-11-11 13:12:04 force_check F1: score with STRATA_ADAPT_FETCH=1 (FC.json, engine 4e4bd70e6821)
+engine pid 1248084: 45 env keys (score, STRATA_ADAPT_FETCH) -> ENV OK
+ENV CHECK OK: 1 engine start(s) (score): 45 env keys as configured, no other STRATA_*, the args as force_check.py builds them, binary 4e4bd70e6821
+=== 2026-11-11 13:14:13   gate rc_F1 PASS force_check exit 0: long28k: 800 positions
+lines F1: PASS - 14 requests, 11200 generated, 130.3 tok/s (engine), 230517 admissions in 3996 windows (57.69 per window), PCIe share 0.40
+=== 2026-11-11 13:14:14 force_check F2: score with STRATA_ADAPT_FETCH=2 (FC.json, engine 4e4bd70e6821)
+engine pid 1252421: 45 env keys (score, STRATA_ADAPT_FETCH) -> ENV OK
+ENV CHECK OK: 1 engine start(s) (score): 45 env keys as configured, no other STRATA_*, the args as force_check.py builds them, binary 4e4bd70e6821
+=== 2026-11-11 13:16:24   gate rc_F2 PASS force_check exit 0: long28k: 800 positions
+lines F2: PASS - 14 requests, 11200 generated, 129.6 tok/s (engine), 239102 admissions in 4023 windows (59.43 per window), PCIe share 0.40
+=== 2026-11-11 13:16:24 force_check U2: score (FC.json, engine 4e4bd70e6821)
+engine pid 1256788: 44 env keys (score) -> ENV OK
+ENV CHECK OK: 1 engine start(s) (score): 44 env keys as configured, no other STRATA_*, the args as force_check.py builds them, binary 4e4bd70e6821
+=== 2026-11-11 13:18:39   gate rc_U2 PASS force_check exit 0: long28k: 800 positions
+lines U2: PASS - 14 requests, 11200 generated, 121.9 tok/s (engine), PCIe share 0.40
+=== 2026-11-11 13:18:39 force_check FAULT: score with STRATA_FORCE_FAULT=7:0.3 (FC.json, engine 4e4bd70e6821)
+engine pid 1261386: 45 env keys (score, STRATA_FORCE_FAULT) -> ENV OK
+ENV CHECK OK: 1 engine start(s) (score): 45 env keys as configured, no other STRATA_*, the args as force_check.py builds them, binary 4e4bd70e6821
+=== 2026-11-11 13:20:56   gate rc_FAULT PASS force_check exit 0: long28k: 800 positions
+lines FAULT: PASS - 14 requests, 11200 generated, 121.4 tok/s (engine), PCIe share 0.40
+=== 2026-11-11 13:20:56 3 upstream's GPU ctest entries: 170 of build-tests (both GPUs, cut at 1200 s)
+=== 2026-11-11 13:30:07   ctest gpu rc 8: 99% tests passed, 1 tests failed out of 170
+parity gpu: 167 pass / 2 skip / 1 fail / 0 not run of 170; failed: ple_parity -> FAIL
+=== 2026-11-11 13:30:08 4 exact7 pra11111304-pr (FC.json, STRATA_ADAPT_FETCH unset, pin 2500) against the stored stock v0.2.13 run g1311101804-s213 (INFO)
+pra11111304-pr-x-math   out fcf88201 (g1311101804-s213 fcf88201) =  ms/round 34.22  prompt ms 455
+pra11111304-pr-s-math   out 3159af33 (g1311101804-s213 3159af33) =  ms/round 30.88  prompt ms 455
+pra11111304-pr-x-code   out f0ee8954 (g1311101804-s213 f0ee8954) =  ms/round 23.44  prompt ms 463
+pra11111304-pr-s-code   out 7be7fe64 (g1311101804-s213 7be7fe64) =  ms/round 18.99  prompt ms 453
+pra11111304-pr-x-p2000  out 3e219376 (g1311101804-s213 3e219376) =  ms/round 39.42  prompt ms 1068
+pra11111304-pr-x-32k    out 651f56c8 (g1311101804-s213 651f56c8) =  ms/round 41.48  prompt ms 7514
+pra11111304-pr-x-112k   out a393ca0a (g1311101804-s213 a393ca0a) =  ms/round 35.35  prompt ms 25682
+exact7 pra11111304-pr: 7/7 identical to g1311101804-s213
+exact7-slots pra11111304-pr: 3238+3300 slots (5080 + 4060 Ti); g1311101804-s213: 3238+3300 -> MATCHED
+engine pid 1281523: 41 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 41 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-11 13:33:29   exact7 pra11111304-pr: every item wrote its output
+exact7 pra11111304-pr: 7/7, slots MATCHED -> PASS
+=== 2026-11-11 13:33:29 the gap's work took 27 min (deadline 50)
+=== 2026-11-11 13:33:29   gate gapend INFO the gap's steps ended 27 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-11 13:33:29   lock sweep before the end
+=== 2026-11-11 13:33:29 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-11 13:33:34 port_gap4: memory back: MemAvailable 86 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-11 13:33:57 port_gap4: no swap-out while P028x started
+2026-11-11 13:33:58 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-11 13:33:58   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-11 13:33:58 8080 was down for about 28 min; kernel check after the gap: ok
+PR GAP (work/r23/pr-afetch-gap/gap-pr-afetch.sh; rules pr_rules.py): upstream main + the PR's patch (engine-pr-afetch) on the helper-cache config (configs/FC.json); information for the PR, nothing switches
+G upstream's GPU ctest entries: FAIL - gpu: 167 pass / 2 skip / 1 fail / 0 not run of 170; failed: ple_parity
+E exact7, STRATA_ADAPT_FETCH unset (INFO): bit-identical to stock v0.2.13 (exact7 pra11111304-pr: 7/7, slots MATCHED; against g1311101804-s213)
+FC F1 (STRATA_ADAPT_FETCH=1) vs unset U1 + U2: PASS - mismatch 1.17 % vs 1.152 / 1.098 %, +0.045 pt (90 % CI -0.125..+0.228), rate rule PASS, events 0 vs [0, 0] (p 1.0), 11200 tokens over 14 requests | 14 requests, 11200 generated, 130.3 tok/s (engine), 230517 admissions in 3996 windows (57.69 per window), PCIe share 0.40
+FC F2 (STRATA_ADAPT_FETCH=2) vs unset U1 + U2: PASS - mismatch 1.071 % vs 1.152 / 1.098 %, -0.054 pt (90 % CI -0.205..+0.103), rate rule PASS, events 0 vs [0, 0] (p 1.0), 11200 tokens over 14 requests | 14 requests, 11200 generated, 129.6 tok/s (engine), 239102 admissions in 4023 windows (59.43 per window), PCIe share 0.40
+FC harness (unset + STRATA_FORCE_FAULT=7:0.3 must be REJECTED): HARNESS OK (the planted fault was REJECTED) - mismatch 1.821 %, REJECT
+  (info) U1: counts | 14 requests, 11200 generated, 122.2 tok/s (engine), PCIe share 0.40
+  (info) U2: counts | 14 requests, 11200 generated, 121.9 tok/s (engine), PCIe share 0.40
+VF read-back (STRATA_ADAPT_FETCH=2 + STRATA_ADAPT_FETCH_VERIFY=1 + STRATA_ADAPT_CHECKRES=1, first 10 items): PASS - 167112 admitted slots read back, 0 differ, 0 also on a helper, 0 slots not unique, 0 pending-copy targets; residency tables compared before 2816 windows, 0 mismatches
+NOTHING SWITCHES: information for the PR text (results/r23/pr-afetch/PR-TEXT.txt's placeholder).
+=== 2026-11-11 13:33:58 RESULT: DONE (measurements only, nothing switched; 8080 down 28 min; kernel check after: ok): GPU tests FAIL; exact7 bit-identical to stock v0.2.13; force_check F1 PASS, F2 PASS, HARNESS OK; read-back PASS

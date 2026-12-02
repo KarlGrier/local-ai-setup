@@ -1,0 +1,4 @@
+X14 REFERENCE RUN (its exit, its output file, the layout sampled) (X14ref): PASS - exit 0, ../../../results/r24/gaps/X14ref/x14-result.txt copied, 30 layout line(s) [r24 11-16 08:58]
+LIMITS (X14ref): a HARNESS CHECK only: the AVX2 binary on this 9950X3D is not the AVX-512 daily baseline, so no decode gain is predicted from the ratio; the GPU is not used (no model server runs during the step); MemAvailable's 12 GB floor and the time limit apply as in every gap.
+DECISION TEXT: X14ref runs the X14 folder's command once with 8080 stopped (a CPU-only gap) and records the worker layout it used and the output file (build and fixture hashes, ISA path, correctness, p50 / p99 per job type and config). It shows the harness works on a known machine; the pass rule (median single-expert job <= ~102 us) is judged on the i7 only, by Karl's run there.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.

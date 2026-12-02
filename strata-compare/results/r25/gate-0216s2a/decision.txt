@@ -1,0 +1,26 @@
+v0.2.16 PORT GATE 2A (work/r25/gate-0216s2a/gap-gate0216s2a.sh; rules gate0216s2a_rules.py, frozen 125df8df3090): P2 (r25-port0216-s2.json on engine-r25p0216s2: STRATA_PREFILL_V2=1, STRATA_GR_FORK=0, undeclared_tool_calls call) - correctness on the GPU; measurements only, nothing switches
+VERDICT: 2A NOT DECIDED (fixtures)
+SAMPLED (X = P2 vs R1 = the daily as served, the noise twin R2): PASS - D2(X, R1) 2.515 <= the noise bound 11.345 (band >= it whatever R2 gives)
+V2 BITS (prefill_fused_iq_test --v2 --no-timing, part 3, each card alone): 5080 PASS, 4060ti PASS
+EXACT7 (pin 2500): P2OFF = the release PASS; P2 repeats itself PASS; the repeat is THE PORT'S STAGE-2 REFERENCE (e7ref.json); the patch guards PASS (7 checked, 0 off); vs stage 1's reference (INFO): exact7 g2a11191353-p216a: 2/7, slots MATCHED
+LONG40 KL (P2H): kl2 PASS, kl3 PASS; first-token logits vs stock S16E (INFO): 0 of 40 first-token logit files differ from s16e (/home/USER/ai-speed-testing/strata-compare/results/r25/klstock-1119/pfy/s16e) - byte-identical
+FIXTURES (the speculative-path state fixtures): NOT-DECIDED - NOT RUNNABLE ON P2: work/r24/gaps/fw_harness.py's forced-path fixtures replay window records (STRATA_WINDOW_RECORD / STRATA_WINDOW_REPLAY, the r24 P1 / P2 lines of branch r24-diag2: c23e7884b + 8dc402a3b), and engine-r25p0216s2/strata carries neither (0 of 2 strings); a record / replay build of the 
+START LINES (P2's served start sqX): PASS - 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.16 prints no line for the fork)
+2A CHECKS: INCOMPLETE
+  - not run / not decided / left out: fixtures (NOT-DECIDED: NOT RUNNABLE ON P2: work/r24/gaps/fw_harness.py's forced-path fixtures replay window records (STRATA_WINDOW_RECORD / STRATA_WINDOW_REPLAY, t)
+  (info) gapend: INFO the gap's steps ended 42 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) e7_vs_s1: INFO exact7 g2a11191353-p216a: 2/7, slots MATCHED [INFO: stage 1's reference ran with the fork ON; P2 has it off - a difference is expected]
+  (info) v2line_e7: INFO the v2 kernels' start line in 3 of P2H's 3 exact7 prompt items (x-p2000 / x-32k / x-112k)
+  (info) logits_vs_s16e: INFO 0 of 40 first-token logit files differ from s16e (/home/USER/ai-speed-testing/strata-compare/results/r25/klstock-1119/pfy/s16e) - byte-identical [INFO: expected 0 of 40 - v2 bit-identical and the fork off, as KLSTOCK-RESULT-1119.md's PF0]
+  (info) e7ref: INFO the port's stage-2 exact7 reference: g2a11191353-p216a (= g2a11191353-p216b, 7/7), slots [(3238, 3300)] -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/e7ref.json
+  (info) ctestsplit: PASS ctestsplit /home/USER/ai-speed-testing/strata-compare/strata-r25p0216/build-r25-tests: 347 registered entries = 159 without the CUDA runtime (4 interpreted) + 188 with it
+  (info) ids: INFO rc 0: ids R2: 16 of 16 samples valid -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s2a/sampled/R2/score-ids.json
+  (info) score: INFO rc 0: scored 80 of 80 samples (46260 positions) in 640 s 
+  (info) sampled_decide: INFO exit 0: decision ALL PASS: X PASS
+  (info) ut_kv_host_dma_parity: PASS rc 0 in 0 s: kv_host_dma_parity: ok (both ways byte-equal) [INFO: KV host DMA stays pinned off until 2D]
+  (info) s1ref: INFO stage 1's exact7 reference g1511190823-p215a (results/r25/gate-0216s1/e7ref.json; engine 9e4ace6cd6d3): the 7 outputs are stored
+  (info) pcie_sqR1: sqR1.englog: 0.40
+  (info) pcie_sqR2: sqR2.englog: 0.40
+  (info) pcie_sqX: sqX.englog: 0.40
+NOT COVERED here (2B / 2C / 2D): decode and prompt speed, the serve suite and fence4, the live tool-call test, the mismatch guard, the server-process pins, keep=1 live, pictures, the q4 shape parity, the pinned defaults.
+NEXT: every other 2A step passed; the fixtures cannot run on P2 - planned as their own gate on a record / replay diagnostic build of the port (dropping them would be Karl's call). Nothing switches (8080 stays the daily); every line here is a proposal to Karl.

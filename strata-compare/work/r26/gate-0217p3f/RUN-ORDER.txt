@@ -1,0 +1,172 @@
+v0.2.17 P3 SPEED GATE - THE FINAL SPEED COMPARISON P3 V THE DAILY - run order (written 2026-11-23 at the desk; nothing here has
+run but the prompt client's and the rules' selftests, --dry-run (all / part A / part B) and the mock, each under
+work/r23/nogap-run.sh). From gate 2B's reviewed folder work/r25/gate-0216s2b/ (the .ready of 11-19 23:19: driver 5b21d348525f,
+config maker c57cefcf0074, client 0df9e38709ce, starter c9ca494f377a; mock 8d99951f7d33; the rules as they stand 16b59b5eb6e4 =
+the reviewed 12febffafb55 + the 11-20 18:35 evening-window override, expired) by work/r26/gate-0217p3f/scratch/make_gate0217p3f.py:
+every change is an edit counted there (159 counted edits + the common renames; 2B's shas are asserted first; P2 -> P3 is a
+word-bounded rename with the decode start tags protected; rerun it after any change, --check says what differs). NOTHING
+SWITCHES: 8080 stays the daily (P028x); the switch proposal is Karl's. NO .ready YET (Claude writes it after one review).
+
+AFTER THE REVIEW (work/day-1118/review-s1/r0217/p3f/NOTES.txt, CLEAN WITH SHOULDS; fixed 11-23 14:05-14:11 in the generator,
+every changed file backed up as <file>.before-rr):
+  S3  "EXACTLY AS SERVED" (Karl 11-19): both arms are now the served files as written - P028x.json with its --vision and vision
+      block (the daily's mtmd reader at 1,000, CPU) and r26-port0217-p3.json with its --vision and its own reader at 2,000 - +
+      INSTR (STRATA_DEBUG / DECODE_TIMING / SPEC_DEPTH = 1: the decode metric's stats lines) + their own logs. INSTR is THE ONE
+      DEVIATION, named in decision.txt's ARMS line. make_configs checks each arm = its served file beyond the log, the comment and
+      INSTR, the readers (the daily's 4829c210f71d, P3's = its strata-vision.SHA256), the two vision blocks alike beyond reader and
+      budget. The readers are this gap's binaries (ours / our_exe_pids / the lock sweep: the 2C-serve gate on P3's form); every
+      start writes rdr_TAG (the reader processes running as it served, before its client) and decision.txt's PICTURE READER line
+      says whether both arms look alike (a FLAG if not). No picture is sent.
+  S1  (a) THE DETECTOR IS THE ENGINE'S OWN #879 CHECK: a non-finite logit shows as nf_TAG (the engine's "non-finite logits (#879)"
+      line) and as the request's error ("the engine's logits became non-finite (#879)") - the rule text, the MID line, the verdict
+      line ("FINITE PASS (6 starts, the engine's #879 check)") and this file say so. The LP entries cannot show a NaN: both servers
+      drop every non-finite LP line. (b) lp_state wants the first entry to be the reply's first token and the entries to spell the
+      reply, else NOT DECIDED, named. (c) the fake server's "drop" case (the first entry dropped, the servers' way with a NaN line)
+      -> NOT DECIDED, never finite (client, rules and mock: MD). Karl's negative-control rule (11-19): the engine's detector is not
+      exercised by a broken variant here (that needs a diagnostic build) - noted for Karl.
+  L2  BUILD_UNITS (driver and starter) now also list the shape gate's sh0217-* units.
+  L1  (the parts) start a second part only after the first part's unit is inactive (its driver still holds the pid file during
+      its after-gap CPU checks: a second driver would exit 9). Moot today: the whole gate runs in one gap.
+
+WHAT CHANGED FROM 2B (Karl 11-19 / 11-21; the coordinator's brief 11-23):
+  - THE ARMS (since the review: EXACTLY AS SERVED + INSTR, see S3 above; 2B stripped the picture reader): B = the daily as served
+    (configs/P028x.json + INSTR, engine-r23afetch 153ce47d3ef0); P3 =
+    results/r26/port0217/r26-port0217-p3.json + INSTR (engine-r26p0217s2 f078f2684360: STRATA_GR_FORK=1,
+    STRATA_POOL_DEP=1, STRATA_PREFILL_V2=1, --prefill auto:16384, --max-context 262144). The start tags keep 2B's letters (B =
+    the daily, P = P3): the decode starts are still B1 P2 P3 B4 B5 P6 P7 B8 - the letter the arm, the digit the place.
+  - The same rules and words: decode 4 v 4 on the seeded six, the acceptance-adjusted metric, the verdict at slopes 2.3 / 3.03
+    / 4.2 (BETTER / WITHIN NOISE / SLOWER); cold 16K / 128K / 200K with the warm follow-ups (the read-count rule) and the
+    needles; the short prompts (the 11-07 amendment); "P3 AT LEAST AS FAST" / "P3 SLOWER" / "NOT DECIDED" per part. Line 1's
+    prefix is "SPEED" (2B's "2B").
+  - PINS3 at P3's values (35 pins + 4 keys; the fork ON, STRATA_POOL_DEP=1) on P3 and on the gate's P3.json; armenv and the
+    start lines want THE FORK ON; P3's recipe check = make_p3.py's check + build (p3_problems, copied from the 2C-serve gate on
+    P3, its text pinned), P2's = the identity gate's s2_problems; the r26 build checks (build_p3, build8, buildopts: the port's
+    tree); the window = 2B's window_ok (weekday 07:00-18:00 + workwin.py; the expired overrides kept verbatim).
+  - ADDED (Karl's insurance after the v0.2.20 desk check, results/r26/UPSTREAM-0220-DESK-1123.md): THE MID-SIZE COLD PROMPTS
+    24K / 32K / 45K, one fresh test server a size on each arm (6 starts), at the configs' own --prefill auto:16384 (2 / 2 / 3
+    chunks of 16,384; long40 read in 8K chunks), each with "logprobs": true, "top_logprobs": 20 (prompt_client.py --mid, the
+    cold prompt's form). finite_mid (REQUIRED): the ENGINE'S OWN #879 CHECK is the detector - a #879 line (nf_TAG: "#879" /
+    "non-finite" / "nonfinite" in the start's engine-log slice or server log - none in 2B's 32 server logs; the engine prints
+    "non-finite logits (#879) ... DONE nonfinite") or the request's #879 error ("became non-finite (#879)") on EITHER arm = FAIL;
+    the LP entries cannot show a NaN (both servers drop non-finite LP lines), so they are checked for what they can show (present,
+    the first the reply's first token, spelling the reply, 20 top logprobs, every value finite); a missing entry / no logprobs
+    / a start left out = NOT DECIDED. needle_mid
+    (REQUIRED): a P3 needle wrong = FAIL; a B needle wrong = a FLAG. TTFT / prompt tok/s / the first token's logprob: INFO.
+  - THE PLAIN WORDS (verdict line 7): faster / within noise / slower / not decided per part, from the part's own numbers,
+    beside the rule's words.
+  - THE TWO PARTS: --part-a = cold + warm + mid-size (24 starts), --part-b = short + decode (14 starts); no argument = the whole
+    gate (38 starts). Each part its own gap and outputs (results/r26/gate-0217p3f-a / -b; the whole: results/r26/gate-0217p3f),
+    judged on its own parts (the others say "in part A / B"; REQUIRED per part: cont_P / admits_P3 with the decode, finite_mid /
+    needle_mid with the mid-size prompts). The comparison is complete with both parts' verdicts (or the whole gate's).
+  - Names: gate0217p3f, the tag g3f, results/r26/gate-0217p3f[-a|-b], logs/r26/gate0217p3f[-a|-b], tmp/gate0217p3f.driver.pid
+    (one instance at a time, whichever part), alerts "v0.2.17 P3 speed gate[ part A|B] ..." (-a "Strata gaps" -u critical),
+    the hold tag "v0.2.17 P3 speed gate[ part A|B]". Everything else in the safety machinery is 2B's verbatim.
+
+Files (work/r26/gate-0217p3f/; sha256, first 12):
+  gap-gate0217p3f.sh      79ec92423c11  the driver: [--dry-run | --mock] [--part-a | --part-b] (exits as 2B: 0 done, 1 busy - incl.
+                                        outside the window, 2 a bad argument, 3 a kernel error, 4 port_gap4 end failed, 5 engines
+                                        still there, 6 hard refusal, 7 signal, 8 the priority rule, 9 another instance)
+  gate0217p3f_rules.py    1a4275ba4c90  the rules (docstring = the frozen rule text): pins, armenv, startlines, promptplan,
+                                        warmrender, window, decode, prompts, rules, decide, selftest (+ mid_part, plain words, parts)
+  make_configs0217p3f.py  3c38a8b20ab4  B / P3 and their checks, P3's and P2's recipe checks
+  prompt_client.py        bdcc39d6ab6b  2B's client (cold / warm / short unchanged) + --mid (the logprobs request, lp_state)
+  gate-start.sh           27946b39e283  the starter: [--part-a | --part-b] (a user unit; checks the .ready, waits for the builds /
+                                        a gap, runs a snapshot with the part, retries busy every 15 min for up to 6 h)
+  gap-mock-test.sh        d866afff117d  the driver (all parts) and the starter against stubs (scratch/mock only; not in the .ready)
+  scratch/make_gate0217p3f.py  f8caaed43bbf  the generator (--check: all six "same"; the five gate files unchanged since the
+                                        14:20 run, only the mock rewritten after it - scratch/write_mock_only.py)
+
+0. Before (check again before starting): engine-r26p0217s2 = f078f2684360 = its SHA256 file = strata-r26p0217/build-r26/strata,
+   SOURCE "v0.2.17 + 39 commits (branch r26-port0217 351f41343...)"; the tree clean; P3 = 70b7a1133538 and `make_p3.py check`
+   says P3 CHECK OK; no build-* unit active; 8080 serves the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR. Not in the same gap
+   or day-slot as the other P3 gates: each is its own gap (the starter waits for any open gap).
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/), each under nogap-run (done 11-23):
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r26/gate-0217p3f
+     bash $W/work/r23/nogap-run.sh $D/scratch/client.log $W/.venv/bin/python -I -B $D/prompt_client.py selftest $D/scratch/client-selftest
+        -> "PROMPT CLIENT SELFTEST OK: 0 failure(s)" (44 checks: 2B's 31 + the mid-size set - the plan past the chunk, the body,
+           the record and its finite state on a fake server: NaN / -inf / the #879 error / no logprobs / 5 top / a null / a bad line)
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/gate0217p3f_rules.py selftest $D/scratch/selftest
+        -> "gate0217p3f selftest: 83 checks, 0 failure(s)" (11-23 10:30; 2B's stored stage-1 numbers to the digit, GBAL v r24, the
+           real P3 / P2 pins (P2 = the negative control), make / check on the real files, a POOL_DEP-0 P3 copy, the warm render on
+           both real trees, the mid-size part on the real client's records - NaN on P3, -inf on the daily, #879, an nf_ gate, no
+           logprobs, a wrong P3 / B needle, a left-out start -, the plain words, decide incl. parts A and B, 2B's window cases)
+     bash $W/work/r23/nogap-run.sh $D/scratch/dryrunall.log /bin/bash $D/gap-gate0217p3f.sh --dry-run          (and --part-a, --part-b)
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" for all three (11-23 10:30-10:31: build_p3 / build8 / buildopts
+           PASS, CONFIG CHECK OK, 35 pins + 4 keys on P3 and P3.json, PROMPT PLAN OK incl. the mid-size set, WARM RENDER OK
+           16070 v 16070 ids)
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log /bin/bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 92 checks, ALL CHECKS PASSED" (run 6, 11-23 15:46-16:19, on the final code: mock d866afff117d, the five
+           gate files as they ran at 14:20. Run 5 failed only MD: its check expected the record's reason "do not spell the reply"
+           in the FINITE line, but the client's rc 1 leaves the start out first, so the line names "m32P1 (rc_m32P1 FAIL)" - the
+           verdict was right, SPEED NOT DECIDED (rc_m32P1, finite_mid, needle_mid). The check now wants that line, the reason in
+           the start's rec.jsonl and MID FINITE NOT DECIDED on verdict line 6; the rules untouched (frozen with the 14:20 run))
+   (After the review, 11-23 14:10-14:11: the client selftest 45 checks, 0 failures (+ the drop case); the rules' selftest 85 checks,
+   0 failures (+ the drop case, the readers line); the three dry runs 0 refusals each - CONFIG CHECK OK on the served forms, the
+   readers' shas checked. Before the review: 44 / 83 / 0 refusals; mock run 1 88 of 90 (WS frozen 35 min by another gap - its
+   900-s timeout; K2 a test-text typo, fixed); runs 2 and 3 stopped by PID after other gaps froze them - run 3 had passed every
+   scenario through SS.)
+
+2. Review, then write the .ready the starter requires (one .ready for both parts; the sha256, first 12 hex, of every file it names):
+     G=/home/USER/ai-speed-testing/strata-compare; D=$G/work/r26/gate-0217p3f; s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude <date>: <the review's result>; sha256 $(s $D/gap-gate0217p3f.sh), rules $(s $D/gate0217p3f_rules.py), mkcfg $(s $D/make_configs0217p3f.py), client $(s $D/prompt_client.py), r24 $(s $G/work/r24/gaps/r24_rules.py), cr $(s $G/work/r23/confirm-0213/confirm0213_rules.py), dclient $(s $G/work/r23/confirm-0213/confirm_client.py), switch $(s $G/work/r23/switch-gap/switch_rules.py), ru $(s $G/work/r23/port0211_rules.py), g17 $(s $G/work/r22/g17_rules.py), sq $(s $G/work/r23/sampled-qwen/sq.py), s2a $(s $G/results/r25/port0216/r25-port0216-s2.json), s2 $(s $G/results/r26/port0217/r26-port0217-s2.json), p3 $(s $G/results/r26/port0217/r26-port0217-p3.json), mkp3 $(s $G/work/r26/p3/make_p3.py), mkid $(s $G/work/r26/gate-0217id/make_configs0217id.py), s1plan $(s $G/results/r25/gate-0216s1/coldplan.json), starter $(s $D/gate-start.sh)" > $D/gap-gate0217p3f.sh.ready
+   (The other files the gap runs or reads are sha-recorded in rules.txt at the freeze and flagged by decide if they change.)
+
+3. The gate (a user unit; on a weekday). EITHER the two parts, each its own gap (either order; one at a time):
+     systemd-run --user --unit=gate0217p3f-a --description="v0.2.17 P3 speed gate part A" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217p3f/gate-start.sh --part-a
+     systemd-run --user --unit=gate0217p3f-b --description="v0.2.17 P3 speed gate part B" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217p3f/gate-start.sh --part-b
+   OR the whole gate in one gap (start by 16:05):
+     systemd-run --user --unit=gate0217p3f --description="v0.2.17 P3 speed gate" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217p3f/gate-start.sh
+   Then confirm it runs: systemctl --user status <unit> (active, its pid) and the first line of
+   results/r26/gate-0217p3f[-a|-b]-starter.log ("start (pid N): driver ... --part-a; waiting ..."). A busy refusal is retried
+   every 15 min for up to 6 h; exits 3, 5, 6, 8 and 9 are final. To stop it before the gap opens: systemctl --user stop <unit>.
+   Two part units started together queue on the lock (the second waits for the first's gap to close, then for its own window).
+
+4. TIME (minutes; 2B's measured gap 11-19/20: 48 min with 8080 down for its 32 starts; stage 1's starts 16K 57 s, 128K 83 s,
+   200K 98 s, a decode start 2.1 min; a mid-size start ~65-75 s = a server start ~53 s + a 24K-45K read at ~4,400 tok/s):
+                 starts  before the gap  8080 down EXPECTED   deadline  WORST CASE  latest weekday start (unit / begin)
+     part A      24      ~1-2            ~35 (open 1, cold+warm 25.5, mid 7.5, end 1)     45   60      16:50 / 17:00
+     part B      14      ~1-2            ~26 (open 1, short 6.5, decode 17, end 1)        40   55      16:55 / 17:05
+     whole gate  38      ~1-2            ~59 (open 1, cold+warm 25.5, mid 7.5, short 6.5, decode 17, end 1)
+                                                                                         85   105     16:05 / 16:15
+   (the deadline G3F_MAX_MIN for new steps; worst = the deadline + the longest overrun of a step begun inside its minimum - a
+   200K cold start 6 - 3 = 3, a decode start 5 - 3 = 2 - + the lock sweep and port_gap4.sh end ~8 + the open's wait ~2 +
+   slack: WORST_OVER 15 for a part, 20 for the whole; the first window check wants PRE_MIN 10 + the worst case before 18:00.)
+   The whole gate does NOT fit a gap begun at ~17:00 (its worst case is 105 min) - hence the two parts, each of which does.
+   TODAY 11-23 (the shape gap already ran, 12:54-13:57, PASS): THE WHOLE GATE IN ONE GAP - start its unit by 16:05 (the first
+     window check wants PRE_MIN 10 + the worst case 105 = 115 min before 18:00), so the gap begins by 16:15 and its worst case
+     ends by 18:00 (expected: the gap ~59 min, ends ~17:15 at a 16:15 begin). The parts stay for a day without a 105-min slot.
+
+5. Outputs (results/r26/gate-0217p3f[-a|-b]/): verdict.txt, nine lines:
+     1  SPEED[ (part A: cold, warm, mid) | (part B: short, decode)]: P3 AT LEAST AS FAST IN EVERY PART | ...: P3 SLOWER AT <parts>
+        [- and not decided: ...] | ... FAIL (named) [- and P3 SLOWER AT ...] | ... NOT DECIDED (named)
+     2  DECODE <v> (2.30 <word>, 3.03 <word>, 4.20 <word>) | DECODE: in part B
+     3  COLD 16K <v>, 128K <v>, 200K <v> | COLD: in part A          4  WARM ... | WARM: in part A
+     5  SHORT <v> | SHORT: in part B
+     6  MID 24K / 32K / 45K FINITE PASS / FAIL / NOT DECIDED (6 first tokens), NEEDLES B x/3, P3 y/3 | MID ...: in part A
+     7  PLAIN (...) faster: <parts (which measure)>; within noise: <parts>; slower: <parts>; not decided: ...; in part X: ...;
+        MID FINITE <v>, MID NEEDLES <v>
+     8  NEEDLES cold B x/y, P3 x/y; warm ...; short ...; mid ...   (INFO)
+     9  NOTHING SWITCHES: ... the switch proposal is Karl's
+   decision.txt / .json (the decode at the three slopes with raw tok/s and both guards; the cold, warm, short and MID lines with
+   their numbers; PLAIN; NEEDLES; the start lines on every counted P3 start; FETCH ADMISSIONS; WORK PER REQUEST; the checks,
+   FLAGs, NEXT), part.txt, result.txt, result-line.txt, summary.txt, gates.txt, rules.txt, configs/, englog/ (incl. TAG.env.json),
+   req/, cold/, mid/ (each mid start's record: its finite state, the first token's logprob and top 20, the needle, the chunks),
+   short/, foreign/, with_server/, P3-slices.log, lossless.txt, cont-P.txt (part B / the whole), reqplan.json, promptplan.json.
+   The starter's log: results/r26/gate-0217p3f[-a|-b]-starter.log.
+
+6. The priority-rule override (only on Karl's word): a dated reason line in
+     /home/USER/ai-speed-testing/strata-compare/tmp/gate0217p3f-priority-done
+
+7. After: tell Karl the verdict lines of both parts (verdict.txt, decision.txt). NOTHING SWITCHES; the switch proposal is Karl's.
+
+OPEN (for the review / Karl):
+  - the parts split the comparison over two gaps (two 8080 downtimes, ~35 + ~26 min expected, instead of one ~59): the decode
+    and short starts are compared inside part B's gap, the cold / warm / mid inside part A's - 2B's interleaving holds within
+    each. One gap is the cleaner form when a slot from ~16:05 is free.
+  - the mid-size TTFT / prompt tok/s are one start a side: INFO, not judged (the brief asks for the finite check and the needle).
+  - a mid start whose logprobs come back non-finite exits the client with rc 1, so the start is also "left out" (rc_TAG): the
+    line reads "SPEED FAIL (finite_mid); also not decided: rc_TAG" - the FAIL comes first.
+  - 2B's window_ok keeps its two named overrides (expired) - copied verbatim, as for the sampled gate and the 2C-serve gate.
+  - the requests asking for logprobs make the engine write LP lines (its own path, no change to the prefill); their decode
+    times are not used.

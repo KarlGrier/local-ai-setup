@@ -1,0 +1,127 @@
+{
+ "gap": "X9",
+ "title": "deadline map: B1's fixed slice with F (PCIe stamps) + I (clock pairs) + the v2 trace's per-layer host stamps",
+ "plan_ref": "GAP-SCHEDULE-1113.md row X9; PLAN-EXPERIMENTAL X9; A0 Q3 (PCIe mode auto -> 2, the copy kernel, by code reading) and section 4 F / I",
+ "kind": "fixed",
+ "schedule_min": "15",
+ "estimate_min": 12,
+ "max_min": 12,
+ "worst_over": 12,
+ "engine": "r24diag2",
+ "units": [
+  "build-r24diag2"
+ ],
+ "set": "main",
+ "lookup": "served",
+ "arms": {
+  "B": {
+   "desc": "the served switches (B1's capture form: share pinned 0.40, the lookup drafter as served, adaptation on)",
+   "env": {}
+  }
+ },
+ "steps": [
+  {
+   "tag": "XOFF",
+   "kind": "serve",
+   "form": "replay",
+   "of": "gap:B1/OFF1",
+   "arm": "B",
+   "placement": "adaptive",
+   "lookup": "served",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "XT",
+   "kind": "serve",
+   "form": "replay",
+   "of": "gap:B1/OFF1",
+   "arm": "B",
+   "placement": "adaptive",
+   "lookup": "served",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C",
+    "F",
+    "I",
+    "G"
+   ],
+   "min": 3,
+   "limit": 6,
+   "groups_opt": [
+    "VT"
+   ]
+  },
+  {
+   "tag": "XOFF2",
+   "kind": "serve",
+   "form": "replay",
+   "of": "gap:B1/OFF1",
+   "arm": "B",
+   "placement": "adaptive",
+   "lookup": "served",
+   "replay_draft": true,
+   "groups": [
+    "A",
+    "B",
+    "C"
+   ],
+   "min": 2.5,
+   "limit": 5
+  },
+  {
+   "tag": "TRC",
+   "kind": "cpu",
+   "tool": "tracecheck",
+   "args": [
+    "XT"
+   ],
+   "min": 0.3,
+   "limit": 3
+  }
+ ],
+ "decide": {
+  "min_starts": 1,
+  "compare": [
+   {
+    "name": "TRACE DISTORTION (XT vs XOFF + XOFF2)",
+    "diagnostic": true,
+    "metric": "ms_window",
+    "base_tags": [
+     "XOFF",
+     "XOFF2"
+    ],
+    "arm_tags": [
+     "XT"
+    ],
+    "contract": "none",
+    "flag_over": 0.03,
+    "note": "the same fixed slice (B1's OFF1 replayed, the same window ids); placement adaptive as in the capture, so slot counts and admissions per start are in the read-out"
+   }
+  ],
+  "readouts": {
+   "tags": [
+    "XOFF",
+    "XT",
+    "XOFF2"
+   ],
+   "note": "the map itself is built offline from XT's v2 trace (LAYER host stamps, TRAILER PCIe stamps and clock pairs) - not by this gap",
+   "stamps_clock": [
+    "XT"
+   ]
+  },
+  "limits": "engine-r24diag2 has no per-request VERIFY_TRACE dump (FORMATS.md): the map uses F (STRATA_PCIE_STAMPS=1: every window's layer-step GPU stamps), I (STRATA_CLOCK_PAIR=1: the host-GPU offset bound per window) and the v2 trace's LAYER host stamps (ns[6] per layer step) instead. The PCIe mode is the v2 trace's FILE record (pcie_mode; 2 = the copy kernel), read when the map is built. UMC counters are not readable here (X3: amd_umc not loaded, root needed) - no RAM-bus sampling interval resolves the ~190 us layer intervals: every quiet span is a CANDIDATE LOW-TRAFFIC INTERVAL, never 'idle RAM'.",
+  "text": "X9 is a DIAGNOSTIC: done when it gives a usable read-out or a documented limit. It reads B1's fixed slice once traced (XT) between two untraced replays and reports candidate low-traffic intervals with the CPU-GPU alignment uncertainty, and the trace's distortion (window ms, a FLAG above 3 %; widths are the record's). Nothing is built from it without Karl's OK.",
+  "gate_lines": {
+   "THE v2 TRACE READ BACK (XT: framing, LAYER records a window)": "trc_TRC"
+  }
+ }
+}

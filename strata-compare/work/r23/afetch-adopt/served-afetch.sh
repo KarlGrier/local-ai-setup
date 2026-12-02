@@ -14,7 +14,7 @@ set -u -o pipefail
 WS=/home/USER/ai-speed-testing/strata-compare
 CFG=$WS/configs/P028x.json; KR=$WS/work/r22
 HOLD=/home/USER/ai/deep-research/tmp/bench2.hold; LOCKPID=$WS/tmp/port-gap.lockpid
-KNOWN="f4c4f654fb24 153ce47d3ef0"   # P028x's engine-r22p028x, the fetch build engine-r23afetch
+KNOWN="f4c4f654fb24 153ce47d3ef0 f078f2684360"   # P028x's engine-r22p028x, the fetch build engine-r23afetch, P3's engine-r26p0217s2 (11-23 (Karl approved P3 as the daily; the switch by work/r26/switch-p3/served-p3.sh))
 case "${1:-}" in
   p028x)   SRC=$WS/configs/P028x.json.before-afetch2-1109; WANT_EXE=$WS/engine-r22p028x/strata; WANT_SW="";;
   afetch1) SRC=$WS/configs/P028x.json.afetch1-1109;        WANT_EXE=$WS/engine-r23afetch/strata; WANT_SW=1;;

@@ -1,0 +1,105 @@
+v0.2.16 PORT GATE 2A (correctness on the GPU) - run order (written 11-19 by a helper; Claude runs these; nothing here has run
+for real - only gate0216s2a_rules.py's selftest, make_configs0216s2a.py (s2 --write once, make / check into scratch), the
+driver's --dry-run and the --mock test ran; the one unit started was the tests build build-r25p0216s2t, CPU only, under
+nogap-run). Plan: results/r25/STAGE2-PLAN-1119.md "2A". The note: results/r25/GATE-2A-1119.md. NOTHING SWITCHES: 8080 stays
+the daily. Every verdict is a proposal to Karl.
+
+AS BUILT, 2A CANNOT REACH "2A PASS": the speculative-path state fixtures (work/r24/gaps/fw_harness.py) replay window records,
+and engine-r25p0216s2 has no STRATA_WINDOW_RECORD / STRATA_WINDOW_REPLAY (the r24 P1 / P2 lines are only in the r24 diag
+builds). The gate says so before the gap (fixtures NOT-DECIDED, "NOT RUNNABLE ON P2") and runs everything else; its best
+verdict is "2A NOT DECIDED (fixtures)". Karl decides: a record / replay build of the port with the fixture steps ported, or
+2A without the fixtures (then REQUIRED drops "fixtures" - a rule change, reviewed).
+
+Files (work/r25/gate-0216s2a/):
+  gap-gate0216s2a.sh      the driver (exit 0 done, 1 busy - incl. outside the working window, 2 a bad argument, 3 a kernel
+                          error, 4 port_gap4 end failed, 5 engines still there after 8080 stopped, 6 hard refusal, 7 signal,
+                          8 the priority rule, 9 another instance). Stage 1's machinery kept (refusals, port_gap4.sh begin /
+                          end with PG_MAY_START = the window, the test lock, the kernel-error stop and checks, 8>&- 9>&-, the
+                          priority rule, the watchdog, the deadline, per-run limits, the standing swap rule, MemAvailable,
+                          foreign GPU users, the lock sweep, test_cleanup, the pid file, the signal trap, critical "Strata
+                          gaps" alerts, --dry-run, --mock); decode / cold prompts / the read-back start / the serve suites
+                          removed (2B / 2C); added: v2's bits per card, the sampled test (the switch gap's C3), the fixtures'
+                          state, the start lines with v2's line and the fork off
+  gate0216s2a_rules.py    the rules (docstring = the frozen rule text) and tools: pins, armenv (--dump), cpuknown (stage 1's,
+                          unchanged), fixtures, render, v2log, e7outs, e7ref, bytes, window, startlines, sampled, rules,
+                          decide, selftest. IMPORTS port0211_rules.py (e7cmp, BASE_PRESENT / ABSENT), switch_rules.py
+                          (port_pins, test_form), sq.py (resolve_prompts, build_config, Renderer), make_configs0216s2a.py
+  make_configs0216s2a.py  P2 (s2 --write -> results/r25/port0216/r25-port0216-s2.json, sha256 626c7496d649...) and the arms
+                          P2H, P2OFF, ST (at run time into the gate's configs/); `sampled` checks sq.py derive's R1 / R2 / X
+  spec-s2a.json           the sampled test's spec (the switch gap's spec-port0213.json with GBAL's R1 check; X = P2)
+  gate-start.sh           the starter (a user unit): checks the .ready, waits for the three build units and any open gap, runs
+                          a snapshot of the driver, retries a busy refusal every 15 min for up to 6 h
+  gap-mock-test.sh        the driver and the starter against stubs (scratch/mock only)
+  fixtures/lasttest-1119-known.log   stage 1's CPU known-failure fixture (a copy; cpuknown's selftest reads it)
+No existing file was changed. Written: results/r25/port0216/r25-port0216-s2.json (new, never served).
+
+0. Before (done 11-19 12:22-12:36): engine-r25p0216s2 (f2a94d8c83a9; unit build-r25p0216s2) and its tests tree
+   strata-r25p0216/build-r25-tests (unit build-r25p0216s2t: build-r25p0216.sh tests with PORT_COMMITS=39 PORT_LOGS=logs-s2,
+   under nogap-run; rc 0, 697 / 697 steps, 347 registered ctest entries incl. prefill_fused_v2_test = prefill_fused_iq_test
+   --v2 --no-timing). Check again before the gap: 8080 serves the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/):
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2a/scratch/selftest.log /home/USER/ai-speed-testing/strata-compare/.venv/bin/python -I -B /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2a/gate0216s2a_rules.py selftest /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2a/scratch/selftest
+        -> "gate0216s2a selftest: 48 checks, 0 failure(s)" (11-19; real data: the s2 / s1 / old-draft configs' pins, the
+           configs on the real files, the stored gap-16 v2 output, stage 1's stored exact7 pair and e7ref.json, PF0 = S16E
+           0 of 40 and p215 vs S16E 40 of 40, the fixtures on engine-r25p0216s2 / engine-r24fe, the switch gap's stored
+           decision.json, the render of spec-s2a.json on both real server trees: identical ids, C-conv 38 / C-prose 19)
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2a/scratch/dryrun.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2a/gap-gate0216s2a.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (11-19 12:57). Writes only scratch/gate-dry,
+           scratch/gate-dry-logs, scratch/selftest-dry, scratch/rb-cache; no sampled-harness selftest, no CPU test, no lock,
+           no GPU query, no kernel check, no request to any port; the research-queue hold file is never read.
+     bash /home/USER/ai-speed-testing/strata-compare/work/r23/nogap-run.sh /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2a/scratch/mock.log /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2a/gap-mock-test.sh
+        -> "gap-mock-test: 69 checks, ALL CHECKS PASSED" (11-19 13:13; ~6 min; writes only scratch/mock; its fake engines
+           are copies of sleep named g2amock-eng, never strata*, stopped by the test)
+
+2. Review, then write the .ready the starter requires (the sha256, first 12 hex, of every file it names):
+     D=/home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2a; W=/home/USER/ai-speed-testing/strata-compare
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; sha256 $(s $D/gap-gate0216s2a.sh), rules $(s $D/gate0216s2a_rules.py), mkcfg $(s $D/make_configs0216s2a.py), spec $(s $D/spec-s2a.json), switch $(s $W/work/r23/switch-gap/switch_rules.py), ru $(s $W/work/r23/port0211_rules.py), g17 $(s $W/work/r22/g17_rules.py), sq $(s $W/work/r23/sampled-qwen/sq.py), sqstat $(s $W/work/r23/sampled-qwen/sq_stat.py), sqclient $(s $W/work/r23/sampled-qwen/sq_client.py), s1 $(s $W/results/r25/port0216/r25-port0216-s1.json), s2 $(s $W/results/r25/port0216/r25-port0216-s2.json), starter $(s $D/gate-start.sh)" > $D/gap-gate0216s2a.sh.ready
+   (The other files the gap runs are sha-recorded in rules.txt at the freeze and flagged by decide if they change.)
+
+3. Start the starter as a user unit (no argument), on a weekday, early enough (the driver's first window check wants the
+   pre-gap estimate + the worst case, 15 + 105 min, before 18:00: start by ~16:00; begin itself by 16:15):
+     systemd-run --user --unit=gate0216s2a --description="v0.2.16 gate 2A" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2a/gate-start.sh
+   Then confirm it runs: systemctl --user status gate0216s2a (active, its pid) and the first line of
+   results/r25/gate-0216s2a-starter.log ("start (pid N): ... waiting for the build units ... and for no gap being open").
+   The pre-gap part (8080 serving) takes ~10 min: the rules' selftest, the configs, the pins, the fixtures' state, the
+   sampled harness's three selftests (they write under work/r23/sampled-qwen/scratch, sq.py's own scratch), derive, the
+   sampled arms, the render, the sampled rule, the frozen rules, then the CPU ctest (~4 min at stage 1). A busy refusal (incl.
+   outside the window) is retried every 15 min for up to 6 h; exits 3, 4, 5, 6, 8 and 9 are final. To stop it before the
+   gap opens: systemctl --user stop gate0216s2a (nothing changed).
+
+4. The gap (deadline G2A_MAX_MIN = 80 min for new steps; GAP_MAX_MIN 105 for port_gap4.sh; a critical alert if the gap is
+   still open 20 min past the deadline). EXPECTED ~47 MIN WITH 8080 DOWN; WORST CASE 105 MIN:
+     step                                          expected   per-run limit (worst)              minimum to start
+     open (begin, engines gone)                    ~1         120 s wait                         -
+     2 GPU unit tests (6 programs) + v2 x 2 cards  ~4         caps 6/6/3/6/10/5, v2 10 + 10 min  10 (+ the sampled 33)
+     3 exact7 x 4 (ST, P2OFF, P2H, P2H)            ~14        8 each                             5 (+ 33)
+     4 long40 + kernel_rule2 / 3 + S16E bytes      ~9         18                                 10 (+ 33)
+     5 the sampled part: R1 / X / R2, ids, scorer  ~18        8 / 8 / 5; scorer --max-min <= 25,  33 (all or nothing:
+       (one CLI engine), sq.py decide                         watchdog +10, run limit +12        5 + 5 + 3 + 1 + 18 + 1)
+     6 the lock sweep, port_gap4.sh end            ~1         -                                  -
+   (stage 1's measured steps 11-19: unit tests 1.7 min, exact7 3.4 min a set, long40 8.7; the switch gap's sampled part
+   11-10: 18 min.) Every step before the sampled part leaves its 33 min free (the fitsr reserve). Worst case = the deadline
+   80 + the scorer's overrun past it (its --max-min is cut to the minutes left; its watchdog at +10, its run limit at +12) +
+   the end ~8 + the open's wait ~2 + slack = 105 min; begun by 16:15 it ends by 18:00.
+   A KERNEL ERROR (kwatch's marker or a failing kernel check) stops it at once: the daily back, a critical alert, exit 3,
+   kwatch NOT cleared; gates from the stop on are "seen at the stop" (NOT DECIDED, stopped), never FAIL.
+
+5. Outputs (results/r25/gate-0216s2a/): verdict.txt, five lines:
+     1  2A PASS | 2A FAIL (named) | 2A NOT DECIDED (named)     - as built: at best "2A NOT DECIDED (fixtures)"
+     2  SAMPLED PASS / FAIL / NOT DECIDED
+     3  LONG40 kl2 X, kl3 Y; N of 40 logit files differ from stock S16E (INFO)
+     4  FIXTURES NOT RUNNABLE ON P2 (...) / NOT DECIDED (no fixture steps in this gate)
+     5  NOTHING SWITCHES: 2B (speed) and 2C (...) come next, each with its own review and .ready; the daily stays P028x
+   decision.txt / .json (VERDICT, SAMPLED, V2 BITS per card, EXACT7, LONG40, FIXTURES, START LINES, the checks, INFO lines,
+   FLAGs, NEXT), e7ref.json (the stage-2 exact7 reference, only when the repeat passed), result.txt, result-line.txt,
+   summary.txt, gates.txt, rules.txt, configs/, sampled/ (spec, cfg, rule.txt, R1 / X / R2, score, decision.json),
+   englog/ (incl. TAG.env.json: each served engine's environment), ut/, cpu/, pfy/, kl-p216.txt, kl3-p216.txt, lossless.txt.
+   The starter's log: results/r25/gate-0216s2a-starter.log.
+
+6. The priority-rule override (only on Karl's word): a dated reason line in
+     /home/USER/ai-speed-testing/strata-compare/tmp/gate0216s2a-priority-done
+
+7. After: tell Karl the verdict lines (verdict.txt, decision.txt). 2B (speed) and 2C (the serve gates) are separate gates.
+   NOTHING SWITCHES.

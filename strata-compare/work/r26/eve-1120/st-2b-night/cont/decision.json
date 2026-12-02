@@ -1,0 +1,223 @@
+{
+ "rules_sha": "72e00ca64f70",
+ "gate2b": "2B FAIL (cont_P) - and P2 SLOWER AT DECODE",
+ "checks": "FAIL",
+ "names": [
+  "cont_P"
+ ],
+ "reasons": [
+  "cont_P: FAIL continuations: 3 hits, 1 misses"
+ ],
+ "missing": [],
+ "stopped": [],
+ "seen_at_the_stop": [],
+ "parts": {
+  "decode": "P2 SLOWER",
+  "cold 16k": "P2 AT LEAST AS FAST",
+  "cold 128k": "P2 AT LEAST AS FAST",
+  "cold 200k": "P2 AT LEAST AS FAST",
+  "warm 16k": "P2 AT LEAST AS FAST",
+  "warm 128k": "P2 AT LEAST AS FAST",
+  "warm 200k": "P2 AT LEAST AS FAST",
+  "short": "P2 AT LEAST AS FAST"
+ },
+ "slower_at": [
+  "decode"
+ ],
+ "not_decided": [],
+ "decode": {
+  "verdict": "P2 SLOWER",
+  "per_slope": [
+   {
+    "slope": 2.3,
+    "verdict": "WORSE",
+    "word": "SLOWER",
+    "change": -0.019603639211007162,
+    "change_ms": 0.01999562625388651,
+    "noise": 0.004101219330881976,
+    "base": 166.8441520162019,
+    "arm": 163.57339945560983,
+    "ref_tpw": 3.50249500998004
+   },
+   {
+    "slope": 3.03,
+    "verdict": "WORSE",
+    "word": "SLOWER",
+    "change": -0.019603639211007162,
+    "change_ms": 0.01999562625388651,
+    "noise": 0.004101219330881976,
+    "base": 166.8441520162019,
+    "arm": 163.57339945560983,
+    "ref_tpw": 3.50249500998004
+   },
+   {
+    "slope": 4.2,
+    "verdict": "WORSE",
+    "word": "SLOWER",
+    "change": -0.019603639211007162,
+    "change_ms": 0.01999562625388651,
+    "noise": 0.004101219330881976,
+    "base": 166.8441520162019,
+    "arm": 163.57339945560983,
+    "ref_tpw": 3.50249500998004
+   }
+  ],
+  "raw": {
+   "verdict": "WORSE",
+   "word": "SLOWER",
+   "change": -0.01960363862388559,
+   "noise": 0.016
+  },
+  "guards": {
+   "acceptance": "tokens/window 3.502 v 3.502 (+0.00 %, limit 4.45 %) ok",
+   "width": "mean window width (1 + drafts / windows) 4.367 v 4.367, at equal acceptance +0.00 % (limit 0.47 %) ok",
+   "tripped": []
+  },
+  "own_slope": 3.0610393672638874,
+  "net": -0.019603639211007162,
+  "flag": "",
+  "n": [
+   4,
+   4
+  ],
+  "left": []
+ },
+ "cold": {
+  "16k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "rate": 0.0,
+   "rate_noise": 0.01,
+   "ttft": 0.0,
+   "ttft_noise": 0.01,
+   "n": [
+    3,
+    3
+   ],
+   "left": []
+  },
+  "128k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "rate": 0.0,
+   "rate_noise": 0.01,
+   "ttft": 0.0,
+   "ttft_noise": 0.01,
+   "n": [
+    3,
+    3
+   ],
+   "left": []
+  },
+  "200k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "rate": 0.0,
+   "rate_noise": 0.01,
+   "ttft": 0.0,
+   "ttft_noise": 0.01,
+   "n": [
+    3,
+    3
+   ],
+   "left": []
+  }
+ },
+ "warm": {
+  "16k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "n": [
+    3,
+    3
+   ],
+   "left": [],
+   "p2_not_reused": [],
+   "b_not_reused": [],
+   "p2_failed": [],
+   "ttft": 0.0,
+   "ttft_noise": 0.03,
+   "rate": 0.0,
+   "rate_noise": 0.03
+  },
+  "128k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "n": [
+    3,
+    3
+   ],
+   "left": [],
+   "p2_not_reused": [],
+   "b_not_reused": [],
+   "p2_failed": [],
+   "ttft": 0.0,
+   "ttft_noise": 0.03,
+   "rate": 0.0,
+   "rate_noise": 0.03
+  },
+  "200k": {
+   "verdict": "P2 AT LEAST AS FAST",
+   "n": [
+    3,
+    3
+   ],
+   "left": [],
+   "p2_not_reused": [],
+   "b_not_reused": [],
+   "p2_failed": [],
+   "ttft": 0.0,
+   "ttft_noise": 0.03,
+   "rate": 0.0,
+   "rate_noise": 0.03
+  }
+ },
+ "short": {
+  "verdict": "P2 AT LEAST AS FAST",
+  "n": [
+   3,
+   3
+  ],
+  "left": [],
+  "ttft": 0.0,
+  "ttft_noise": 0.02,
+  "rate": 0.0,
+  "rate_noise": 0.02,
+  "save": "THE SAVE BEFORE A SHORT PROMPT (11-07 amendment: excluded from both short numbers; INFO here): median B 5 ms v P2 5 ms over 24 / 24 counted prompts - below g17's 20-ms judging floor (INFO only)"
+ },
+ "needles": {
+  "B": {
+   "cold": [
+    9,
+    9
+   ],
+   "warm": [
+    36,
+    36
+   ],
+   "short": [
+    36,
+    36
+   ]
+  },
+  "P": {
+   "cold": [
+    9,
+    9
+   ],
+   "warm": [
+    36,
+    36
+   ],
+   "short": [
+    36,
+    36
+   ]
+  }
+ },
+ "startlines": {
+  "verdict": "PASS",
+  "why": "startlines_P2: 16 of 16 counted P2 starts - 5/5 wanted lines (the v2 kernels' line among them), none unwanted, the fork OFF and v2 on in the engine's and the server's environment as each served"
+ },
+ "admissions": {
+  "verdict": "PASS",
+  "why": "admits_P2: every counted P2 decode start admitted (the fetch tier exercised); admissions per window B 0.083 v P2 0.083 (P2 / B 1.00, INFO); B1 200 in 2400 windows; B4 200 in 2400 windows; B5 200 in 2400 windows; B8 200 in 2400 windows; P2 200 in 2400 windows; P3 200 in 2400 windows; P6 200 in 2400 windows; P7 200 in 2400 windows"
+ },
+ "flags": [],
+ "result_line": "2B FAIL (cont_P) - and P2 SLOWER AT DECODE | DECODE P2 SLOWER (2.30 slower, 3.03 slower, 4.20 slower) | COLD 16K P2 AT LEAST AS FAST, 128K P2 AT LEAST AS FAST, 200K P2 AT LEAST AS FAST | WARM 16K P2 AT LEAST AS FAST, 128K P2 AT LEAST AS FAST, 200K P2 AT LEAST AS FAST | SHORT P2 AT LEAST AS FAST | NEEDLES cold B 9/9, P2 9/9; warm B 36/36, P2 36/36; short B 36/36, P2 36/36"
+}

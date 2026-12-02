@@ -1,0 +1,156 @@
+gate0216cp_rules.py - r25 (written 2026-11-20 at the desk, NOT RUN on gate data; only its selftest ran, on the stored records
+and on synthetic data): THE COUPLING GAP of the v0.2.16 port. Karl 11-20 ~07:05: "Isolate the coupling source first, then pick
+the rule." A DIAGNOSTIC gap on the diagnostic engine engine-r25p0216rr (branch r25-port0216-rr, 44 commits, never served): WHICH
+part of v0.2.16's verify window makes a KEPT row's logits depend on the REJECTED rows' tokens - the fixtures gate's NOT DECIDED
+premise (results/r25/GATE-FX-RESULT-1120.md: FX vs FXalt first differ at request 0 window 1 row 0, pos 24224, L/X) - and OF
+WHICH KIND it is (Karl's question): MODEL STATE (rejected work reaches a kept row's recurrent / GDN state, KV, PLE history,
+logits or sampling AS DATA: the FAIL kind) or CACHE / PLACEMENT (it only changes which cache slot, device or kernel shape serves
+a kept row: rounding only, judged with the divergence rule). The driver: work/r25/gate-0216cp/gap-gate0216cp.sh (started by
+gate-start.sh); the record harness: work/r25/gate-0216fx/fwfx.py (READ ONLY); the client: work/r23/confirm-0213/confirm_client.py
+(r24 A1's fallback set). Written down BEFORE any run; the driver freezes this text (and the sha256 of every file the gap runs)
+into the gap's rules.txt before the gap opens; `decide` flags a later change. NOTHING SWITCHES: 8080 stays the daily.
+
+THE SUSPECTS (the desk: results/r25/GATE-CP-1120.md has the source lines), each with the EXISTING engine switch that removes
+it and its class. CLASS = the mechanism: PLACEMENT = which kernel shape / device / split computes a kept row (its own inputs and
+weights; only the float addition order moves: rounding-level); CACHE = which cache slot or resident copy serves it (the same
+bytes: bit-neutral); MODEL STATE = a kept row's computation reads data derived from another row's tokens.
+  mt   THE CPU POOL'S GROUP-SIZE RULE (#152). The pool computes each CPU expert once per window over the nt window rows routed to
+       it; at nt = 1 ggml's one-token dot (or the 512-bit one-token rows), at nt >= 2 the multi-token 16-lane kernels, which
+       "round differently alone than in a group". A rejected row routed to a kept row's CPU expert changes nt. Switch
+       STRATA_IQ_MT_MIN=1 (the multi-token kernels for every group, gate/up and the IQ4_NL down rows: each token's rows the
+       same alone and in a group). Class PLACEMENT (kernel shape) -> rounding-level. The PRIME suspect: the engine's own
+       comment says greedy output "can depend on how many drafts a verify window held".
+  old  THE GPU EXPERTS' MULTI-ENTRY KERNELS (CUDA0's resident set and CUDA1's 3300 helper experts: native_expert_grouped, up to
+       4 entries a pass; per entry the same calls in the same order BY DESIGN). Switch STRATA_OLD_IQ_MMVQ=1 (the per-column /
+       per-entry kernels, "bitwise equal to the new ones"). Class PLACEMENT (kernel shape) -> rounding-level. Not expected.
+  att  THE QSA SPLIT TENSOR-CORE ATTENTION (P2: STRATA_QSA_SPLIT_ATTN=1): a row's own selected cells split over up to 20
+       blocks, the count from n_q and the SM count only. Switch STRATA_QSA_SPLIT_ATTN=0 (qsa_decode_attn_batch). The block
+       selection (scores, top-k) is per row and reads only the row's completed blocks and the dead key; no switch makes the
+       attention dense. Class: row-independent by design; if this pair alone removes the coupling, a row reads another row's
+       K/V or partials -> MODEL STATE (suspected: desk before any rule). Not expected.
+  dec  THE BATCHED (MULTI-ROW) DENSE LAUNCHES (STRATA_DEC_BATCH, default on: the PLE projections, the residual writes, the QSA
+       projections / norm-RoPE / K-V and indexer appends, the router, the combine - "every row's arithmetic is the single-token
+       call's"). Switch STRATA_DEC_BATCH=0 (token by token). Class: row-wise by design; if this pair alone removes it, a
+       batched kernel reads across rows -> MODEL STATE (suspected: desk). Not expected.
+  NOT SWITCHED (no switch, or not active at the first changed window; named in the note): KV streaming (--kv-resident 32768:
+  CACHE, exact copies; nothing is evicted below 32768 cells, request 0 is at 24224), the expert cache (PROFILE, no eviction,
+  --adapt-swaps 0, STRATA_ADAPT_FETCH=0: no admission in a window; frozen, CACHE), the device plan (E-6: off here - it needs
+  STRATA_VERIFY_DEVICE_PLAN=1, which P2 does not set), the pool's task split (bit-neutral by pool_determinism), STRATA_ROUTE_TAIL_SKIP (pinned 0; on, it would be MODEL
+  STATE), the GDN recurrence and conv (token by token from the window's untouched state), the PLE history (row by row), the HC
+  read, the head and the dense mmvq (per column at a fixed T).
+
+THE FORM. Every arm = the fixtures gate's replay arm (P2's test form, results/r25/port0216/r25-port0216-s2.json, switch_rules.py
+test_form; exe engine-r25p0216rr/strata; THE FROZEN FORM --expert-cache 2500 --pcie-frac 0 --adapt-swaps 0 and
+STRATA_ADAPT_FETCH=0; STRATA_DEBUG=1; the lookup as served (--spec 7); STRATA_WINDOW_REPLAY = its source,
+STRATA_WINDOW_RECORD = rec/TAG.wrec, STRATA_WINDOW_RECORD_LOGITS=8) + ITS SWITCH SET, nothing else; no STRATA_WINDOW_FAULT.
+THE SOURCES are the fixtures gate's stored files (run 2, 11-20 02:06-02:26; sha256 pinned in SOURCES below), copied into the gap's
+own folder before it opens: fw/FX.wrec, fw/FXalt.wrec, fw/FXalt.changes.json (the 7 fixture windows' 12 rejected rows), and as
+references ref/rec/FX.wrec / ref/rec/FXalt.wrec (that gate's own FX / FXalt replays) and ref/req/RECL/rec.jsonl (its client's ids).
+FIDELITY: a replay forces the recorded windows (rows, accepted count, bonus); the engine never compares its own picks with the
+record, so a switch that changes the arithmetic still follows them (its MISMATCH line is about windows / tokens / finish only). If
+a switched replay refuses or mismatches anyway (line_ / fid_ FAIL), its pair is NOT AVAILABLE, named; the fallback is a NEXT gap:
+a fresh record under that switch (RECL_sw, live), fwfx.py fixtures on it (the same alt writer), then its FX / FXalt pair.
+
+0 BEFORE THE GAP (no GPU; REQUIRED; a failure is a refusal before anything starts):
+  build_rr, buildopts_rr   as the fixtures gate (engine e14b5649ca2b = its SHA256 file = strata-r25p0216rr/build-rr/strata;
+             SOURCE "v0.2.16 + 44 commits (branch r25-port0216-rr HEAD)"; the tree clean; build-rr's configure log 8-row windows and
+             STRATA_DIAG_FAULTS=ON; CMakeCache DIAG_FAULTS ON, OWN_CPU_QUANT OFF, no MMQ; the X / %.9g formats in the binary)
+  src        `sources`: the six stored files = their pinned sha256, copied, the copies identical; the four records complete
+             (fwfx validate); the changes file's first window (decode order) = request 0 window 1, kept 1 (pos 24224); and THE
+             PREMISE ON THE STORED REFERENCES: this file's rule on ref FX vs ref FXalt says KEPT (the coupling to isolate)
+  cfg        `configs make` + `configs check`: every arm = its recipe now; P2 = its recipe of the s1 config (gate 2B's
+             make_configs0216s2b.py s2_problems, read only); every arm differs from P2's test form ONLY by the exe, the log, the
+             comment, the frozen form, STRATA_DEBUG, its record / replay / logits keys and its switch set (each switch's value
+             different from P2's)
+  pins       PINS2 on r25-port0216-s2.json (gate 2B's gate0216s2b_rules.py pin_problems, read only)
+  reqplan    confirm0213_rules.py plan (its fallback set: R1-s1, R4-s1, R4-s2 - r24 A1's)
+1 THE ARMS (each a fresh test server on 127.0.0.1:8081; the required eleven in this order, then the optional one as time allows):
+    FX0               replay FX, no switch: THE BASELINE IN THIS GAP - bit for bit the fixtures gate's stored FX replay means
+                      this gap reproduces it, so the stored pair's KEPT (the coupling) holds here
+    FXmt FXaltmt      replay FX / FXalt + STRATA_IQ_MT_MIN=1                  the pair "mt"   (the prime suspect first)
+    FXall FXaltall    replay FX / FXalt + all four switches                   the pair "all"  (THE CONTROL: the premise CAN hold)
+    FXold FXaltold    + STRATA_OLD_IQ_MMVQ=1                                  the pair "old"
+    FXatt FXaltatt    + STRATA_QSA_SPLIT_ATTN=0                               the pair "att"
+    FXdec FXaltdec    + STRATA_DEC_BATCH=0                                    the pair "dec"
+    FXallrep          replay FX + all four (optional INFO: determinism under the control's switches)
+  EVERY START: envchk (exactly one engine of engine-r25p0216rr's sha, the config's env exactly - its switches included - and no
+  other STRATA_* key, 2 GPUs, argv = [exe, --serve, *the config's args with its user_args last], the parent server.py names the
+  config); lines (exactly one "engine started" line = the config's command line, the EXACT-sampling line, no fatal line, no PCIe
+  probe / share line, no fetch line and no admissions, the slot counts, the record's start line, the replay's start line naming
+  its source, one "replayed recorded request" line per recorded request, no refusal / MISMATCH / STOPPED line, no
+  STRATA_WINDOW_FAULT line); the driver's watch (foreign GPU users, the standing swap rule, the 12 GB floor, the time limit, a
+  leftover, a kernel check). EVERY RECORD (CPU, during the gap): rec_ (fwfx validate), fault_ (no fault key), fid_ (its own
+  record = its source's windows), rows_ (one L line of K = 8 ids and one X line for every row, every W line's '| g' picks), same_
+  (the client's generated ids = the fixtures gate's RECL's).
+2 THE RULE, per pair (CPU, after the gap; fwfx.py twin with fw/FXalt.changes.json, and the first changed window's rows read
+  directly). THE FIRST CHANGED WINDOW = the changes file's first window in decode order (request 0 window 1, kept 1 at the desk).
+    REMOVED  every kept row of the first changed window (row 0 there) BYTE-IDENTICAL in the two records: its '| g' pick, its L line
+             (8 ids at %.9g) and its X line (the full-row hash), and nothing differs before that window -> THIS SWITCH SET REMOVES
+             THE COUPLING THERE. (review 11-20 MUST 1) The pair is then judged over THE WHOLE REPLAY too (fwfx twin): identical
+             everywhere = a CLEAN removal; otherwise "REMOVED AT THE FIRST CHANGED WINDOW, THE PAIR DIFFERS LATER" with its first
+             later difference and fwfx's class - after / ambiguous: a leak reading (the MODEL STATE kind), in-window: another
+             source at a later changed window. If the CPU rule were the only source, a removing pair must be identical
+             everywhere: the committed state after each changed window is then bit-equal (and requests 2-3's KV streaming is exact
+             copies)
+    KEPT     a kept row of the first changed window differs (g, L or X) -> the coupling survives this switch set
+    NA       an arm of the pair not ok (any start or record gate), not compared, NOT TWINS, a kept row without its L / X line, or a
+             difference BEFORE the first changed window (non-determinism)
+  EVIDENCE that the coupling is present IN THIS GAP (needed before a removal counts): FX0 byte-identical to the stored FX
+  ("cross": then the stored pair's KEPT holds here), or any pair of this gap KEPT.
+  INFO beside it, never deciding: the twin class over the whole replay of a KEPT pair; "bits": each switch arm's FX against the fixtures gate's stored FX replay (does the
+  switch move any bit on this replay); FXall against FXallrep; "base": this rule on the stored FX vs FXalt (KEPT: the finding
+  being isolated).
+THE VERDICT (verdict.txt line 1), read in this order - the first that applies decides:
+  1 COUPLING GAP NOT AVAILABLE (named): a required pre-gap check; a stop (kernel error, the priority rule); the slot counts not
+    equal across the ok starts; every pair NA
+  2 COUPLING NOT DECIDED (contradiction): a single switch's pair REMOVED while the ALL pair is KEPT
+  3 COUPLING NOT DECIDED (no evidence in this gap): a pair REMOVED, but no pair of this gap KEPT and FX0 not byte-identical to
+    the stored FX - the coupling is not shown to be present here
+  4 COUPLING REMOVED AT THE FIRST CHANGED WINDOW (by <s>); THE PAIR DIFFERS LATER: <class> at <first later difference> - not
+    isolated: desk (MUST 1): a single pair REMOVED there whose whole replay is not identical
+  5 COUPLING ISOLATED: <the suspect(s) whose single-switch pair is REMOVED, every one identical over the whole replay> (with its
+    class) - one clean removal, with the evidence, is enough; the ALL control need not have run
+  6 COUPLING REMOVED AT THE FIRST CHANGED WINDOW ONLY BY ALL FOUR TOGETHER; THE PAIR DIFFERS LATER: ... - desk: no single pair
+    REMOVED, all four single pairs KEPT, the ALL pair REMOVED there but not identical over the whole replay
+  7 COUPLING ISOLATED TO A COMBINATION: no single pair REMOVED, all four single pairs KEPT, the ALL pair REMOVED and identical
+    over the whole replay
+  8 COUPLING NOT ISOLATED (the ALL control removes it; no single pair that ran does; not available: ...): some single pair NA
+    (the ALL pair's later difference named beside it)
+  9 COUPLING NOT ISOLATED (it survives all four switches at once: another source - desk): the ALL pair KEPT, no single REMOVED
+  10 COUPLING GAP NOT AVAILABLE (no single pair removes it and the ALL control is not available: ...)
+  (review LOW 4) Beside 4 / 5: more than one single pair REMOVED -> "[FLAG: more than one single switch removes it: desk]" on
+  line 1 and a FLAG line in decision.txt (two sources or an overlap).
+  Line 2 KARL'S QUESTION: only a CLEAN removal answers it - mt / old: PLACEMENT, rounding-level (the divergence rule); att / dec:
+  MODEL STATE suspected (desk before any rule); a clean combination: each class; a removal that differs later: not answered (the
+  later difference's reading named); otherwise not answered by this gap. Lines 3-6: the RULE per pair (with the whole replay for
+  a removal), the rest of each pair, the bits INFO, the determinism INFO; line 7 NOTHING SWITCHES. Lines 1-4 go to Karl.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19; every gate subcommand takes --gate --gates):
+  configs make OUTDIR --out O --log-dir D [--no-sha] / configs check OUTDIR [--no-sha]   pins CONFIG   window MINUTES
+  sources OUT [--from DIR --pins F]   envchk EXE CONFIG --sha S [--mock-env F]   lines TAG CONFIG ENGLOG [SERVERLOG...] --facts F
+  samework OUT TAG   source OUT TAG   arms [required|optional|all]   twins OUTDIR   rules OUT   decide OUTDIR [--quiet]
+  selftest SCRATCH
+
+THE FILES (sha256, first 12):
+  3ddb3c242062  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/gap-gate0216cp.sh
+  08c0701ecf83  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/gate0216cp_rules.py
+  d9f054223dc3  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216cp/gate-start.sh
+  b80a85fe3387  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216fx/fwfx.py
+  916d62d5af71  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216fx/gate0216fx_rules.py
+  4322800c3fda  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/fw_harness.py
+  fd0e6ef0b75b  /home/USER/ai-speed-testing/strata-compare/work/r24/gaps/r24_rules.py
+  12febffafb55  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2b/gate0216s2b_rules.py
+  c57cefcf0074  /home/USER/ai-speed-testing/strata-compare/work/r25/gate-0216s2b/make_configs0216s2b.py
+  c83670c447b4  /home/USER/ai-speed-testing/strata-compare/work/r23/switch-gap/switch_rules.py
+  d256719406fa  /home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213/confirm0213_rules.py
+  ed7535323dbe  /home/USER/ai-speed-testing/strata-compare/work/r23/confirm-0213/confirm_client.py
+  d846c1338b8e  /home/USER/ai-speed-testing/strata-compare/work/r23/switch-gap/c2_client.py
+  355cac03de46  /home/USER/ai-speed-testing/strata-compare/work/r23/afetch-gap/afetch_rules.py
+  9b7b4c46ca45  /home/USER/ai-speed-testing/strata-compare/bringup/lib/with_server.sh
+  97a4dd325fd3  /home/USER/ai-speed-testing/strata-compare/bringup/lib/srv.sh
+  ce802952abb9  /home/USER/ai-speed-testing/strata-compare/bringup/lib/kcheck.sh
+  18456d4f1599  /home/USER/ai-speed-testing/strata-compare/work/r22/port_gap4.sh
+  7f40ad3a8049  /home/USER/ai-speed-testing/strata-compare/work/r24/schedule/workwin.py
+  21c44dd9cefe  /home/USER/ai-speed-testing/strata-compare/results/r25/port/build-r25p0216rr.sh
+  69cffe2c9ac1  /home/USER/ai-speed-testing/strata-compare/results/r25/port0216/r25-port0216-s1.json
+  626c7496d649  /home/USER/ai-speed-testing/strata-compare/results/r25/port0216/r25-port0216-s2.json

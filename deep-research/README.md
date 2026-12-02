@@ -296,7 +296,7 @@ phase: budget the subagents' wrap-up overrun into the fair share (in both 60-min
 | what | where |
 |---|---|
 | launcher (profiles deep / baseline) | `run-ldr.sh` |
-| LDR patches (+ apply/revert, regenerate) | `patches/ldr/` (`apply.sh`, `make-patches.sh`); pristine copy for baseline runs: `baseline/site/` |
+| LDR patches (+ apply/revert/status) | `patches/ldr/` (`apply.sh`; `make-patches.sh` retired 11-30 as `make-patches.sh.retired-1130`: it predated 0004-0007 and would break the series; regenerate one patch by hand and check with `apply.sh status`); pristine copy for baseline runs: `baseline/site/` |
 | LDR's SearXNG | `searxng/` (`searxng.sh`, `settings.yml`, `settings.baseline.yml`, crash reproductions in `tests/`) |
 | proxy (call log, context guard) | `tools/strata-proxy.py`, log `logs/llm-calls.jsonl` |
 | research client / benchmark / tests | `tools/ldr-client.py`, `tools/bench.py`, `tools/queue-measure.sh`, `tools/extract-effort-test.py`, `tools/verify-effort-compare.py`, `tools/workers-compare.py`, `tools/strata-idle.py` |

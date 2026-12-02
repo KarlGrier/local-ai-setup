@@ -1,0 +1,68 @@
+=== 2026-11-20 01:52:22 v0.2.16 FIXTURES GATE, RULE (c) (work/r25/gate-0216fx/gap-gate0216fx.sh): the port's rollback on the diagnostic engine engine-r25p0216rr in the fixtures' frozen form - RECL, then the replays FO CTL FX FXalt FXf FXbroken FXrep (+ FXdf FXdb, optional) - FX = FXalt byte-identical, the premise, the negative control; nothing switches
+=== 2026-11-20 01:52:22   the working window: a 54-min run from Fri 01:52 ends 02:46, inside a window Karl opened (ok: work window (Karl 11-19 22:30: open night - keep working through Friday's queue overnight, desk work included (overrides the 18:00 pause)
+=== 2026-11-20 01:52:22   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-20 01:45)
+=== 2026-11-20 01:52:22   gate build_rr PASS engine-r25p0216rr e14b5649ca2b = v0.2.16 + 44 commits (branch r25-port0216-rr d35067a2b4edc2f35f352e39e7d6e5f6815e341d: r25-port0216 981f2ab47 + the r24 P2 window record / replay ported + STRAT
+=== 2026-11-20 01:52:22   gate buildopts_rr PASS build-rr: 8-row windows, STRATA_DIAG_FAULTS=ON (configure + cache), OWN_CPU_QUANT off, no MMQ; the binary holds the fault line and the X / %.9g formats
+=== 2026-11-20 01:52:22   files, the engine (e14b5649ca2b), the tree and port_gap4.sh checked
+=== 2026-11-20 01:52:23   gate0216fx selftest: 40 checks, 0 failure(s)
+=== 2026-11-20 01:52:23   CONFIG CHECK OK: 10 arms = P2's test form (r25-port0216-s2.json, its recipe of the s1 config) on engine-r25p0216rr in the frozen form (--expert-cache 2500 --pcie-frac 0 --adapt-swaps 0, STRATA_ADAPT_FETCH=0) + STRATA_DEBUG=1 + each arm's record / replay / logits (8) / fault keys, nothing else; the engine = its SHA256 file
+r25-port0216-s2.json: all 27 pins and all 4 keys (gate 2B's PINS2) -> PASS
+=== 2026-11-20 01:52:24   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen into /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216fx/rules.txt: 21 files' sha256
+=== 2026-11-20 01:52:24   estimate: ~22 min with 8080 down (open 1, 8 required starts ~2.5 each, the end 1; the optional pair ~5 more); deadline 32 min for new steps after the gap opens; 8080 down 49 min at most; the pre-gap work ~1 min before it (8080 serving)
+=== 2026-11-20 01:52:24   the working window: a 49-min run from Fri 01:52 ends 02:41, inside a window Karl opened (ok: work window (Karl 11-19 22:30: open night - keep working through Friday's queue overnight, desk work included (overrides the 18:00 pause)
+2026-11-20 01:52:24 port_gap4: hold set; waiting for the running research run to finish
+run-strata: not running
+2026-11-20 01:53:10 port_gap4: gap open: test lock held (pid 3137800), 8080 stopped
+=== 2026-11-20 01:53:10 8080 down: engines left: none MemAvailable 87 GB; deadline 02:25 (32 min)
+=== 2026-11-20 01:53:10 server gfx11200152-RECL (RECL.json)
+server ready (guard pid 3137995, server pid 3138010) load_time_s 15.355470402 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gfx11200152-RECL_20261120T015312.log
+engine pid 3138031: binary e14b5649ca2b, 54 STRATA_* keys, 43 args
+ENGINE CHECK FAILED (RECL) - the start is not the arm: pid 3138031: its argv is not [exe, --serve, *the config's args]
+RECL chain rc 1
+RECL: the engine's command line is not the config's -> FAIL
+=== 2026-11-20 01:54:02   gate start_RECL INFO RECL chain rc 1; 0 client record(s)
+=== 2026-11-20 01:54:02   gate rc_RECL FAIL the client chain ended rc 1 - the start is left out
+  RECORD INVALID: no request
+  H line fault=absent (want absent); replay=0 -> PASS
+=== 2026-11-20 01:54:02   gate fix_FIX FAIL not built: RECL did not run clean (env FAIL, line FAIL, rec FAIL)
+=== 2026-11-20 01:54:02 the fixtures could not be built: no further GPU step (NOT AVAILABLE)
+=== 2026-11-20 01:54:02   gate skip_FO INFO not run: the fixtures could not be built (fix_FIX)
+=== 2026-11-20 01:54:02   gate skip_CTL INFO not run: the fixtures could not be built (fix_FIX)
+=== 2026-11-20 01:54:02   gate skip_FX INFO not run: the fixtures could not be built (fix_FIX)
+=== 2026-11-20 01:54:02   gate skip_FXalt INFO not run: the fixtures could not be built (fix_FIX)
+=== 2026-11-20 01:54:02   gate skip_FXf INFO not run: the fixtures could not be built (fix_FIX)
+=== 2026-11-20 01:54:02   gate skip_FXbroken INFO not run: the fixtures could not be built (fix_FIX)
+=== 2026-11-20 01:54:02   gate skip_FXrep INFO not run: the fixtures could not be built (fix_FIX)
+=== 2026-11-20 01:54:02 the gap's work took 0 min (deadline 32)
+=== 2026-11-20 01:54:02   gate gapend INFO the gap's steps ended 0 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-20 01:54:02   lock sweep before the end
+=== 2026-11-20 01:54:02 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-20 01:54:08 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-20 01:54:22 port_gap4: no swap-out while P028x started
+2026-11-20 01:54:22 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-20 01:54:22   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-20 01:54:22 8080 was down for about 1 min; kernel check after the gap: ok
+  twins: det: -; ctl: -; fx: -; blind: -; info_broken: -; info_depth: -
+  twin_det NOTAVAIL FX vs FXrep: not compared (a record or the changes file missing)
+  twin_ctl NOTAVAIL FO vs CTL: not compared (a record or the changes file missing)
+  twin_fx NOTAVAIL FX vs FXalt: not compared (a record or the changes file missing)
+  twin_blind NOTAVAIL FXf vs FXbroken: not compared (a record or the changes file missing)
+  twin_info_broken INFO FX vs FXbroken: not compared (a record or the changes file missing)
+  twin_info_depth INFO FXdf vs FXdb: not compared (a record or the changes file missing)
+THE FIXTURES GATE (rule (c), the coordinator's 11-20 decisions): FIXTURES NOT AVAILABLE (RECL: env_RECL, line_RECL, rec_RECL, rc_RECL FAIL; FO: skipped; CTL: skipped; FX: skipped; FXalt: skipped; FXf: skipped; FXbroken: skipped; FXrep: skipped; fix_FIX FAIL: not built: RECL did not run clean (env FAIL, line FAIL, rec FAIL); twin det (FX vs FXrep) not compared; twin ctl (FO vs CTL) not compared; twin fx (FX vs FXalt) not compared; twin blind (FXf vs FXbroken) not compared)
+
+ARMS: RECL env_RECL, line_RECL, rec_RECL, rc_RECL FAIL; FO skipped; CTL skipped; FX skipped; FXalt skipped; FXf skipped; FXbroken skipped; FXrep skipped; FXdf env_FXdf not written, line_FXdf not written, rec_FXdf not written, fault_FXdf not written, fid_FXdf not written, rows_FXdf not written, same_FXdf not written; FXdb env_FXdb not written, line_FXdb not written, rec_FXdb not written, fault_FXdb not written, fid_FXdb not written, rows_FXdb not written, same_FXdb not written
+SLOTS: none read
+PAIR det (FX vs FXrep): not compared
+PAIR ctl (FO vs CTL, masked by CTLalt.changes.json): not compared
+PAIR fx (FX vs FXalt, masked by FXalt.changes.json): not compared
+PAIR blind (FXf vs FXbroken, masked by FXalt.changes.json): not compared
+PAIR info_broken (FX vs FXbroken, masked by FXalt.changes.json) INFO: not compared
+PAIR info_depth (FXdf vs FXdb, masked by FXalt.changes.json) INFO: not compared
+GATE fix_FIX FAIL not built: RECL did not run clean (env FAIL, line FAIL, rec FAIL)
+GATE rec_RECL FAIL RECORD INVALID: no request
+GATE fault_RECL PASS H line fault=absent (want absent); replay=0
+NOTHING SWITCHES: the fixtures gate checks the port's rollback on the diagnostic engine engine-r25p0216rr, which is never served; the daily stays P028x; a switch needs every stage-2 gate and Karl's OK
+=== 2026-11-20 01:54:22 RESULT: DONE (the port's rollback, rule (c); nothing switched; 8080 down 1 min; kernel check after: ok): FIXTURES NOT AVAILABLE (RECL: env_RECL, line_RECL, rec_RECL, rc_RECL FAIL; FO: skipped; CTL: skipped; FX: skipped; FXalt: skipped; FXf: skipped; FXbroken: skipped; FXrep: skipped; fix_FIX FAIL: not built: RECL did not run clean (env FAIL, line FAIL, rec FAIL); twin det (FX vs FXrep) not compared; twin ctl (FO vs CTL) not compared; twin fx (FX vs FXalt) not compared; twin blind (FXf vs FXbroken) not compared)

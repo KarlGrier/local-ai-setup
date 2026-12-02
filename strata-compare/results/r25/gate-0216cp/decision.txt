@@ -1,0 +1,80 @@
+THE COUPLING GAP (Karl 11-20: isolate the coupling source first, then pick the rule): COUPLING ISOLATED: mt = the CPU pool's group-size rule (#152) (STRATA_IQ_MT_MIN=1 removes it alone; class PLACEMENT) - request 0 window 1 (pos 24224, T 4, kept 1): kept row(s) 0..0 byte-identical (g, L at %.9g, X) - the coupling is gone there; identical over the whole replay; the evidence here: old KEPT, att KEPT, dec KEPT, FX0 = the stored FX bit for bit
+KARL'S QUESTION: PLACEMENT - mt: the CPU pool picks the one-token or the multi-token kernel by how many window rows share a CPU expert: the kept row's own inputs and weights, a different float addition order - rounding-level, judged with the divergence rule. Rejected work changes no kept row's inputs; it moves which kernel shape computes it, so the kept rows' state bits move at the rounding level only (rounding-level: the divergence rule)
+
+ARMS: FX0 ok; FXmt ok; FXaltmt ok; FXall ok; FXaltall ok; FXold ok; FXaltold ok; FXatt ok; FXaltatt ok; FXdec ok; FXaltdec ok; FXallrep ok
+SLOTS: FX0 (3238, 3300), FXmt (3238, 3300), FXaltmt (3238, 3300), FXall (3238, 3300), FXaltall (3238, 3300), FXold (3238, 3300), FXaltold (3238, 3300), FXatt (3238, 3300), FXaltatt (3238, 3300), FXdec (3238, 3300), FXaltdec (3238, 3300), FXallrep (3238, 3300)
+PAIR mt (FXmt vs FXaltmt; STRATA_IQ_MT_MIN=1): REMOVED - request 0 window 1 (pos 24224, T 4, kept 1): kept row(s) 0..0 byte-identical (g, L at %.9g, X) - the coupling is gone there; identical over the whole replay; the rest: identical everywhere (5606 rows compared, 12 masked)
+PAIR all (FXall vs FXaltall; STRATA_IQ_MT_MIN=1, STRATA_OLD_IQ_MMVQ=1, STRATA_QSA_SPLIT_ATTN=0, STRATA_DEC_BATCH=0): REMOVED - request 0 window 1 (pos 24224, T 4, kept 1): kept row(s) 0..0 byte-identical (g, L at %.9g, X) - the coupling is gone there; identical over the whole replay; the rest: identical everywhere (5606 rows compared, 12 masked)
+PAIR old (FXold vs FXaltold; STRATA_OLD_IQ_MMVQ=1): KEPT - request 0 window 1 (pos 24224, T 4, kept 1): kept row 0 (L/X) differ - the coupling is still there; the rest: first difference in-window at request 0 window 1 row 0 (pos 24224): L/X differ; 5559 of 5606 compared rows differ; differing rows: req 0 window 1 row 0 (L/X), req 0 window 2 row 0 (L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (L/X)
+PAIR att (FXatt vs FXaltatt; STRATA_QSA_SPLIT_ATTN=0): KEPT - request 0 window 1 (pos 24224, T 4, kept 1): kept row 0 (L/X) differ - the coupling is still there; the rest: first difference in-window at request 0 window 1 row 0 (pos 24224): L/X differ; 5559 of 5606 compared rows differ; differing rows: req 0 window 1 row 0 (L/X), req 0 window 2 row 0 (L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (L/X)
+PAIR dec (FXdec vs FXaltdec; STRATA_DEC_BATCH=0): KEPT - request 0 window 1 (pos 24224, T 4, kept 1): kept row 0 (L/X) differ - the coupling is still there; the rest: first difference in-window at request 0 window 1 row 0 (pos 24224): L/X differ; 5559 of 5606 compared rows differ; differing rows: req 0 window 1 row 0 (L/X), req 0 window 2 row 0 (L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (L/X)
+PAIR base (ref:FX vs ref:FXalt): KEPT - request 0 window 1 (pos 24224, T 4, kept 1): kept row 0 (L/X) differ - the coupling is still there; the rest: first difference in-window at request 0 window 1 row 0 (pos 24224): L/X differ; 5559 of 5606 compared rows differ; differing rows: req 0 window 1 row 0 (L/X), req 0 window 2 row 0 (L/X), req 0 window 2 row 1 (L/X), req 0 window 3 row 0 (L/X), req 0 window 3 row 1 (L/X), req 0 window 3 row 2 (L/X)
+INFO bits_mt (rec/FXmt.wrec vs ref/rec/FX.wrec): FXmt vs stored FX: DIFFER - first at request 0 window 0 row 0 (pos 24223): L/X differ: NON-DETERMINISM (a difference before the first changed window); 5618 differing row(s) of 5618 compared; first changed window None
+INFO bits_all (rec/FXall.wrec vs ref/rec/FX.wrec): FXall vs stored FX: DIFFER - first at request 0 window 0 row 0 (pos 24223): L/X differ: NON-DETERMINISM (a difference before the first changed window); 5618 differing row(s) of 5618 compared; first changed window None
+INFO bits_old (rec/FXold.wrec vs ref/rec/FX.wrec): FXold vs stored FX: BYTE-IDENTICAL - 1391 windows, 5618 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+INFO bits_att (rec/FXatt.wrec vs ref/rec/FX.wrec): FXatt vs stored FX: DIFFER - first at request 0 window 0 row 0 (pos 24223): L/X differ: NON-DETERMINISM (a difference before the first changed window); 5618 differing row(s) of 5618 compared; first changed window None
+INFO bits_dec (rec/FXdec.wrec vs ref/rec/FX.wrec): FXdec vs stored FX: BYTE-IDENTICAL - 1391 windows, 5618 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+INFO cross (rec/FX0.wrec vs ref/rec/FX.wrec): FX0 vs stored FX: BYTE-IDENTICAL - 1391 windows, 5618 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+INFO det_all (rec/FXall.wrec vs rec/FXallrep.wrec): FXall vs FXallrep: BYTE-IDENTICAL - 1391 windows, 5618 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+GATE rec_FX0 PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FX0 PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FX0 PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FX0 PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FX0 PASS H line fault=absent (want absent); replay=1
+GATE rec_FXmt PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXmt PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXmt PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXmt PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXmt PASS H line fault=absent (want absent); replay=1
+GATE rec_FXaltmt PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXaltmt PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXaltmt PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXaltmt PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXaltmt PASS H line fault=absent (want absent); replay=1
+GATE rec_FXall PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXall PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXall PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXall PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXall PASS H line fault=absent (want absent); replay=1
+GATE rec_FXaltall PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXaltall PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXaltall PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXaltall PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXaltall PASS H line fault=absent (want absent); replay=1
+GATE rec_FXold PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXold PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXold PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXold PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXold PASS H line fault=absent (want absent); replay=1
+GATE rec_FXaltold PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXaltold PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXaltold PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXaltold PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXaltold PASS H line fault=absent (want absent); replay=1
+GATE rec_FXatt PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXatt PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXatt PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXatt PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXatt PASS H line fault=absent (want absent); replay=1
+GATE rec_FXaltatt PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXaltatt PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXaltatt PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXaltatt PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXaltatt PASS H line fault=absent (want absent); replay=1
+GATE rec_FXdec PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXdec PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXdec PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXdec PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXdec PASS H line fault=absent (want absent); replay=1
+GATE rec_FXaltdec PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXaltdec PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXaltdec PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXaltdec PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXaltdec PASS H line fault=absent (want absent); replay=1
+GATE rec_FXallrep PASS RECORD OK: 4 requests, 1391 windows, 4496 committed tokens
+GATE fid_FXallrep PASS FIDELITY OK: 1391 windows, 4496 committed tokens, identical
+GATE rows_FXallrep PASS ROWS OK: 5618 rows (the sum of T), every W line with its '| g' picks, 5618 L lines of 8 ids and 5618 X lines - one each per row
+GATE same_FXallrep PASS SAME WORK: 3 requests, 4510 generated ids identical
+GATE fault_FXallrep PASS H line fault=absent (want absent); replay=1
+GATE src PASS SOURCES OK: the 6 stored files of the fixtures gate (fw/FX, fw/FXalt + 7 changed windows, ref/rec/FX, ref/rec/FXalt, ref/req/RECL) = their pinned sha256, copied; the records complete; the first changed window request 0 w
+NOTHING SWITCHES: the coupling gap is a diagnostic on engine-r25p0216rr, which is never served; the daily stays P028x; the fixtures' rule (rule (c) in a mode without the coupling, or rule (b)) is Karl's pick after this

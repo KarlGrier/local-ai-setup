@@ -36,7 +36,22 @@
 # SERIES_RETRIED; interrupted -> rerun first). Other unknown transient units are listed, not restarted.
 # The research queue (deep-research-bench, enabled) comes back by itself and reruns an interrupted question from the
 # start (bench2.py moves its files to failed-attempt-*). staging/post7d/STOP-boot-resume = alert only, resume nothing.
-# Log: logs/boot-resume.log. Children: 8>&- 9>&-; kills nothing; no pgrep -f / pkill.
+# Log: logs/boot-resume.log. Children: 8>&- 9>&- (and 5>&-: run/boot-resume/resume.lock, review 11-13); kills nothing; no
+# pgrep -f / pkill.
+# 2026-11-13 (Karl; backup boot-resume.sh.before-holds1113) - the 11-12 boot-check hold sat a day behind the usual "The PC
+# rebooted" title, and the 11-13 resume needed two runs (it put the 11-12 hold back from prev-hold, then refused it):
+#  - a hold that waits for Karl (boot check FAILED or crashed, a boot-check hold left from an earlier boot, or a refused
+#    boot that leaves tmp/bench2.hold) gets its OWN critical alert "Research queue HELD - needs your check", the reason
+#    first in its body; sent by the recorder loop once a notification server is up, once per boot, at EVERY boot while
+#    such a hold is set (no timer). "The PC rebooted" is unchanged.
+#  - resume lists every hold it finds (tmp/bench2.hold + each saved run/boot-resume/boot-*/prev-hold, newest first) with
+#    its text, clears ALL boot-check holds in one run, and the newest other hold (a gap's, mtime kept) replaces the boot
+#    hold for the usual judgement; an older second one is moved aside (boot-*/holds-aside, Claude checks).
+#  - Steam beside the daily triggered the NVRM failures: while strata-compare's bringup/lib/steam-guard.sh (steam_running,
+#    exact process names; the file missing = fail open, logged) finds it, or strata-ensure.sh refuses with exit 3 (Steam
+#    opened meanwhile: no retry), 8080 is NOT started, the queue hold is left as it is, and ONE "Close Steam first" notice
+#    says: quit Steam (Steam > Exit), then boot-resume.sh resume. Critical only at boot with the queue held (then no HELD
+#    alert beside it); normal by hand or without a hold. Review 11-13: backup boot-resume.sh.before-review1113.
 set -u
 WS=${BR_WS:-/home/USER/ai/deep-research}
 SC=${BR_SC:-/home/USER/ai-speed-testing/strata-compare}
@@ -55,7 +70,8 @@ ENSURE=${BR_ENSURE:-$SC/configs/usability/bin/strata-ensure.sh}
 POLICY=$WS/run/chat-cache-policy.json
 # 11-09 (Karl: ADAPT_FETCH=2 daily): the wanted engine = the one configs/P028x.json names (what strata-ensure starts), and it
 # must be a known served build (P028x's engine-r22p028x f4c4f654fb24, or the fetch build engine-r23afetch 153ce47d3ef0)
-want_default() { local exe s; exe=$(python3 -I -c "import json, sys; print(json.load(open(sys.argv[1]))['exe'])" "$SC/configs/P028x.json" 2> /dev/null) || { echo none; return 0; }; [ -x "$exe" ] || { echo none; return 0; }; s=$(sha256sum "$exe" | cut -c1-12); case " f4c4f654fb24 153ce47d3ef0 " in *" $s "*) echo "$s";; *) echo "unknown-$s";; esac; }
+# 11-23 (Karl approved P3 as the daily; the switch by work/r26/switch-p3/served-p3.sh): or P3's engine-r26p0217s2 f078f2684360; the two above stay accepted for the rollback
+want_default() { local exe s; exe=$(python3 -I -c "import json, sys; print(json.load(open(sys.argv[1]))['exe'])" "$SC/configs/P028x.json" 2> /dev/null) || { echo none; return 0; }; [ -x "$exe" ] || { echo none; return 0; }; s=$(sha256sum "$exe" | cut -c1-12); case " f4c4f654fb24 153ce47d3ef0 f078f2684360 " in *" $s "*) echo "$s";; *) echo "unknown-$s";; esac; }
 WANT_SHA=${BR_WANT_SHA:-$(want_default)}
 NOTES_DR=$WS/NOTES.md; NOTES_SC=$SC/NOTES.md
 STOPF=$S/STOP-boot-resume
@@ -66,6 +82,7 @@ SELF=$(readlink -f "$0")
 RECORD_S=${BR_RECORD_S:-30}; POLL_S=${BR_POLL_S:-20}; KWATCH_WAIT_S=${BR_KWATCH_WAIT_S:-300}
 ENSURE_TRIES=${BR_ENSURE_TRIES:-3}; ENSURE_GAP_S=${BR_ENSURE_GAP_S:-300}; SNAP_SLACK_S=${BR_SNAP_SLACK_S:-1200}
 IDLE_MIN_S=${BR_IDLE_MIN_S:-600}; IDLE_CONFIRM_S=${BR_IDLE_CONFIRM_S:-180}
+HELD_TITLE="Research queue HELD - needs your check"
 CHAIN=post7d-chain.service; SER=gap-series.service; RETRY=post7d-retry.service; WATCH=weekend-watch.service
 WAITER=boot-resume-series.service
 TSRE='^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]:[0-9][0-9] '
@@ -124,20 +141,107 @@ last_boot_summary() {   # $1 = file: what the journal shows about the previous b
 boot_hold() {   # boot_hold TEXT - the research queue's hold, written atomically
   printf '%s\n' "$1" > "$HOLD.boot-new" && mv "$HOLD.boot-new" "$HOLD"
 }
+# ---- 2026-11-13 (Karl): the holds that wait for him, the HELD alert, Steam ---------------------------------------------
+is_boot_hold() { [ "$(head -c 10 "$1" 2> /dev/null)" = "boot check" ]; }   # boot-check's own hold (RUNNING / FAILED)
+holds_stack() {   # every hold, newest first: tmp/bench2.hold, then each saved prev-hold (cp -p: the hold's own mtime)
+  [ -e "$HOLD" ] && echo "$HOLD"
+  ls -1t "$ST"/boot-*/prev-hold 2> /dev/null
+}
+held_mark() {   # held_mark REASON - tmp/bench2.hold waits for Karl: the recorder loop sends the HELD alert (once per boot;
+  # the first reason of the boot is kept). alert-push forwards ~180 characters of the body and drops words with / ~ @
+  [ $PLAN_ONLY = 1 ] && return 0
+  [ -e "$BD/held" ] && return 0
+  mkdir -p "$BD" && cp -p "$HOLD" "$BD/held.copy" 2> /dev/null || return 0   # no hold, no alert
+  printf '%s - the research queue stays held until your check; then run boot-resume.sh resume (NOTES.md, logs/boot-resume.log)\n' \
+    "$(tr '\n' ' ' <<< "${1:0:300}" | sed 's/ *$//')" > "$BD/held.new" && mv "$BD/held.new" "$BD/held"
+  say "the research queue is held until Karl checks - the HELD alert goes out once a notification server is up: ${1:0:160}"
+}
+held_alert() {   # (recorder loop) the HELD alert, once, while the hold it is about is still there unchanged
+  [ -s "$BD/held" ] && [ ! -e "$BD/held.sent" ] && [ ! -e "$BD/held.over" ] || return 0
+  if [ ! -e "$HOLD" ] || ! cmp -s "$HOLD" "$BD/held.copy"; then
+    touch "$BD/held.over"; say "the hold is gone or changed before the HELD alert went out - not sent"; return 0; fi
+  bus_ready || return 0
+  notify-send -a "Boot resume" -u critical "$HELD_TITLE" "$(head -c 900 "$BD/held")" 2> /dev/null && { touch "$BD/held.sent"; say "HELD alert sent"; }
+}
+# Steam: the shared read-only check (review 11-13: not a copy of its process names) - the same file strata-ensure.sh uses
+STEAM_GUARD=$SC/bringup/lib/steam-guard.sh
+[ -r "$STEAM_GUARD" ] && source "$STEAM_GUARD"
+steam_check() {   # STP = the Steam processes running ("" = none; the guard file missing = fail open, with a logged warning)
+  STP=""
+  declare -F steam_running > /dev/null || { say "WARNING: the Steam check ($STEAM_GUARD) is missing - going on without it"; return 0; }
+  STP=$(steam_running) || STP=""
+}
+steam_notice() {   # steam_notice URGENCY PROCS - "Close Steam first": now when a notification server is up, else from the loop
+  # (review 11-13: Back to Qwen starts nothing after a refused boot; closing Steam's window leaves it in the tray)
+  local b="Quit Steam (Steam > Exit), then run boot-resume.sh resume: it brings the daily (8080) back and resumes the rest (Jan or a model app icon brings the daily back too). Steam is running ($2) - 8080 was NOT started: Steam beside the daily triggered the NVRM failures."
+  [ -e "$HOLD" ] && b="Research queue HELD. $b The queue hold is left as it is."
+  say "Close Steam first ($1): $b"
+  [ $PLAN_ONLY = 1 ] && return 0
+  if bus_ready && notify-send -a "Boot resume" -u "$1" "Close Steam first" "$b" 2> /dev/null; then say "Close Steam first notice sent ($1)"
+  else mkdir -p "$BD"; printf '%s\n%s\n' "$1" "$b" > "$BD/steam-notice"; fi
+}
+steam_refuse() {   # steam_refuse PROCS NOTE - no 8080 start: ONE notice, the refusal, the outcome (the caller returns)
+  # critical only at boot with the queue held - it is then that boot's one critical alert (finish sends no HELD alert
+  # beside it); normal by hand (Karl reads the terminal) or when the queue is not held
+  local urg=normal; [ "${ACK:-0}" != 1 ] && [ -e "$HOLD" ] && urg=critical
+  steam_notice "$urg" "$1"; STEAM_REFUSED=1
+  refuse "Close Steam first: Steam is running ($1)$2 - 8080 not started, the queue hold left as it is, nothing resumed; quit Steam (Steam > Exit), then $RESUME_CMD brings the daily back and resumes the rest"
+  finish refused
+}
+holds_report() {   # (resume) every hold found, newest first, with its text
+  local f n=0
+  for f in $(holds_stack); do n=$((n + 1))
+    say "hold $n: ${f#$WS/} (written $(date -d "@$(stat -c %Y "$f")" '+%F %T')$(is_boot_hold "$f" && echo ', a boot-check hold')): $(head -c 400 "$f" | tr '\n' ' ')"
+  done
+  if [ $n = 0 ]; then say "holds: none (no tmp/bench2.hold, no saved prev-hold)"
+  else say "holds found: $n - after the kernel check every boot-check hold is cleared; a gap's hold under the boot hold goes back for the usual judgement"; fi
+}
+holds_clear() {   # (resume, after Karl's check + kcheck) every boot-check hold cleared; a gap's hold under the boot hold back in its place
+  local f top=""
+  if is_boot_hold "$HOLD"; then
+    for f in $(holds_stack); do [ "$f" = "$HOLD" ] && continue; is_boot_hold "$f" || { top=$f; break; }; done
+    if [ -n "$top" ]; then   # one step (cp -p + mv): the queue never sees no hold, and the mtime stays the gap hold's own
+      { cp -p "$top" "$HOLD.resume-new" && mv "$HOLD.resume-new" "$HOLD" && rm -f "$top"; } || { say "could not put ${top#$WS/} back as tmp/bench2.hold - nothing resumed"; exit 1; }
+      say "the boot hold cleared (the gap hold from before the reboot is back, from ${top#$WS/} - the resume below judges it)"
+    else rm -f "$HOLD"; say "the boot hold cleared (tmp/bench2.hold)"; fi
+  fi
+  for f in $(ls -1t "$ST"/boot-*/prev-hold 2> /dev/null); do
+    if is_boot_hold "$f"; then rm -f "$f"; say "the saved boot-check hold ${f#$WS/} cleared"
+    else mkdir -p "$BD/holds-aside" && mv "$f" "$BD/holds-aside/$(basename "$(dirname "$f")").prev-hold" \
+      && say "the saved hold ${f#$WS/} (not a boot-check hold; under the one kept) moved aside to ${BD#$WS/}/holds-aside - not restored; Claude checks"; fi
+  done
+  say "after the clearing: tmp/bench2.hold $([ -e "$HOLD" ] && echo "= $(head -c 160 "$HOLD" | tr '\n' ' ')" || echo 'is not set')"
+}
 kcheck_run() {   # kwatch up (its pid file from this boot = its MainPID), then kcheck.sh; KOUT = its output
   local t0 kp; t0=$(date +%s)
   until up kwatch.service && [ -s "$KWPID" ] && ! older "$KWPID" && kp=$(cat "$KWPID") && [ "$kp" = "$(systemctl --user show -p MainPID --value kwatch.service 2> /dev/null)" ]; do
     [ $(( $(date +%s) - t0 )) -ge "$KWATCH_WAIT_S" ] && break; sleep 5; done
-  KOUT=$(bash "$KC" boot-resume 2>&1 8>&- 9>&-)
+  KOUT=$(bash "$KC" boot-resume 2>&1 5>&- 8>&- 9>&-)
+}
+prevboot_usb() {   # stdin -> stdout: every kernel line except those kwatch-usb.sh calls a USB disk's I/O error ($1 = PAT)
+  local f=$SC/bringup/lib/kwatch-usb.sh l
+  if [ -r "$f" ] && source "$f" 2> /dev/null && declare -F kusb_track > /dev/null && declare -F kusb_ignorable > /dev/null; then
+    # (re-review 11-14) the filter dying part-way must not pass a partial log: a BUG line then fails the scan (strict)
+    ( while IFS= read -r l; do kusb_track "$l"; kusb_ignorable "$l" "$1" || printf '%s\n' "$l"; done ) ||
+      printf '9999999999.000000 boot-resume kernel: BUG: kwatch-usb.sh filter failed - the previous-boot scan is not trusted\n'
+  else
+    cat
+  fi
 }
 prevboot_scan() {   # the previous boot's kernel log after kwatch's last start, kwatch's own pattern; KLINES = the hits
-  local pat ks kf; KLINES=""
+  local pat ks kf ign; KLINES=""
   pat=$(sed -n "s/^PAT='\(.*\)'$/\1/p" "$KWSH" 2> /dev/null)
+  # 2026-11-11 (Karl): kwatch.sh's IGNORE line (exactly "In-kernel MCE decoding enabled", the MCE decoder's boot
+  # message) is not an error; backup boot-resume.sh.before-mceinfo1111
+  ign=$(sed -n "s/^IGNORE='\(.*\)'$/\1/p" "$KWSH" 2> /dev/null)
   ks=$(awk -v b="$BOOT" '/ kwatch start / {cmd = "date -d " substr($1, 1, 25) " +%s"; cmd | getline e; close(cmd); if (e < b) k = e} END {print k + 0}' "$KWLOG" 2> /dev/null)
   kf=$(journalctl -k -b -1 -o short-unix -q --no-pager 2> /dev/null | awk 'NR == 1 {printf "%d", $1}')
   [ -n "$pat" ] && [ -n "$kf" ] || { say "previous boot's kernel log not readable or no kwatch pattern - that part of the check skipped"; return 0; }
   [ "${ks:-0}" -ge "$kf" ] || ks=$((kf + 180))   # kwatch did not start in that boot: skip its boot messages
-  KLINES=$(journalctl -k -b -1 -o short-unix -q --no-pager 2> /dev/null | awk -v s="$ks" '$1 + 0 >= s' | grep -iE "$pat" | head -3)
+  # 2026-11-14 (Karl): kwatch's USB rule (bringup/lib/kwatch-usb.sh: "I/O error" lines about a USB storage disk are not
+  # errors) decides here too, learning from the whole previous boot as the live watcher does from its own; the file
+  # missing or broken -> every line as before (strict). Backup boot-resume.sh.before-usb1114
+  KLINES=$(journalctl -k -b -1 -o short-unix -q --no-pager 2> /dev/null | prevboot_usb "$pat" | awk -v s="$ks" '$1 + 0 >= s' | grep -iE "$pat" | { if [ -n "$ign" ]; then grep -vF "$ign"; else cat; fi; } | head -3)
   [ -z "$KLINES" ]
 }
 owns_held() {   # owns_held WAITER_SCRIPT DRIVER_BASENAME: the waiter names DRIVER's .ready.held (literally or via VAR=.../DRIVER)
@@ -180,7 +284,7 @@ start_unit() {   # start_unit UNIT DESCRIPTION COLLECTMODE ENVFILE ARGV... - 0 s
   local a=(--user --unit="$u" --description="$d"); [ "$c" = inactive-or-failed ] && a+=(--collect)
   while IFS= read -r kv; do [ -n "$kv" ] && a+=(--setenv="$kv"); done < "$ef"
   say "start: systemd-run ${a[*]} $*"
-  systemd-run "${a[@]}" "$@" > /dev/null 2>> "$LOG" < /dev/null 8>&- 9>&- || { say "systemd-run for $u failed"; return 1; }
+  systemd-run "${a[@]}" "$@" > /dev/null 2>> "$LOG" < /dev/null 5>&- 8>&- 9>&- || { say "systemd-run for $u failed"; return 1; }
   sleep "${BR_START_SETTLE_S:-3}"
   up "$u" || { say "$u is not active after its start ($(ustate "$u"))"; return 1; }
   say "$u started (MainPID $(systemctl --user show -p MainPID --value "$u" 2> /dev/null))"; return 0
@@ -240,8 +344,8 @@ series_state() {   # one line per step: step<TAB>name<TAB>pending|interrupted|ex
 }
 
 # ---- the resume ------------------------------------------------------------------------------------------------------
-REFUSED=""; DONE_TXT=""; INTR=""
-refuse() { REFUSED="$REFUSED; $*"; say "NOT RESUMED: $*"; }
+REFUSED=""; DONE_TXT=""; INTR=""; LAST_REFUSE=""; STEAM_REFUSED=0
+refuse() { REFUSED="$REFUSED; $*"; LAST_REFUSE="$*"; say "NOT RESUMED: $*"; }
 did() { DONE_TXT="$DONE_TXT; $*"; say "$*"; }
 finish() {   # $1 = resumed|refused: the outcome line, the notice, the done marker
   local out
@@ -250,6 +354,9 @@ finish() {   # $1 = resumed|refused: the outcome line, the notice, the done mark
   if [ $PLAN_ONLY = 0 ]; then
     printf '%s\n' "PC rebooted at $BOOT_TS. ${out}.$([ -n "$REFUSED" ] && echo " After your check: $RESUME_CMD"). Interrupted: ${INTR#; }" > "$BD/notice"
     echo "$1 $(date '+%F %T')" > "$BD/done"
+    # (11-13) a refused boot that leaves the queue held: the HELD alert (by hand, ACK=1, Karl reads the terminal; a Steam
+    # refusal's critical "Close Steam first" is that boot's one alert)
+    [ "$1" = refused ] && [ "${ACK:-0}" != 1 ] && [ "$STEAM_REFUSED" != 1 ] && [ -e "$HOLD" ] && held_mark "${LAST_REFUSE:-not resumed}"
   fi
   say "finished ($1): $out"
 }
@@ -319,13 +426,25 @@ resume() {   # $1 = the record of what ran before the reboot
     case "$(head -c 13 "$HOLD")" in
       "phase 4 gap: ") older "$HOLD" && stale_hold=1 ;;
     esac
+    # (11-13) the same refusal for a boot-check hold left from an earlier boot (its pass put it back), named as such
+    is_boot_hold "$HOLD" && { refuse "still held by a boot check: $(head -c 200 "$HOLD" | tr '\n' ' ') - left alone, nothing resumed; after Karl's check: $RESUME_CMD"; finish refused; return; }
     [ $stale_hold = 1 ] || { refuse "tmp/bench2.hold is not a gap's hold from before the boot ($hold_txt) - left alone, nothing resumed"; finish refused; return; }
   fi
-  local tries=0 sha=""
+  # (11-13, Karl) Steam beside the daily triggered the NVRM failures: no 8080 start while it runs; the hold stays as it is
+  steam_check
+  if [ -n "$STP" ]; then
+    if [ $PLAN_ONLY = 1 ]; then echo "plan: Close Steam first: Steam is running ($STP) - a resume now would NOT start 8080"
+    else steam_refuse "$STP" " (strata-ensure.sh not called)"; return; fi
+  fi
+  local tries=0 sha="" erc
   while :; do
     tries=$((tries + 1))
     if [ $PLAN_ONLY = 1 ]; then echo "plan: would run strata-ensure.sh \"boot resume\" and check the engine sha / policy"; break; fi
-    if env -u HTTP_PROXY -u HTTPS_PROXY "$ENSURE" "boot resume" >> "$LOG" 2>&1 8>&- 9>&- < /dev/null; then break; fi
+    # 5>&- (review 11-13): the 8080 server it may start must not keep run/boot-resume/resume.lock
+    env -u HTTP_PROXY -u HTTPS_PROXY "$ENSURE" "boot resume" >> "$LOG" 2>&1 5>&- 8>&- 9>&- < /dev/null; erc=$?
+    [ $erc = 0 ] && break
+    if [ $erc = "${STEAM_GATE_RC:-3}" ]; then   # (review 11-13) its own Steam gate (Steam opened meanwhile): no sleep, no retry
+      steam_check; steam_refuse "${STP:-seen by strata-ensure}" " (strata-ensure refused)"; return; fi
     [ $tries -ge "$ENSURE_TRIES" ] && { refuse "8080 did not come up (strata-ensure.sh, $tries tries) - hold kept, nothing resumed"; finish refused; return; }
     say "strata-ensure.sh failed (try $tries) - again in $ENSURE_GAP_S s"; sleep "$ENSURE_GAP_S"
   done
@@ -555,6 +674,7 @@ boot_check() {   # Karl 11-05: a failed kernel check or an unclean previous shut
   fi
   last_boot_summary "$BD/last-boot.txt"; echo "$LB_TXT" > "$BD/last-boot.oneline"
   boot_hold "boot check FAILED ($kind) - the research queue is held until Karl checks. Resume with: $RESUME_CMD (why: ${why:0:200}; details: $BD/last-boot.txt)"
+  held_mark "boot check FAILED ($kind) - ${why:0:240}"   # (11-13) the HELD alert, sent by boot-resume.service's loop
   echo "fail $kind: $why" > "$BD/verdict"
   local l; l="* $(date '+%F %H:%M') REBOOT - BOOT CHECK FAILED ($kind; staging/post7d/boot-resume.sh, Karl 11-05): $why. NOTHING resumed (no chain / series / retry / watcher restart) and the research queue is HELD (tmp/bench2.hold). What the journal shows: $LB_TXT. After your check, ONE command resumes: $RESUME_CMD"
   { echo "$l"; sed 's/^/    /' "$BD/last-boot.txt"; } >> "$NOTES_DR"; { echo "$l"; sed 's/^/    /' "$BD/last-boot.txt"; } >> "$NOTES_SC"
@@ -585,11 +705,11 @@ case ${1:-} in
       else say "resume by hand: no record of what ran before this boot - nothing restarted (Claude restarts by hand)"; : > "$BD/prev-units.txt"; NO_RECORD=1; fi
     fi
     say "resume by hand (pid $$) from $BD/prev-units.txt"
+    holds_report
     kcheck_run || { say "kernel check still FAILS (${KOUT:0:300}) - nothing done; the queue stays held"; exit 1; }
-    if [ -e "$HOLD" ] && [ "$(head -c 10 "$HOLD")" = "boot check" ]; then
-      if [ -e "$BD/prev-hold" ]; then cp -p "$BD/prev-hold" "$HOLD" && rm -f "$BD/prev-hold"; say "the boot hold cleared (the gap hold from before the reboot is back - the resume below judges it)"
-      else rm -f "$HOLD"; say "the boot hold cleared"; fi
-    fi
+    steam_check   # (11-13) before any hold is cleared: Steam running = every hold left as it is (normal: Karl is at the terminal)
+    [ -n "$STP" ] && { steam_notice normal "$STP"; say "Close Steam first: Steam is running ($STP) - nothing cleared, nothing started, every hold left as it is; quit Steam (Steam > Exit), then run this command again (it brings the daily back)"; exit 1; }
+    holds_clear   # (11-13) all boot-check holds in one run (was: the newest only, and its prev-hold put back unjudged)
     echo "acked $(date '+%F %T') (resume by hand)" >> "$BD/verdict.log"
     ACK=1; touch "$BD/started"; resume "$BD/prev-units.txt"; exit 0 ;;
   "") ;;
@@ -623,6 +743,9 @@ if [ -n "$SNAP" ]; then
     cp -p "$SNAP" "$BD/prev-units.txt"; resume "$BD/prev-units.txt"
   fi
 fi
+# (11-13, Karl) a boot-check hold is alerted at EVERY boot while it is set - also when this boot's own check passed or no
+# resume ran (held_mark keeps this boot's first reason, e.g. its own failed check's)
+[ -e "$HOLD" ] && is_boot_hold "$HOLD" && held_mark "still held by a boot check: $(head -c 200 "$HOLD" | tr '\n' ' ')"
 exec 5>&-   # the recorder keeps no lock: boot-resume.sh resume must be able to run beside it
 # the recorder (and the one notice, once a notification server is on the session bus; given up after 24 h)
 while :; do
@@ -631,6 +754,11 @@ while :; do
     if bus_ready; then
       notify-send -a "Boot resume" -u critical "The PC rebooted" "$(head -c 900 "$BD/notice")" 2> /dev/null && { touch "$BD/notice.sent"; say "notice sent"; }
     elif [ $(( $(date +%s) - $(stat -c %Y "$BD/notice") )) -gt 86400 ]; then touch "$BD/notice.sent"; say "no notification server for 24 h - notice given up (NOTES.md has it)"; fi
+  fi
+  held_alert   # (11-13) after "The PC rebooted": the distinct HELD alert, once per boot
+  if [ -s "$BD/steam-notice" ] && bus_ready; then   # (11-13) a "Close Steam first" from before the notification server was up
+    notify-send -a "Boot resume" -u "$(head -1 "$BD/steam-notice")" "Close Steam first" "$(tail -n +2 "$BD/steam-notice" | head -c 900)" 2> /dev/null \
+      && { rm -f "$BD/steam-notice"; say "Close Steam first notice sent (from the loop)"; }
   fi
   [ "${BR_ONCE:-0}" = 1 ] && exit 0
   sleep "$RECORD_S" & wait $!

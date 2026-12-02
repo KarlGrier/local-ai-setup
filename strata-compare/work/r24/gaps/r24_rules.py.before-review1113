@@ -1,0 +1,1639 @@
+#!/usr/bin/env python3
+"""r24_rules.py - THE RULES AND TOOLS of the r24 gap driver (work/r24/gaps/gap-r24.sh), engine-speed round 1111. Written
+2026-11-13 at the desk; NOT RUN on a gap: only `selftest`, the driver's --dry-run and its --mock test ran. One driver, one
+ARM FILE per gap (work/r24/gaps/arms/<GAP>.json: its arms, steps, minutes and decision text); this file checks an arm
+file, writes the per-step configs, plans the steps, checks every engine as it serves, reads the logs and writes the
+decision. Inputs (binding): results/r24/PLAN-MAIN-1113.md (testing rules), PLAN-EXPERIMENTAL-1113.md (ground rules, X5 X6
+X7 X9 X14), GAP-SCHEDULE-1113.md (P2, P3, the gap table, Karl's answers of 11-13), A0/DESK-A0.md (switches, pool layout).
+MEASUREMENTS ONLY: 8080 stays the daily (configs/P028x.json, engine-r23afetch 153ce47d3ef0), nothing switches, nothing is
+built, no served config changes. A verdict here is a proposal to Karl, never an adoption.
+
+THE CONFIGS (written at run time into the gap's configs/, one per step): configs/P028x.json's TEST FORM (the picture reader
+and its keys stripped, as switch_rules / sq.py strip it), the exe = the gap's engine (ENGINES, by sha256), its own engine
+log, STRATA_DEBUG=1 (server.py's raw-ids line for the client; the engine binary must not read it), then the step's FORM:
+  free     as served (adaptive tier, --pcie-frac auto, the lookup drafter at its default): FREE-RUNNING
+  record   --pcie-frac 0.40 (pinned) + the lookup choice (arm file "lookup": off = --suffix-draft 0; fixed = P1's switch;
+           served = unchanged, B1 only) + STRATA_WINDOW_RECORD=<rec/TAG.wrec>; a fresh start, the plan's fixed order
+  replay   the record form's flags + STRATA_WINDOW_REPLAY=<the record or a fixture> + STRATA_WINDOW_RECORD=<its own>
+           (+ STRATA_WINDOW_REPLAY_DRAFT=1 where the arm file says the drafter's time belongs in the window)
+  placement "held" (KERNEL arms): --adapt-swaps 0 + --expert-cache 2500 (exact7's pin, slots compared between starts);
+           "adaptive" (CACHE-POLICY arms): the tier on - the same demand, each policy decides
+then the arm's own env (None removes a key), args and P1 instrumentation groups (P1_IFACE; a group whose switch name is
+not known yet refuses the step). Every config is rebuilt and compared by `configs --check` before the gap opens.
+EVERY START (one fresh test server, bringup/lib/with_server.sh, 127.0.0.1:8081, PAID_SEARCH_KIND=test, the standard
+sampling T 1.0 / top-p 0.95 / top-k 20 / min-p 0.05 in every request body, checked by the client): `envchk` as it serves
+(exactly one engine of the gap's binary = its sha256; the config's env exactly and no other STRATA_* key; 2 GPUs;
+argv = [exe, --serve, *the config's args]; the parent server.py names this config); `lines` on its engine-log slice
+(exactly one "engine started" line = the config's command line; the EXACT-sampling line; no fatal line; the form's lines:
+pinned share = no PCIe probe / share line; held placement = "STRATA_ADAPT_FETCH is off (the adaptive tier is off)";
+adaptive = the fetch=2 start line; lookup off = no lookup windows; the arm's require / forbid lines; the slot counts);
+the driver's watch (a foreign GPU user, VmSwap > 0 of this gap's engine, MemAvailable < 12 GB on 2 polls in a row, the
+time limit, the client's rc, a leftover after the run, a kernel check). Any FAIL leaves THE START out (named).
+FIXED WORK = a replay start whose client ids equal its record's start's (`samework`) and, once FORMATS.md is adapted,
+whose own record equals the replayed one (fw_harness.py fidelity); kernel arms also need MATCHED slot counts with their
+base. Its speed number = ms per decode window (the decode-timing line where both sides have it, else generated ms /
+windows from the stats line - the same source on both sides). FREE-RUNNING speed = decode tok/s (generated / generated
+ms, summed over the requests); acceptance and adaptation included.
+THE SPEED RULE (each comparison, interleaved starts): change = mean(arm) / mean(base) - 1 (ms: lower is better; tok/s:
+higher); noise = the larger of the two arms' half-ranges relative to the base mean; BETTER beyond noise / WORSE beyond
+noise / WITHIN NOISE; fewer than the arm file's min_starts complete starts on a side = NOT DECIDED (the short side named).
+With 2-3 starts a side this is a screen (a no-change false alarm of ~10-15 % at 3 v 3, the 11-10 simulation), not proof.
+THE CONTRACTS (a comparison counts only when its contract holds):
+  byte       exact7 (bringup/lib/exact7.sh, pin 2500) of the arm against the base in this gap: 7/7 identical with slots
+             MATCHED = BYTE-IDENTICAL; fewer = DIFFERS (drop, correctness); slots DIFFER = NOT DECIDED (the slot-pin rule)
+  rounding   the yardstick KL rule (basalt_rules.py kl = kernel_rule2 + kernel_rule3, Karl's 10-26 form) on pf_yardstick
+             long40 against gap 8's references: ROUNDING-LEVEL ON LONG40 (THE PROMPT PATH, experts on the CPU); the decode
+             path's per-token check (fw_harness.py compare, Karl's X2 rule) only once FORMATS.md gives per-row target
+             values - until then the decision says "decode path: not checked at the token level"
+  placement  the arm changes only where threads / caches run: outputs unchanged BY DESIGN, NOT TESTED here (said so)
+  policy     a cache-policy arm: the admission read-back (STRATA_ADAPT_FETCH_VERIFY + STRATA_ADAPT_CHECKRES) must report
+             0 differing slots and 0 mismatched windows; outputs differ by tier rounding by design (not judged here)
+  distribution  the Qwen sampled-distribution test (work/r23/sampled-qwen/sq.py, its frozen rule) PASS before the speed
+             result counts (A5, Karl 11-13)
+VERDICT WORDS: comparisons - KEEP CANDIDATE (better beyond noise AND the contract holds: a proposal to Karl, nothing
+switches) / DROP (within noise or worse) / DROP (CORRECTNESS) / NOT DECIDED; experimental items - SCREEN PASS / KILL THIS
+ROUND (the reason) / NOT DECIDED; diagnostics - a READ-OUT or a documented LIMIT. Never "adopted", never "proven".
+Wording per gap is the arm file's "decide" text, frozen into rules.txt with this docstring before the gap opens.
+THE FORCED-PATH FIXTURES and the width-to-width rule: fw_harness.py (its docstring). Until FORMATS.md is adapted, every
+step that records or replays is refused (the gap does not open); A5 and X14ref need no record.
+"""
+import argparse
+import copy
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+WS = "/home/USER/ai-speed-testing/strata-compare"
+GD = f"{WS}/work/r24/gaps"
+MOCK = os.environ.get("R24_MOCK_DIR", "")
+RES = f"{WS}/results/r24/gaps"
+LOGS = f"{WS}/logs/r24/gaps"
+SERVED = f"{WS}/configs/P028x.json"
+DAILY_SHA = "153ce47d3ef0"
+PY = f"{WS}/.venv/bin/python"
+FW = f"{GD}/fw_harness.py"
+CONFIRM = f"{WS}/work/r23/confirm-0213/confirm0213_rules.py"
+STANDARD = {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0.05}
+HARNESS_ENV = {"STRATA_DEBUG": "1"}
+ALLOWED_EXTRA = {"STRATA_MON_GPU"}
+PIN_SLOTS = "2500"
+PCIE_PIN = "0.40"
+STRIP_ARGS = ("--vision",)
+STRIP_KEYS = ("vision", "fallback", "model_not_running")
+# the gap engines, pinned by sha256 (first 12) and SOURCE; PENDING = not built / not reviewed yet (the gap refuses)
+ENGINES = {
+    "r24diag": {"dir": f"{WS}/engine-r24diag", "sha12": "2a7a5006b8a2",
+                "source": "branch r24-diag fb31f74472ec67a89b0201000bc598e77e5ad1a6"},
+    # final (11-13: the P1 helper finished, no rebuild; FORMATS.md names the same sha256)
+    "r24diag2": {"dir": f"{WS}/engine-r24diag2", "sha12": "6a23e896f195",
+                 "source": "branch r24-diag2 c23e7884bc8ed66596b49818da22c98c7afffbfe"},
+}
+# the P1 interface (A0 section 4; engine-r24diag2). Adapted to results/r24/P1/FORMATS.md = formats_sha (None: not yet).
+# A group's value: {"env": {...}, "args": [...]} ("{trace}" in a value = this step's trace file); None = its switch name
+# is not known yet (a step needing it is refused). "lines": regexes of P1's engagement lines (None = not known yet).
+P1_IFACE = {
+    "formats_sha": "00355e1c4ef8e1e78510e1324445cdd9958cd6b741e17e4086c94dd45e29b0e0",   # results/r24/P1/FORMATS.md, 11-13 12:16
+    "record_env": "STRATA_WINDOW_RECORD", "replay_env": "STRATA_WINDOW_REPLAY", "replay_draft_env": "STRATA_WINDOW_REPLAY_DRAFT",
+    "logits_env": "STRATA_WINDOW_RECORD_LOGITS",
+    "groups": {                  # FORMATS.md section 1
+        "A": {"env": {"STRATA_SPEC_DEPTH": "1"}, "args": []},       # widths / acceptance per width and source, lookup depths
+        "B": {"env": {"STRATA_DECODE_TIMING": "1"}, "args": []},    # decode bytes
+        "C": {"env": {"STRATA_DECODE_TIMING": "1"}, "args": []},    # decode intervals per layer-step
+        "E": {"env": {"STRATA_DECODE_TIMING": "1"}, "args": []},    # decode PLE
+        "D": {"env": {"STRATA_POOL_WAKE": "1"}, "args": []},        # pool wake
+        "F": {"env": {"STRATA_PCIE_STAMPS": "1"}, "args": []},      # PCIe copy stamps, read every window (X9's map; A1 prices it)
+        "G": {"env": {}, "args": ["--dump-routing-v2", "{trace}"]},  # the v2 routing trace
+        "GX6": {"env": {"STRATA_ROUTE_TRACE_CAND": "32", "STRATA_ROUTE_TRACE_NEXT": "4"}, "args": []},   # X6: top-32, router L+1
+        "H": {"env": {}, "args": []},                                # the BALANCE / MIN1 lines print whenever those switches are set
+        "I": {"env": {"STRATA_CLOCK_PAIR": "1"}, "args": []},       # host / GPU clock pairs
+        "VT": None,              # the VERIFY_TRACE host ring per request: not in engine-r24diag2 (FORMATS.md)
+        "X7": None,              # the exact-zero census: not in engine-r24diag2
+        "LOOKUP_FIXED": None,    # a fixed lookup window choice: not in engine-r24diag2 (records run --suffix-draft 0 or as served)
+    },
+    "lines": {"balance": r"pcie model \(STRATA_PCIE_BALANCE\):", "min1": r"PCIE_MIN1: \d+ of this request's \d+ layer-windows",
+              "pcie_mode": None, "replay_on": r"replayed recorded request \d+: \d+ windows", "record_on": None},
+    "replay_bad": r"ERR replay|STOPPED after \d+ of its \d+ recorded windows|the decode left the recorded history|committed rows differ from the record",
+    "parse": {                   # FORMATS.md section 5 (tolerant: the free text after the fixed part is kept as `rest`)
+        "depth_lookup": r"spec depth \(lookup windows\): accepted/tested(?P<pairs>(?: \d+/\d+)+)",
+        "windows": r"strata serve: windows \((?P<src>[a-z]+)\): (?P<rest>.+)",
+        "bytes": r"strata decode bytes: CPU experts (?P<cpu_gb>[\d.]+) GB \((?P<cpu_gbs_pool>[\d.]+) GB/s over (?P<pool_ms>[\d.]+) ms, (?P<cpu_gbs_decode>[\d.]+) GB/s over (?P<decode_ms>[\d.]+) ms\)(?P<rest>.*)",
+        "intervals": r"strata decode intervals per layer-step: (?P<rest>.+)",
+        "wake": r"pool wake \(STRATA_POOL_WAKE\): (?P<rest>.+)",
+        "ple": r"strata decode PLE: the rows' gather (?P<gather_ms>[\d.]+) ms/window(?P<rest>.*)",
+        "stamps": r"pcie stamps \(STRATA_PCIE_STAMPS=\d+\): (?P<w>\d+) windows read, (?P<s>\d+) layer-steps \((?P<p>\d+) with PCIe blobs, (?P<u>\d+) unstamped\)(?P<rest>.*)",
+        "model": r"pcie model \(STRATA_PCIE_BALANCE\): (?P<rest>.+)",
+        "min1": r"PCIE_MIN1: (?P<raised>\d+) of this request's (?P<lw>\d+) layer-windows",
+        "clock": r"clock pair \(STRATA_CLOCK_PAIR\): (?P<n>\d+) windows this request \((?P<total>\d+) since the start\); host steady_clock - GPU globaltimer in \[(?P<lo>-?\d+), (?P<hi>-?\d+)\] ns \(width (?P<width>-?\d+) ns\)(?P<rest>.*)",
+    },
+}
+# X8 (P4) and X14 (P5) pins (11-13: P4 and P5 done; work/r24/x8/README.md, work/r24/x14-i7bench/README.md + SHA256SUMS)
+# x8: exit 0 PASS / 1 FAIL / 2 ERROR / 3 REFUSED; its last line "X8 RESULT: PASS|FAIL|ERROR|REFUSED (exit n)" (ERROR / REFUSED
+#     = NOT DECIDED); PASS = bit equality only - the X8 grade also needs the timing ratio in its result file
+# x14: the binary's sha256 is checked by the command itself before it runs; the result file lands in the gap's own folder
+#     (a path relative to the x14 folder, which x14step copies into x14/)
+PINS = {
+    "x8": {"bin": f"{WS}/work/r24/x8/bin/x8_gputest", "sha12": "396b0f94410b",
+           "args": ["--manifest", f"{WS}/work/r24/x8/pack/x8_manifest.tsv", "--out", f"{WS}/results/r24/gaps/A2/X8/x8-result.txt"],
+           "pass_re": r"^X8 RESULT: PASS \(exit 0\)$", "kill_re": r"^X8 RESULT: FAIL \(exit 1\)$"},
+    "x14": {"folder": f"{WS}/work/r24/x14-i7bench",
+            "cmd": "echo 'da9e962cfd78397024223de701a1f8c7574a8491cb2744c80d3376f65fc4a193  ./x14bench' | sha256sum -c --quiet - "
+                   "&& ./x14bench --dir . --mem-floor-gib 12 --out ../../../results/r24/gaps/X14ref/x14-result.txt",
+            "bin_sha12": "da9e962cfd78", "out": "../../../results/r24/gaps/X14ref/x14-result.txt"},
+}
+if MOCK:
+    _m = Path(MOCK)
+    if (_m / "engines.json").exists():
+        ENGINES = json.loads((_m / "engines.json").read_text())
+    if (_m / "p1iface.json").exists():
+        _x = json.loads((_m / "p1iface.json").read_text())
+        P1_IFACE = dict(P1_IFACE, **{k: v for k, v in _x.items() if k not in ("groups", "lines")})
+        P1_IFACE["groups"] = dict(P1_IFACE["groups"], **_x.get("groups", {}))
+        P1_IFACE["lines"] = dict(P1_IFACE["lines"], **_x.get("lines", {}))
+    if (_m / "pins.json").exists():
+        PINS = json.loads((_m / "pins.json").read_text())
+    SERVED = os.environ.get("R24_SERVED", SERVED)
+    RES = os.environ.get("R24_RES", f"{MOCK}/res")
+KINDS = ("serve", "exact7", "long40", "cpu", "testbin", "x14", "sqserve", "sqscore")
+FORMS = ("free", "record", "replay")
+CPU_TOOLS = ("fixtures", "resplit", "kl", "sqids", "sqdecide", "speedcheck", "fwcompare", "widthcmp", "tracecheck")
+SETS = ("main", "fallback")
+CONTRACTS = ("byte", "rounding", "placement", "policy", "distribution", "none")
+TAG_RE = re.compile(r"^[A-Za-z][A-Za-z0-9]{0,11}$")
+# ---------------------------------------------------------------- engine-log lines (engine-r23afetch / r24-diag source)
+R_STARTED = re.compile(r"^\[strata\] \d{4}-\d\d-\d\d \d\d:\d\d:\d\d engine started: (.*)$", re.M)
+R_EXACT = re.compile(r"^strata mtp: EXACT speculative sampling on \(STRATA_SPEC_EXACT\)", re.M)
+R_FATAL = re.compile(r"fatal GPU error|no progress for [0-9]+ s during a request|the engine had stopped \(exit code|became non-finite")
+R_FETCH_ON = re.compile(r"^strata serve: STRATA_ADAPT_FETCH=2: the PCIe share takes", re.M)
+R_FETCH_OFF = re.compile(r"^strata serve: STRATA_ADAPT_FETCH is off \(([^)\n]*)\)", re.M)
+R_ADM = re.compile(r"strata serve: fetch: (\d+) admissions in (\d+) windows")
+R_PROBE = re.compile(r"PCIe probe")
+R_SHARE = re.compile(r"PCIe share: (?:the CPU pool takes|stage \d+)")
+R_SFX = re.compile(r"strata serve: suffix drafts: (\d+) windows")
+R_SLOTS = re.compile(r"expert cache (\d+) slots")
+R_C1 = re.compile(r"CUDA1: (\d+) additional experts")
+R_POOL = re.compile(r"strata generate: (\d+) pool workers on logical processors ([\d,]+), the host thread on (\d+)")
+R_DEPTH = re.compile(r"strata serve: spec depth: accepted/tested((?: \d+/\d+)+)")
+R_FVERIFY = re.compile(r"^strata serve: fetch verify: (\d+) admitted slots read back, (\d+) differ", re.M)
+R_FVBAD = re.compile(r"^strata serve: FETCH VERIFY ", re.M)
+R_RESCHK = re.compile(r"strata serve: res check: (\d+) windows, (\d+) with mismatches")
+R_RESBAD = re.compile(r"strata: res check: (?:the read-back failed|window \d+ layer)")
+R_DRAFTCUM = re.compile(r"cumulative draft length ON \(STRATA_DRAFT_CUM")
+
+
+# ================================================================================================ small helpers
+def sha256_file(p, n=12):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()[:n] if n else h.hexdigest()
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def gate(a, status, text):
+    if getattr(a, "gates", None) and getattr(a, "gate", None):
+        with open(a.gates, "a") as f:
+            f.write(f"{a.gate} {status} {' '.join(str(text).split())[:400]} [r24 {time.strftime('%m-%d %H:%M')}]\n")
+
+
+def gates_of(path):
+    """{name: last status} of a gates.txt"""
+    out = {}
+    try:
+        for line in Path(path).read_text(errors="replace").splitlines():
+            p = line.split(" ", 2)
+            if len(p) >= 2:
+                out[p[0]] = p[1]
+    except OSError:
+        pass
+    return out
+
+
+def gate_text(path, name):
+    try:
+        for line in reversed(Path(path).read_text(errors="replace").splitlines()):
+            if line.startswith(name + " "):
+                return line
+    except OSError:
+        pass
+    return ""
+
+
+def load_arm(path):
+    a = json.loads(Path(path).read_text())
+    a["_path"] = os.path.abspath(path)
+    return a
+
+
+def engine_of(arm):
+    e = ENGINES.get(arm.get("engine", ""))
+    if not e:
+        return None
+    exe = e.get("exe") or f"{e['dir']}/strata"
+    return dict(e, exe=exe, key=arm["engine"])
+
+
+def steps_of(arm):
+    return {s["tag"]: s for s in arm.get("steps", [])}
+
+
+def out_dir(arm):
+    return os.environ.get("R24_OUT") or f"{RES}/{arm['gap']}"
+
+
+def p1_group(name):
+    return P1_IFACE["groups"].get(name, "unknown")
+
+
+# ================================================================================================ arm-file checks
+def arm_problems(arm):
+    """[problem] of an arm file's shape (no file system state beyond what it names)"""
+    bad = []
+    for k in ("gap", "title", "engine", "kind", "schedule_min", "estimate_min", "max_min", "worst_over", "arms", "steps", "decide"):
+        if k not in arm:
+            bad.append(f"missing key {k!r}")
+    if bad:
+        return bad
+    if not re.fullmatch(r"[A-Z][A-Za-z0-9]{1,9}", arm["gap"]):
+        bad.append(f"gap {arm['gap']!r}")
+    if arm["engine"] != "none" and arm["engine"] not in ENGINES:
+        bad.append(f"engine {arm['engine']!r} not in ENGINES")
+    if not (isinstance(arm["max_min"], int) and 1 <= arm["max_min"] <= 120):
+        bad.append(f"max_min {arm['max_min']!r} (1-120)")
+    if arm.get("lookup", "off") not in ("off", "fixed", "served"):
+        bad.append(f"lookup {arm.get('lookup')!r}")
+    tags, recs = [], set()
+    for i, s in enumerate(arm["steps"]):
+        t = s.get("tag", "")
+        if not TAG_RE.match(t):
+            bad.append(f"step {i}: tag {t!r}")
+        if t in tags:
+            bad.append(f"step {t}: tag used twice")
+        tags.append(t)
+        k = s.get("kind")
+        if k not in KINDS:
+            bad.append(f"step {t}: kind {k!r}")
+            continue
+        if not (isinstance(s.get("min"), (int, float)) and isinstance(s.get("limit"), (int, float)) and 0 < s["min"] <= s["limit"] <= 60):
+            bad.append(f"step {t}: min {s.get('min')} / limit {s.get('limit')} (0 < min <= limit <= 60)")
+        if k in ("serve", "exact7", "long40") and s.get("arm") not in arm["arms"]:
+            bad.append(f"step {t}: arm {s.get('arm')!r} not in arms")
+        if k == "serve":
+            if s.get("form") not in FORMS:
+                bad.append(f"step {t}: form {s.get('form')!r}")
+            if s.get("set", arm.get("set", "main")) not in SETS:
+                bad.append(f"step {t}: set {s.get('set')!r}")
+            if s.get("form") in ("record", "replay") and s.get("placement") not in ("held", "adaptive"):
+                bad.append(f"step {t}: placement {s.get('placement')!r} (held | adaptive)")
+            if s.get("form") == "record":
+                recs.add(t)
+            if s.get("form") == "replay":
+                of = s.get("of", "")
+                if of.startswith("fw:"):
+                    if of[3:] not in ("FX", "FR") and not of[3:].startswith("N"):
+                        bad.append(f"step {t}: of {of!r} (fw:FX | fw:FR | fw:N<width>)")
+                elif of.startswith("gap:"):
+                    if not re.fullmatch(r"gap:[A-Z][A-Za-z0-9]+/[A-Za-z][A-Za-z0-9]*", of):
+                        bad.append(f"step {t}: of {of!r} (gap:GAP/TAG)")
+                elif of not in recs:
+                    bad.append(f"step {t}: replays {of!r}, not an earlier record step")
+            for g in list(s.get("groups", [])) + list(s.get("groups_opt", [])):
+                if g not in P1_IFACE["groups"]:
+                    bad.append(f"step {t}: P1 group {g!r} unknown")
+        if k == "exact7" and s.get("ref") not in (None, *tags[:-1]) and not str(s.get("ref")).startswith("label:"):
+            bad.append(f"step {t}: ref {s.get('ref')!r} is not an earlier step")
+        if k == "cpu" and s.get("tool") not in CPU_TOOLS:
+            bad.append(f"step {t}: tool {s.get('tool')!r}")
+        if k in ("testbin", "x14") and s.get("pin") not in PINS:
+            bad.append(f"step {t}: pin {s.get('pin')!r}")
+        if k == "sqserve" and s.get("sqarm") not in (arm.get("sq") or {}).get("arms", []):
+            bad.append(f"step {t}: sqarm {s.get('sqarm')!r} is not one of the sampled test's arms")
+        if k == "cpu" and s.get("tool") in ("fixtures", "resplit") and (s.get("args") or [None])[0] not in recs:
+            bad.append(f"step {t}: {s.get('tool')} of {(s.get('args') or [None])[0]!r}, not an earlier record step")
+        for w in (s.get("when") or "always").split(","):
+            if not re.fullmatch(r"always|fits|pinned:\w+|p1:\w+|gate:[\w-]+(=|!=)[A-Z]+", w):
+                bad.append(f"step {t}: when {w!r}")
+    for n, x in arm["arms"].items():
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,7}", n):
+            bad.append(f"arm {n!r}")
+        for k in (x.get("env") or {}):
+            if not k.startswith(("STRATA_", "CUDA_")):
+                bad.append(f"arm {n}: env {k} is not a STRATA_ / CUDA_ key")
+        for k in x.get("args_set") or {}:
+            if k in ("--pcie-frac", "--adapt-swaps", "--expert-cache", "--suffix-draft"):
+                bad.append(f"arm {n}: {k} belongs to the form, not the arm")
+    for c in arm["decide"].get("compare", []):
+        if c.get("contract") not in CONTRACTS:
+            bad.append(f"compare {c.get('name')}: contract {c.get('contract')!r}")
+        for k in ("arm_tags", "base_tags"):
+            miss = [x for x in c.get(k, []) if x not in tags]
+            if miss:
+                bad.append(f"compare {c.get('name')}: {k} {miss} not steps")
+        if c.get("metric") not in ("ms_window", "tok_s"):
+            bad.append(f"compare {c.get('name')}: metric {c.get('metric')!r} (ms_window | tok_s)")
+    if not arm["decide"].get("text"):
+        bad.append("decide.text missing (the gap's decision wording)")
+    return bad
+
+
+def needs(arm, outdir=None):
+    """(hard, soft): hard problems refuse the gap (nothing opens); soft ones skip a step or leave a line NOT DECIDED"""
+    hard, soft = [], []
+    e = engine_of(arm)
+    if arm["engine"] != "none":
+        if not e or e["sha12"] == "PENDING":
+            hard.append(f"engine {arm['engine']}: not built / not pinned yet (ENGINES sha12 PENDING)")
+        elif not os.path.isfile(e["exe"]):
+            hard.append(f"engine {arm['engine']}: {e['exe']} missing")
+        elif sha256_file(e["exe"]) != e["sha12"]:
+            hard.append(f"engine {arm['engine']}: {e['exe']} sha256 {sha256_file(e['exe'])} is not the pinned {e['sha12']}")
+        elif not MOCK:
+            try:
+                src = Path(e["dir"], "SOURCE").read_text()
+                if e["source"] not in src:
+                    hard.append(f"engine {arm['engine']}: SOURCE does not name {e['source']}")
+                if Path(e["dir"], "SHA256").read_text()[:12] != e["sha12"]:
+                    hard.append(f"engine {arm['engine']}: its SHA256 file is not {e['sha12']}")
+            except OSError as x:
+                hard.append(f"engine {arm['engine']}: {x}")
+    st = arm["steps"]
+    if any(s.get("form") in ("record", "replay") for s in st):
+        fw = load("fw_harness_r24", FW)
+        c, t = fw.formats_state()
+        if c:
+            hard.append(t)
+        if not MOCK and (not os.path.isfile(fw.FORMATS) or P1_IFACE["formats_sha"] != sha256_file(fw.FORMATS, None)):
+            hard.append("r24_rules.py P1_IFACE is not adapted to the current FORMATS.md (formats_sha)")
+    for s in st:
+        for g in s.get("groups", []):
+            if p1_group(g) is None:
+                hard.append(f"step {s['tag']}: P1 group {g}'s switch is not known yet (waits on FORMATS.md)")
+        for g in s.get("groups_opt", []):
+            if p1_group(g) is None:
+                soft.append(f"step {s['tag']}: optional P1 group {g} not known yet - the step runs without it (its read-out missing)")
+        if s.get("form") == "record" and arm.get("lookup") == "fixed" and p1_group("LOOKUP_FIXED") is None:
+            hard.append(f"step {s['tag']}: lookup 'fixed' needs P1's LOOKUP_FIXED switch (waits on FORMATS.md; or set lookup off)")
+        of = s.get("of", "")
+        if of.startswith("gap:"):
+            g, t = of[4:].split("/")
+            f = f"{RES}/{g}/rec/{t}.wrec"
+            gp = f"{RES}/{g}/gates.txt"
+            if not os.path.isfile(f):
+                hard.append(f"step {s['tag']}: replays {of}: {f} does not exist yet (gap {g} first)")
+            elif gates_of(gp).get(f"rec_{t}") != "PASS":
+                hard.append(f"step {s['tag']}: replays {of}: gap {g}'s rec_{t} gate is not PASS")
+        for w in (s.get("when") or "always").split(","):
+            if w.startswith("pinned:") and PINS.get(w[7:], {}).get("sha12", PINS.get(w[7:], {}).get("bin_sha12")) == "PENDING":
+                soft.append(f"step {s['tag']}: {w[7:]} is not pinned yet - the step is skipped (INFO)")
+            if w.startswith("p1:") and P1_IFACE["lines"].get(w[3:]) is None and p1_group(w[3:]) in (None, "unknown"):
+                soft.append(f"step {s['tag']}: P1 item {w[3:]} not known yet - the step is skipped, its line NOT DECIDED")
+        if s.get("kind") == "x14" and PINS["x14"].get("cmd") == "PENDING":
+            hard.append(f"step {s['tag']}: the X14 command is not pinned yet (P5's folder; PINS x14 cmd PENDING)")
+        if s.get("kind") in ("sqserve", "sqscore") or s.get("tool") in ("sqids", "sqdecide"):
+            sp = arm.get("sq", {}).get("spec")
+            if not sp or not os.path.isfile(sp):
+                hard.append(f"step {s['tag']}: the sampled test's spec {sp!r} missing")
+    for n, x in arm["arms"].items():
+        for ln in x.get("lines", {}).get("require_p1", []):
+            if P1_IFACE["lines"].get(ln) is None:
+                soft.append(f"arm {n}: its engagement line {ln!r} is not known yet (P1) - its starts cannot prove it ran: "
+                            "the comparison is NOT DECIDED")
+    return hard, soft
+
+
+# ================================================================================================ configs
+def test_form():
+    c = json.loads(Path(SERVED).read_text())
+    c["args"] = [x for x in c.get("args", []) if x not in STRIP_ARGS]
+    for k in STRIP_KEYS:
+        c.pop(k, None)
+    return c
+
+
+def set_arg(args, k, v):
+    if k in args:
+        i = len(args) - 1 - args[::-1].index(k)
+        args[i + 1] = str(v)
+    else:
+        args += [k, str(v)]
+
+
+def drop_arg(args, k):
+    while k in args:
+        i = args.index(k)
+        del args[i:i + 2]
+
+
+def fill(v, o, tag):
+    return str(v).replace("{trace}", f"{o}/trace/{tag}.bin").replace("{tag}", tag).replace("{out}", o)
+
+
+def record_path(o, tag):
+    return f"{o}/rec/{tag}.wrec"
+
+
+def replay_source(arm, s, o):
+    of = s["of"]
+    if of.startswith("fw:"):
+        return f"{o}/fw/{of[3:]}.wrec"
+    if of.startswith("gap:"):
+        g, t = of[4:].split("/")
+        return f"{RES}/{g}/rec/{t}.wrec"
+    return record_path(o, of)
+
+
+def step_config(arm, s, o, logd):
+    """the config of a serve / exact7 / long40 step"""
+    e = engine_of(arm)
+    c = test_form()
+    c["exe"] = e["exe"]
+    c["log"] = f"{logd}/engine-{arm['gap']}-{s['tag']}.log"
+    env = dict(c.get("env", {}))
+    args = list(c.get("args", []))
+    form = s.get("form", "free") if s["kind"] == "serve" else "plain"
+    if s["kind"] == "serve":
+        env.update(HARNESS_ENV)
+    if form in ("record", "replay"):
+        set_arg(args, "--pcie-frac", PCIE_PIN)
+        lk = s.get("lookup", arm.get("lookup", "off"))
+        if lk == "off":
+            set_arg(args, "--suffix-draft", "0")
+        elif lk == "fixed":
+            g = p1_group("LOOKUP_FIXED") or {}
+            env.update({k: fill(v, o, s["tag"]) for k, v in g.get("env", {}).items()})
+            args += [fill(x, o, s["tag"]) for x in g.get("args", [])]
+        if s["placement"] == "held":
+            set_arg(args, "--adapt-swaps", "0")
+            set_arg(args, "--expert-cache", PIN_SLOTS)
+        env[P1_IFACE["record_env"]] = record_path(o, s["tag"])
+        if s.get("logits"):
+            env[P1_IFACE["logits_env"]] = str(int(s["logits"]))
+        if form == "replay":
+            env[P1_IFACE["replay_env"]] = replay_source(arm, s, o)
+            if s.get("replay_draft"):
+                env[P1_IFACE["replay_draft_env"]] = "1"
+    for g in list(s.get("groups", [])) + [x for x in s.get("groups_opt", []) if p1_group(x)]:
+        gv = p1_group(g)
+        if not gv:
+            raise ValueError(f"step {s['tag']}: P1 group {g} unknown")
+        env.update({k: fill(v, o, s["tag"]) for k, v in gv.get("env", {}).items()})
+        args += [fill(x, o, s["tag"]) for x in gv.get("args", []) if fill(x, o, s["tag"]) not in args]
+    x = arm["arms"][s["arm"]]
+    for k, v in (x.get("env") or {}).items():
+        if v is None:
+            env.pop(k, None)
+        else:
+            env[k] = fill(v, o, s["tag"])
+    for k, v in (s.get("env") or {}).items():
+        if v is None:
+            env.pop(k, None)
+        else:
+            env[k] = fill(v, o, s["tag"])
+    for k in x.get("args_drop") or []:
+        drop_arg(args, k)
+    for k, v in (x.get("args_set") or {}).items():
+        set_arg(args, k, fill(v, o, s["tag"]))
+    c["env"] = env
+    c["args"] = args
+    c["_comment"] = (f"r24 gap {arm['gap']} step {s['tag']} (work/r24/gaps/r24_rules.py configs): configs/P028x.json's test form "
+                     f"on engine {arm['engine']}, form {form}{' / ' + s.get('placement', '') if form != 'free' else ''}, arm "
+                     f"{s['arm']} ({x.get('desc', '')}). Measurement only, never served.")
+    return c
+
+
+def cfg_steps(arm):
+    return [s for s in arm["steps"] if s["kind"] in ("serve", "exact7", "long40")]
+
+
+def config_problems(arm, cf, o, logd):
+    bad = []
+    try:
+        man = json.loads(Path(cf, "manifest.json").read_text())
+    except (OSError, ValueError):
+        return ["manifest.json missing"]
+    if man.get("served_sha") != sha256_file(SERVED, None):
+        bad.append("configs/P028x.json changed since the configs were written")
+    if man.get("arm_sha") != sha256_file(arm["_path"], None):
+        bad.append("the arm file changed since the configs were written")
+    for s in cfg_steps(arm):
+        p = Path(cf, f"{s['tag']}.json")
+        try:
+            have = json.loads(p.read_text())
+        except (OSError, ValueError):
+            bad.append(f"{s['tag']}.json missing")
+            continue
+        want = step_config(arm, s, o, logd)
+        d = sorted(k for k in set(have) | set(want) if have.get(k) != want.get(k))
+        if d:
+            bad.append(f"{s['tag']}.json differs from its recipe in {d}")
+        e = have.get("env", {})
+        if e.get("STRATA_ROUTE_TAIL_SKIP") != "0":
+            bad.append(f"{s['tag']}: STRATA_ROUTE_TAIL_SKIP={e.get('STRATA_ROUTE_TAIL_SKIP', 'unset')} (one-GPU rule: 0)")
+        if have.get("sampling") != STANDARD:
+            bad.append(f"{s['tag']}: sampling {have.get('sampling')} is not the standard")
+        if have.get("host") != "127.0.0.1":
+            bad.append(f"{s['tag']}: host {have.get('host')}")
+        if s["kind"] == "serve" and s.get("form") == "free" and any(k in e for k in (P1_IFACE["record_env"], P1_IFACE["replay_env"])):
+            bad.append(f"{s['tag']}: a free-running config with a record / replay switch")
+        if "--vision" in have.get("args", []):
+            bad.append(f"{s['tag']}: --vision")
+    return bad
+
+
+def cmd_configs(a):
+    arm = load_arm(a.arm)
+    o, cf, logd = a.out, a.cf, a.log_dir
+    if not a.check:
+        Path(cf).mkdir(parents=True, exist_ok=True)
+        try:
+            for s in cfg_steps(arm):
+                Path(cf, f"{s['tag']}.json").write_text(json.dumps(step_config(arm, s, o, logd), indent=1) + "\n")
+        except (ValueError, KeyError) as e:
+            print(f"CONFIGS FAILED: {e}")
+            gate(a, "FAIL", str(e))
+            return 1
+        Path(cf, "manifest.json").write_text(json.dumps({"served_sha": sha256_file(SERVED, None), "arm_sha": sha256_file(arm["_path"], None),
+                                                         "engine": engine_of(arm), "at": time.strftime("%F %T")}, indent=1) + "\n")
+    bad = config_problems(arm, cf, o, logd)
+    n = len(cfg_steps(arm))
+    line = (f"CONFIGS OK: {n} step config(s) = configs/P028x.json's test form ({sha256_file(SERVED)}) + the forms and arms of "
+            f"{Path(arm['_path']).name}, engine {arm['engine']}" if not bad else "CONFIGS FAILED: " + "; ".join(bad[:5]))
+    print(line)
+    gate(a, "PASS" if not bad else "FAIL", line)
+    return 0 if not bad else 1
+
+
+# ================================================================================================ plan / when / readykeys
+def plan_rows(arm, o, cf):
+    rows = []
+    for s in arm["steps"]:
+        k = s["kind"]
+        cfg = f"{cf}/{s['tag']}.json" if k in ("serve", "exact7", "long40") else "-"
+        c8 = c9 = c10 = "-"
+        if k == "serve":
+            c8 = "1" if s.get("nvsmi") or arm.get("nvsmi") else "0"
+            c9 = record_path(o, s["tag"]) if s.get("form") in ("record", "replay") else "-"
+            c10 = replay_source(arm, s, o) if s.get("form") == "replay" else "-"
+        elif k == "exact7":
+            c8 = s.get("ref") or "-"     # a step tag of this gap, or label:<a stored exact7 label>
+        elif k == "long40":
+            c8 = f"{o}/pfy40/{s['tag']}"
+        elif k == "cpu":
+            c8 = s["tool"]
+            c9 = ",".join(s.get("args", [])) or "-"
+        elif k in ("testbin", "x14"):
+            c8 = s["pin"]
+        elif k == "sqserve":
+            cfg = f"{o}/sq/cfg/{s['sqarm']}.json"
+            c8 = s["sqarm"]
+        c11 = "-"
+        if k == "serve" and s.get("form") == "replay":
+            of = s["of"]
+            c11 = s.get("same_as") or (of[4:] if of.startswith("gap:") else of if not of.startswith("fw:") else "-")
+        elif k == "serve" and s.get("same_as"):
+            c11 = "info:" + s["same_as"]
+        rows.append([s["tag"], k, cfg, s.get("set", arm.get("set", "main")), str(s["min"]), str(s["limit"]),
+                     s.get("when") or "always", c8, c9, c10, c11])
+    return rows
+
+
+def cmd_plan(a):
+    arm = load_arm(a.arm)
+    bad = arm_problems(arm)
+    if bad:
+        print("PLAN FAILED: " + "; ".join(bad[:5]))
+        gate(a, "FAIL", "; ".join(bad))
+        return 1
+    rows = plan_rows(arm, a.out, a.cf)
+    Path(a.tsv).write_text("".join("\t".join(r) + "\n" for r in rows))
+    mins = sum(float(s["min"]) for s in arm["steps"])
+    line = (f"PLAN OK: gap {arm['gap']} ({arm['title']}), {len(rows)} steps ({', '.join(r[0] for r in rows)}), minimums "
+            f"{mins:.0f} min, estimate {arm['estimate_min']} min (schedule {arm['schedule_min']}), deadline {arm['max_min']} min")
+    print(line)
+    gate(a, "PASS", line)
+    return 0
+
+
+def when_ok(arm, s, gates):
+    """(run, why)"""
+    for w in (s.get("when") or "always").split(","):
+        if w in ("always", "fits"):
+            continue
+        if w.startswith("pinned:"):
+            p = PINS.get(w[7:], {})
+            if p.get("sha12", p.get("bin_sha12")) in (None, "PENDING"):
+                return False, f"{w[7:]} is not pinned (PINS {w[7:]} PENDING)"
+            f = p.get("bin")
+            if f and (not os.path.isfile(f) or sha256_file(f) != p["sha12"]):
+                return False, f"{f} missing or not the pinned sha256 {p['sha12']}"
+        elif w.startswith("p1:"):
+            n = w[3:]
+            if P1_IFACE["lines"].get(n) is None and p1_group(n) in (None, "unknown"):
+                return False, f"P1 item {n} not known yet"
+        elif w.startswith("gate:"):
+            m = re.fullmatch(r"gate:([\w-]+)(=|!=)([A-Z]+)", w)
+            have = gates.get(m.group(1), "")
+            if (m.group(2) == "=") != (have == m.group(3)):
+                return False, f"gate {m.group(1)} is {have or 'not written'} ({w})"
+    return True, "run"
+
+
+def cmd_when(a):
+    arm = load_arm(a.arm)
+    s = steps_of(arm)[a.tag]
+    ok, why = when_ok(arm, s, gates_of(a.gates) if a.gates else {})
+    print(why)
+    return 0 if ok else 1
+
+
+def readykeys(arm):
+    """[(key, path)] the .ready must name (sha256 first 12) for this gap"""
+    k = [("sha256", f"{GD}/gap-r24.sh"), ("rules", f"{GD}/r24_rules.py"), ("fw", FW), ("arm", arm["_path"]),
+         ("starter", f"{GD}/r24-start.sh"), ("afr", f"{WS}/work/r23/afetch-gap/afetch_rules.py")]
+    if any(s["kind"] in ("serve", "sqserve") for s in arm["steps"]):
+        k += [("client", f"{WS}/work/r23/confirm-0213/confirm_client.py"), ("crules", CONFIRM),
+              ("c2", f"{WS}/work/r23/switch-gap/c2_client.py")]
+    if any(s["kind"] in ("exact7", "long40", "sqserve") or s.get("tool") == "kl" for s in arm["steps"]):
+        k += [("fr", f"{WS}/work/r23/basalt_fix_rules.py"), ("br", f"{WS}/work/r23/basalt_rules.py")]
+    if arm.get("sq"):
+        q = f"{WS}/work/r23/sampled-qwen"
+        k += [("sq", f"{q}/sq.py"), ("sqc", f"{q}/sq_client.py"), ("sqs", f"{q}/sq_stat.py"), ("spec", arm["sq"]["spec"])]
+    return k
+
+
+def cmd_readykeys(a):
+    for k, p in readykeys(load_arm(a.arm)):
+        print(f"{k} {p}")
+    return 0
+
+
+# ================================================================================================ the engine checks
+def proc_env(pid):
+    d = Path("/proc") / str(pid)
+    env = dict(x.split("=", 1) for x in (d / "environ").read_bytes().decode("utf-8", "replace").split("\0") if "=" in x)
+    argv = [x for x in (d / "cmdline").read_bytes().decode("utf-8", "replace").split("\0") if x != ""]
+    ppid = int((d / "stat").read_text().rsplit(")", 1)[1].split()[1])
+    return env, argv, ppid
+
+
+def envchk_problems(procs, cfg_path, cfg, sha_pin):
+    """procs: [(pid, env, argv, sha12, parent_argv, parent_env)] -> [problem]"""
+    bad = []
+    if len(procs) != 1:
+        bad.append(f"{len(procs)} running engine(s) of {cfg['exe']} (want exactly 1: this start's)")
+    want = cfg.get("env", {})
+    for pid, env, argv, sha12, pargv, penv in procs:
+        if sha12 != sha_pin:
+            bad.append(f"pid {pid}: binary sha256 {sha12} is not the pinned {sha_pin}")
+        bad += [f"{k}={env.get(k, 'unset')} (want {v})" for k, v in want.items() if env.get(k) != v]
+        bad += [f"{k}={env[k]} set behind the config" for k in sorted(env) if k.startswith("STRATA_") and k not in want
+                and k not in ALLOWED_EXTRA]
+        n = len([x for x in env.get("CUDA_VISIBLE_DEVICES", "").split(",") if x])
+        if n != 2:
+            bad.append(f"{n} GPU(s) in CUDA_VISIBLE_DEVICES (want 2)")
+        if argv != [cfg["exe"], "--serve"] + list(cfg.get("args", [])):
+            bad.append(f"pid {pid}: its argv is not [exe, --serve, *the config's args]")
+        if cfg.get("server") not in pargv:
+            bad.append(f"pid {pid}: its parent is not {cfg.get('server')}")
+        if "--config" not in pargv or pargv[pargv.index("--config") + 1:pargv.index("--config") + 2] != [str(cfg_path)]:
+            bad.append(f"pid {pid}: its parent's --config is not {cfg_path}")
+        bad += [f"server {k}={penv.get(k, 'unset')} (want {v})" for k, v in want.items() if k.startswith("STRATA_") and penv.get(k) != v]
+    return bad
+
+
+def cmd_envchk(a):
+    cfg_path = os.path.abspath(a.config)
+    cfg = json.loads(Path(cfg_path).read_text())
+    exe = os.path.realpath(cfg["exe"])
+    procs = []
+    for d in Path("/proc").iterdir():
+        if not d.name.isdigit():
+            continue
+        try:
+            if os.readlink(d / "exe") != exe:
+                continue
+            env, argv, ppid = proc_env(d.name)
+            _, pargv, _ = proc_env(ppid)
+            penv = proc_env(ppid)[0]
+            procs.append((d.name, env, argv, sha256_file(d / "exe"), pargv, penv))
+        except (OSError, ValueError, IndexError):
+            continue
+    bad = envchk_problems(procs, cfg_path, cfg, a.sha)
+    for pid, env, argv, sha12, pargv, penv in procs:
+        print(f"engine pid {pid}: binary {sha12}, {len([k for k in env if k.startswith('STRATA_')])} STRATA_* keys, {len(argv) - 1} args")
+    line = (f"ENGINE OK ({Path(cfg_path).stem}): 1 engine, binary {a.sha}, the config's env exactly (no other STRATA_*), 2 GPUs, "
+            "argv = [exe, --serve, *args], the parent server.py names the config" if not bad else
+            f"ENGINE CHECK FAILED ({Path(cfg_path).stem}) - the start is not the step: " + "; ".join(bad))
+    print(line)
+    gate(a, "PASS" if not bad else "FAIL", line)
+    return 0 if not bad else 1
+
+
+# ================================================================================================ the start lines
+def slots_of(text):
+    m, h = R_SLOTS.findall(text), R_C1.findall(text)
+    return (int(m[-1]) if m else 0, int(h[-1]) if h else 0)
+
+
+def line_problems(text, extra, arm, s, cfg):
+    """[problem], facts of one serve start's engine-log slice (TEXT) + its engine.out (EXTRA)"""
+    bad, facts = [], {}
+    st = R_STARTED.findall(text)
+    if len(st) != 1:
+        bad.append(f"{len(st)} 'engine started' line(s) (want 1)")
+    elif st[0].split() != [cfg["exe"], "--serve"] + list(cfg.get("args", [])):
+        bad.append("the engine's command line is not the config's")
+    both = text if (not extra or extra in text) else text + "\n" + extra   # (the client's engine.out is a prefix of the slice)
+    if not R_EXACT.search(text):
+        bad.append("no EXACT-sampling start line")
+    nf = len(R_FATAL.findall(both))
+    if nf:
+        bad.append(f"{nf} fatal line(s)")
+    form, pl = s.get("form", "free"), s.get("placement")
+    on, off = R_FETCH_ON.findall(text), R_FETCH_OFF.findall(text)
+    env = cfg.get("env", {})
+    if form in ("record", "replay"):
+        if R_PROBE.search(both):
+            bad.append("a 'PCIe probe' line (the share was not pinned)")
+        if R_SHARE.search(both):
+            bad.append("a 'PCIe share:' line (the share moved)")
+    if env.get("STRATA_ADAPT_FETCH") == "2":
+        if pl == "held":
+            if on or off != ["the adaptive tier is off"]:
+                bad.append(f"fetch start lines {len(on)} '=2', off {off} (held placement: only 'is off (the adaptive tier is off)')")
+            if R_ADM.search(both):
+                bad.append("a 'fetch: N admissions' line (held placement admitted)")
+        elif not on or off:
+            bad.append(f"fetch start lines {len(on)} '=2', off {off} (want the '=2' line and no 'is off')")
+    if form == "record" and "--suffix-draft" in cfg["args"] and cfg["args"][cfg["args"].index("--suffix-draft") + 1] == "0":
+        n = [int(x) for x in R_SFX.findall(both) if int(x) > 0]
+        if n:
+            bad.append(f"{len(n)} 'suffix drafts' line(s) with lookup windows (--suffix-draft 0 did not hold)")
+    if form == "replay":
+        nr = len(re.findall(P1_IFACE["lines"]["replay_on"], both)) if P1_IFACE["lines"].get("replay_on") else 0
+        if not nr:
+            bad.append("no 'replayed recorded request' line (the replay did not run)")
+        rb = re.findall(P1_IFACE.get("replay_bad") or r"(?!x)x", both)
+        if rb:
+            bad.append(f"{len(rb)} replay refusal / stop line(s) ({rb[0]})")
+        facts["replayed"] = nr
+    x = arm["arms"][s["arm"]]
+    for r in x.get("lines", {}).get("require", []):
+        if not re.search(r, text, re.M):
+            bad.append(f"the arm's line /{r}/ missing")
+    for r in x.get("lines", {}).get("forbid", []):
+        if re.search(r, both, re.M):
+            bad.append(f"the arm's forbidden line /{r}/ present")
+    for ln in x.get("lines", {}).get("require_p1", []):
+        r = P1_IFACE["lines"].get(ln)
+        if r is None:
+            bad.append(f"P1 line {ln!r} unknown: the start cannot prove the arm ran")
+        elif not re.search(r, both, re.M):
+            bad.append(f"P1 line {ln} /{r}/ missing")
+    for r in x.get("lines", {}).get("forbid_re_default", []):
+        if re.search(r, both, re.M):
+            bad.append(f"/{r}/ present")
+    facts["slots"] = slots_of(text)
+    facts["pool"] = R_POOL.findall(text)[-1:] or None
+    facts["fetch_on"], facts["fetch_off"] = len(on), off
+    facts["admissions"] = sum(int(m) for m, _ in R_ADM.findall(both))
+    facts["fverify"] = [list(map(int, m)) for m in R_FVERIFY.findall(both)]
+    facts["fverify_bad"] = len(R_FVBAD.findall(both))
+    facts["reschk"] = [list(map(int, m)) for m in R_RESCHK.findall(both)]
+    facts["reschk_bad"] = len(R_RESBAD.findall(both))
+    facts["draftcum_on"] = bool(R_DRAFTCUM.search(text))
+    facts["depth"] = [m.split() for m in R_DEPTH.findall(both)]
+    facts["p1"] = {n: [m.groupdict() for m in re.finditer(r, both, re.M)] for n, r in P1_IFACE["parse"].items()}
+    return bad, facts
+
+
+def cmd_lines(a):
+    arm = load_arm(a.arm)
+    s = steps_of(arm)[a.tag]
+    cfg = json.loads(Path(a.config).read_text())
+    t = Path(a.englog).read_text(errors="replace") if Path(a.englog).exists() else ""
+    x = Path(a.engine_out).read_text(errors="replace") if a.engine_out and Path(a.engine_out).exists() else ""
+    bad, facts = line_problems(t, x, arm, s, cfg) if t else (["no engine-log slice"], {})
+    if a.facts:
+        Path(a.facts).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.facts).write_text(json.dumps(facts, indent=1) + "\n")
+    line = (f"{a.tag}: the start lines as configured (slots {facts.get('slots')})" if not bad else f"{a.tag}: " + "; ".join(bad))
+    print(f"{line} -> {'PASS' if not bad else 'FAIL'}")
+    gate(a, "PASS" if not bad else "FAIL", line)
+    return 0
+
+
+# ================================================================================================ start data
+def crules():
+    return load("confirm0213_rules_r24", CONFIRM)
+
+
+def recs_of(o, tag):
+    out = {}
+    try:
+        for line in Path(o, "req", tag, "rec.jsonl").read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                out[r["name"]] = r
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def start_stats(o, tag):
+    """per start: requests, windows, generated tokens / ms, the decode-timing ms/window (window-weighted) if every run
+    has it, the stats line's generated ms per window, decode tok/s; None when the engine.out is missing"""
+    p = Path(o, "req", tag, "engine.out")
+    if not p.exists():
+        return None
+    runs = crules().parse_runs(p.read_text(errors="replace"))
+    if not runs:
+        return None
+    win = sum(r["win"] for r in runs)
+    gen = sum(r["gen"] for r in runs)
+    gms = sum(r["gen_ms"] for r in runs)
+    tim = [r["timing"] for r in runs if r.get("timing")]
+    st = {"runs": len(runs), "windows": win, "gen": gen, "gen_ms": gms, "acc": sum(r["acc"] for r in runs),
+          "drafts": sum(r["dr"] for r in runs), "ms_gen_window": gms / win if win else None,
+          "tok_s": 1000.0 * gen / gms if gms else None}
+    if tim and len(tim) == len(runs):
+        tw = sum(t["windows"] for t in tim)
+        st["ms_window"] = sum(t["ms/window"] * t["windows"] for t in tim) / tw if tw else None
+        st["phases"] = {k: sum(t[k] * t["windows"] for t in tim) / tw for k in tim[0] if k not in ("windows",)} if tw else {}
+    else:
+        st["ms_window"] = None
+    return st
+
+
+def samework(o, a_tag, b_tag, ref_out=None):
+    """(same, text): two starts' client records hold the same requests with the same prompt / generated ids (A_TAG in
+    REF_OUT when given: a record made in another gap)"""
+    ra, rb = recs_of(ref_out or o, a_tag), recs_of(o, b_tag)
+    if not ra or not rb:
+        return False, f"no client records ({a_tag}: {len(ra)}, {b_tag}: {len(rb)})"
+    if sorted(ra) != sorted(rb):
+        return False, f"different requests ({sorted(ra)} vs {sorted(rb)})"
+    for n in ra:
+        x, y = ra[n], rb[n]
+        if x.get("ids") is None or y.get("ids") is None:
+            return False, f"{n}: no ids"
+        if x.get("prompt_tokens") != y.get("prompt_tokens") or x["ids"] != y["ids"]:
+            k = next((i for i, (p, q) in enumerate(zip(x["ids"], y["ids"])) if p != q), min(len(x["ids"]), len(y["ids"])))
+            return False, f"{n}: differs at generated position {k}"
+    return True, f"SAME WORK: {len(ra)} requests, {sum(len(r['ids']) for r in ra.values())} generated ids identical"
+
+
+def cmd_samework(a):
+    ok, t = samework(a.out, a.ref, a.tag, a.ref_out)
+    print(t)
+    gate(a, "PASS" if ok else "FAIL", t)
+    return 0 if ok else 1
+
+
+# ================================================================================================ speed / decide
+def start_ok(g, tag, kind="serve"):
+    """(ok, why): a start counts when none of its gates FAILed and its own gates were written"""
+    keys = ("env", "line", "rc", "timeout", "foreign", "swap", "mem", "void", "fatal", "skip", "same", "fid", "rec")
+    bad = [f"{k}_{tag}" for k in keys if g.get(f"{k}_{tag}") == "FAIL"]
+    if bad:
+        return False, ", ".join(bad) + " FAIL"
+    if kind == "serve" and g.get(f"env_{tag}") != "PASS":
+        return False, f"env_{tag} {g.get(f'env_{tag}', 'not written')}"
+    if g.get(f"skip_{tag}") == "INFO":
+        return False, f"skipped"
+    return True, "ok"
+
+
+def compare_speed(o, g, c, min_starts):
+    """-> dict(verdict, change, noise, n) for one comparison spec"""
+    metric = c["metric"]
+    vals = {}
+    left = []
+    for side in ("base_tags", "arm_tags"):
+        v = []
+        for t in c[side]:
+            ok, why = start_ok(g, t)
+            st = start_stats(o, t) if ok else None
+            x = None
+            if st:
+                if metric == "tok_s":
+                    x = st["tok_s"]
+                else:
+                    x = st["ms_window"] if c.get("ms_source", "timing") == "timing" else st["ms_gen_window"]
+            if x is None:
+                left.append(f"{t} ({why if not ok else 'no ' + metric})")
+            else:
+                v.append(x)
+        vals[side] = v
+    b, x = vals["base_tags"], vals["arm_tags"]
+    if len(b) < min_starts or len(x) < min_starts:
+        return {"verdict": "NOT DECIDED", "why": f"{len(b)} base / {len(x)} arm start(s) complete (want {min_starts} a side); "
+                f"left out: {', '.join(left) or 'none'}", "n": (len(b), len(x))}
+    mb, mx = sum(b) / len(b), sum(x) / len(x)
+    ch = mx / mb - 1.0
+    noise = max((max(b) - min(b)) / 2, (max(x) - min(x)) / 2) / mb
+    better = ch < -noise if metric == "ms_window" else ch > noise
+    worse = ch > noise if metric == "ms_window" else ch < -noise
+    v = "BETTER" if better else "WORSE" if worse else "WITHIN NOISE"
+    unit = "ms/window" if metric == "ms_window" else "tok/s"
+    return {"verdict": v, "change": ch, "noise": noise, "n": (len(b), len(x)), "base_mean": mb, "arm_mean": mx,
+            "why": f"{unit} {mb:.3f} -> {mx:.3f} ({100 * ch:+.2f} %, noise {100 * noise:.2f} %, {len(b)} v {len(x)} starts)"
+            + (f"; left out: {', '.join(left)}" if left else "")}
+
+
+def slots_matched(o, tags):
+    s = set()
+    for t in tags:
+        try:
+            f = json.loads(Path(o, "lines", f"{t}.json").read_text())
+            s.add(tuple(f.get("slots") or ()))
+        except (OSError, ValueError):
+            pass
+    return len(s) == 1, sorted(s)
+
+
+def contract_of(o, g, c):
+    """(state, text): HOLDS / BROKEN / NOT DECIDED / NOT TESTED"""
+    k = c["contract"]
+    if k == "byte":
+        st = g.get(f"e7_{c['e7']}", "")
+        t = gate_text(Path(o, "gates.txt"), f"e7_{c['e7']}")
+        if st == "PASS":
+            return "HOLDS", "BYTE-IDENTICAL (exact7 7/7, slots MATCHED)"
+        if "slots DIFFER" in t or st in ("", "NOTDECIDED"):
+            return "NOT DECIDED", f"exact7 {st or 'not run'} ({'slots DIFFER: the slot-pin rule' if 'slots DIFFER' in t else 'no result'})"
+        return "BROKEN", "exact7 DIFFERS (" + t.split(" ", 2)[-1][:120] + ")"
+    if k == "rounding":
+        p = c["kl"]
+        s2, s3 = g.get(f"kl2_{p}_long40", ""), g.get(f"kl3_{p}_long40", "")
+        if s2 == s3 == "PASS":
+            return "HOLDS", "ROUNDING-LEVEL ON LONG40 (the KL rule, the prompt path; the decode path is not checked at the token level here)"
+        if "FAIL" in (s2, s3):
+            return "BROKEN", f"the KL rule on long40: kl2 {s2}, kl3 {s3}"
+        return "NOT DECIDED", f"the KL rule on long40 not run / missing (kl2 {s2 or '-'}, kl3 {s3 or '-'})"
+    if k == "policy":
+        t = c.get("verify_tag")
+        if not t:
+            return "NOT TESTED", "no read-back start"
+        ok, why = start_ok(g, t)
+        try:
+            f = json.loads(Path(o, "lines", f"{t}.json").read_text())
+        except (OSError, ValueError):
+            return "NOT DECIDED", f"the read-back start {t}: {why}"
+        rb = sum(x[0] for x in f.get("fverify", []))
+        bad = sum(x[1] for x in f.get("fverify", [])) + f.get("fverify_bad", 0) + f.get("reschk_bad", 0) + sum(x[1] for x in f.get("reschk", []))
+        if not ok:
+            return "NOT DECIDED", f"the read-back start {t}: {why}"
+        if bad:
+            return "BROKEN", f"the read-back ({t}): {bad} differing slot(s) / mismatch line(s)"
+        if rb == 0:
+            return "NOT DECIDED", f"the read-back ({t}) read back 0 admitted slots (nothing admitted: unexercised)"
+        return "HOLDS", f"the read-back ({t}): {rb} admitted slots read back, 0 differ, 0 residency mismatches"
+    if k == "placement":
+        return "NOT TESTED", "placement-only (threads / caches): outputs unchanged by design, not tested here"
+    if k == "distribution":
+        st = g.get("sq_" + c.get("sq_arm", "X1"), "")
+        return ({"PASS": "HOLDS", "FAIL": "BROKEN"}.get(st, "NOT DECIDED"),
+                f"the sampled-distribution test: {st or 'not run'}")
+    return "NOT TESTED", "no correctness check in this gap (a CPU / GPU tier split changes rounding by design, as the served share does)"
+
+
+def engaged(o, g, c):
+    """(ok, why): every arm start that counts passed its line gate (the arm's engagement lines)"""
+    miss = [t for t in c["arm_tags"] if g.get(f"line_{t}") != "PASS" and start_ok(g, t)[0]]
+    return (not miss), (f"the arm's start lines missing in {', '.join(miss)}" if miss else "engaged in every counted start")
+
+
+def verdict_of(sp, ct, eng, c):
+    if c.get("diagnostic"):
+        if sp["verdict"] == "NOT DECIDED":
+            return "NOT DECIDED", sp["why"]
+        fl = c.get("flag_over")
+        if fl is not None and abs(sp.get("change", 0.0)) > fl:
+            return f"READ-OUT, FLAG (|change| > {100 * fl:g} %)", sp["verdict"].lower()
+        return f"READ-OUT ({sp['verdict'].lower()})", sp["verdict"].lower()
+    if not eng[0]:
+        return "NOT DECIDED", eng[1]
+    if ct[0] == "BROKEN":
+        return "DROP (CORRECTNESS)", ct[1]
+    if sp["verdict"] == "NOT DECIDED":
+        return "NOT DECIDED", sp["why"]
+    exp = c.get("experimental", False)
+    if sp["verdict"] == "BETTER":
+        if ct[0] in ("HOLDS", "NOT TESTED"):
+            return ("SCREEN PASS" if exp else "KEEP CANDIDATE"), f"better beyond noise; contract {ct[0].lower()}"
+        return "NOT DECIDED", f"better beyond noise, but the contract is {ct[0]}: the speed result does not count yet"
+    return ("KILL THIS ROUND (below threshold)" if exp else "DROP"), sp["verdict"].lower()
+
+
+def p1_readouts(o, tags):
+    out = {}
+    for t in tags:
+        try:
+            f = json.loads(Path(o, "lines", f"{t}.json").read_text())
+            out[t] = {"p1": f.get("p1", {}), "depth": f.get("depth"), "pool": f.get("pool"), "slots": f.get("slots")}
+        except (OSError, ValueError):
+            out[t] = None
+    return out
+
+
+def nvsmi_summary(o, tag):
+    p = Path(o, "nvsmi", f"{tag}.csv")
+    if not p.exists():
+        return None
+    rows = {}
+    for line in p.read_text(errors="replace").splitlines():
+        x = [y.strip() for y in line.split(",")]
+        if len(x) < 6 or not x[0].isdigit():
+            continue
+        try:
+            rows.setdefault(x[0], []).append([float(re.sub(r"[^\d.]", "", v) or "nan") for v in x[1:6]])
+        except ValueError:
+            continue
+    out = {}
+    for gi, r in rows.items():
+        cols = list(zip(*r))
+        mean = lambda c: sum(c) / len(c)
+        out[gi] = {"samples": len(r), "sm_mhz_mean": round(mean(cols[0])), "sm_mhz_min": min(cols[0]), "mem_mhz_mean": round(mean(cols[1])),
+                   "power_w_mean": round(mean(cols[2]), 1), "power_w_max": max(cols[2]), "temp_c_max": max(cols[3]),
+                   "util_mean": round(mean(cols[4]), 1)}
+    return out
+
+
+def decide(o, arm):
+    g = gates_of(Path(o, "gates.txt"))
+    d = arm["decide"]
+    lines, js = [], {"gap": arm["gap"], "compare": [], "readouts": {}, "flags": []}
+    stop = [k for k in ("kstop", "kfail", "priority") if g.get(k) in ("INFO", "FAIL")]
+    head = f"GAP {arm['gap']} ({arm['title']}, {time.strftime('%F')})"
+    if "kstop" in stop or "kfail" in stop:
+        lines.append(f"KERNEL: {head}: a kernel error stopped the gap at once - every line below is NOT DECIDED (stopped)")
+    if "priority" in stop:
+        lines.append(f"PRIORITY: {head}: the Qwen4 priority rule ended the gap early - decided on what ran")
+    min_starts = int(d.get("min_starts", 2))
+    for c in d.get("compare", []):
+        sp = compare_speed(o, g, c, int(c.get("min_starts", min_starts)))
+        ct = contract_of(o, g, c)
+        eng = engaged(o, g, c)
+        if c.get("slots_matched"):
+            ok, sl = slots_matched(o, c["arm_tags"] + c["base_tags"])
+            if not ok:
+                eng = (False, f"slot counts DIFFER between the starts ({sl}): kernel arms need matched placement")
+        v, why = verdict_of(sp, ct, eng, c)
+        if "kstop" in stop or "kfail" in stop:
+            v, why = "NOT DECIDED", "stopped (kernel error)"
+        kind = "fixed work, time per window at matched work" if c["metric"] == "ms_window" else "free-running, decode tok/s"
+        lines.append(f"{c['name']} ({arm['gap']}, {kind}): {v} - {sp['why']}; contract ({c['contract']}): {ct[1]}; {eng[1]}"
+                     + (f"; {c['note']}" if c.get("note") else ""))
+        js["compare"].append({"name": c["name"], "verdict": v, "why": why, "speed": sp, "contract": ct, "engaged": eng})
+    # read-outs (diagnostics): the P1 lines, depth lines, pool layout, slots and clocks per start, raw
+    ro = d.get("readouts", {})
+    if ro.get("tags"):
+        js["readouts"]["starts"] = p1_readouts(o, ro["tags"])
+        js["readouts"]["stats"] = {t: start_stats(o, t) for t in ro["tags"]}
+        found = {}
+        for t, v in js["readouts"]["starts"].items():
+            for k, ms in ((v or {}).get("p1") or {}).items():
+                if ms:
+                    found.setdefault(k, []).append(t)
+        lines.append(f"READ-OUT ({arm['gap']}): the P1 lines parsed per start (values in decision.json): "
+                     + ("; ".join(f"{k} in {', '.join(ts)}" for k, ts in sorted(found.items())) or "none found")
+                     + (f" - {ro['note']}" if ro.get("note") else ""))
+    if ro.get("cpu_floor"):
+        g_ = []
+        for t in ro.get("tags", []):
+            for m in (js["readouts"].get("starts", {}).get(t) or {}).get("p1", {}).get("bytes", []):
+                try:
+                    g_.append(float(m["cpu_gbs_pool"]))
+                except (KeyError, TypeError, ValueError):
+                    pass
+        lines.append(f"CPU PHASE ({arm['gap']}): " + (f"CPU expert bytes at {min(g_):.1f}-{max(g_):.1f} GB/s over the pool's run time "
+                     f"({len(g_)} request(s)) = {100 * max(g_) / ro['cpu_floor']:.0f} % of {ro['cpu_floor']:g} GB/s (DDR5-6000 x 2 "
+                     "channels: a theoretical ceiling, not a measured floor)" if g_ else "no 'decode bytes' line parsed (B not on, or not printed)"))
+    if ro.get("stamps_clock"):
+        us, wd, nn = [], [], 0
+        for t in ro["stamps_clock"]:
+            p1 = (js["readouts"].get("starts", {}).get(t) or {}).get("p1", {}) if "starts" in js["readouts"] else {}
+            us += [int(m["u"]) for m in p1.get("stamps", []) if m.get("u") is not None]
+            wd += [int(m["width"]) for m in p1.get("clock", []) if m.get("width") is not None]
+        lines.append(f"STAMPS / CLOCK PAIRS ({arm['gap']}): " + (
+            f"{len(us)} pcie-stamps line(s), unstamped layer-steps {sum(us)} {'(none: the stamp words are in order)' if not sum(us) else '- FLAG: unstamped steps (FORMATS.md section 6 item 2)'}"
+            if us else "no pcie-stamps line parsed") + "; " + (
+            f"{len(wd)} clock-pair line(s), widths {min(wd)}..{max(wd)} ns {'(none negative)' if min(wd) >= 0 else '- FLAG: a negative width = clock drift'}"
+            if wd else "no clock-pair line parsed"))
+    if ro.get("nvsmi"):
+        js["readouts"]["nvsmi"] = {t: nvsmi_summary(o, t) for t in ro["nvsmi"]}
+        got = {t: v for t, v in js["readouts"]["nvsmi"].items() if v}
+        lines.append(f"CLOCKS ({arm['gap']}): nvidia-smi during {len(got)} of {len(ro['nvsmi'])} start(s): " + "; ".join(
+            f"{t} " + ", ".join(f"GPU{gi} SM {v['sm_mhz_mean']} MHz (min {v['sm_mhz_min']:.0f}) mem {v['mem_mhz_mean']} MHz "
+                                f"{v['power_w_mean']} W (max {v['power_w_max']:.0f}) {v['temp_c_max']:.0f} C" for gi, v in x.items())
+            for t, x in list(got.items())[:4]))
+    if ro.get("record"):
+        rp = Path(o, "rec", f"{ro['record']}.json")
+        if rp.exists():
+            js["readouts"]["record"] = json.loads(rp.read_text()).get("counts")
+            rc = js["readouts"]["record"]
+            lines.append(f"WIDTHS ({arm['gap']}, the record {ro['record']}): {rc['windows']} windows by source x T {rc['by_src_T']}; "
+                         f"depth accepted/tested {rc['depth']}")
+    for ck in d.get("checks", []):
+        st_, tx = contract_of(o, g, {"contract": "policy", "verify_tag": ck["tag"]})
+        lines.append(f"{ck['name']} ({arm['gap']}): {st_} - {tx}")
+        js.setdefault("checks", []).append({"name": ck["name"], "state": st_, "text": tx})
+    if ro.get("rss"):
+        rs = {}
+        for t in ro["rss"]:
+            try:
+                rs[t] = Path(o, "foreign", f"{t}.rss").read_text().split()[-1]
+            except (OSError, IndexError):
+                rs[t] = "-"
+        js["readouts"]["rss_peak_kb"] = rs
+        lines.append(f"RSS ({arm['gap']}): the engine's peak VmHWM per start (kB): " + ", ".join(f"{t} {v}" for t, v in rs.items()))
+    for name, t in (d.get("gate_lines") or {}).items():
+        lines.append(f"{name} ({arm['gap']}): {g.get(t, 'not run')} - {gate_text(Path(o, 'gates.txt'), t).split(' ', 2)[-1][:240]}")
+    for f in d.get("flags", []):
+        lines.append(f"FLAG: {f}")
+    lines.append(f"LIMITS ({arm['gap']}): " + d.get("limits", "none recorded"))
+    lines.append("DECISION TEXT: " + d["text"])
+    lines.append("NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.")
+    Path(o, "decision.txt").write_text("\n".join(lines) + "\n")
+    Path(o, "decision.json").write_text(json.dumps(js, indent=1, default=str) + "\n")
+    short = "; ".join(f"{x['name']} {x['verdict']}" for x in js["compare"]) or "read-outs only"
+    Path(o, "result-line.txt").write_text(f"{arm['gap']}: {short}\n")
+    return lines
+
+
+def cmd_decide(a):
+    arm = load_arm(a.arm)
+    for x in decide(a.out, arm):
+        if not a.quiet:
+            print(x)
+    return 0
+
+
+def cmd_speedcheck(a):
+    """A5's 'would it be adopted' check before the sampled test (the speed part only)"""
+    arm = load_arm(a.arm)
+    g = gates_of(a.gates)
+    c = next(x for x in arm["decide"]["compare"] if x["name"] == a.name)
+    sp = compare_speed(a.out, g, c, int(c.get("min_starts", 2)))
+    st = "PASS" if sp["verdict"] == "BETTER" else "FAIL" if sp["verdict"] in ("WORSE", "WITHIN NOISE") else "NOTDECIDED"
+    line = f"{a.name} speed part: {sp['verdict']} - {sp['why']}" + (" -> the sampled test runs" if st == "PASS" else " -> no sampled test (nothing to adopt)" if st == "FAIL" else "")
+    print(line)
+    gate(a, st, line)
+    return 0
+
+
+def cmd_e7gate(a):
+    """exact7.sh's own summary lines (REF = another exact7 label of this gap) -> PASS (7/7, slots MATCHED) / FAIL"""
+    t = Path(a.out).read_text(errors="replace") if Path(a.out).exists() else ""
+    m = re.findall(r"^exact7 (\S+): (\d)/7 identical to (\S+)", t, re.M)
+    s = re.findall(r"^exact7-slots (\S+): .* -> (MATCHED|DIFFER)$", t, re.M)
+    if not m or not s:
+        line = "no exact7 summary lines (the run did not finish)"
+        gate(a, "NOTDECIDED", line)
+        print(line)
+        return 0
+    n, sl = int(m[-1][1]), s[-1][1]
+    line = f"exact7 {m[-1][0]}: {n}/7 identical to {m[-1][2]}, slots {sl}"
+    gate(a, "PASS" if n == 7 and sl == "MATCHED" else "FAIL", line)
+    print(line)
+    return 0
+
+
+def cmd_pingate(a):
+    """a pinned test binary's output (X8) -> SCREEN PASS / KILL THIS ROUND / NOT DECIDED by its pin's pass_re / kill_re"""
+    p = PINS.get(a.pin, {})
+    t = Path(a.out).read_text(errors="replace") if Path(a.out).exists() else ""
+    pr, kr = p.get("pass_re"), p.get("kill_re")
+    if not t:
+        st, line = "NOTDECIDED", "no output (the binary did not run or was stopped)"
+    elif not pr or not kr:
+        st, line = "NOTDECIDED", "the pin has no pass / kill pattern yet (P4's output format): the output is kept for reading by hand"
+    elif re.search(kr, t, re.M):
+        st, line = "KILL", "KILL THIS ROUND: " + re.search(kr, t, re.M).group(0)[:200]
+    elif re.search(pr, t, re.M):
+        st, line = "PASS", "SCREEN PASS: " + re.search(pr, t, re.M).group(0)[:200]
+    else:
+        st, line = "NOTDECIDED", "neither the pass nor the kill line in the output"
+    print(line)
+    gate(a, st, line)
+    return 0
+
+
+def cmd_pininfo(a):
+    p = PINS.get(a.pin, {})
+    for k, v in p.items():
+        print(f"{k.upper()} {' '.join(v) if isinstance(v, list) else v}")
+    return 0 if p else 1
+
+
+def cmd_recinfo(a):
+    """the record step's record: validate + counts -> rec/TAG.json (the driver gates rec_TAG on fw_harness validate)"""
+    fw = load("fw_harness_r24", FW)
+    try:
+        w = fw.read_windows(a.rec)
+        Path(a.json).write_text(json.dumps({"counts": fw.counts(w), "problems": fw.problems(w)}, indent=1) + "\n")
+    except (OSError, ValueError) as e:
+        Path(a.json).write_text(json.dumps({"error": str(e)}) + "\n")
+    return 0
+
+
+# ================================================================================================ the frozen rules
+def rule_files(arm):
+    f = [x for _, x in readykeys(arm)]
+    lib = f"{WS}/bringup/lib"
+    f += [f"{lib}/with_server.sh", f"{lib}/srv.sh", f"{lib}/guard.py", f"{lib}/kcheck.sh", f"{lib}/env.sh", f"{lib}/exact7.sh",
+          f"{lib}/run.sh", f"{lib}/p0_table.py", f"{lib}/research_wait.sh", f"{WS}/work/r22/port_gap4.sh", f"{WS}/scripts/stopmon.sh",
+          f"{WS}/scripts/monitor.py", f"{WS}/scripts/evict.py", f"{WS}/work/r22/pf_yardstick.py", f"{WS}/work/r22/kernel_rule2.py",
+          f"{WS}/work/r22/kernel_rule3.py", f"{WS}/strata-r22p022n/tools/quant_quality.py", SERVED, f"{WS}/work/r23/nogap-run.sh",
+          "/home/USER/ai-speed-testing/basalt-ab/scripts/abrun.py", "/home/USER/ai-speed-testing/basalt-ab/scripts/workloads.json",
+          f"{WS}/strata-r22p028x/serve/server.py"]
+    e = engine_of(arm)
+    if e and os.path.isfile(e["exe"]):
+        f.append(e["exe"])
+    return f
+
+
+def cmd_rules(a):
+    arm = load_arm(a.arm)
+    out = [__doc__, "", "THE ARM FILE (frozen):", json.dumps({k: v for k, v in arm.items() if k != "_path"}, indent=1), "",
+           "P1_IFACE:", json.dumps(P1_IFACE, indent=1), "PINS:", json.dumps(PINS, indent=1), "", "FILES (sha256 first 12):"]
+    for f in rule_files(arm):
+        try:
+            out.append(f"  {sha256_file(f)}  {f}")
+        except OSError:
+            out.append(f"  (missing)  {f}")
+    Path(a.file).write_text("\n".join(out) + "\n")
+    print(f"rules frozen: {a.file} ({len(rule_files(arm))} files sha-recorded)")
+    return 0
+
+
+def cmd_armcheck(a):
+    arm = load_arm(a.arm)
+    bad = arm_problems(arm)
+    if bad:
+        print("ARM FILE FAILED: " + "; ".join(bad))
+        return 1
+    hard, soft = needs(arm)
+    e = engine_of(arm)
+    print(f"GAP {arm['gap']}")
+    print(f"ENGINEDIR {e['dir'] if e else '-'}")
+    print(f"MAXMIN {arm['max_min']}")
+    print(f"WORSTOVER {arm['worst_over']}")
+    print(f"UNITS {' '.join(arm.get('units', [])) or '-'}")
+    print(f"ESTIMATE {arm['estimate_min']}")
+    print(f"TITLE {arm['title']}")
+    dirs = [e["dir"]] if e else []
+    if any(s["kind"] == "testbin" for s in arm["steps"]):
+        dirs.append(os.path.dirname(PINS["x8"]["bin"]))
+    if any(s["kind"] == "x14" for s in arm["steps"]):
+        dirs.append(PINS["x14"]["folder"])
+    if arm.get("sq"):
+        dirs.append(f"{MOCK}/engines/scorer" if MOCK else os.path.dirname(arm["sq"]["scorer_exe"]))
+    print(f"OURS {' '.join(dirs) or '-'}")
+    print(f"ESHA {e['sha12'] if e else '-'}")
+    if arm.get("sq"):
+        try:
+            spec = json.loads(Path(arm["sq"]["spec"]).read_text())
+            cand = [n for n, x in spec["arms"].items() if x.get("role") == "candidate"]
+        except (OSError, ValueError, KeyError):
+            cand = []
+        print(f"SQ {arm['sq']['spec']} {' '.join(arm['sq']['arms'])}")
+        print(f"SQCAND {' '.join(cand) or '-'}")
+        print(f"SQMAX {arm['sq'].get('max_min', 16)}")
+    print(f"EXE {e['exe'] if e else '-'}")
+    for x in hard:
+        print(f"HARD {x}")
+    for x in soft:
+        print(f"SOFT {x}")
+    return 0
+
+
+def cmd_estimate(a):
+    arm = load_arm(a.arm)
+    mins = sum(float(s["min"]) for s in arm["steps"])
+    lim = sum(float(s["limit"]) for s in arm["steps"])
+    print(f"{arm['gap']}: {len(arm['steps'])} steps, minimums {mins:.0f} min, limits {lim:.0f} min, estimate {arm['estimate_min']} "
+          f"min with 8080 down (schedule {arm['schedule_min']}), deadline {arm['max_min']} + worst overrun {arm['worst_over']}")
+    return 0
+
+
+# ================================================================================================ the sampled test (A5)
+def cmd_sqgate(a):
+    """sq.py decide's exit -> sq_ARM gate (0 PASS, 1 FAIL, 2 NOT DECIDED)"""
+    st = {0: "PASS", 1: "FAIL"}.get(a.rc, "NOTDECIDED")
+    t = Path(a.decision).read_text(errors="replace").splitlines()[:3] if Path(a.decision).exists() else ["no decision.txt"]
+    gate(a, st, " | ".join(t))
+    print(f"sampled test: {st}")
+    return 0
+
+
+# ================================================================================================ the mock's outputs
+def cmd_synth(a):
+    """(the mock only) the engine-log lines of one fake start, by its config's form and env"""
+    cfg = json.loads(Path(a.config).read_text())
+    env, args = cfg.get("env", {}), cfg.get("args", [])
+    L = [f"[strata] {time.strftime('%Y-%m-%d %H:%M:%S')} engine started: {cfg['exe']} --serve {' '.join(args)}",
+         "strata mtp: EXACT speculative sampling on (STRATA_SPEC_EXACT): drafts sampled from q (mock)",
+         f"strata generate: expert cache {os.environ.get('MOCK_SLOTS', '2500' if '--adapt-swaps' in args else '3238')} slots",
+         "strata generate: CUDA1: 3300 additional experts (mock)",
+         ]
+    cores = list(range(1, 16))
+    if "--pool-cores" in args:
+        cores = []
+        for part in args[args.index("--pool-cores") + 1].split(","):
+            lo, _, hi = part.partition("-")
+            cores += list(range(int(lo), int(hi or lo) + 1))
+    nw = int(args[args.index("--pool-workers") + 1]) if "--pool-workers" in args else len(cores)
+    L.append(f"strata generate: {nw} pool workers on logical processors {','.join(map(str, cores[:nw]))}, the host thread on 0 (draining too) (--host-core first)")
+    L.append("strata aux cpus: threads that are neither pool workers nor the host go to CPUs 16 " + (
+        "(on; 3 threads placed so far)" if "--aux-cpus" in args else "(off at start; a request's aux_cpus=1 turns it on)"))
+    if env.get("STRATA_ADAPT_FETCH_VERIFY") == "1" and not os.environ.get("MOCK_FV_NONE"):
+        bad = 1 if os.environ.get("MOCK_FV_BAD") else 0
+        L.append(f"strata serve: fetch verify: 512 admitted slots read back, {bad} differ, 0 also on a helper, 0 slots not unique, 0 pending-copy targets")
+        L.append("strata serve: res check: 900 windows, 0 with mismatches (0 entries), 0 layer-windows with CPU experts and no activation published")
+    if "--pcie-frac" not in args:
+        L.append("strata generate: PCIe probe: 57.8 GB/s host->device (mock) -> pcie_frac 0.55 (default 0.55)")
+    if env.get("STRATA_ADAPT_FETCH") == "2":
+        if "--adapt-swaps" in args and args[args.index("--adapt-swaps") + 1] == "0":
+            L.append("strata serve: STRATA_ADAPT_FETCH is off (the adaptive tier is off)")
+        else:
+            L.append("strata serve: STRATA_ADAPT_FETCH=2: the PCIe share takes each layer's most-routed misses (mock)")
+    if env.get("STRATA_DRAFT_CUM") == "1":
+        L.append("strata: cumulative draft length ON (STRATA_DRAFT_CUM, adapted from Basalt): (mock)")
+    if env.get("STRATA_HC_PERSIST") == "1" and not os.environ.get("MOCK_HCP_OFF"):
+        L.append("strata hc: CUDA0: STRATA_HC_PERSIST=1: the verifier's hyper-connection read runs as one persistent kernel (mock)")
+    elif env.get("STRATA_HC_PERSIST") == "1":
+        L.append("strata hc: CUDA0: STRATA_HC_PERSIST=1 is off here: the check failed at 3 tokens (mock)")
+    for k, v in (json.loads(Path(MOCK, "p1lines.json").read_text()) if MOCK and Path(MOCK, "p1lines.json").exists() else {}).items():
+        if env.get(k):
+            L.append(v)
+    print("\n".join(L))
+    return 0
+
+
+# ================================================================================================ selftest
+def selftest(d):
+    d = Path(d)
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    fails, n = [], 0
+
+    def check(name, ok, info=""):
+        nonlocal n
+        n += 1
+        if not ok:
+            fails.append(name)
+        print(f"  {'ok  ' if ok else 'FAIL'} {name}" + (f"  [{str(info)[:240]}]" if not ok and info else ""))
+
+    arms = sorted(Path(GD, "arms").glob("*.json"))
+    check("eight arm files (A1 A2 A3 A4 A5 B1 X9 X14ref)", sorted(p.stem for p in arms) == sorted(["A1", "A2", "A3", "A4", "A5", "B1", "X9", "X14ref"]),
+          [p.stem for p in arms])
+    for p in arms:
+        arm = load_arm(p)
+        b = arm_problems(arm)
+        check(f"{p.stem}: the arm file's shape", not b, b)
+        if arm["engine"] != "none" and not b:
+            try:
+                for s in cfg_steps(arm):
+                    c = step_config(arm, s, str(d / p.stem), str(d / "logs"))
+                    e = c["env"]
+                    assert c["sampling"] == STANDARD and c["host"] == "127.0.0.1" and "--vision" not in c["args"]
+                    assert e.get("STRATA_ROUTE_TAIL_SKIP") == "0"
+                    if s["kind"] == "serve" and s["form"] != "free":
+                        assert c["args"][c["args"].index("--pcie-frac") + 1] == PCIE_PIN
+                        assert e[P1_IFACE["record_env"]].endswith(f"/rec/{s['tag']}.wrec")
+                    if s["kind"] == "serve" and s.get("placement") == "held":
+                        assert c["args"][c["args"].index("--adapt-swaps") + 1] == "0" and c["args"][c["args"].index("--expert-cache") + 1] == PIN_SLOTS
+                    if s["kind"] == "serve" and s["form"] == "free":
+                        assert "--pcie-frac" not in c["args"] and P1_IFACE["replay_env"] not in e
+                    if s["kind"] != "serve":
+                        assert "STRATA_DEBUG" not in e
+                check(f"{p.stem}: every step config is the test form + its form / arm (sampling, 127.0.0.1, pins)", True)
+            except ValueError as x:
+                check(f"{p.stem}: step configs refuse an unknown P1 group (expected until FORMATS.md)", "P1 group" in str(x), x)
+            except (AssertionError, KeyError) as x:
+                check(f"{p.stem}: every step config is the test form + its form / arm", False, repr(x))
+    base = test_form()
+    check("the test form = configs/P028x.json without --vision / vision / fallback / model_not_running",
+          "--vision" not in base["args"] and not any(k in base for k in STRIP_KEYS) and base["env"]["STRATA_ADAPT_FETCH"] == "2")
+    # arm_problems catches bad shapes
+    bad = {"gap": "Z1", "title": "t", "engine": "r24diag", "kind": "k", "schedule_min": "1", "estimate_min": 1, "max_min": 10,
+           "worst_over": 5, "arms": {"B": {"env": {"PATH": "x"}, "args_set": {"--pcie-frac": "0.3"}}},
+           "steps": [{"tag": "R1", "kind": "serve", "form": "replay", "of": "NOPE", "arm": "B", "placement": "held", "min": 2, "limit": 1},
+                     {"tag": "R1", "kind": "cpu", "tool": "rm", "min": 1, "limit": 1, "when": "sometimes"}],
+           "decide": {"compare": [{"name": "c", "contract": "vibes", "arm_tags": ["Q"], "base_tags": [], "metric": "x"}]}}
+    b = arm_problems(bad)
+    for frag in ("replays 'NOPE'", "min 2 / limit 1", "used twice", "tool 'rm'", "when 'sometimes'", "env PATH", "--pcie-frac belongs",
+                 "contract 'vibes'", "['Q'] not steps", "metric 'x'", "decide.text"):
+        check(f"arm_problems finds: {frag}", any(frag in x for x in b), b)
+    # envchk_problems
+    cfgp = str(d / "c.json")
+    cfg = {"exe": "/e/strata", "args": ["--a", "1"], "env": {"STRATA_X": "1", "CUDA_VISIBLE_DEVICES": "g0,g1"}, "server": "/s/server.py"}
+    good = [("1", {"STRATA_X": "1", "CUDA_VISIBLE_DEVICES": "g0,g1", "STRATA_MON_GPU": "g"}, ["/e/strata", "--serve", "--a", "1"], "abc",
+             ["py", "/s/server.py", "--config", cfgp], {"STRATA_X": "1"})]
+    check("envchk: the configured engine passes", envchk_problems(good, cfgp, cfg, "abc") == [], envchk_problems(good, cfgp, cfg, "abc"))
+    stray = [(p, dict(e, STRATA_QIL="1"), a_, s, pa, pe) for p, e, a_, s, pa, pe in good]
+    check("envchk: a STRATA_* key behind the config fails", any("STRATA_QIL=1 set behind" in x for x in envchk_problems(stray, cfgp, cfg, "abc")))
+    check("envchk: another binary fails", any("is not the pinned" in x for x in envchk_problems(good, cfgp, cfg, "zzz")))
+    argv2 = [(p, e, a_ + ["--x"], s, pa, pe) for p, e, a_, s, pa, pe in good]
+    check("envchk: another argv fails", any("argv" in x for x in envchk_problems(argv2, cfgp, cfg, "abc")))
+    check("envchk: two engines fail", any("2 running" in x for x in envchk_problems(good * 2, cfgp, cfg, "abc")))
+    par = [(p, e, a_, s, ["py", "/s/server.py", "--config", "/other.json"], pe) for p, e, a_, s, pa, pe in good]
+    check("envchk: a parent with another --config fails", any("--config" in x for x in envchk_problems(par, cfgp, cfg, "abc")))
+    # line_problems on synthetic slices
+    arm = {"gap": "Z", "arms": {"B": {}, "H": {"lines": {"require": [r"^strata hc: CUDA0: STRATA_HC_PERSIST=1: the verifier"],
+                                                        "forbid": ["STRATA_HC_PERSIST=1 is off here"]}}}}
+    c = {"exe": "/e/strata", "args": ["--pcie-frac", "0.40", "--adapt-swaps", "0", "--expert-cache", "2500", "--suffix-draft", "0"],
+         "env": {"STRATA_ADAPT_FETCH": "2"}}
+    st = f"[strata] 2026-11-13 12:00:00 engine started: /e/strata --serve {' '.join(c['args'])}\n" \
+         "strata mtp: EXACT speculative sampling on (STRATA_SPEC_EXACT)\nstrata generate: expert cache 2500 slots\n" \
+         "strata serve: STRATA_ADAPT_FETCH is off (the adaptive tier is off)\n"
+    sB = {"tag": "B1", "kind": "serve", "form": "replay", "placement": "held", "arm": "B"}
+    b0, f0 = line_problems(st, "", arm, sB, c)
+    check("lines: a replay start without its 'replayed recorded request' line fails", any("replay did not run" in x for x in b0), b0)
+    st += "strata serve: replayed recorded request 0: 40 windows\n"
+    b0, f0 = line_problems(st, "", arm, sB, c)
+    check("lines: a held-placement replay start passes; slots read", b0 == [] and f0["slots"] == (2500, 0), b0)
+    bz, _ = line_problems(st, "strata serve: STOPPED after 3 of its 40 recorded windows\n", arm, sB, c)
+    check("lines: a replay that STOPPED early fails", any("replay refusal / stop" in x for x in bz), bz)
+    b1, _ = line_problems(st + "strata generate: PCIe probe: 57 GB/s\n", "", arm, sB, c)
+    check("lines: a PCIe probe line under a pinned share fails", any("PCIe probe" in x for x in b1))
+    b2, _ = line_problems(st.replace("is off (the adaptive tier is off)", "=2: x").replace("STRATA_ADAPT_FETCH=2: x", "STRATA_ADAPT_FETCH=2: the PCIe share takes x"), "", arm, sB, c)
+    check("lines: a fetch=2 line under held placement fails", any("held placement" in x for x in b2), b2)
+    sH = dict(sB, arm="H")
+    b3, _ = line_problems(st, "", arm, sH, c)
+    check("lines: HC_PERSIST's start line missing fails", any("STRATA_HC_PERSIST=1: the verifier" in x for x in b3), b3)
+    b4, _ = line_problems(st + "strata hc: CUDA0: STRATA_HC_PERSIST=1: the verifier's hyper-connection read runs as one\n"
+                          "strata hc: CUDA1: STRATA_HC_PERSIST=1 is off here: x\n", "", arm, sH, c)
+    check("lines: a forbidden line ('is off here') fails", any("forbidden" in x for x in b4), b4)
+    b5, _ = line_problems(st.replace("--serve --pcie-frac", "--serve --pcie-frac 0.5 --pcie-frac"), "", arm, sB, c)
+    check("lines: another command line fails", any("command line" in x for x in b5))
+    b6, _ = line_problems(st, "strata: fatal GPU error: x\n", arm, sB, c)
+    check("lines: a fatal line in the requests fails", any("fatal" in x for x in b6))
+    sv = st + "strata serve: fetch verify: 512 admitted slots read back, 0 differ, 0 also on a helper\n"
+    _, f7 = line_problems(sv, sv[40:], arm, sB, c)
+    check("lines: an engine.out that repeats the slice is not counted twice", f7["fverify"] == [[512, 0]], f7["fverify"])
+    # the speed rule + decide on synthetic starts
+    o = d / "gap"
+    (o / "req").mkdir(parents=True)
+    (o / "lines").mkdir()
+    gl = []
+    import random as _r
+    rng = _r.Random(5)
+
+    def fake_start(tag, msw, ids_seed=1):
+        p = o / "req" / tag
+        p.mkdir()
+        t = ""
+        for k in range(3):
+            w = 200
+            t += (f"strata decode timing: {w} windows, avg T 4.40, 3.10 tokens/window, {msw + rng.uniform(-0.02, 0.02):.3f} ms/window = adapt wait 0.1 + "
+                  "verify 20.0 (GPU-reach wait 5.0 + per-layer host 9.0 [plan 1.0 actq 0.2 jobs 0.3 CPU 8.0] + stage 0.5) + commit/emit 0.4 + "
+                  "draft 2.3 + adapt join 0.1 + other 0.2; per layer-window: CPU experts 3.0 (4.0 entries), VRAM hits 6.0, PCIe 1.0; 0.5 swaps/window\n")
+            t += (f"strata serve: prompt 1000 tokens = 0 reused + 1000 read in 300 ms (3333.3 tok/s), 620 generated in {int(w * msw)} ms "
+                  f"(100.0 tok/s), drafts accepted 420 of 700, 0 checkpoints, {w} windows, 3.50 drafts per window\n")
+        (p / "engine.out").write_text(t)
+        (p / "rec.jsonl").write_text("".join(json.dumps({"name": f"r{k}", "prompt_tokens": 1000, "ids": list(range(ids_seed, ids_seed + 20))}) + "\n" for k in range(3)))
+        (o / "lines" / f"{tag}.json").write_text(json.dumps({"slots": [2500, 3300]}))
+        gl.extend([f"env_{tag} PASS x", f"line_{tag} PASS x", f"rc_{tag} PASS x"])
+    for t, v in (("B1", 30.0), ("Q2", 29.0), ("B3", 30.05), ("Q4", 28.95), ("B5", 29.98), ("Q6", 29.02)):
+        fake_start(t, v)
+    fake_start("X7", 30.0, ids_seed=9)
+    gl += ["e7_E7Q PASS exact7 x: 7/7 identical to y, slots MATCHED"]
+    (o / "gates.txt").write_text("\n".join(gl) + "\n")
+    g = gates_of(o / "gates.txt")
+    cq = {"name": "QIL", "metric": "ms_window", "base_tags": ["B1", "B3", "B5"], "arm_tags": ["Q2", "Q4", "Q6"], "contract": "byte", "e7": "E7Q"}
+    sp = compare_speed(str(o), g, cq, 3)
+    check("speed: a 3.3 % faster arm beyond its noise -> BETTER", sp["verdict"] == "BETTER" and abs(sp["change"] + 0.033) < 0.003, sp)
+    v, why = verdict_of(sp, contract_of(str(o), g, cq), engaged(str(o), g, cq), cq)
+    check("verdict: better + byte contract holds -> KEEP CANDIDATE", v == "KEEP CANDIDATE", (v, why))
+    sp2 = compare_speed(str(o), g, dict(cq, arm_tags=["Q2"]), 3)
+    check("speed: 1 arm start of 3 wanted -> NOT DECIDED, the short side named", sp2["verdict"] == "NOT DECIDED" and "1 arm" in sp2["why"], sp2)
+    g2 = dict(g, e7_E7Q="FAIL")
+    (o / "gates2.txt").write_text("e7_E7Q FAIL exact7 x: 5/7 identical to y, slots MATCHED\n")
+    ct = ("BROKEN", "x")
+    v, _ = verdict_of(sp, ct, (True, ""), cq)
+    check("verdict: a broken contract -> DROP (CORRECTNESS) even when faster", v == "DROP (CORRECTNESS)")
+    v, _ = verdict_of(sp, ("NOT DECIDED", "x"), (True, ""), cq)
+    check("verdict: faster with the contract not decided -> NOT DECIDED (the speed result does not count yet)", v == "NOT DECIDED")
+    v, _ = verdict_of({"verdict": "WITHIN NOISE", "why": ""}, ("HOLDS", ""), (True, ""), dict(cq, experimental=True))
+    check("verdict: an experimental item within noise -> KILL THIS ROUND (below threshold)", v.startswith("KILL THIS ROUND"))
+    v, _ = verdict_of(sp, ("HOLDS", ""), (False, "lines missing"), cq)
+    check("verdict: the arm's engagement not shown -> NOT DECIDED", v == "NOT DECIDED")
+    ok, t = samework(str(o), "B1", "Q2")
+    check("samework: identical client ids -> SAME WORK", ok, t)
+    ok, t = samework(str(o), "B1", "X7")
+    check("samework: other ids -> differs (named)", not ok and "differs at generated position" in t, t)
+    (o / "gates.txt").write_text("\n".join(gl + ["swap_Q4 FAIL VmSwap 10 kB"]) + "\n")
+    g3 = gates_of(o / "gates.txt")
+    sp3 = compare_speed(str(o), g3, cq, 3)
+    check("speed: a start with swap_ FAIL is left out (named)", sp3["verdict"] == "NOT DECIDED" and "Q4" in sp3["why"], sp3)
+    (o / "lines" / "Q6.json").write_text(json.dumps({"slots": [2499, 3300]}))
+    ok, sl = slots_matched(str(o), ["B1", "Q6"])
+    check("slots: a different slot count -> DIFFER", not ok and len(sl) == 2)
+    # e7gate
+    eo = d / "e7.out"
+    eo.write_text("exact7 L: 7/7 identical to R\nexact7-slots L: 2500+3300 slots (5080 + 4060 Ti); R: 2500+3300 -> MATCHED\n")
+    (d / "e7").mkdir()
+    gf = d / "e7" / "gates.txt"
+    cmd_e7gate(argparse.Namespace(out=str(eo), gate="e7_T", gates=str(gf)))
+    eo.write_text("exact7 L: 7/7 identical to R\nexact7-slots L: 2500+3300 slots; R: 2400+3300 -> DIFFER\n")
+    cmd_e7gate(argparse.Namespace(out=str(eo), gate="e7_U", gates=str(gf)))
+    gg = gates_of(gf)
+    check("e7gate: 7/7 MATCHED -> PASS; 7/7 slots DIFFER -> FAIL (decided NOT DECIDED by the contract)", gg.get("e7_T") == "PASS" and gg.get("e7_U") == "FAIL")
+    ct = contract_of(str(d / "e7"), {"e7_U": "FAIL"}, {"contract": "byte", "e7": "U"})
+    check("contract: exact7 with slots DIFFER -> NOT DECIDED (the slot-pin rule)", ct[0] == "NOT DECIDED" and "slot-pin" in ct[1], ct)
+    # when
+    a1 = {"steps": []}
+    check("when: gate:x=PASS holds only when x PASSed", when_ok(a1, {"when": "gate:sp=PASS"}, {"sp": "PASS"})[0]
+          and not when_ok(a1, {"when": "gate:sp=PASS"}, {"sp": "FAIL"})[0])
+    check("when: pinned:x8 with the pin PENDING -> skipped", not when_ok(a1, {"when": "pinned:x8"}, {})[0] or PINS["x8"]["sha12"] != "PENDING")
+    # nvsmi summary
+    (o / "nvsmi").mkdir()
+    (o / "nvsmi" / "W8.csv").write_text("0, 2805 MHz, 15001 MHz, 180.5 W, 61, 87 %\n0, 2790 MHz, 15001 MHz, 200.0 W, 63, 90 %\n"
+                                        "1, 2500 MHz, 9001 MHz, 60.0 W, 50, 30 %\n")
+    ns = nvsmi_summary(str(o), "W8")
+    check("nvsmi: per GPU means / max", ns["0"]["samples"] == 2 and ns["0"]["power_w_max"] == 200.0 and ns["1"]["sm_mhz_mean"] == 2500, ns)
+    # needs(): every gap's hard needs are named while the engines / FORMATS / P1 are pending (the state on 11-13)
+    if not MOCK:
+        for p in arms:
+            arm = load_arm(p)
+            hard, soft = needs(arm)
+            if arm["engine"] == "r24diag2" and ENGINES["r24diag2"]["sha12"] == "PENDING":
+                check(f"{p.stem}: refuses while engine-r24diag2 is PENDING", any("r24diag2: not built" in x for x in hard), hard)
+            if any(s.get("form") in ("record", "replay") for s in arm["steps"]) and not os.path.exists(f"{WS}/results/r24/P1/FORMATS.md"):
+                check(f"{p.stem}: refuses while FORMATS.md is absent", any("WAITS ON FORMATS.md" in x for x in hard), hard)
+    print(f"r24 selftest: {n} checks, {len(fails)} failure(s)")
+    return 1 if fails else 0
+
+
+# ================================================================================================ main
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sp = ap.add_subparsers(dest="cmd", required=True)
+
+    def sub(name, *pos):
+        p = sp.add_parser(name)
+        for x in pos:
+            p.add_argument(x)
+        p.add_argument("--gate")
+        p.add_argument("--gates")
+        return p
+    sub("armcheck", "arm")
+    p = sub("configs", "arm", "cf")
+    p.add_argument("--out", required=True)
+    p.add_argument("--log-dir", required=True)
+    p.add_argument("--check", action="store_true")
+    p = sub("plan", "arm", "tsv")
+    p.add_argument("--out", required=True)
+    p.add_argument("--cf", required=True)
+    sub("when", "arm", "tag")
+    sub("readykeys", "arm")
+    p = sub("envchk", "config")
+    p.add_argument("--sha", required=True)
+    p = sub("lines", "arm", "tag", "config", "englog")
+    p.add_argument("--engine-out")
+    p.add_argument("--facts")
+    p = sub("samework", "out", "ref", "tag")
+    p.add_argument("--ref-out")
+    p = sub("pingate", "pin", "out")
+    sub("pininfo", "pin")
+    p = sub("decide", "arm", "out")
+    p.add_argument("--quiet", action="store_true")
+    p = sub("speedcheck", "arm", "out", "name")
+    sub("e7gate", "out")
+    p = sub("recinfo", "rec", "json")
+    sub("rules", "arm", "file")
+    sub("estimate", "arm")
+    p = sub("sqgate", "decision")
+    p.add_argument("--rc", type=int, required=True)
+    sub("synth", "config")
+    sp.add_parser("selftest").add_argument("dir", nargs="?", default=f"{GD}/scratch/selftest")
+    a = ap.parse_args()
+    if a.cmd == "selftest":
+        return selftest(a.dir)
+    return {"armcheck": cmd_armcheck, "configs": cmd_configs, "plan": cmd_plan, "when": cmd_when, "readykeys": cmd_readykeys,
+            "envchk": cmd_envchk, "lines": cmd_lines, "samework": cmd_samework, "decide": cmd_decide,
+            "speedcheck": cmd_speedcheck, "e7gate": cmd_e7gate, "recinfo": cmd_recinfo, "rules": cmd_rules,
+            "estimate": cmd_estimate, "sqgate": cmd_sqgate, "synth": cmd_synth, "pingate": cmd_pingate, "pininfo": cmd_pininfo}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

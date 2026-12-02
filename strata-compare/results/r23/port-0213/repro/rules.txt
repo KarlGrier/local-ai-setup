@@ -1,0 +1,205 @@
+repro_rules.py - r23 (written 2026-11-11 at the desk, NOT RUN on gap data; only its selftest ran, on stored and synthetic
+data): THE REPRO GAP - DESIGN B (results/r23/port-0213/REPRO-1111.txt section 7). Karl 11-11, verbatim: "Gap: design B,
+low priority, when convenient (it confirms the explanation, including the lookup-drafter suspect). Not A." And: "Don't pin
+anything on the daily; keep it adaptive." His rule: "the test form must repeat exactly (exact7, long40), and served-mode
+differences must stay rounding-level / distribution-preserving ... Identical outputs on the live 8080 are NOT required."
+So this gap ONLY CONFIRMS (or not) the desk explanation of why seeded outputs did not repeat across fresh starts of the
+served form - cause 1 the per-start PCIe share (PcieAuto, from wall-clock pool timing), cause 3 the prompt-lookup drafter's
+timing-based window policy (DraftPolicy). It changes nothing: no pin, no served config; 8080 stays the daily (adaptive);
+the verdict is a report to Karl. The driver: work/r23/repro-gap/gap-repro1111.sh (started by repro-start.sh); the configs:
+make_configs_repro.py; the client: work/r23/confirm-0213/confirm_client.py, run unchanged (the confirmation's, reviewed
+11-10). Written down BEFORE any run; the driver freezes this text (and the sha256 of every file the gap runs or reads) into
+the gap's rules.txt before the gap opens; `decide` flags a file that changed after the freeze.
+
+THE STEPS (fresh test servers - bringup/lib/with_server.sh, 127.0.0.1:8081, PAID_SEARCH_KIND=test - on the daily's engine
+engine-r23afetch 153ce47d3ef0; configs by make_configs_repro.py = the baseline gate's B.json (the daily's test form) +
+STRATA_DEBUG=1 (server-side raw ids) + exactly the step's keys; STRATA_DECODE_TIMING is set nowhere):
+  B1  D    the daily as served (= the switch gap's C2 arm B-dbg.json): the start-up PCIe probe and PcieAuto, the lookup
+           drafter, the adaptive tier, STRATA_ADAPT_FETCH=2
+  B2  DP   D + --pcie-frac 0.40 (the share fixed at what 75 of 95 daily starts settle on: no probe, no PcieAuto) - cause 1 out
+  B3  DPS  DP + --suffix-draft 0 (no prompt-lookup windows) - the cause-3 candidate out
+  B4  DPX  DPS + --adapt-swaps 0 + STRATA_IQ_MT_MIN=1 (upstream's repeatable set, served: the adaptive tier off, which also
+           turns STRATA_ADAPT_FETCH off; the CPU's one-token experts on the multi-token kernel)
+  ORDER (Design B, REPRO-1111 section 7: "D -> DP -> DPS -> (only if DPS does not repeat) DPX"): B1, B2 and B3 run
+  whatever B1 / B2 read - a B1 that REPEATS is "repeated on this draw" (REPRO-1111 lines 319-321: "still run DP"), and DPS
+  runs after a DP that repeats too; B4 runs ONLY when a B3 like pair differed (some B3 request reads DOES NOT REPEAT); a B3
+  that REPEATS, reads NOT DECIDED, differs only between unlike starts, or did not run -> B4 NOT RUN (named). Each step = 3
+  fresh starts, back to back (tags D1 D2 D3, DP1 DP2 DP3, DPS1 DPS2 DPS3, DPX1 DPX2 DPX3); B1 adds ONE 4th start D4 when its
+  3 clean starts drew 3 different schedules (no two that could be like starts; the design's "if the 3 starts split three
+  ways, add a 4th start"). No replacement start for a left-out one. The gap also stops (no further step; an addition to the
+  design) when 2 or more starts of one step FAILED their evidence checks (env / fenv / args / line / fatal): the next
+  steps' starts would fail alike.
+
+THE REQUESTS (plan.json, made before the gap from the confirmation's stored plan results/r23/port-0213/confirm/plan.json):
+  think-s1, code-s1, R1-s1, R4-s1, in this order on every start - the confirmation's bodies byte for byte: each body is
+  rebuilt now by confirm0213_rules.build_bodies (C2's c2_client.py / abrun.py's own code, no nonce, the stored seed) and
+  must have the stored sha256 and byte count and pass confirm0213_rules.body_problems (the standard sampling T 1.0 / 0.95 /
+  20 / min-p 0.05, the seed, streamed, no nonce, no logprobs / strata_web), else the plan fails and the gap does not open.
+  confirm_client.py rebuilds them at every start and sends a request only when its sha256 is the plan's:
+    think-s1  C2's think-s1 (seed 7100001, 1536, thinking on, its continuation) - first on the fresh server
+    code-s1   C2's code-s1 (7100001, 512, thinking off)
+    R1-s1     abrun's R1-verify20k (~24K, effort xhigh, 4096, its continuation, 7400001) - the first long request
+    R4-s1     abrun's R4-agent33k (~33K, the 2 LDR tools, medium, 2048, 7400001) - read where R1-s1 repeated
+  (the confirmation's W3-s1 and R4-s2 are dropped, as designed.)
+
+EVERY START'S GATES (TAG = the start): env_TAG (port0211_rules.py envcheck --ngpu 2 --pins: the engine's env = the config's,
+  no pin behind it, two GPUs, its parent the config's server.py), fenv_TAG (switch_rules.py armenv --arm B: one engine of
+  153ce47d3ef0, STRATA_ADAPT_FETCH / STRATA_DEBUG as configured in the engine and its server.py, the parent names the
+  config), args_TAG (`argcheck`: exactly one engine of the config's exe, its argv = [exe, "--serve", *the config's args],
+  and the flags --pcie-frac / --suffix-draft / --adapt-swaps / --lookup-chain / --pipeline-windows in it exactly the
+  step's: D none; DP --pcie-frac 0.40; DPS + --suffix-draft 0; DPX + --adapt-swaps 0), line_TAG (`startline` on the
+  start's engine-log slice, plus its engine.out for the request lines: one "engine started:" line whose command line is the
+  config's; D / DP / DPS: the "STRATA_ADAPT_FETCH=2:" start line and no "is off" line; DPX: "STRATA_ADAPT_FETCH is off (the
+  adaptive tier is off)", no "=2:" line and no "fetch: N admissions" line; DP / DPS / DPX: no "PCIe probe" line and no
+  "PCIe share:" line (the share fixed); DPS / DPX: no "suffix drafts: N windows" line with N > 0), fatal_TAG (a fatal GPU
+  error / stall / engine restart / non-finite line), foreign_TAG (another GPU user before or during the start), void_TAG
+  (the run left its server or an engine behind), swap_TAG (THE SWAP RULE: an engine of this gap with VmSwap > 0), rc_TAG
+  (the client chain did not end rc 0: a request failed, had no raw ids or no engine stats line, or a body was refused),
+  timeout_TAG (past the start's limit). A FAIL of any of them LEAVES THE START OUT (not clean), named in the decision; env /
+  fenv / args / line / fatal FAILs are also FLAGs. A request on a clean start is USABLE when it answered (finish stop /
+  length / tool_calls, no error) with its raw ids and its slice holds >= 1 engine run, none cancelled.
+
+THE SHARE SCHEDULE of a start (from its engine.out = the engine log from the start's offset; each share line placed by its
+  byte offset into the request whose engine-log range holds it, and into that request's engine run = the stats lines before
+  it there): the expert-cache slot count ("expert cache N slots"), the start-up probe's share ("PCIe probe: ... -> pcie_frac
+  F"; none on DP / DPS / DPX) and the share changes in order ("PCIe share: the CPU pool takes T us per missed expert ... ->
+  pcie_frac F (was W"), each as (request, engine run, W -> F). Two starts are ON ONE SCHEDULE when these are equal. A
+  schedule with a share line this parser does not read, or one outside every request, is UNTIMED: two starts on it are
+  never compared as like starts. THE CHANGE WINDOW: the engine prints neither the window of a change nor an update that
+  keeps the share. PcieAuto (generate.cpp:2374-2407 at f381bfdf5) updates after 48 decode windows of the start, then after
+  each further 96 (at most 3 updates; an update needs >= 300 missed experts, else it comes later), counting every decode
+  window of every engine run since the start; so the i-th printed change (i = 0, 1, 2) cannot come before decode window
+  48 + 96 i. Each window emits >= 1 token, so in the request q that holds the start's first change in q (in engine run L,
+  after W0 decode windows of the earlier requests and Wl of q's earlier runs, Gl tokens generated in them) every token of
+  q's ids below THE CHANGE BOUND = Gl + max(0, 48 + 96 i - W0 - Wl) came before that change on every start, whichever update
+  it was. This holds for 1, 2 or 3 changes alike (the first change in q bounds the later ones).
+
+THE READING OF ONE REQUEST q on a step (U = its usable starts; LIKE STARTS = two starts of U on one schedule, not untimed,
+  whose earlier requests in the order above all have identical ids; ids = (prompt tokens, the generated ids - the
+  continuation's included - from server.py's raw-ids line); work = per engine run (generated, windows, drafts, accepted,
+  fetch admissions, hits / lookups, suffix windows / accepted / drafts)). Two like starts whose ids differ in q count as a
+  like pair that DIFFERED when q holds no share change of their schedule, or when the first differing position is below
+  the change bound (the smaller of the two starts'); at or above it the pair is NOT DECIDED ("the window of the change is
+  not printed"). Pairs that are not like and differ are of a kind: SHARE (two share schedules at one slot count), SLOT
+  COUNT (two slot counts), HISTORY (one schedule, an earlier request differed), UNTIMED.
+    REPEATS                   >= 3 usable starts, all ids identical AND all work identical (as designed)
+    IDS REPEAT, WORK DIFFERS  >= 3 usable starts, all ids identical, the work differs (the pair and the fields named)
+    DOES NOT REPEAT           a like pair differed (the pair, its schedule and the first differing position named)
+    REPEATS WITHIN THE SHARE / THE SLOT COUNT / THE HISTORY (or two or three of them, "... AND ...")
+                              not all identical, no like pair differed or is undecided, >= 1 like pair is identical, and every
+                              differing pair is of those kinds
+    NOT DECIDED               otherwise: fewer than 2 usable starts; 2 identical (3 needed); a like pair differing at or above
+                              its change bound; an untimed schedule; no like pair (different schedules, an earlier request
+                              differed) - named
+
+THE STEP VERDICT (verdict.txt, one line a step):
+    REPEATS           3 or more starts of the step ran, all clean, none skipped, and every request REPEATS on them (ids and
+                      work)
+    DOES NOT REPEAT   some request has >= 2 usable starts whose ids differ: the form did not repeat across fresh starts.
+                      Its pattern: SHORT ALSO (think-s1 or code-s1 reads DOES NOT REPEAT); SHORT ONLY (R1-s1 or R4-s1 reads
+                      DOES NOT REPEAT and think-s1 and code-s1 both repeat their ids - REPEATS, REPEATS WITHIN ..., or IDS
+                      REPEAT, WORK DIFFERS - none NOT DECIDED); LONG, THE SHORT ONES NOT DECIDED (a long one DOES NOT REPEAT,
+                      a short one NOT DECIDED); when no request reads DOES NOT REPEAT: SHARE-DEPENDENT (a SHARE-kind
+                      difference), SLOT COUNT ONLY, CHANGE WINDOW NOT PRINTED, or NO LIKE PAIR DIFFERS
+    NOT DECIDED       otherwise (what is missing named: left-out / skipped starts, too few usable ones); pattern IDS
+                      REPEAT, WORK DIFFERS when the step is complete and every request's ids repeat but some work differs;
+                      ALWAYS when a kernel error stopped the gap (the readings then INFO)
+    NOT RUN           no start of the step ran (why: B4's rule, a stop, the deadline)
+  (`step`'s exit for the driver: 13 -> no further step (>= 2 evidence FAILs in the step); 12 (B1 only) -> the 4th start D4,
+  then read again; 14 a like pair differed (some request DOES NOT REPEAT); 0 REPEATS; 10 DOES NOT REPEAT without a like
+  pair that differed; 11 NOT DECIDED. After B1 and B2 the next step runs on every exit but 13; after B3, B4 runs only on 14.)
+  A FLAG names any step whose clean starts got different expert-cache slot counts (outputs differ by design between them),
+  in decision.txt and as an extra line of verdict.txt.
+
+THE PREDICTIONS (REPRO-1111 section 7, written before the gap; each HOLDS / FAILS / NOT TESTED; information):
+  P1 (B1)  think-s1 and code-s1 REPEAT WITHIN THE SHARE (REPEATS and the other REPEATS WITHIN readings also hold; FAILS
+           when one reads DOES NOT REPEAT)
+  P2 (B1)  on a D start on a stored schedule its think-s1 / code-s1 ids equal the stored ones of that schedule:
+           0.55 -> 0.40 = class 1 (think-s1: C2 B1 and B2 and the confirmation's B4; code-s1: the confirmation's B4 - C2's
+           code-s1 ran after think-s2), 0.55 -> 0.45 = class 2 (the confirmation's B5) - the stored starts of the daily's
+           binary, read with this file's own parser; a pair that differs at or above its change bound is "not compared";
+           NOT TESTED when no comparison is left
+  P3 (B1)  R1-s1 DOES NOT REPEAT (FAILS when it REPEATS, outright or within the share / slot count / history)
+  P4 (B2)  think-s1 and code-s1 REPEAT (FAILS when one reads DOES NOT REPEAT)
+  P5 (B2)  ... as a class of their own: DP's think-s1 is not the stored class-1 think-s1 (the 0.55 opening windows are gone)
+  P6 (B2)  R1-s1 most likely still DOES NOT REPEAT
+  P7 (B3)  all 4 REPEAT (FAILS when a B3 request reads DOES NOT REPEAT)
+THE EXPLANATION (verdict.txt's fifth line):
+  cause 1 (the per-start PCIe share):
+    NOT CONFIRMED - B1 REPEATS though its starts drew two share schedules at one slot count; or one of B2's short requests
+      DOES NOT REPEAT
+    CONFIRMED - B2's think-s1 and code-s1 REPEAT, on B1 one of them REPEATS WITHIN THE SHARE with a SHARE-kind split (two
+      share schedules at one slot count) and neither reads DOES NOT REPEAT
+    NOT EXERCISED - B1 REPEATS on one share schedule ("repeated on this draw"; B2's short readings named)
+    SUPPORTED - B2's short requests REPEAT (or their ids do, the work differing), B1 did not split them by share schedule
+    NOT TESTED otherwise
+  cause 3 (the lookup drafter):
+    NOT SEEN - B2 REPEATS (its long requests too, against the stored 0 of 5; B3's reading named)
+    CONFIRMED - B3 REPEATS (ids and work) and R1-s1 or R4-s1 DOES NOT REPEAT on B2: the lookup drafter is involved
+      (--suffix-draft 0 removes it entirely, so this does not single out its timing-based window policy)
+    SUPPORTED - B3 REPEATS, B2's long ones not decided; or B3's ids repeat on all 4 and its work differs (named)
+    NOT CONFIRMED - R1-s1 or R4-s1 DOES NOT REPEAT on B3
+    NOT TESTED otherwise
+  step B4 (only when it ran): REPEATS and some B3 request read DOES NOT REPEAT -> "REPEATS where B3 did not: the adaptive
+    tier / the CPU one-token kernel choice is involved - narrow at the desk"; REPEATS otherwise -> "REPEATS (B3 <verdict>:
+    not comparable)"; some B4 request DOES NOT REPEAT -> "an unknown timing source in the served path (the CLI exact7 form
+    repeats): a desk hunt"; otherwise its verdict "without a like pair that differed: not a timing finding"
+  always: "nothing changes on the daily (Karl 11-11: keep it adaptive; identical outputs on the live 8080 are not required)"
+SPEED (INFO, 3 starts, not a verdict): decode tok/s per request and start (the engine's "N generated in X ms").
+STOPS: a kernel error (kfail / kstop in gates.txt, or kcheck_after FAIL) -> every step that ran NOT DECIDED (stopped: a
+  kernel error), its readings INFO; the priority rule -> decided on what ran, the stop a FLAG, the later steps NOT RUN.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  plan OUT                                  the request plan (the stored bodies rebuilt and checked by sha256)
+  argcheck EXE CONFIG --arm A [--mock-env F] [--gate --gates]    the engine's argv
+  startline ENGLOG --arm A --config C [--engine-out F] [--gate --gates]   the step's start lines
+  sched STARTDIR                            one start's share schedule (INFO)
+  step OUTDIR --step B1|B2|B3|B4            the step verdict now (exit 0 / 10 / 11 / 12 / 13 / 14; a step_ line in gates.txt)
+  rules OUT                                 the frozen rules (this text + the files' sha256)
+  decide OUTDIR [--quiet]                   verdict.txt, decision.txt / .json, result-line.txt
+  synth OUTDIR --tag T                      (the mock's stub client) a synthetic start in the real formats
+  selftest SCRATCH                          stored and synthetic data (no GPU, no engine, no port)
+
+The files this gap runs, imports or reads (sha256, first 16 hex, at the freeze; this file's own sha covers its code, not only this text):
+  work/r23/repro-gap/gap-repro1111.sh 772bbc7365fcea94
+  work/r23/repro-gap/repro_rules.py 90c4336b52355fbe
+  work/r23/repro-gap/make_configs_repro.py afb4644ef7174737
+  work/r23/repro-gap/repro-start.sh ed76d0d187a8b38e
+  work/r23/confirm-0213/confirm_client.py ed7535323dbe7c7a
+  work/r23/confirm-0213/confirm0213_rules.py d256719406fa9da5
+  work/r23/switch-gap/c2_client.py d846c1338b8efaa9
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/sampled-qwen/sq.py a067902a3ca291d8
+  /home/USER/ai-speed-testing/basalt-ab/scripts/abrun.py 7a5ccdf93354a9d0
+  /home/USER/ai-speed-testing/basalt-ab/scripts/workloads.json 1ed78f12bbf90516
+  prompts/agentturn.json 45e38c8475956582
+  results/r23/port-0213/switch-gap/c2/plan.json 26cbcf5beee555c2
+  results/r23/port-0213/confirm/plan.json fef44ca780e0f5e7
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 894c59c59b686d3f
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/lib/env.sh a55824969c30ee84
+  bringup/lib/guard.py 77992eb71027afb5
+  work/r22/port_gap4.sh 29fe14581a129621
+  scripts/stopmon.sh 0e84054a8a9c33c1
+  scripts/monitor.py a520623bcfe46833
+  scripts/evict.py 27414c243c9c2316
+  results/r23/port-0213/gate/configs/B.json b909e86e77c88985
+  configs/P028x.json 35c96d2634865965
+  results/r23/port-0213/switch-gap/configs/B-dbg.json e4b5378e67c97e54
+  results/r23/port-0213/confirm/configs/B.json f3d2ccf3cc55ccb0
+  strata-r22p028x/serve/server.py 95e19c94f208bb9c
+  engine-r23afetch/SOURCE a91372aa7ba33fa0
+  results/r23/port-0213/confirm/req/B1/rec.jsonl 11182a25ff83da2a
+  results/r23/port-0213/confirm/req/B1/engine.out 570bc370f5d921bf
+  results/r23/port-0213/confirm/req/B4/rec.jsonl fab24afacd37d123
+  results/r23/port-0213/confirm/req/B4/engine.out fb76ba895e504b6c
+  results/r23/port-0213/confirm/req/B5/rec.jsonl 56792a3ed6b50891
+  results/r23/port-0213/confirm/req/B5/engine.out efc1e02e01f97b68
+  results/r23/port-0213/switch-gap/c2/B1/c2.jsonl 91f2d82833414ea4
+  results/r23/port-0213/switch-gap/c2/B1/engine.out 56bdf9811432ffa3
+  results/r23/port-0213/switch-gap/c2/B2/c2.jsonl 88dcd23baafbca30
+  results/r23/port-0213/switch-gap/c2/B2/engine.out d4723109e9c93255

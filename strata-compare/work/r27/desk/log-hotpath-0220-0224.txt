@@ -1,0 +1,21 @@
+61f68d5bc 2026-12-01 cuda: the doorbell kernels' trailing __threadfence_system stays HIP-only unless STRATA_PEER_AUTONOMOUS is set
+108cbd5fb 2026-11-30 peer autonomous: order the residency-table upload before the window, keep it in sync on flip_pending, size the plan for a whole window, release the doorbell word on a failed launch
+2bf99cd02 2026-11-30 artifact: strata::ggml_type_name is gguf_type_name (Strata's own name table; keeps 'ggml' out of the binary's symbols)
+2d8506118 2026-11-30 hy4 decode: call sites switched to own_decode, shared kernel files restored to main, tests and bench (work in progress)
+dad6ae9ae 2026-11-30 hy4 clean-room: drop the MMQ/ggml prompt build and the llama.cpp hooks; own router and norm
+ca426b6d9 2026-11-27 fix(peer): keep autonomous mode enabled when experts spill beyond both GPUs
+4cde5a650 2026-11-27 [Engine] peer_experts: opt-in autonomous hardware-synchronized dual-GPU decode window
+7e1f6a04f 2026-11-27 [Engine] peer_experts: direct hardware GPU-to-GPU PCIe flag handoff and zero CPU wait
+c159570f6 2026-11-27 prefill(hip): the STRATA_PF_SYNC_DEBUG memory-kind query in moe_fused_iq.cu compiles on HIP
+5bafbe3bc 2026-11-26 engine(cpu): the 4-row dot kernels are the default from two tokens per expert call, off for one token (#7075, #6552)
+fd5fc4aa7 2026-11-26 engine: STRATA_PF_SYNC_DEBUG=1 names the fused expert launch that faults (#7115)
+34cf13848 2026-11-26 fix(file tier): keep the GGUF stage pool when the start-up unbuffered reads end
+2aed34d4e 2026-11-25 fix(engine): the layer split's lend reservation stays whole by default; STRATA_SPLIT_LEND_RESERVE=0 / a percent is the opt-in (#7089, owner decision)
+7ab0d923c 2026-11-25 fix(engine): the layer split's lend reservation takes half of its RAM on a fast drive, so decode gets its 9% back (#7089)
+e8d364141 2026-11-25 [Engine] Add CUDA support for hy4-flash
+66f2ee2b0 2026-11-23 perf(cpu): the 4-row dot kernels of the native expert path are opt-in (#6552)
+6e45f7fbd 2026-11-23 fix(cuda): the expert cache on Windows WDDM prices what the load really allocates after it (#6836 #6887 #6509 #6846)
+e6c2d002e 2026-11-23 fix(cuda): the sm_70 table's STRATA_GDN_SPLIT=1 yields to the 12-token lookup window (#6747)
+724bbbed7 2026-11-23 engine: the Track 6A tiny-cache rules are opt-in (STRATA_TINY_CACHE=1) (#6782, #6799)
+d6e238978 2026-11-23 fix(hip): STRATA_GR_FUSED no longer ends the engine at the 1-token window capture (#6730, #6760)
+f5da78969 2026-11-23 fix(cuda): the Q8_0 hyper-connection Tensor Core kernels no longer read shared memory through __ldg (#6713, #6700, #6704, #6706, #6712, #6773)

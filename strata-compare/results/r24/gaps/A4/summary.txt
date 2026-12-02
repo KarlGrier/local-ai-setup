@@ -1,0 +1,185 @@
+=== 2026-11-16 02:05:26 r24 GAP A4: pool screen (+ X5): workers 15 / 12 / 8 with the core and CCD mapping, a CCD-placement arm, --aux-cpus auto (work/r24/gaps/gap-r24.sh, arm file arm-A4-1116-020525.json 30c39b2a1f9f) - measurements only, nothing switches
+=== 2026-11-16 02:05:27   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 02:05:27   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-16 02:00)
+=== 2026-11-16 02:05:28   r24 selftest: 87 checks, 0 failure(s); fw_harness selftest: 51 checks, 0 failure(s)
+=== 2026-11-16 02:05:28   CONFIGS OK: 12 step config(s) = configs/P028x.json's test form (88e6f86797e2) + the forms and arms of arm-A4-1116-020525.json, engine r24diag2
+=== 2026-11-16 02:05:28   PLAN OK: gap A4 (pool screen (+ X5): workers 15 / 12 / 8 with the core and CCD mapping, a CCD-placement arm, --aux-cpus auto), 12 steps (REC, W15a, W12a, W8a, CCDa, AUXa, W15b, W12b, W8b, CCDb, AUXb, W15c), minimums 24 min, estimate 26 min (schedule 30-35), deadline 28 min
+=== 2026-11-16 02:05:29   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r24/gaps/A4/rules.txt (36 files sha-recorded)
+=== 2026-11-16 02:05:29   estimate: 26 min with 8080 down (the arm file); deadline 28 min for new steps after the open; 8080 down ~40 min at most
+=== 2026-11-16 02:05:30   PASS: no NVRM/Xid lines and >= 3 h of serving since 2026-11-13 13:00
+=== 2026-11-16 02:05:30   the working window (40 min worst case): ok: night window (Run GPU work tonight (icon)), until Mon 07:00
+2026-11-16 02:05:30 port_gap4: hold set; waiting for the running research run to finish
+2026-11-16 02:06:15 port_gap4: a chat is being answered on 8080, or a request just finished - the gap waits for it
+2026-11-16 02:07:15 port_gap4: no chat being answered any more - going on
+2026-11-16 02:07:15 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 2477739 (engine 2477753)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-16 02:08:33 port_gap4: gap open: test lock held (pid 2485067), 8080 stopped
+=== 2026-11-16 02:08:33 8080 down: engines left: none MemAvailable 86 GB; deadline 02:36 (28 min)
+=== 2026-11-16 02:08:33 2 the steps of A4: REC W15a W12a W8a CCDa AUXa W15b W12b W8b CCDb AUXb W15c 
+=== 2026-11-16 02:08:34 start REC: r24a411160205-REC (REC.json, set fallback)
+server ready (guard pid 2485525, server pid 2485540) load_time_s 14.360874315 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-REC_20261116T020835.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2485545: binary 01afd7048267, 32 STRATA_* keys, 45 args
+ENGINE OK (REC): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+REC chain rc 0
+REC: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:10:18   gate start_REC INFO REC chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+=== 2026-11-16 02:10:19 start W15a: r24a411160205-W15a (W15a.json, set fallback)
+server ready (guard pid 2488337, server pid 2488352) load_time_s 15.379317082 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-W15a_20261116T021020.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2488362: binary 01afd7048267, 34 STRATA_* keys, 45 args
+ENGINE OK (W15a): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+W15a chain rc 0
+W15a: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:12:00   gate start_W15a INFO W15a chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:12:00 start W12a: r24a411160205-W12a (W12a.json, set fallback)
+server ready (guard pid 2491295, server pid 2491311) load_time_s 14.362339263 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-W12a_20261116T021201.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2491316: binary 01afd7048267, 34 STRATA_* keys, 49 args
+ENGINE OK (W12a): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+W12a chain rc 0
+W12a: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:13:39   gate start_W12a INFO W12a chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:13:39 start W8a: r24a411160205-W8a (W8a.json, set fallback)
+server ready (guard pid 2494061, server pid 2494076) load_time_s 15.378451114 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-W8a_20261116T021341.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2494086: binary 01afd7048267, 34 STRATA_* keys, 49 args
+ENGINE OK (W8a): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+W8a chain rc 0
+W8a: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:15:23   gate start_W8a INFO W8a chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:15:24 start CCDa: r24a411160205-CCDa (CCDa.json, set fallback)
+server ready (guard pid 2496894, server pid 2496909) load_time_s 15.378430589 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-CCDa_20261116T021525.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2496919: binary 01afd7048267, 34 STRATA_* keys, 49 args
+ENGINE OK (CCDa): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+CCDa chain rc 0
+CCDa: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:17:07   gate start_CCDa INFO CCDa chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:17:08 start AUXa: r24a411160205-AUXa (AUXa.json, set fallback)
+server ready (guard pid 2499953, server pid 2499968) load_time_s 15.370260920 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-AUXa_20261116T021709.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2499978: binary 01afd7048267, 34 STRATA_* keys, 47 args
+ENGINE OK (AUXa): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+AUXa chain rc 0
+AUXa: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:18:52   gate start_AUXa INFO AUXa chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:18:53 start W15b: r24a411160205-W15b (W15b.json, set fallback)
+server ready (guard pid 2502766, server pid 2502809) load_time_s 14.357483356 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-W15b_20261116T021854.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2502814: binary 01afd7048267, 34 STRATA_* keys, 45 args
+ENGINE OK (W15b): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+W15b chain rc 0
+W15b: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:20:33   gate start_W15b INFO W15b chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:20:33 start W12b: r24a411160205-W12b (W12b.json, set fallback)
+server ready (guard pid 2505712, server pid 2505727) load_time_s 15.382071181 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-W12b_20261116T022034.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2505737: binary 01afd7048267, 34 STRATA_* keys, 49 args
+ENGINE OK (W12b): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+W12b chain rc 0
+W12b: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:22:17   gate start_W12b INFO W12b chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:22:17 start W8b: r24a411160205-W8b (W8b.json, set fallback)
+server ready (guard pid 2508523, server pid 2508538) load_time_s 14.357125538 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-W8b_20261116T022218.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2508543: binary 01afd7048267, 34 STRATA_* keys, 49 args
+ENGINE OK (W8b): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+W8b chain rc 0
+W8b: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:24:01   gate start_W8b INFO W8b chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:24:02 start CCDb: r24a411160205-CCDb (CCDb.json, set fallback)
+server ready (guard pid 2511500, server pid 2511515) load_time_s 14.359142788 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-CCDb_20261116T022403.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2511520: binary 01afd7048267, 34 STRATA_* keys, 49 args
+ENGINE OK (CCDb): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+CCDb chain rc 0
+CCDb: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:25:45   gate start_CCDb INFO CCDb chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:25:46 start AUXb: r24a411160205-AUXb (AUXb.json, set fallback)
+server ready (guard pid 2514301, server pid 2514316) load_time_s 15.374294156 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-AUXb_20261116T022547.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2514321: binary 01afd7048267, 34 STRATA_* keys, 47 args
+ENGINE OK (AUXb): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+AUXb chain rc 0
+AUXb: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:27:30   gate start_AUXb INFO AUXb chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:27:30 start W15c: r24a411160205-W15c (W15c.json, set fallback)
+server ready (guard pid 2517142, server pid 2517157) load_time_s 15.374452184 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_r24a411160205-W15c_20261116T022731.log
+vram after load: 0, 13031 MiB, 2904 MiB 1, 6617 MiB, 1273 MiB 
+engine pid 2517162: binary 01afd7048267, 34 STRATA_* keys, 45 args
+ENGINE OK (W15c): 1 engine, binary 01afd7048267, the config's env exactly (no other STRATA_*), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+W15c chain rc 0
+W15c: the start lines as configured (slots (3238, 3300)) -> PASS
+=== 2026-11-16 02:29:11   gate start_W15c INFO W15c chain rc 0; 3 client record(s)
+RECORD OK: 4 requests, 1329 windows, 4525 committed tokens, by source x T {'first:1': 4, 'mtp:1': 2, 'mtp:2': 264, 'mtp:3': 403, 'mtp:4': 173, 'mtp:5': 95, 'mtp:6': 63, 'mtp:7': 325}
+FIDELITY OK: 1329 windows, 4525 committed tokens, identical
+SAME WORK: 3 requests, 4537 generated ids identical
+=== 2026-11-16 02:29:12 the gap's work took 20 min (deadline 28)
+=== 2026-11-16 02:29:12   gate gapend INFO the gap's steps ended 20 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-16 02:29:12   lock sweep before the end
+=== 2026-11-16 02:29:12 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-16 02:29:17 port_gap4: memory back: MemAvailable 87 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-16 02:29:33 port_gap4: WARNING: 0 MB swapped out while P028x started
+2026-11-16 02:29:33 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-16 02:29:33   gate daily_back PASS 8080 answers (/health loaded), its engine 153ce47d3ef0 = configs/P028x.json's
+=== 2026-11-16 02:29:33   gate served_cfg PASS configs/P028x.json unchanged since the start (nothing switched)
+=== 2026-11-16 02:29:33   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-16 02:29:33 8080 was down for about 21 min; kernel check after the gap: ok
+workers 12 vs 15 (A4, fixed work, time per window at matched work): DROP - ms/window 26.056 -> 26.058 (+0.01 %, noise 0.30 %, 3 v 2 starts); contract (placement): placement-only (threads / caches): outputs unchanged by design, not tested here; engaged in every counted start (its start lines present)
+workers 8 vs 15 (A4, fixed work, time per window at matched work): DROP - ms/window 26.056 -> 26.742 (+2.63 %, noise 0.30 %, 3 v 2 starts); contract (placement): placement-only (threads / caches): outputs unchanged by design, not tested here; engaged in every counted start (its start lines present)
+CCD1-only 8 vs spread 8 (A4, fixed work, time per window at matched work): DROP - ms/window 26.742 -> 27.342 (+2.24 %, noise 0.14 %, 2 v 2 starts); contract (placement): placement-only (threads / caches): outputs unchanged by design, not tested here; engaged in every counted start (its start lines present); the same count, another placement: V-cache CCD0 + CCD1 spread against the frequency CCD1 alone
+--aux-cpus auto (A4, fixed work, time per window at matched work): DROP - ms/window 26.056 -> 26.027 (-0.11 %, noise 0.30 %, 3 v 2 starts); contract (placement): placement-only (threads / caches): outputs unchanged by design, not tested here; engaged in every counted start (its start lines present)
+READ-OUT (A4): the P1 lines parsed per start (values in decision.json): bytes in W15a, W12a, W8a, CCDa, AUXa, W15b, W12b, W8b, CCDb, AUXb, W15c; depth_lookup in W15a, W12a, W8a, CCDa, AUXa, W15b, W12b, W8b, CCDb, AUXb, W15c; intervals in W15a, W12a, W8a, CCDa, AUXa, W15b, W12b, W8b, CCDb, AUXb, W15c; ple in W15a, W12a, W8a, CCDa, AUXa, W15b, W12b, W8b, CCDb, AUXb, W15c; wake in W15a, W12a, W8a, CCDa, AUXa, W15b, W12b, W8b, CCDb, AUXb, W15c; windows in W15a, W12a, W8a, CCDa, AUXa, W15b, W12b, W8b, CCDb, AUXb, W15c
+CLOCKS (A4): nvidia-smi during 11 of 11 start(s): W15a GPU0 SM 2233 MHz (min 180) mem 12259 MHz 101.6 W (max 299) 60 C, GPU1 SM 2153 MHz (min 210) mem 7363 MHz 30.4 W (max 43) 47 C; W12a GPU0 SM 2253 MHz (min 180) mem 12441 MHz 103.3 W (max 299) 60 C, GPU1 SM 2129 MHz (min 210) mem 7253 MHz 30.8 W (max 43) 48 C; W8a GPU0 SM 2198 MHz (min 180) mem 12280 MHz 99.9 W (max 300) 61 C, GPU1 SM 2100 MHz (min 210) mem 7251 MHz 30.4 W (max 43) 49 C; CCDa GPU0 SM 2219 MHz (min 172) mem 12175 MHz 100.2 W (max 300) 60 C, GPU1 SM 2122 MHz (min 210) mem 7281 MHz 30.6 W (max 43) 49 C
+LIMITS (A4): ROOT-ONLY X5 ARMS, RECORDED AS LIMITS (Karl 11-13: don't ask for root): the 5080 memory clock one step lower (nvidia-smi clock locks need root) and the memory controller's UMC read bandwidth (amd_umc not loaded, perf_event_paranoid 4) are not measured; SM / memory clocks, power, temperature and utilization are only RECORDED (nvidia-smi every 500 ms during each start, the whole start, not only the scored windows). Governor / C-states / spin changes are not in this gap (A0: dropped; spin only on A1's wake tails); hugetlbfs needs root (last, conditional).
+DECISION TEXT: A4 / X5 is a SCREEN: fixed decode work (REC, placement held), interleaved W15 / W12 / W8 / CCD / AUX x 2 and a third W15, ms per window by phase per arm (the decode-timing split), the worker-to-core / CCD mapping from each start's pool line, clocks / power / temperature recorded. WHERE'S THE WALL is a clue, not proof: little change from 15 to 8 workers suggests the RAM bus is the wall; a CPU phase that scales with the workers says it is compute-bound. A worker change is a KEEP CANDIDATE only when faster beyond noise at matched slots; placement arms change no output by design (not tested here). Nothing switches.
+NOTHING SWITCHES: 8080 stays the daily (configs/P028x.json); every verdict above is a proposal to Karl.
+=== 2026-11-16 02:29:34 RESULT: DONE (measurements only, nothing switched; 8080 down 21 min; the daily back: PASS; kernel check after: ok): A4: workers 12 vs 15 DROP; workers 8 vs 15 DROP; CCD1-only 8 vs spread 8 DROP; --aux-cpus auto DROP

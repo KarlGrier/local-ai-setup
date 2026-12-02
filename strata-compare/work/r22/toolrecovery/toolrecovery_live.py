@@ -38,7 +38,14 @@ stray_think_closers).  Verdicts:
 Seeds: by default each (prompt, repeat) gets the same seed in every arm, so the recovery-on and -off arms read the
 same model text when the engine reproduces it (compare reports how many responses match); --no-seed sends none, as
 the clients do.
-Output: OUT_DIR/live-LABEL-<time>.jsonl (one line per response) and .txt (the printed lines and the summary).
+Output: OUT_DIR/live-LABEL-<time>.jsonl (one line per response) and .txt (the printed lines and the summary). (11-20, the
+tool-call rule of 11-20: each line also holds "tools", the declared tools the request sent - exactly as sent for the opencode
+and dsh shapes (our own recorded requests), the tool NAMES only for jan's shape ({"type": "function", "function": {"name": N,
+"parameters": {"type": "object"}}}: never the definitions, which come from Jan's own files and the research tools' folder) -,
+so a LOST response can be replayed through an arm's parser from the record alone; and "request_sha", the sha256 of the request
+body exactly as built (canonical JSON: sorted keys, compact separators).)
+    toolrecovery_live.py selftest DIR    no server: run() with a stand-in for the requests, the opencode and dsh shapes; every
+                                         record must hold the tools its request sent (exit 0 = ok)
 """
 from __future__ import annotations
 
@@ -486,7 +493,8 @@ def run(args) -> int:
                    "seed": body.get("seed"), "verdict": verdict, "flags": flags, "calls": parsed,
                    "finish": res["finish"], "secs": res["secs"], "usage": res["usage"], "metrics_delta": md,
                    "error": res["error"], "content": res["content"], "reasoning": res["reasoning"][-20000:],
-                   "reasoning_chars": len(res["reasoning"]), "extra": res["extra"]}
+                   "reasoning_chars": len(res["reasoning"]), "extra": res["extra"], "tools": tools_rec(p["shape"], body.get("tools")),
+                   "request_sha": request_sha(body)}
             rows.append(row)
             with open(jl, "a") as f:
                 f.write(json.dumps(row) + "\n")
@@ -573,8 +581,64 @@ def compare(on_path: str, off_path: str) -> int:
     return 0
 
 
+def tools_rec(shape, tools):
+    """(11-20) the tools a record keeps: jan's shape -> the NAMES only, never the definitions (they come from Jan's own files and
+    the research tools' folder: no result file carries them); opencode / dsh -> exactly as sent (our own recorded requests)"""
+    if shape != "jan":
+        return tools
+    return [{"type": "function", "function": {"name": (t.get("function") or {}).get("name") if isinstance(t, dict) else None,
+                                              "parameters": {"type": "object"}}} for t in tools or []]
+
+
+def request_sha(body):
+    """(11-20) the sha256 of a request body as built: canonical JSON (sorted keys, compact separators, UTF-8)"""
+    import hashlib
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+
+
+def selftest(d: str) -> int:
+    """(11-20) no server: the real run() on the opencode and dsh shapes (2 prompts each, 1 repeat) with ask() / metrics() replaced
+    by stand-ins that record each body sent; every record must hold "tools" = the tools that body sent and "request_sha" = its
+    sha; tools_rec on a synthetic jan-shape tool list (never Jan's own files) keeps the names only"""
+    global ask, metrics
+    out = Path(d)
+    out.mkdir(parents=True, exist_ok=True)
+    sent, real_ask, real_metrics = [], ask, metrics
+
+    def fake_ask(base, body):
+        sent.append(body)
+        return {"calls": [], "content": "fake", "reasoning": "", "finish": "stop", "error": None, "usage": {}, "secs": 0.0, "extra": {}}
+    ask, metrics = fake_ask, (lambda base: None)
+    try:
+        ids = [p["id"] for p in P if p["shape"] == "opencode"][:2] + [p["id"] for p in P if p["shape"] == "dsh"][:2]
+        args = argparse.Namespace(base="http://127.0.0.1:1", label="selftest", reps=1, shapes="opencode,dsh", only=",".join(ids),
+                                  stream=1, max_tokens=0, model="m", no_seed=False, seed_base=2810000, out_dir=str(out), dry_run=False)
+        rc = run(args)
+    finally:
+        ask, metrics = real_ask, real_metrics
+    rows = [json.loads(x) for f in sorted(out.glob("live-selftest-*.jsonl")) for x in f.read_text().splitlines() if x.strip()]
+    ok = (rc == 0 and len(rows) == len(sent) == 4 and all(r.get("tools") == b["tools"] and r["tools"] for r, b in zip(rows, sent))
+          and {r["shape"] for r in rows} == {"opencode", "dsh"})
+    sha_ok = all(r.get("request_sha") == request_sha(b) and len(r["request_sha"]) == 64 for r, b in zip(rows, sent)) and len(
+        {r["request_sha"] for r in rows}) == len(rows)
+    fake_jan = [{"type": "function", "function": {"name": "web_search", "description": "SECRET-DESCRIPTION",
+                                                  "parameters": {"type": "object", "properties": {"q": {"type": "string"}}}}},
+                {"type": "function", "function": {"name": "fetch", "description": "x", "parameters": {"type": "object"}}}]
+    jr = tools_rec("jan", fake_jan)
+    jan_ok = (jr == [{"type": "function", "function": {"name": "web_search", "parameters": {"type": "object"}}},
+                     {"type": "function", "function": {"name": "fetch", "parameters": {"type": "object"}}}]
+              and "SECRET" not in json.dumps(jr) and tools_rec("opencode", fake_jan) is fake_jan)
+    per = ", ".join(str(r["shape"]) + " " + str(len(r.get("tools") or [])) for r in rows)
+    print(f"TOOLRECOVERY SELFTEST {'OK' if ok and sha_ok and jan_ok else 'FAILED'}: {len(rows)} records, each with the tools its request "
+          f"sent ({per} tools){'' if ok else ' - TOOLS WRONG'}; request_sha {'= the sent body sha256 on every record' if sha_ok else 'WRONG'}; "
+          f"jan's shape keeps the tool names only ({'ok' if jan_ok else 'WRONG'})")
+    return 0 if ok and sha_ok and jan_ok else 1
+
+
 def main() -> int:
     argv = sys.argv[1:]
+    if argv[:1] == ["selftest"]:
+        return selftest(argv[1] if len(argv) > 1 else str(HERE / "results" / "selftest"))
     if argv[:1] == ["offconfig"]:
         if len(argv) not in (2, 3):
             raise SystemExit("offconfig CONFIG.json [OUT.json]")

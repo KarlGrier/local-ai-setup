@@ -1,0 +1,87 @@
+v0.2.17 GATE 2C-SERVE (the serve gates on the rebased port) - run order (written 2026-11-20 at the desk; nothing here has run but
+the selftests, the mock and --dry-run, each under work/r23/nogap-run.sh). From the reviewed work/r25/gate-0216s2c/ (run 2's form:
+SP's chain rc rule + main_SP, /metrics/prometheus, the INFO repeat starts TRB / TRP, the selftest's run-1 records frozen in
+fixtures/) by work/r26/gate-0217s2c/scratch/make_gate0217s2c.py - every r25 -> r26 change is an edit counted there (run it again
+after any change there; --check says what differs). The note: results/r26/GATE-0217-2C-2D.md. NOTHING SWITCHES: 8080 stays the
+daily (P028x). NO .ready YET (Claude writes it after one review).
+
+WHAT CHANGED FROM r25 (the generator's edits):
+  - P2 = results/r26/port0217/r26-port0217-s2.json on engine-r26p0217s2 (f078f2684360), the server tree strata-r26p0217/terminal;
+    P2's recipe check = the identity gate's (make_configs0217id.py s2_problems: r26's file = its recipe from 2A's P2 file); PINS3
+    (35 pins + 4 keys: 2A's 27 + v0.2.17's eight); v0.2.17's pins also in armenv's keys; the build checks on build-r26 / v0.2.17
+  - the strict-rule probe's classification loads the ARM CONFIG'S OWN TREE (the rule as it was): TP / SP now load
+    strata-r26p0217/terminal/serve/frontend.py, v0.2.17's parser with the re-fitted rule (#5756 close_len, #5883 holds) - the
+    selftest's classify / undecl cases pass on it unchanged (74 / 0)
+  - #6120 (Karl accepted 11-20: a repeated undeclared call keeps going out as a call): serve_client.py undrep (6 requests whose
+    history holds the refused lookup_order call, "Error: unknown tool lookup_order"), rule undrep_TP (REQUIRED) / undrep_TB (INFO,
+    a FLAG when they differ); and the desk check undrep_case (REQUIRED): the arm tree's own with_history_tools, taken out of
+    server_parts/http_api.py with ast and run alone, leaves the refused name undeclared (and the r25 v0.2.16 tree declares it:
+    the selftest proves the probe is #6120's case)
+  - the picture reader: engine-r25p0216vision/strata-vision (5f99ff778671) REUSED - REBASE-0217.md 4.8, checked here: every input
+    of its build (terminal/tools/vision, engine/third_party/stb, engine/include/strata/core/kpack_path.hpp) is byte-identical
+    between r25-port0216 981f2ab47 and r26-port0217 351f41343 (and v0.2.16..v0.2.17: no diff). The run-time check reader_src
+    (REQUIRED in PART 6) repeats it; no build needed (no build-vision0217.sh)
+  - names: gate0217s2c, the tag g17c, results/r26/gate-0217s2c, logs/r26/gate0217s2c, tmp/gate0217s2c.driver.pid, tmp/r26; the
+    build units (r26 + r25 + vision); the window rule stays gate 2B's verbatim (KARL_NIGHT_1119 is over: weekday 07:00-18:00)
+
+Files (work/r26/gate-0217s2c/):
+  gap-gate0217s2c.sh      the driver (exit 0 done, 1 busy - incl. outside the working window, 2 a bad argument, 3 a kernel
+                          error, 4 port_gap4 end failed, 5 engines still there after 8080 stopped, 6 hard refusal, 7 signal,
+                          8 the priority rule, 9 another instance)
+  gate0217s2c_rules.py    the rules (docstring = the frozen rule text) and tools (+ undrep, undrepcase)
+  make_configs0217s2c.py  TB / TP / SP / SV (SV: SP with the reused own reader)
+  serve_client.py         the served-start clients (+ undrep)
+  pic_client.py           the picture client, byte for byte r25's (e2add73e6d62: it reads r25's tree's picture, the same bytes
+                          at r26: ec12e73b566a)
+  gate-start.sh           the starter (a user unit): checks the .ready, waits for the build units and any open gap, runs a
+                          snapshot of the driver, retries a busy refusal every 15 min for up to 6 h
+  gap-mock-test.sh        the driver and the starter against stubs (scratch/mock only)
+  fixtures/run1/          r25 run 1's frozen SP records and request plan (byte for byte), read by the selftest's main_SP cases
+  scratch/make_gate0217s2c.py   the generator
+
+0. Before (check again before starting): engine-r26p0217s2 = f078f2684360 = its SHA256 file = strata-r26p0217/build-r26/strata,
+   SOURCE "v0.2.17 + 39 commits (branch r26-port0217 351f41343...)"; the tree clean; engine-r25p0216vision/strata-vision =
+   5f99ff778671 = its strata-vision.SHA256; no build-* unit active; 8080 serves the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/), each under nogap-run:
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r26/gate-0217s2c
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/gate0217s2c_rules.py selftest $D/scratch/selftest
+        -> "gate0217s2c selftest: 74 checks, 0 failure(s)" (11-20 12:19)
+     bash $W/work/r23/nogap-run.sh $D/scratch/client.log $W/.venv/bin/python -I -B $D/serve_client.py selftest $D/scratch/client-selftest
+        -> "serve_client selftest: 28 checks, 0 failure(s)"
+     bash $W/work/r23/nogap-run.sh $D/scratch/pic.log $W/.venv/bin/python -I -B $D/pic_client.py selftest $D/scratch/pic-selftest
+        -> "pic_client selftest: 8 checks, 0 failure(s)"
+     bash $W/work/r23/nogap-run.sh $D/scratch/dryrun.log /bin/bash $D/gap-gate0217s2c.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (11-20 12:19: build_p2 / build8 / buildopts / reader_src PASS,
+           CONFIG CHECK OK, 35 pins + 4 keys on s2 / TP / SP / SV, the request plan, the picture set)
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock2.log /bin/bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 82 checks, ALL CHECKS PASSED" (11-20 12:32-12:37; incl. the new RP / RD / RW / RS scenarios. Its first
+           run, scratch/mock.log 12:19-12:25, was 81 / 82: the one failure was the A check that tstart holds no "repeat" - my
+           new tstart comment said "#6120's repeat probe"; reworded to "undrep probe", the gate's logic unchanged)
+
+2. Review, then write the .ready the starter requires (the sha256, first 12 hex, of every file it names):
+     G=/home/USER/ai-speed-testing/strata-compare; D=$G/work/r26/gate-0217s2c; s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude <date>: <the review's result>; sha256 $(s $D/gap-gate0217s2c.sh), rules $(s $D/gate0217s2c_rules.py), mkcfg $(s $D/make_configs0217s2c.py), sclient $(s $D/serve_client.py), pclient $(s $D/pic_client.py), tclient $(s $G/work/r22/toolrecovery/toolrecovery_live.py), cr $(s $G/work/r23/confirm-0213/confirm0213_rules.py), dclient $(s $G/work/r23/confirm-0213/confirm_client.py), switch $(s $G/work/r23/switch-gap/switch_rules.py), ru $(s $G/work/r23/port0211_rules.py), g17 $(s $G/work/r22/g17_rules.py), sq $(s $G/work/r23/sampled-qwen/sq.py), mkid $(s $G/work/r26/gate-0217id/make_configs0217id.py), pb $(s $G/work/r22/pic_budget.py), s2a $(s $G/results/r25/port0216/r25-port0216-s2.json), s2 $(s $G/results/r26/port0217/r26-port0217-s2.json), starter $(s $D/gate-start.sh)" > $D/gap-gate0217s2c.sh.ready
+   (The other files the gap runs or reads - the r26 tree's frontend.py and http_api.py, the reused reader's SHA256 / SOURCE, ... -
+   are sha-recorded in rules.txt at the freeze and flagged by decide if they change.)
+
+3. The gate (a user unit; on a weekday between 07:00 and ~16:25 - the first window check wants the pre-gap 30 min + the worst
+   case 60 = 90 min before 18:00; begin itself by 17:00):
+     systemd-run --user --unit=gate0217s2c --description="v0.2.17 gate 2C-serve" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217s2c/gate-start.sh
+   Then confirm it runs: systemctl --user status gate0217s2c (active, its pid) and the first line of
+   results/r26/gate-0217s2c-starter.log. A busy refusal is retried every 15 min for up to 6 h; exits 3, 5, 6, 8 and 9 are final.
+
+4. TIME: before the gap (8080 serving, CPU, nice 19) ~30 min (the serve suite ~15, fence4, the launcher and undrep_case desk
+   checks, the CPU readers ~3); with 8080 DOWN expected ~23 min (open 1, TB 6.5, TP 6.5 - each + #6120's six requests -, SP 5,
+   SV 3, the end 1; + TRB / TRP ~3 each only when either arm lost a call); deadline 40 min for new steps; WORST CASE 60 min
+   (GAP_MAX_MIN). r25's run 2 took 31 min in all, 8080 down 15.
+
+5. Outputs (results/r26/gate-0217s2c/): verdict.txt (line 1: 2C-SERVE PASS IN EVERY PART / FAIL (parts) / NOT DECIDED (parts);
+   one line a part; NOTHING SWITCHES), decision.txt / .json, result.txt, result-line.txt, summary.txt, gates.txt, rules.txt,
+   configs/, englog/, toolcalls/, serve/ (undecl.jsonl, undrep.jsonl, metrics), pictures/, cpu/. The starter's log:
+   results/r26/gate-0217s2c-starter.log.
+
+6. After: the result note from decision.txt; nothing to clean (no models, no builds).
+
+Open (named in the note): the jan shape of toolrecovery_live.py reads Jan's assistant file and its MCP servers' source files at run
+time, exactly as gap 16, the v0.2.11 gate and r25's 2C did - not read here.

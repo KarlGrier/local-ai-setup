@@ -1,0 +1,58 @@
+v0.2.16 PORT STAGE-1 GATE (work/r25/gate-0216s1/gap-gate0216s1.sh; rules gate0216s1_rules.py, frozen 365bd7cae9ba): the stage-1 port (engine-r25p0216: upstream's own no-MMQ prompt kernels, the ggml-cpu pool (OWN_CPU_QUANT off), KV host DMA, MTP batch F16 and the window warm pinned off) against stock v0.2.16 (exact7) and the daily (decode, cold prompts); measurements only, nothing switches
+VERDICT: STAGE 1 FAIL (cpu_tests, kl3_p215)
+NOT A CORRECTNESS PASS: the sampled-distribution test (sq.py) and the speculative-path fixtures are stage 2, before any switch
+DECODE (Karl 11-18: the adjusted metric, 4 v 4, the verdict across slopes 2.3-4.2; stop if slower beyond noise): P AT LEAST AS FAST - judged on the acceptance-adjusted time (both guards ok); NOT SLOWER at every slope 2.3 / 3.03 / 4.2 (the words differ: WITHIN NOISE, WITHIN NOISE, BETTER - the decision is the same at each)
+PREFILL_V2 (Karl 11-18 item 4): PORT IT IN STAGE 2 - kl3_p215 FAIL; P slower at 16k; P slower at 128k; P slower at 200k
+ADAPT_FETCH BESIDE THE HELPER (ff896ffa9, the read-back start PV): HOLDS - the read-back (PV): 205912 admissions checked (an upper bound on the slots compared: one evicted again before its check is counted too), 0 differ, 0 FETCH VERIFY lines, 0 residency mismatches (2304 windows checked)
+FETCH ADMISSIONS (each counted P decode start must admit): PASS - admits_P: every counted P decode start admitted (the fetch tier exercised); admissions per window B 82.228 v P 81.311 (P / B 0.99, INFO); B1 202288 in 2398 windows; B4 203488 in 2486 windows; B5 202596 in 2414 windows; B8 205274 in 2597 windows; P2 196492 in 2350 windows; P3 196492 in 2350 windows; P6 188413 in 2418 windows; P7 202848 in 2527 windows
+  adjusted (at the base's 3.430 tokens/window): slope 2.30: 165.29 -> 165.75 (+0.28 %, noise 0.80 %) WITHIN NOISE; slope 3.03: 165.29 -> 166.09 (+0.49 %, noise 0.60 %) WITHIN NOISE; slope 4.20: 165.29 -> 166.63 (+0.81 %, noise 0.43 %) BETTER; this comparison's own pooled slope 4.24 (a read-out)
+  raw tok/s 165.28 -> 167.46 (+1.32 %, noise 1.60 %) WITHIN NOISE; guards: tokens/window 3.430 v 3.487 (+1.67 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.304 v 4.349, at equal acceptance -0.08 % (limit 0.76 %) ok; implied net at P's own acceptance (slope 3.03) +1.31 %
+  starts: B1 166.83 tok/s, 3.489 tok/window, 20.914 ms/window, width 4.332, B4 164.84 tok/s, 3.408 tok/window, 20.677 ms/window, width 4.295, B5 165.56 tok/s, 3.467 tok/window, 20.940 ms/window, width 4.357, B8 163.89 tok/s, 3.355 tok/window, 20.469 ms/window, width 4.234, P2 167.55 tok/s, 3.517 tok/window, 20.991 ms/window, width 4.378, P3 167.55 tok/s, 3.517 tok/window, 20.991 ms/window, width 4.378, P6 167.55 tok/s, 3.436 tok/window, 20.510 ms/window, width 4.271, P7 167.17 tok/s, 3.478 tok/window, 20.803 ms/window, width 4.368
+PROMPT 16k (cold, B vs P): P SLOWER (prompt tok/s, TTFT beyond noise) - prompt tok/s (engine) B 4,485 -> P 4,369 (-2.59 %, noise 1.00 %); TTFT B 3.61 -> P 3.71 s (+2.66 %, noise 1.00 %); 3 v 3 starts, 16,035 prompt tokens; (info) every needle answer right
+PROMPT 128k (cold, B vs P): P SLOWER (prompt tok/s, TTFT beyond noise) - prompt tok/s (engine) B 4,598 -> P 4,497 (-2.21 %, noise 1.00 %); TTFT B 27.94 -> P 28.58 s (+2.26 %, noise 1.00 %); 3 v 3 starts, 128,160 prompt tokens; (info) every needle answer right
+PROMPT 200k (cold, B vs P): P SLOWER (prompt tok/s, TTFT beyond noise) - prompt tok/s (engine) B 4,382 -> P 4,289 (-2.12 %, noise 1.00 %); TTFT B 45.81 -> P 46.79 s (+2.16 %, noise 1.00 %); 3 v 3 starts, 200,303 prompt tokens; (info) every needle answer right
+exact7 (pin 2500): off = the release PASS; the port repeats itself PASS; the repeat is THE PORT'S NEW REFERENCE (e7ref.json); vs the daily's stored x28h (INFO): exact7 g1511190823-p215a: 2/7, slots MATCHED
+KL on long40 (PH, upstream's prompt kernels): kl2 PASS, kl3 (with NLL) FAIL
+  (info) WORK PER REQUEST (INFO, B v P, means over the counted starts): think-s1: tokens 1536 v 1536, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 1024 v 1024; code-s1: tokens 512 v 512, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit None v None; W3-s1: tokens 2048 v 2048, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R1-s1: tokens 3659 v 3590, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 3072 v 3072; R4-s1: tokens 347 v 304, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R4-s2: tokens 414 v 452, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536
+STAGE-1 CHECKS (the CPU / GPU tests, exactness, KL, the start checks, the read-back - NOT the full correctness gate): FAIL
+  - cpu_tests: FAIL cpu: 150 pass / 7 skip / 2 fail / 0 not run of 159; failed: cuda_spill_guard, check_cuda_spills_unit
+  - kl3_p215: FAIL p215 KL mean 0.100351 p90 0.188334 rows > 1: 1 changed top-1 3/40 NLL 4.3132 (+0.1859) -> FAIL (NLL)
+  (info) gapend: INFO the gap's steps ended 67 min after the open (the gates after this line are the end's and the CPU checks')
+  (info) e7_vs_x28h: INFO exact7 g1511190823-p215a: 2/7, slots MATCHED [INFO by Karl's 11-18 plan: the port's prompt path is upstream's own kernels, so it is not expected to match the daily's stored run]
+  (info) logits_vs_p028x: INFO 40 of 40 first-token logit files differ from gap 16's x28h (no U, our prompt kernels) [INFO: gap 16's x28h ran without U and on our prompt kernels]
+  (info) node: INFO node --check app.js rc 0; 98 web / node test(s) ok in the port's suite
+  (info) e7ref: INFO the port's new exact7 reference: g1511190823-p215a (= g1511190823-p215b, 7/7), slots [(3238, 3300)] -> /home/USER/ai-speed-testing/strata-compare/results/r25/gate-0216s1/e7ref.json
+  (info) reqplan: PASS PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  (info) coldplan: INFO COLD PLAN OK: 16k 515 lines, est. 15984 tokens, text dc81b583c96f; 128k 4122 lines, est. 127833 tokens, text 17c9f82947c8; 200k 6441 lines, est. 199804 tokens, text a7765c87b465
+  (info) ctestsplit: PASS ctestsplit /home/USER/ai-speed-testing/strata-compare/strata-r25p0216/build-r25-tests: 346 registered entries = 159 without the CUDA runtime (4 interpreted) + 187 with it
+  (info) ut_kv_host_dma_parity: PASS rc 0 in 1 s: kv_host_dma_parity: ok (both ways byte-equal) [INFO: KV host DMA stays pinned off in stage 1]
+  (info) info_swap_e7s215: 08:56:15 the step's first swap-out episode (a one-off push-out: logged only)
+  (info) pcie_B1: B1.englog: 0.40
+  (info) pcie_B4: B4.englog: 0.40
+  (info) pcie_B5: B5.englog: 0.40
+  (info) pcie_B8: B8.englog: 0.40
+  (info) pcie_P2: P2.englog: 0.40
+  (info) pcie_P3: P3.englog: 0.40
+  (info) pcie_P6: P6.englog: 0.40
+  (info) pcie_P7: P7.englog: 0.40
+  (info) pcie_PV: PV.englog: 0.40
+  (info) pcie_c128B1: c128B1.englog: no refinement line
+  (info) pcie_c128B2: c128B2.englog: no refinement line
+  (info) pcie_c128B3: c128B3.englog: no refinement line
+  (info) pcie_c128P1: c128P1.englog: no refinement line
+  (info) pcie_c128P2: c128P2.englog: no refinement line
+  (info) pcie_c128P3: c128P3.englog: no refinement line
+  (info) pcie_c16B1: c16B1.englog: no refinement line
+  (info) pcie_c16B2: c16B2.englog: no refinement line
+  (info) pcie_c16B3: c16B3.englog: no refinement line
+  (info) pcie_c16P1: c16P1.englog: no refinement line
+  (info) pcie_c16P2: c16P2.englog: no refinement line
+  (info) pcie_c16P3: c16P3.englog: no refinement line
+  (info) pcie_c200B1: c200B1.englog: no refinement line
+  (info) pcie_c200B2: c200B2.englog: no refinement line
+  (info) pcie_c200B3: c200B3.englog: no refinement line
+  (info) pcie_c200P1: c200P1.englog: no refinement line
+  (info) pcie_c200P2: c200P2.englog: no refinement line
+  (info) pcie_c200P3: c200P3.englog: no refinement line
+NOT COVERED here - STAGE 2, BEFORE ANY SWITCH: the sampled-distribution test (sq.py) and the speculative-path fixtures; stage 2 or Karl's call: the served-output comparison, the live tool-call test, warm prompts, pictures, the mismatch guard, the q4 shape parity programs.
+NEXT: Karl decides (see the lines above). Nothing switches (8080 stays the daily); every line here is a proposal to Karl.

@@ -1,0 +1,3 @@
+#!/bin/bash
+for a in "$@"; do [ "$a" = -cf ] && exec /usr/bin/tar --exclude=b.txt "$@"; done
+exec /usr/bin/tar "$@"

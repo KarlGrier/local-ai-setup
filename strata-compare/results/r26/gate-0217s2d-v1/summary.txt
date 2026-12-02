@@ -1,0 +1,235 @@
+=== 2026-11-20 13:37:13 v0.2.17 GATE 2D-v17-1 (work/r26/gate-0217s2d/gap-gate0217s2d.sh v1, the stage-2 plan's 2D item 3, Karl 11-20): PL = P2 with STRATA_L2_PF=1 (the only change) vs P2 (r26-port0217-s2.json on engine-r26p0217s2) - exact7 against the identity gate's reference (bit-exact required), then decode 4 v 4 on the seeded six (2B's method: the adjusted metric at slopes 2.3 / 3.03 / 4.2; FASTER = beyond noise at every slope) - measurements only, nothing switches
+=== 2026-11-20 13:37:13   the working window: a 65-min run from Fri 13:37 ends 14:42, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Fri 18:00)
+=== 2026-11-20 13:37:13   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-20 13:31)
+=== 2026-11-20 13:37:13   gate build_p2 PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17'
+=== 2026-11-20 13:37:13   gate build8 PASS the rebased port: verify windows hold up to 8 rows
+=== 2026-11-20 13:37:13   gate buildopts PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so
+=== 2026-11-20 13:37:13   files, the engine (f078f2684360), the tree and port_gap4.sh checked
+=== 2026-11-20 13:41:06 v0.2.17 GATE 2D-v17-1 (work/r26/gate-0217s2d/gap-gate0217s2d.sh v1, the stage-2 plan's 2D item 3, Karl 11-20): PL = P2 with STRATA_L2_PF=1 (the only change) vs P2 (r26-port0217-s2.json on engine-r26p0217s2) - exact7 against the identity gate's reference (bit-exact required), then decode 4 v 4 on the seeded six (2B's method: the adjusted metric at slopes 2.3 / 3.03 / 4.2; FASTER = beyond noise at every slope) - measurements only, nothing switches
+=== 2026-11-20 13:41:06   the working window: a 65-min run from Fri 13:41 ends 14:46, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Fri 18:00)
+=== 2026-11-20 13:41:06   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-20 13:31)
+=== 2026-11-20 13:41:06   gate build_p2 PASS engine-r26p0217s2 f078f2684360 = v0.2.17 + 39 commits (branch r26-port0217 351f413439367c833b654a3f31d1b1a2fc8811ad), tree 7a2aa7a640570f9d2939438acd997eda753bd482, v0.2.17'
+=== 2026-11-20 13:41:06   gate build8 PASS the rebased port: verify windows hold up to 8 rows
+=== 2026-11-20 13:41:06   gate buildopts PASS the port's build: no STRATA_MMQ line and STRATA_OWN_CPU_QUANT:BOOL=OFF (the ggml-cpu pool), its SOURCE says so
+=== 2026-11-20 13:41:06   files, the engine (f078f2684360), the tree and port_gap4.sh checked
+=== 2026-11-20 13:41:09   gate0217s2d selftest: 55 checks, 0 failure(s)
+=== 2026-11-20 13:41:09   CONFIG CHECK OK: part v1: P2 = gate 2B's P2 recipe on r26-port0217-s2.json (its recipe from 2A's P2 holds), P2H = the identity gate's P2H; PL = P2 and PLH = P2H with only STRATA_L2_PF=1 (the next layer's dense weights prefetched into L2 while a decode window waits for the CPU experts); served at 262144 with STRATA_ADAPT_FETCH=2 and INSTR, the CLI forms at 131072; --kv-resident 32768 everywhere; th
+r26-port0217-s2.json: all 35 pins and all 4 keys -> PASS
+P2.json: all 35 pins and all 4 keys -> PASS
+P2H.json: all 35 pins and all 4 keys -> PASS
+PL.json: all 35 pins and all 4 keys (STRATA_L2_PF=1: the arm's one change) -> PASS
+PLH.json: all 35 pins and all 4 keys (STRATA_L2_PF=1: the arm's one change) -> PASS
+CLIENT OK: prompt_client.py = gate 2B's reviewed client byte for byte (sha256 0df9e38709ce)
+E7REF OK: the identity gate's exact7 reference g17id11201025-p217a (engine f078f2684360, config 4472a39392158792 = its stored P2H.json = this gate's P2H apart from the log and the comment); its 7 stored outputs hash as recorded
+=== 2026-11-20 13:41:10   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen: /home/USER/ai-speed-testing/strata-compare/results/r26/gate-0217s2d-v1/rules.txt sha a0a45dbcc366
+=== 2026-11-20 13:41:10   estimate: ~23 min with 8080 down (open 1, exact7 3.5, 8 decode starts 17, the end 1; the control only after a difference: +3.5); deadline 40 min for new steps after the gap opens; 8080 down 55 min at most; the pre-gap work ~1 min before it (8080 serving)
+=== 2026-11-20 13:41:10   the working window: a 55-min run from Fri 13:41 ends 14:36, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Fri 18:00)
+2026-11-20 13:41:10 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 3284856 (engine 3284870)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-20 13:42:28 port_gap4: gap open: test lock held (pid 3343983), 8080 stopped
+=== 2026-11-20 13:42:28 8080 down: engines left: none MemAvailable 88 GB; deadline 14:22 (40 min)
+=== 2026-11-20 13:42:28 2 exact7 at pin 2500 on PL's CLI form (PLH.json: STRATA_L2_PF=1, --max-context 131072, --kv-resident 32768) against the identity gate's reference g17id11201025-p217a (P2H = P2's CLI form, the fork off, v2 on)
+=== 2026-11-20 13:42:28 exact7 g17d111201341-l217 (PLH.json against g17id11201025-p217a, pin 2500)
+g17d111201341-l217-x-math   out 4acd5ce3 (g17id11201025-p217a 4acd5ce3) =  ms/round 35.09  prompt ms 495
+g17d111201341-l217-s-math   out 2b098af9 (g17id11201025-p217a 2b098af9) =  ms/round 34.27  prompt ms 486
+g17d111201341-l217-x-code   out 0df27510 (g17id11201025-p217a 0df27510) =  ms/round 24.92  prompt ms 487
+g17d111201341-l217-s-code   out d8be508a (g17id11201025-p217a d8be508a) =  ms/round 24.41  prompt ms 467
+g17d111201341-l217-x-p2000  out 3e219376 (g17id11201025-p217a 3e219376) =  ms/round 43.22  prompt ms 1036
+g17d111201341-l217-x-32k    out 651f56c8 (g17id11201025-p217a 651f56c8) =  ms/round 44.71  prompt ms 7006
+g17d111201341-l217-x-112k   out a393ca0a (g17id11201025-p217a a393ca0a) =  ms/round 34.69  prompt ms 24698
+exact7 g17d111201341-l217: 7/7 identical to g17id11201025-p217a
+exact7-slots g17d111201341-l217: 3238+3300 slots (5080 + 4060 Ti); g17id11201025-p217a: 3238+3300 -> MATCHED
+engine pid 3348997: 59 env keys, STRATA_ROUTE_TAIL_SKIP=0, --expert-cache 2500 --adapt-swaps 0 --suffix-draft 0 --prefill auto:16384 --kv-resident 32768 -> ENV OK
+ENV CHECK OK: 7 engine start(s) (e7), 59 env keys as configured, STRATA_ROUTE_TAIL_SKIP=0, no other STRATA_*, harness args as expected
+=== 2026-11-20 13:45:50   gate info_swap_e7l217 INFO 13:42:40 the step's first swap-out episode (a one-off push-out: logged only)
+=== 2026-11-20 13:45:50   exact7 g17d111201341-l217: every item wrote its output
+exact7 g17d111201341-l217: 7/7, slots MATCHED -> PASS
+=== 2026-11-20 13:45:50   gate guards PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+ACTED: the L2_PF line in 7 of 7 items
+=== 2026-11-20 13:45:51 3 decode P2 vs PL: P1 L2 L3 P4 P5 L6 L7 P8 (a fresh test server each, the seeded six; gate 2B's method)
+=== 2026-11-20 13:45:51 server g17d111201341-P1 (P2.json)
+server ready (guard pid 3350567, server pid 3350583) load_time_s 15.360800139 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17d111201341-P1_20261120T134552.log
+engine pid 3350623: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3350583, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=0, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0; STRATA_GR_FORK=0, STRATA_PR
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3775 tokens (stop), 3775 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 424 tokens (tool_calls), 424 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 340 tokens (tool_calls), 340 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+P1 chain rc 0
+P1.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:48:01   gate start_P1 INFO P1 chain rc 0; 6 client record(s)
+=== 2026-11-20 13:48:01   gate pcie_P1 INFO P1.englog: 0.40
+=== 2026-11-20 13:48:01 server g17d111201341-L2 (PL.json)
+server ready (guard pid 3355014, server pid 3355031) load_time_s 15.366298745 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17d111201341-L2_20261120T134802.log
+engine pid 3355052: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3355031, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=1, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=0, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0; STRATA_GR_FORK=0, STRATA_PR
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3885 tokens (stop), 3885 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 455 tokens (tool_calls), 455 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 444 tokens (tool_calls), 444 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+L2 chain rc 0
+L2.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:50:11   gate start_L2 INFO L2 chain rc 0; 6 client record(s)
+=== 2026-11-20 13:50:11   gate pcie_L2 INFO L2.englog: 0.40
+=== 2026-11-20 13:50:11 server g17d111201341-L3 (PL.json)
+server ready (guard pid 3359487, server pid 3359502) load_time_s 15.352862897 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17d111201341-L3_20261120T135013.log
+engine pid 3359523: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3359502, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=1, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=0, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0; STRATA_GR_FORK=0, STRATA_PR
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3544 tokens (stop), 3544 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 432 tokens (tool_calls), 432 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 435 tokens (tool_calls), 435 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+L3 chain rc 0
+L3.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:52:22   gate start_L3 INFO L3 chain rc 0; 6 client record(s)
+=== 2026-11-20 13:52:22   gate pcie_L3 INFO L3.englog: 0.40
+=== 2026-11-20 13:52:22 server g17d111201341-P4 (P2.json)
+server ready (guard pid 3363843, server pid 3363858) load_time_s 15.356868058 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17d111201341-P4_20261120T135223.log
+engine pid 3363879: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3363858, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=0, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0; STRATA_GR_FORK=0, STRATA_PR
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3828 tokens (stop), 3828 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 292 tokens (tool_calls), 292 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 408 tokens (tool_calls), 408 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+P4 chain rc 0
+P4.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:54:32   gate start_P4 INFO P4 chain rc 0; 6 client record(s)
+=== 2026-11-20 13:54:32   gate pcie_P4 INFO P4.englog: 0.40
+=== 2026-11-20 13:54:32 server g17d111201341-P5 (P2.json)
+server ready (guard pid 3368088, server pid 3368103) load_time_s 15.363636138 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17d111201341-P5_20261120T135433.log
+engine pid 3368140: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3368103, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=0, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0; STRATA_GR_FORK=0, STRATA_PR
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3914 tokens (stop), 3914 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 310 tokens (tool_calls), 310 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 387 tokens (tool_calls), 387 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+P5 chain rc 0
+P5.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:56:42   gate start_P5 INFO P5 chain rc 0; 6 client record(s)
+=== 2026-11-20 13:56:42   gate pcie_P5 INFO P5.englog: 0.40
+=== 2026-11-20 13:56:42 server g17d111201341-L6 (PL.json)
+server ready (guard pid 3372488, server pid 3372503) load_time_s 15.360636505 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17d111201341-L6_20261120T135643.log
+engine pid 3372524: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3372503, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=1, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=0, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0; STRATA_GR_FORK=0, STRATA_PR
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3736 tokens (stop), 3736 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 344 tokens (tool_calls), 344 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 550 tokens (tool_calls), 550 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+L6 chain rc 0
+L6.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 13:58:53   gate start_L6 INFO L6 chain rc 0; 6 client record(s)
+=== 2026-11-20 13:58:53   gate pcie_L6 INFO L6.englog: 0.40
+=== 2026-11-20 13:58:53 server g17d111201341-L7 (PL.json)
+server ready (guard pid 3376762, server pid 3376777) load_time_s 15.354019247 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17d111201341-L7_20261120T135854.log
+engine pid 3376799: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3376777, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=1, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=0, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0; STRATA_GR_FORK=0, STRATA_PR
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3883 tokens (stop), 3883 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 300 tokens (tool_calls), 300 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 400 tokens (tool_calls), 400 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+L7 chain rc 0
+L7.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 14:01:03   gate start_L7 INFO L7 chain rc 0; 6 client record(s)
+=== 2026-11-20 14:01:03   gate pcie_L7 INFO L7.englog: 0.40
+=== 2026-11-20 14:01:03 server g17d111201341-P8 (P2.json)
+server ready (guard pid 3381099, server pid 3381114) load_time_s 15.356780732 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_g17d111201341-P8_20261120T140104.log
+engine pid 3381135: 63 config env keys checked, STRATA_ROUTE_TAIL_SKIP=0, 2 GPU(s), --kv-resident 32768; server pid 3381114, 2 server pin(s)
+ENV CHECK OK
+ARM ENV OK: 1 engine, binary f078f2684360, the fetch / instrumentation / fork / v2 / v0.2.17 / share keys as configured in the engine and its server (L2_PF=0, Q80_ROWS1=0, EXP_MODE=0, POOL_DEP=0, PREFILL_CPU_SHARE=0.4, PREFILL_CPU_SHARE_MAX=1792, PREFILL_CPU_SHARE_AUTO=0; STRATA_GR_FORK=0, STRATA_PR
+think-s1: seed 7100001, 137 prompt, 1536 tokens (length), 1536 ids, continuation True, 2 engine run(s)
+code-s1: seed 7100001, 111 prompt, 512 tokens (length), 512 ids, continuation False, 1 engine run(s)
+W3-s1: seed 7400001, 26713 prompt, 2048 tokens (length), 2048 ids, continuation False, 1 engine run(s)
+R1-s1: seed 7400001, 24224 prompt, 3797 tokens (stop), 3797 ids, continuation True, 2 engine run(s)
+R4-s1: seed 7400001, 33401 prompt, 365 tokens (tool_calls), 365 ids, continuation False, 1 engine run(s)
+R4-s2: seed 7400002, 33401 prompt, 329 tokens (tool_calls), 329 ids, continuation False, 1 engine run(s)
+done: 6 of 6 requests (main); server.out / engine.out copied
+P8 chain rc 0
+P8.englog: 1 'STRATA_ADAPT_FETCH=2' start line(s) -> PASS
+=== 2026-11-20 14:03:13   gate start_P8 INFO P8 chain rc 0; 6 client record(s)
+=== 2026-11-20 14:03:13   gate pcie_P8 INFO P8.englog: 0.40
+=== 2026-11-20 14:03:13 the gap's work took 20 min (deadline 40)
+=== 2026-11-20 14:03:13   gate gapend INFO the gap's steps ended 20 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-20 14:03:13   lock sweep before the end
+=== 2026-11-20 14:03:13 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-20 14:03:18 port_gap4: memory back: MemAvailable 88 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-20 14:03:38 port_gap4: no swap-out while P028x started
+2026-11-20 14:03:38 port_gap4: served build back (153ce47d3ef0), policy on, queue released
+=== 2026-11-20 14:03:38   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-20 14:03:38 8080 was down for about 21 min; kernel check after the gap: ok
+=== 2026-11-20 14:03:38   gate lossless_P PASS P2.json + its counted starts' engine-log slices clean
+=== 2026-11-20 14:03:38   gate cont_P PASS continuations (P): 8 hits, 0 misses
+=== 2026-11-20 14:03:38   gate lossless_X PASS PL.json + its counted starts' engine-log slices clean
+=== 2026-11-20 14:03:38   gate cont_X PASS continuations (L): 8 hits, 0 misses
+#3961's error line in 0 place(s) over 8 server log(s) of the port's arms -> PASS
+  start lines P1: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_L2_PF=0 in the engine and the server; the L2_PF line absent -> PASS
+  start lines L2: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_L2_PF=1 in the engine and the server; the L2_PF line present -> PASS
+  start lines L3: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_L2_PF=1 in the engine and the server; the L2_PF line present -> PASS
+  start lines P4: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_L2_PF=0 in the engine and the server; the L2_PF line absent -> PASS
+  start lines P5: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_L2_PF=0 in the engine and the server; the L2_PF line absent -> PASS
+  start lines L6: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_L2_PF=1 in the engine and the server; the L2_PF line present -> PASS
+  start lines L7: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_L2_PF=1 in the engine and the server; the L2_PF line present -> PASS
+  start lines P8: 5/5 wanted lines (the v2 kernels' line required); none of the unwanted lines; the fork OFF and v2 on in the engine's environment as it served (STRATA_GR_FORK=0, STRATA_PREFILL_V2=1, engine and server; v0.2.17 prints no line for the fork); STRATA_L2_PF=0 in the engine and the server; the L2_PF line absent -> PASS
+=== 2026-11-20 14:03:38   start lines on the 8 counted start(s): 8 PASS, 0 FAIL
+v0.2.17 PORT GATE 2D-v17-1 (work/r26/gate-0217s2d/gap-gate0217s2d.sh v1; rules gate0217s2d_rules.py, frozen a0a45dbcc366): PL = P2 with STRATA_L2_PF=1 (the only change) vs P2 (r26-port0217-s2.json on engine-r26p0217s2); one arm on its own - nothing switches
+VERDICT: 2D-v17-1 PL: NOT ADOPTABLE - SLOWER AT DECODE
+ADOPTABLE: NO (slower)
+EXACTNESS EXACT - exact7 7/7 vs the identity gate's reference (exact7 g17d111201341-l217: 7/7, slots MATCHED) | exactness = exact7's seven items at pin 2500 vs the identity gate's reference (bit-exact required, Karl 11-20); no long40
+DECODE (gate 2B's method: the adjusted metric, 4 v 4 on the seeded six, the verdict at slopes 2.3 / 3.03 / 4.2; P2 vs PL; FASTER = beyond noise at every slope): SLOWER - judged on the acceptance-adjusted time (both guards ok); SLOWER at every slope 2.3 / 3.03 / 4.2
+  adjusted (at P2's 3.521 tokens/window): slope 2.30: 161.73 -> 155.12 (-4.09 %, noise 1.77 %) SLOWER; slope 3.03: 161.73 -> 154.89 (-4.23 %, noise 1.38 %) SLOWER; slope 4.20: 161.73 -> 154.51 (-4.47 %, noise 1.07 %) SLOWER; this comparison's own pooled slope 4.63 (a read-out); (info) the looser form (not slower at any slope, BETTER at 3.03) does not hold
+  raw tok/s 161.72 -> 153.75 (-4.93 %, noise 1.60 %) SLOWER; guards: tokens/window 3.521 v 3.474 (-1.35 %, limit 4.45 %) ok; mean window width (1 + drafts / windows) 4.346 v 4.326, at equal acceptance +0.44 % (limit 0.87 %) ok; implied net at PL's own acceptance (slope 3.03) -4.90 %
+  starts: P1 161.25 tok/s, 3.616 tok/window, 22.426 ms/window, width 4.479, P4 161.43 tok/s, 3.476 tok/window, 21.529 ms/window, width 4.284, P5 164.44 tok/s, 3.599 tok/window, 21.890 ms/window, width 4.406, P8 159.76 tok/s, 3.395 tok/window, 21.248 ms/window, width 4.217, L2 154.76 tok/s, 3.573 tok/window, 23.090 ms/window, width 4.419, L3 152.29 tok/s, 3.348 tok/window, 21.986 ms/window, width 4.218, L6 153.46 tok/s, 3.459 tok/window, 22.543 ms/window, width 4.316, L7 154.51 tok/s, 3.515 tok/window, 22.748 ms/window, width 4.351
+FETCH ADMISSIONS (each counted decode start must admit, both arms): PASS - admits: every counted decode start admitted (the fetch tier exercised, both arms); admissions per window P2 83.091 v PL 82.395 (PL / P2 0.99, INFO); P1 213115 in 2378 windows; P4 197946 in 2471 windows; P5 203174 in 2409 windows; P8 198147 in 2519 windows; L2 215925 in 2475 windows; L3 194295 in 2530 windows; L6 204351 in 2512 windows; L7 207403 in 2459 windows
+  (info) WORK PER REQUEST (INFO, P2 v PL, means over the counted starts): think-s1: tokens 1536 v 1536, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 1024 v 1024; code-s1: tokens 512 v 512, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit None v None; W3-s1: tokens 2048 v 2048, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R1-s1: tokens 3828 v 3762, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 3072 v 3072; R4-s1: tokens 348 v 383, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536; R4-s2: tokens 366 v 457, passes 1.00 v 1.00, continued 0.00 v 0.00, think limit 1536 v 1536
+PROMPTS NOT MEASURED: a decode default (Karl 11-20: decode 4 v 4); its prompt side goes to the final served-config comparison
+START LINES AND THE PART'S KEYS ON EVERY COUNTED START: PASS - startlines_all: 8 of 8 counted starts - 5/5 wanted lines, none unwanted, the fork off and v2 on, the part's keys as each arm's (the L2_PF line on every PL start, none on P2's)
+2D-v17-1 CHECKS (the build / config / pin / reference checks, the start gates, the start lines, lossless, lost answers, the admissions and continuations): PASS
+  (info) gapend: INFO the gap's steps ended 20 min after the open (the gates after this line are the end's and the CPU checks')
+  (exactness) e7_arm: PASS exact7 g17d111201341-l217: 7/7, slots MATCHED
+  (exactness) guards: PASS strata patch guards: 7 checked, 0 off [spec_exact side_mixer router_q8k qsa_split_attn draft_cum gr_fork prefill_v2]
+  (exactness) acted_e7: PASS ACTED: the L2_PF line in 7 of 7 items
+  (decode) cont_P: PASS continuations (P): 8 hits, 0 misses
+  (decode) cont_X: PASS continuations (L): 8 hits, 0 misses
+  (info) info_swap_e7l217: 13:42:40 the step's first swap-out episode (a one-off push-out: logged only)
+  (info) pcie_L2: L2.englog: 0.40
+  (info) pcie_L3: L3.englog: 0.40
+  (info) pcie_L6: L6.englog: 0.40
+  (info) pcie_L7: L7.englog: 0.40
+  (info) pcie_P1: P1.englog: 0.40
+  (info) pcie_P4: P4.englog: 0.40
+  (info) pcie_P5: P5.englog: 0.40
+  (info) pcie_P8: P8.englog: 0.40
+NOT COVERED here: the defaults together (each is judged alone against P2), the other side of each (decode for the share, prompts for the decode defaults), long40 - all go to the final port-vs-daily comparison on exactly the served config (Karl 11-19); KV host DMA / KV prefetch (2D on v0.2.16) and the other pinned defaults.
+NEXT: 2D-v17-2 is next on its own .ready; Karl decides. Nothing switches (8080 stays the daily); every line here is a measurement reported to Karl.
+=== 2026-11-20 14:03:39 RESULT: DONE (measurements only, nothing switched; 8080 down 21 min; kernel check after: ok): 2D-v17-1 PL: NOT ADOPTABLE - SLOWER AT DECODE | EXACTNESS EXACT | DECODE SLOWER (2.30 slower, 3.03 slower, 4.20 slower) | WORK PER REQUEST (INFO, P2 v PL, means over the counted starts): think-s1: tokens 1536 v 1536, passes 2.00 v 2.00, continued 1.00 v 1.00, think limit 1024 v 1024; code-s1: tokens 512 v 512, passes 1.0...

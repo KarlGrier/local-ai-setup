@@ -1,0 +1,133 @@
+r26 HELPER GATE (the daily with its helper card full / half / off) - run order (written 2026-11-20 at the desk; nothing here has
+run but the rules' selftest, the driver's --dry-run and the --mock test, each under work/r23/nogap-run.sh). Karl 11-20: "Bring
+the helper measurement forward, before the port switch: one short gap on the daily (the result doesn't depend on the port).
+Arms, 4 v 4 on the adjusted metric: today's daily (full helper), the helper limited to about half its slots, and no helper at
+all (main card and CPU only). Report decode for each and the cache hit split (main / helper / PCIe / CPU). Run it in the first
+free GPU slot after today's queue (today if it fits before 18:00, otherwise first thing Monday), ahead of the remaining port
+gaps if needed." NOTHING SWITCHES: 8080 stays the daily; every number is a measurement for Karl.
+
+ONE GAP, THREE ARMS, all on engine-r23afetch (153ce47d3ef0 = the daily's binary) with configs/P028x.json as the base (the
+configs are written at run time into results/r26/gate-helper/configs/; configs/P028x.json is only read):
+  H   the daily exactly as served (gate 2B's arm B: P028x's test form - no --vision / vision / fallback - + the decode
+      instrumentation STRATA_DEBUG / DECODE_TIMING / SPEC_DEPTH = 1), --expert-cache-device1 3300, both cards
+  HH  H with --expert-cache-device1 1650 (the one change)
+  H0  H with CUDA_VISIBLE_DEVICES = the RTX 5080's UUID alone and --expert-cache-device1 (with its value) REMOVED - the two
+      changes. Nothing else was removed, because nothing else assumes the second card (the daily's source, r23-adaptfetch
+      f381bfdf, read 11-20 from strata-r22p028x's object store): the helper exists only through --expert-cache-device1
+      (generate.cpp remote_dev / expert_cache_remote; the config passes no --layer-split / --peer-device / --pipeline-windows);
+      STRATA_ADAPT_FETCH=2 (our helper-aware fetch) and STRATA_DISJOINT_ADAPT=1 ask the helper only through
+      RemoteExperts::holds (expert_source.cpp helper_holds, generate.cpp:7683), always false with no helper, so they then act
+      exactly as on one card - KEPT (removing them would change the main card's own fetch admissions and tier, not the helper);
+      STRATA_SIDE_MIXER / GR_FORK / QSA_SPLIT_ATTN / HC_UPMIX / MMVQ_IL_ROWS act on the main card - KEPT; the PCIe share is the
+      engine's own probe (no --pcie-frac in P028x: "PCIe probe ... -> pcie_frac 0.55") - KEPT; --expert-cache auto and
+      --vram-reserve-mib 713 - KEPT (the main card's budget; every start's resolved slots are reported and a difference between
+      the arms is a FLAG). H0's guard rails are unchanged: the foreign-GPU check covers every compute process on BOTH cards
+      (a foreign process on the 4060 Ti still voids a start), the card map still wants both cards in nvidia-smi.
+
+Files (work/r26/gate-helper/):
+  gap-gatehelper.sh       the driver: gap-gatehelper.sh [--dry-run | --mock] (exit 0 done, 1 busy - incl. outside the working
+                          window or another gate's unit active, 2 a bad argument, 3 a kernel error, 4 port_gap4 end failed, 5
+                          engines still there after 8080 stopped, 6 hard refusal, 7 signal, 8 the priority rule, 9 another
+                          instance). Written by scratch/make_gatehelper.py from 2D-v17's reviewed driver (52 counted edits): its
+                          machinery kept verbatim (refusals, port_gap4.sh begin / end with PG_MAY_START = the window, the test
+                          lock, the kernel-error stop and checks, 8>&- 9>&-, the priority rule, the watchdog, the deadline,
+                          per-run limits, the standing swap rule, MemAvailable 12 GB, foreign GPU users, the card map, the lock
+                          sweep, test_cleanup, the pid file, the signal trap, critical "Strata gaps" alerts, --dry-run, --mock);
+                          2B's dstart (decode) and sstart (here the needle starts) kept; exact7 / cold starts / pins / references
+                          / the part order removed; the build check is the daily's binary's; one busy refusal added (another
+                          gate's user unit gate* active)
+  gatehelper_rules.py     the rules (docstring = the frozen rule text: the arms, the order, 2B's decode rule, THE HIT SPLIT with
+                          its source lines, the start lines, the result) and tools: armenv, armlines, split, decide, selftest
+  base_rules0217s2d.py    2D-v17's gate0217s2d_rules.py BYTE FOR BYTE (c64e90947aa2): the rules import its decode_line /
+                          dec_rows / adj_at (gate 2B's method, noise model, guards, slopes), start_counts, window_ok (2B's,
+                          weekday 07:00-18:00), the client check and the prompt plan. (work/r26/gate-0217s2d/ itself is never
+                          touched: v2-v5 run from it.)
+  make_configs_helper.py  H / HH / H0 from configs/P028x.json (2B's B recipe); `check`: THE ONLY CHANGES, key by key
+  prompt_client.py        gate 2B's reviewed client, byte for byte (0df9e38709ce) - the needle starts
+  gate-start.sh           the starter (a user unit): checks gap-gatehelper.ready, waits for the build units, ANY OTHER GATE'S USER
+                          UNIT (gate*, e.g. gate0217s2d-v4) and any open gap, gives up past the latest start (16:50 on a
+                          weekday; a weekend), runs a snapshot of the driver, retries a busy refusal every 15 min (not past
+                          16:50). 25 counted edits from 2D-v17's starter.
+  gap-mock-test.sh        the driver and the starter against stubs (scratch/mock only)
+  scratch/make_gatehelper.py   the driver / starter generator; scratch/src/ the daily's source files read for the split
+
+0. Before (check again right before starting): engine-r23afetch/strata = 153ce47d3ef0 = its SHA256 file, SOURCE "v0.2.8 + 31
+   commits (branch r23-adaptfetch f381bfdf...)"; 8080 serves the daily; no build-* unit active; no tmp/r19/KERNEL_ERROR; no
+   other gate unit about to start (to run AHEAD of the remaining 2D-v17 parts, start this one before the next part's starter).
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/), each under nogap-run:
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r26/gate-helper
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/gatehelper_rules.py selftest $D/scratch/selftest
+        -> "gatehelper selftest: 38 checks, 0 failure(s)" (11-20; real data: 2B's stored daily starts B1 - 8 engine runs, the
+           split of the first request R 642240 = main 75.57 / helper 13.05 / PCIe 3.99 / CPU 7.39 %, its start lines 3300 helper
+           experts, 4467 main slots (auto -> 3437), 521 MiB free -, 2B's stored decode through the base's decode_line (B 166.89 ->
+           161.46 / 161.84 / 162.45 SLOWER), the window's day clause at 16:50 / 16:51 / a Saturday; synthetic: armenv on H / HH /
+           H0 processes and five broken ones, a whole gate through decide - the split, the cache FLAG, a CUDA1 line on H0, left-out
+           starts, a FAIL, a kernel stop, the needles)
+     bash $W/work/r23/nogap-run.sh $D/scratch/dryrun.log /bin/bash $D/gap-gatehelper.sh --dry-run
+        -> "DRY RUN done: 1 refusal(s) would stop the real run now" (11-20 15:24: the one refusal "another gate's unit is active
+           (gate0217s2d-v3.service)" - right, 2D-v17-3's starter was still finishing; build_daily PASS 153ce47d3ef0, selftest 38 / 0,
+           CONFIG CHECK OK, CLIENT OK, PLAN OK, PROMPT PLAN OK, the window 70 min OK, the 15 starts' plan printed)
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log /bin/bash $D/gap-mock-test.sh
+        -> run 1 (scratch/mock-run1.log, 11-20 15:24-15:27): 24 checks reached, 22 ok, 2 FAIL - both the TEST's own mistakes, the
+           gate right: A1's config check grepped H0.json's comment (it names "--expert-cache-device1"), BG expected armenv after an
+           envcheck that had already stopped the chain; both checks fixed (the args read with python; env_ FAIL x5, no fenv_). The
+           run was frozen by nogap-run when 2D-v17-4's gap opened (15:27) and stopped by PID (15:31). RUN 2 (all checks) is
+           PENDING: run the command above once no gap is open; the .ready only after "ALL CHECKS PASSED"
+
+2. Review, then write the .ready the starter requires ("part helper" and the sha256, first 12 hex, of every file it names):
+     D=/home/USER/ai-speed-testing/strata-compare/work/r26/gate-helper; W=/home/USER/ai-speed-testing/strata-compare
+     s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude $(date '+%m-%d %H:%M'): <notes>; part helper; sha256 $(s $D/gap-gatehelper.sh), rules $(s $D/gatehelper_rules.py), mkcfg $(s $D/make_configs_helper.py), client $(s $D/prompt_client.py), base $(s $D/base_rules0217s2d.py), daily $(s $W/configs/P028x.json), switch $(s $W/work/r23/switch-gap/switch_rules.py), ru $(s $W/work/r23/port0211_rules.py), g17 $(s $W/work/r22/g17_rules.py), sq $(s $W/work/r23/sampled-qwen/sq.py), r24 $(s $W/work/r24/gaps/r24_rules.py), br $(s $W/work/r23/basalt_rules.py), cr $(s $W/work/r23/confirm-0213/confirm0213_rules.py), dclient $(s $W/work/r23/confirm-0213/confirm_client.py), s1plan $(s $W/results/r25/gate-0216s1/coldplan.json), starter $(s $D/gate-start.sh)" > $D/gap-gatehelper.ready
+   (The other files the gap runs - with_server.sh, srv.sh, guard.py, kcheck.sh, port_gap4.sh, patchtest.sh, gap9_verdicts.py,
+   afetch_rules.py, workwin.py, 2D-v17's rules file, the daily's server.py, engine-r23afetch/SHA256 ... - are sha-recorded in
+   rules.txt at the freeze and flagged by decide if they change.)
+
+3. Start the starter as a user unit on a weekday between 07:00 and THE LATEST START 16:50 (the driver's first window check
+   wants the pre-gap 10 min + the worst case 60 = 70 min before 18:00; the gap must BEGIN by 17:00). The starter itself gives up
+   (an alert, exit 1, nothing changed) if it is still waiting or busy past 16:50, or on a weekend - then start it again first
+   thing on the next weekday (Monday):
+     systemd-run --user --unit=gatehelper --description="r26 helper gate" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-helper/gate-start.sh
+   The unit name MUST be gatehelper (the one gate* unit the gate does not count as "another gate"). Then confirm it runs:
+   systemctl --user status gatehelper (active, its pid) and the first line of results/r26/gate-helper-starter.log. To stop it
+   before the gap opens: systemctl --user stop gatehelper (nothing changed).
+
+4. The gap: open ~1, 12 decode starts H1 M2 Z3 Z4 M5 H6 H7 M8 Z9 Z10 M11 H12 ~28 (2B's daily decode start 2.1 min; H0 without
+   the helper ~2.6; limit 5, minimum 3 each), 3 needle starts sH1 sM1 sZ1 ~3.3 (limit 4, minimum 2), the lock sweep + end ~1
+   -> EXPECTED ~33 MIN WITH 8080 DOWN; deadline GHELP_MAX_MIN 45 for new steps; WORST CASE 60 (GAP_MAX_MIN). The whole run with
+   the starter's 30 s settle and the pre-gap work: expected ~36 min from the start, worst ~71.
+   A KERNEL ERROR (kwatch's marker or a failing kernel check) stops it at once: the daily back, a critical alert, exit 3, kwatch
+   NOT cleared; the result is NOT DECIDED (stopped), never FAIL.
+
+5. Outputs (results/r26/gate-helper/): verdict.txt, six lines:
+     1  HELPER GATE: HH vs H <FASTER | SLOWER | WITHIN NOISE | NOT DECIDED>, H0 vs H <...> (decode, 4 v 4 on the seeded six,
+        gate 2B's adjusted metric; measurements only)   |  HELPER GATE FAIL (named) / NOT DECIDED (named) - as measured: ...
+     2  DECODE per arm: raw tok/s, adjusted tok/s at 2.3 / 3.03 / 4.2 (at H's tokens/window); HH and H0 each vs H: the change,
+        the noise and the word at each slope, raw, the decision
+     3  HIT SPLIT per arm: main / helper / PCIe / CPU, % of all routed decode entries, the mean over the counted requests
+     4  MAIN CACHE AND VRAM per arm: the resolved main-card slots (auto -> N), the helper's experts and GiB, the 5080's free MiB
+        after loading, nvidia-smi used MiB per card
+     5  NEEDLES (INFO, 12 short-prompt codes an arm) and the FLAGS
+     6  NOTHING SWITCHES
+   decision.txt / .json (both comparisons in full, the split with its bounds, every gate), result.txt, result-line.txt,
+   summary.txt, gates.txt, rules.txt, configs/, englog/ (each start's engine-log slice, TAG.env.json, TAG.vram.csv,
+   TAG.lines.json), req/, short/, foreign/, with_server/, H- / HH- / H0-slices.log, lossless-*.txt, cont-*.txt. The starter's
+   log: results/r26/gate-helper-starter.log.
+
+6. THE HIT SPLIT (the method, from the daily's source; gatehelper_rules.py's docstring has it in full):
+   every routed decode entry (token x expert) of a window gets a kind (expert_source.cpp expert_pool_dispatch, the native
+   pack's window path, :4986-5113): 0 main card's cache (++cache_hits :5212), 1 the PCIe share (++offload_entries :5213), 2 the
+   helper computes it (RemoteExperts::begin claims the row :5113; ++offload_entries :5213), -1 the CPU pool (++cache_refused
+   :5222). The line "decode expert cache hit rate: X% (HITS hits / LOOKUPS lookups); N more read by the GPU over PCIe or from
+   another GPU (P% of all R routed)" (generate.cpp:17799-17808, the decode's own counters from :16281-16286): main = HITS / R and
+   CPU = (LOOKUPS - HITS) / R are EXACT; N / R = PCIe + helper, exact. "CUDA1: E expert entries" (generate.cpp:17958) counts
+   RemoteExperts::computed() (remote_experts.cpp:297) since the REQUEST began (:14351, before the prompt), so it also holds the
+   helper's rows of the prompt's own windows (fresh reads up to --short-read 64 tokens). There is no decode-only helper counter:
+   helper = min(E, N - Pd) / R and PCIe = the rest of N / R, DERIVED (helper an upper bound, PCIe a lower bound; Pd = the
+   decode timing line's PCIe experts per layer-window x windows x 48 = the distinct blobs fetched, a lower bound on the PCIe
+   entries). H0: helper 0 and PCIe = N / R, exact.
+
+7. The priority-rule override (only on Karl's word): a dated reason line in
+     /home/USER/ai-speed-testing/strata-compare/tmp/gatehelper-priority-done
+
+8. After the gap: tell Karl the verdict's six lines. NOTHING SWITCHES.

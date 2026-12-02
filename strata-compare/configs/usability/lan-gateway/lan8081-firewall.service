@@ -1,0 +1,19 @@
+# lan8081-firewall.service - Karl 2026-11-14: a SYSTEM unit (Karl installs it with sudo; Claude has no sudo).
+# Loads /etc/nftables-lan8081.nft at boot: on port 8081 only the second PC (and this PC itself) get through; it has
+# its own table (inet strata_lan8081) and touches no other rule. Made from ~/.config/strata-lan/lan8081.nft
+# (lan-gateway.py set-peer). Undo: sudo systemctl disable --now lan8081-firewall.service
+[Unit]
+Description=Port 8081 (LAN gateway): only the second PC
+Before=network-pre.target
+Wants=network-pre.target
+# (review 11-14) if nftables.service is ever enabled, its flush ruleset runs first:
+After=nftables.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables-lan8081.nft
+ExecStop=/usr/sbin/nft delete table inet strata_lan8081
+
+[Install]
+WantedBy=multi-user.target

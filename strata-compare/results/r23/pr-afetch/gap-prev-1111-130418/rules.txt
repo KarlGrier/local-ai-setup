@@ -1,0 +1,71 @@
+pr_rules.py - r23 (written 2026-11-11 at the desk, NOT RUN on real data; only its selftest ran): the rules and the tools
+of THE PR GAP for the upstream pull request "STRATA_ADAPT_FETCH beside helper GPUs" (branch adapt-fetch-beside-helper,
+worktree strata-pr-afetch = current upstream main + our patch + its docs row; Karl 11-11: "Run upstream's tests, plus
+force_check.py (token forcing) on the patched engine with STRATA_ADAPT_FETCH=1 and =2 and the helper cache on, alongside
+unset, in a short gap I'll OK"). The driver: work/r23/pr-afetch-gap/gap-pr-afetch.sh. INFORMATION FOR THE PR ONLY:
+nothing switches, nothing is served, no config of the served setup changes; the outputs fill the PR text's validation.
+
+THE ARM (configs/FC.json, written by `cfg` before the gap; `cfg` checks it): the v0.2.13 baseline gate's stored ST.json
+(stock v0.2.13 with the daily's pins: two GPUs, the RTX 5080 first, the helper cache --expert-cache-device1 3300,
+STRATA_DISJOINT_ADAPT=1, STRATA_ADAPT_ASYNC=0, STRATA_ROUTE_TAIL_SKIP=0, the adaptive tier and the PCIe share at their
+defaults, MTP drafts --spec 7) with exe = engine-pr-afetch/strata and "profile_src" (force_check.py gives every engine
+start a fresh copy of the expert profile). Its args and env are ST.json's, key for key.
+
+THE STEPS (8080 down; each with a time limit, the kernel / foreign-GPU / VmSwap watch, an engine environment check):
+  G   upstream's GPU ctest entries of strata-pr-afetch/build-tests (gpu-names.txt from `ctestsplit`: every registered entry
+      whose program carries the CUDA runtime), both GPUs, a time cap; counts by `parity`
+  E   exact7 at pin 2500 of FC (STRATA_ADAPT_FETCH unset) against the gate's stored stock v0.2.13 run (E7_REF), INFO
+  FC  tools/force_check.py of the PR tree (upstream's token-forcing check) on FC:
+        gen    the forced continuations: the corpus (corpus.jsonl, GEN_ARGS), greedy, unset -> SET.json
+        VF     score --path decode on the first VF_ITEMS items, STRATA_ADAPT_FETCH=2 + STRATA_ADAPT_FETCH_VERIFY=1 +
+               STRATA_ADAPT_CHECKRES=1 (the read-back; not scored)
+        U1 F1 F2 U2   score --path decode of SET: unset, =1, =2, unset (the two unset arms are force_check's stock arms)
+        FAULT  score --path decode, unset + STRATA_FORCE_FAULT=7:0.3 (the harness check: force_check must REJECT it)
+
+THE RULES (force_check.py's own rules decide its verdicts; this file only says which runs count):
+  A RUN COUNTS when its gates are clean: rc_TAG (force_check exit 0), env_TAG (`envfc` PASS: every engine of the run as
+  configured), line_TAG (`lines` PASS: the start lines and the exercise), and no foreign_TAG / swap_TAG / timeout_TAG /
+  fatal_TAG / mem_TAG FAIL (mem: MemAvailable under the 12 GB floor on 2 polls in a row while the run was on - the
+  driver stops its programs). A run that does not count is LEFT OUT (named). The six score runs start only when gen
+  counts (`counts`).
+  FC VERDICT of F1 / F2 = force_check.py check --stock U1 U2 --cand X: PASS / REJECT / INCONCLUSIVE as it says (its rate
+  rule within +0.5 points at 95 % and its event rule); NOT DECIDED when X, U1 or U2 does not count, or gen did not count.
+  THE HARNESS (FAULT): check --stock U1 U2 --cand FAULT must give REJECT -> "HARNESS OK"; PASS / INCONCLUSIVE -> "HARNESS
+  BLIND" (flagged: the F verdicts are then reported but marked as not shown sensitive); not run / left out -> NOT RUN.
+  READ-BACK (VF): PASS = no "FETCH VERIFY" line, every "fetch verify:" summary 0 differ / 0 also on a helper / 0 slots not
+  unique / 0 pending-copy targets, the last one >= MIN_READ_BACK slots, no "res check: window" mismatch line, no "res
+  check: the read-back failed" line and every "res check:" summary 0 with mismatches, >= 4 requests scored; FAIL = any
+  mismatch or a failed residency read-back; else NOT DECIDED.
+  EXACT7 (INFO; the slot-pin rule): FC unset 7/7 identical to E7_REF and slots MATCHED -> "bit-identical to stock
+  v0.2.13"; fewer than 7 with slots MATCHED -> "differs from stock v0.2.13" (upstream main moved too since v0.2.13: not
+  decided whether by this patch); slots DIFFER, a missing summary (?/7) or a left-out run -> NOT DECIDED.
+  GPU TESTS: pass / skip / fail / not run (cut by the cap) of the registered GPU entries, from ctest's junit.xml, or from
+  ctest.log's "N/M Test #k: NAME ... STATUS" lines when the cap's `timeout` cut ctest before it wrote junit.xml (Passed =
+  pass, ***Skipped = skip, any other printed status = fail, never printed = not run). A junit "notrun" is a skip only
+  with a "SKIP_..." message (SKIP_RETURN_CODE / SKIP_REGULAR_EXPRESSION), else a fail. PASS = 0 failures and all ran;
+  any failure = FAIL; else NOT DECIDED. The watch's foreign_gpu / swap_gpu / mem_gpu FAIL (or the kernel stop) make the
+  line NOT DECIDED, with the counts and the gates named.
+  REPORTED (INFO): mismatch rates per arm, the stock-vs-stock spread, admissions per window (the "strata serve: fetch:"
+  lines), the engines' decode rate (forced decode with logits out: not a speed claim), the settled PCIe share.
+
+constants: GEN_ARGS --kinds chat,raw --per-kind 11 --offset 0 --new 800; N_ITEMS 19; VF_ITEMS 10; ARMS {"U1": {}, "F1": {"STRATA_ADAPT_FETCH": "1"}, "F2": {"STRATA_ADAPT_FETCH": "2"}, "U2": {}, "VF": {"STRATA_ADAPT_FETCH": "2", "STRATA_ADAPT_FETCH_VERIFY": "1", "STRATA_ADAPT_CHECKRES": "1"}, "FAULT": {"STRATA_FORCE_FAULT": "7:0.3"}}; E7_REF g1311101804-s213; MIN_ADMISSIONS 100; MIN_READ_BACK 200
+
+the files the gap runs or reads, sha256 at the freeze (each file's own sha covers its code, not only this text):
+  work/r23/pr-afetch-gap/pr_rules.py f333c9d352f073d0
+  work/r23/pr-afetch-gap/gap-pr-afetch.sh a24cf9e8b1a689b8
+  work/r23/pr-afetch-gap/corpus.jsonl f95b48540e6866cd
+  strata-pr-afetch/tools/force_check.py ee7755e2d9610fad
+  results/r23/port-0213/gate/configs/ST.json 2127f07edc315a8c
+  bringup/lib/exact7.sh f00520ecd4cf9a5a
+  bringup/lib/run.sh 310c36dcd1ef3945
+  bringup/lib/guard.py 77992eb71027afb5
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/lib/p0_table.py 88895e273abb65e8
+  work/r22/port_gap4.sh 29fe14581a129621
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/basalt_rules.py 5fb44880d107f797
+  work/r23/basalt_fix_rules.py 57e084be7983d644
+  work/r23/gate-0213/gate0213_rules.py 590e071e6ee5ddbf
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  engine-pr-afetch/strata 4e4bd70e68211810

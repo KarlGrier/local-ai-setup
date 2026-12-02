@@ -1,0 +1,113 @@
+v0.2.17 P3 SAMPLED GATE (the sampled-distribution test on P3, the port's served config) - run order (written 2026-11-23 at the
+desk; nothing here has run but the rules' selftest, --dry-run and the mock, each under work/r23/nogap-run.sh). From gate 2A's
+reviewed folder work/r25/gate-0216s2a/ (driver 76e90ef35ae4, rules d7ebe66e3545, config maker 5f19c9e23bcc, spec 2f604d570aef,
+starter 95326d2d1db3, mock fb4c1dca1dfa - the .ready of 11-19 13:53) by work/r26/gate-0217p3s/scratch/make_gate0217p3s.py:
+every change is an edit counted there (70 counted edits + the common renames; 2A's shas are asserted first; rerun it after any
+change, --check says what differs). NOTHING SWITCHES: 8080 stays the daily (P028x). NO .ready YET (Claude writes it after one
+review).
+
+WHAT CHANGED FROM 2A (only the candidate arm; the sampled machinery and rule are 2A's step 5):
+  - X = P3: results/r26/port0217/r26-port0217-p3.json (70b7a1133538; work/r26/p3/make_p3.py: P2 + STRATA_GR_FORK=1 +
+    STRATA_POOL_DEP=1 + its own picture reader at 2,000 + its own log) on engine-r26p0217s2 (f078f2684360 = v0.2.17 + 39
+    commits), as served for tests (sq.py's strip takes the picture reader out, as it did for 2A's P2). spec-p3s.json = 2A's
+    spec-s2a.json with X's base / exe_sha12 / binary_has (+ STRATA_POOL_DEP) / desc and fresh seed bases (7400000 / 7500000 /
+    7600000, used by no earlier spec); plan, prompts, K 8 / 8 / 4, the x28h scorer, the exercise checks, the taint list: 2A's.
+  - PINS3 with P3's values (the identity gate's list; the fork ON and STRATA_POOL_DEP=1 as the 2C-serve gate on P3 has them,
+    named "the fork ON, Karl 11-21" / "Karl's 11-21 adoption" in a problem): 35 pins + 4 keys, on P3 (pins) and on sq.py
+    derive's X (pins_x, new). armenv and the start lines want THE FORK ON (startlines_P3 on sqX).
+  - P3's recipe check: make_p3.py's own check + its build from P2 = the file (p3_problems with mkid / mkp3, copied verbatim
+    from work/r26/gate-0217p3c/make_configs0217p3c.py; their text sha16 pinned in the generator: 7c85555089f3b7af /
+    d8db6fa794b68052 / efe5d68f0d5c78b8); P2 = its recipe from 2A's P2 (make_configs0217id.py s2_problems, imported).
+  - REMOVED (the identity gate covered exactness, results/r26/IDENTITY-0217-RESULT-1120.md): the GPU unit tests, v2's bits,
+    exact7, long40, the fixtures' state, the CPU ctest, the stock engine's checks. Kept as 2B did on the port only: build_p3
+    (= f078f2684360 = its SHA256 file = strata-r26p0217/build-r26/strata, SOURCE "v0.2.17 + 39 commits (branch r26-port0217
+    HEAD)", 39 commits, tree clean), build8, buildopts.
+  - The window rule = gate 2B's window_ok (work/r25/gate-0216s2b/gate0216s2b_rules.py as it stands, 16b59b5eb6e4: weekday
+    07:00-18:00 + workwin.py may-start; its two named overrides KARL_NIGHT_1119 / KARL_EVENING_1120 are expired). The window
+    test's clock override is G3S_NOW (mock / selftest only).
+  - Names: gate0217p3s, the tag g3s, results/r26/gate-0217p3s, logs/r26/gate0217p3s, tmp/gate0217p3s.driver.pid, the unit
+    gate0217p3s, alerts "v0.2.17 P3 sampled gate ..." (-a "Strata gaps" -u critical), the hold tag "v0.2.17 P3 sampled gate";
+    BUILD_UNITS = the 2C-serve gate on P3's list. Everything else in the safety machinery is 2A's verbatim (refusals,
+    port_gap4 begin / end with PG_MAY_START, lock-fd 8>&- 9>&-, kernel checks and the kernel-error stop, the watchdog, the
+    deadline and per-run limits, the swap rule, MemAvailable, the foreign-GPU check, the card map, the pid file, the trap,
+    the lock sweep, test_cleanup, the alerts, --dry-run, --mock).
+
+THE BASELINE (the coordinator's question): 2A did NOT use a stored daily baseline - sq.py has no stored-baseline mode, and 2A
+(like every earlier sampled test: 11-09, 11-10, 11-16) ran the daily's arms R1 / R2 LIVE in the same gap with one scorer over
+every arm (2A's rule text, step 5). This gate does the same: R1 and R2 are the fresh daily arms by design. For the record, the
+daily has not changed since 2A: engine-r23afetch 153ce47d3ef0, configs/P028x.json 88e6f86797e2 (11-14), x28h 328fa021f8bb,
+the scorer engine-r22p028x f4c4f654fb24, sq.py 477ca4033184 / sq_stat 66166af04409 / sq_client 69b80e052a1e - all as in 2A's
+rules.txt; sq.py derive's R1 check_equal is OK on it (the dry run, the selftest).
+
+Files (work/r26/gate-0217p3s/; sha256, first 12):
+  gap-gate0217p3s.sh      9837aa197267  the driver (exits as 2A: 0 done, 1 busy - incl. outside the window, 2 a bad argument,
+                                        3 a kernel error, 4 port_gap4 end failed, 5 engines still there, 6 hard refusal, 7 signal,
+                                        8 the priority rule, 9 another instance)
+  gate0217p3s_rules.py    dd67b62753a4  the rules (docstring = the frozen rule text): pins, armenv, startlines, render, window,
+                                        sampled, rules, decide, selftest
+  make_configs0217p3s.py  9961807e66b2  make (the manifest) / check (P3's and P2's recipes, the sources' shas) / sampled
+  spec-p3s.json           837cf042f325  the sampled test's spec
+  gate-start.sh           db7f59ad66a0  the starter (a user unit; checks the .ready, waits for the builds / a gap, runs a
+                                        snapshot, retries busy every 15 min for up to 6 h)
+  gap-mock-test.sh        ada7ba41e430  the driver and the starter against stubs (scratch/mock only)
+  scratch/make_gate0217p3s.py  4d788bec31b4  the generator
+
+0. Before (check again before starting): engine-r26p0217s2 = f078f2684360 = its SHA256 file = strata-r26p0217/build-r26/strata,
+   SOURCE "v0.2.17 + 39 commits (branch r26-port0217 351f41343...)"; the tree clean; P3 = 70b7a1133538 and `make_p3.py check`
+   says P3 CHECK OK; no build-* unit active; 8080 serves the daily (153ce47d3ef0); no tmp/r19/KERNEL_ERROR.
+
+1. Desk checks (CPU only, no lock, no GPU, write only scratch/), each under nogap-run (done 11-23):
+     W=/home/USER/ai-speed-testing/strata-compare; D=$W/work/r26/gate-0217p3s
+     bash $W/work/r23/nogap-run.sh $D/scratch/selftest.log $W/.venv/bin/python -I -B $D/gate0217p3s_rules.py selftest $D/scratch/selftest
+        -> "gate0217p3s selftest: 35 checks, 0 failure(s)" (11-23 09:24, 6 s; real data: the real P3 / P2 / 2A P2, the pins'
+           negative control (P2 itself FAILs naming the fork and POOL_DEP), make / check and a POOL_DEP-0 P3 copy, sq.py derive of
+           the real spec (R1 check_equal OK), cfg_sampled / pins_x on derive's X, armenv / startlines with the fork ON, 2A's stored
+           sampled decision (D2 2.515 -> PASS), the render on both real trees, decide, 2B's window cases, the frozen text)
+     bash $W/work/r23/nogap-run.sh $D/scratch/dryrun.log /bin/bash $D/gap-gate0217p3s.sh --dry-run
+        -> "DRY RUN done: 0 refusal(s) would stop the real run now" (11-23 09:24: build_p3 / build8 / buildopts PASS, CONFIG CHECK
+           OK, 35 pins + 4 keys on P3 and on X, derive OK, SAMPLED ARMS OK, RENDER OK - math 97, code 111, conv 38, prose 19,
+           identical ids -, the sampled rule frozen)
+     bash $W/work/r23/nogap-run.sh $D/scratch/mock.log /bin/bash $D/gap-mock-test.sh
+        -> "gap-mock-test: 57 checks, ALL CHECKS PASSED" (11-23 09:25-09:27, ~2 min)
+
+2. Review, then write the .ready the starter requires (the sha256, first 12 hex, of every file it names):
+     G=/home/USER/ai-speed-testing/strata-compare; D=$G/work/r26/gate-0217p3s; s() { sha256sum "$1" | cut -c1-12; }
+     echo "reviewed by Claude <date>: <the review's result>; sha256 $(s $D/gap-gate0217p3s.sh), rules $(s $D/gate0217p3s_rules.py), mkcfg $(s $D/make_configs0217p3s.py), spec $(s $D/spec-p3s.json), switch $(s $G/work/r23/switch-gap/switch_rules.py), ru $(s $G/work/r23/port0211_rules.py), g17 $(s $G/work/r22/g17_rules.py), sq $(s $G/work/r23/sampled-qwen/sq.py), sqstat $(s $G/work/r23/sampled-qwen/sq_stat.py), sqclient $(s $G/work/r23/sampled-qwen/sq_client.py), s2a $(s $G/results/r25/port0216/r25-port0216-s2.json), s2 $(s $G/results/r26/port0217/r26-port0217-s2.json), p3 $(s $G/results/r26/port0217/r26-port0217-p3.json), mkp3 $(s $G/work/r26/p3/make_p3.py), mkid $(s $G/work/r26/gate-0217id/make_configs0217id.py), starter $(s $D/gate-start.sh)" > $D/gap-gate0217p3s.sh.ready
+   (The other files the gap runs or reads are sha-recorded in rules.txt at the freeze and flagged by decide if they change.)
+
+3. The gate (a user unit; on a weekday, START BY ~16:45 - the first window check wants the pre-gap 8 min + the worst case 65 = 73
+   min before 18:00; the gap itself begins by 16:55):
+     systemd-run --user --unit=gate0217p3s --description="v0.2.17 P3 sampled gate" /bin/bash /home/USER/ai-speed-testing/strata-compare/work/r26/gate-0217p3s/gate-start.sh
+   Then confirm it runs: systemctl --user status gate0217p3s (active, its pid) and the first line of
+   results/r26/gate-0217p3s-starter.log ("start (pid N): ..."). A busy refusal is retried every 15 min for up to 6 h; exits 3, 5,
+   6, 8 and 9 are final. To stop it before the gap opens: systemctl --user stop gate0217p3s (nothing changed).
+
+4. TIME (minutes):
+     before the gap (8080 serving, CPU, nice 19): ~3-5 (the rules' selftest ~6 s, the configs, sq.py's three selftests, derive,
+       the render, the rule); estimate PRE_MIN 8;
+     with 8080 DOWN, EXPECTED ~20 (open ~1, the sampled part ~18 at 2A's measured 11-19 times: R1 ~3, X ~2, R2 ~2, ids, the
+       scorer ~11; the end ~1);
+     DEADLINE 40 for new steps (G3S_MAX_MIN); the sampled part needs its 33 min free to start (all or nothing, 2A's rule);
+     WORST CASE 65 with 8080 down (GAP_MAX_MIN = 40 + 2A's WORST_OVER 25: the scorer's overrun past the deadline - watchdog at
+       --max-min + 10, run limit + 12 -, the lock sweep and port_gap4.sh end ~8, the open's wait ~2, slack);
+     LATEST START of the unit ~16:45 on a weekday (the window check: 8 + 65 = 73 min); the gap begins by 16:55 and ends by 18:00
+       in the worst case.
+
+5. Outputs (results/r26/gate-0217p3s/): verdict.txt, four lines:
+     1  P3 SAMPLED GATE PASS | P3 SAMPLED GATE FAIL (named) | P3 SAMPLED GATE NOT DECIDED (named)
+     2  SAMPLED PASS / FAIL / NOT DECIDED
+     3  START LINES (P3, sqX) PASS / FAIL / ...
+     4  NOTHING SWITCHES: ... the switch proposal is Karl's
+   decision.txt / .json (VERDICT, SAMPLED with D2 and the band, THE BASELINE, START LINES, LOSSLESS / LOST ANSWERS, the checks,
+   INFO, FLAGs, NEXT), result.txt, result-line.txt, summary.txt, gates.txt, rules.txt, configs/manifest.json, sampled/ (spec,
+   cfg, rule.txt, R1 / X / R2, score, decision.json), englog/ (incl. sqX.env.json), lossless.txt. The starter's log:
+   results/r26/gate-0217p3s-starter.log. Nothing to clean after (no models, no builds).
+
+6. The priority-rule override (only on Karl's word): a dated reason line in
+     /home/USER/ai-speed-testing/strata-compare/tmp/gate0217p3s-priority-done
+
+OPEN (for the review / Karl):
+  - window_ok keeps 2B's two named overrides (expired; they cannot match a new workwin state) - copied verbatim as asked.
+  - make_configs0217p3s.py carries the 2C-serve gate on P3's p3_problems as it reads today (that folder is unreviewed and being
+    built); the generator pins its text, so a change there stops the regeneration until it is re-read.
+  - the gate shares 8080's downtime budget with the 2C-serve gate on P3 and the speed comparison; each is its own gap.

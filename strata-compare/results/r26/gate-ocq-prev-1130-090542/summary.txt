@@ -1,0 +1,235 @@
+=== 2026-11-30 08:22:27 OCQ EXACTNESS GATE (work/r26/gate-ocq/gap-gateocq.sh; Karl 11-23 / 11-30): the CPU pool built OWN_CPU_QUANT=OFF (engine-r26p0217rr) and ON (engine-r26p0217rr-ocq) on the record / replay diag engines in the fixtures' frozen form with P3's STRATA_POOL_DEP=1; the served rule except the control arms (STRATA_IQ_MT_MIN=1 on CTLmt / ONmt); nothing switches
+=== 2026-11-30 08:22:27   the working window: a 54-min run from Mon 08:22 ends 09:16, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Mon 18:00)
+=== 2026-11-30 08:22:28 NOT STARTED (busy): the research queue is held by someone else (bench2.hold: phase 4 gap: Model stopped (the Stop model launcher, requested 2026-11-26 11:30:54): nothing starts a model until Back t) - nothing changed
+=== 2026-11-30 08:37:28 OCQ EXACTNESS GATE (work/r26/gate-ocq/gap-gateocq.sh; Karl 11-23 / 11-30): the CPU pool built OWN_CPU_QUANT=OFF (engine-r26p0217rr) and ON (engine-r26p0217rr-ocq) on the record / replay diag engines in the fixtures' frozen form with P3's STRATA_POOL_DEP=1; the served rule except the control arms (STRATA_IQ_MT_MIN=1 on CTLmt / ONmt); nothing switches
+=== 2026-11-30 08:37:28   the working window: a 54-min run from Mon 08:37 ends 09:31, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Mon 18:00)
+=== 2026-11-30 08:37:28   PRIORITY CLEAR: 0 Qwen4 repo(s) in the watch, none an open Flash with weights (last poll 2026-11-30 08:30)
+=== 2026-11-30 08:37:28   gate build_rr PASS engine-r26p0217rr dc9a58817ebb = r26-port0217 351f41343 + 5 rr commits: v0.2.17 + 44 commits (branch r26-port0217-rr 06e22fbfc8236ecfb014239347382e210ca1d457: r26-port0217 351f41343 + the r24 P2 window record / replay ported + STRAT
+=== 2026-11-30 08:37:28   gate buildopts_rr PASS build-rr: 8-row windows, STRATA_DIAG_FAULTS=ON (configure + cache), OWN_CPU_QUANT off, no MMQ; the binary holds the fault line and the X / %.9g formats
+=== 2026-11-30 08:37:28   gate build_rron PASS engine-r26p0217rr-ocq 1916cdf4eb7a (OWN_CPU_QUANT=ON) = the same tree as OFF's dc9a58817ebb: v0.2.17 + 44 commits (branch r26-port0217-rr 06e22fbfc8236ecfb014239347382e210ca1d457: r26-port0217 351f41343 + the r24 P2 window record / replay ported + STRAT
+=== 2026-11-30 08:37:28   gate buildopts_rron PASS build-rr-ocq: 8-row windows, STRATA_DIAG_FAULTS=ON, OWN_CPU_QUANT ON (configure + cache), no MMQ; the X / %.9g formats
+=== 2026-11-30 08:37:28   files, the engine (dc9a58817ebb), the tree and port_gap4.sh checked
+=== 2026-11-30 08:37:29   gateocq selftest: 71 checks, 0 failure(s)
+=== 2026-11-30 08:37:30   CONFIG CHECK OK: 9 arms = P2's test form (r26-port0217-s2.json, its recipe of 2A's P2) on engine-r26p0217rr (OFF) or engine-r26p0217rr-ocq (ON: ON, ONrep, FXon, ONmt) in the frozen form (--expert-cache 2500 --pcie-frac 0 --adapt-swaps 0, STRATA_ADAPT_FETCH=0) + P3's STRATA_POOL_DEP=1 + STRATA_DEBUG=1 + STRATA_IQ_MT_MIN=1 on CTLmt, ONmt only (the served rule elsewhere; P2 itself without it) + each 
+r26-port0217-s2.json: all 35 pins and all 4 keys (PINS3, the identity gate's) -> PASS
+=== 2026-11-30 08:37:30   request plan: PLAN OK: 6 seeded requests (think-s1 1536, code-s1 512, W3-s1 2048, R1-s1 4096, R4-s1 2048, R4-s2 2048; fallback R1-s1, R4-s1, R4-s2), the standard sampling, no nonce, plan sha fef44ca780e0
+  rules frozen into /home/USER/ai-speed-testing/strata-compare/results/r26/gate-ocq/rules.txt: 25 files' sha256
+=== 2026-11-30 08:37:30   estimate: ~18 min with 8080 down (open 1, 8 required starts ~2 each: RECL, then OFF OFFrep ON ONrep CTLmt FXoff FXon - the fixtures gate measured 1:50 a start -, the end 1; the optional ONmt ~2 more); deadline 32 min for new steps after the gap opens; 8080 down 49 min at most; the pre-gap work ~1 min before it (8080 serving)
+=== 2026-11-30 08:37:30   the working window: a 49-min run from Mon 08:37 ends 09:26, inside 07:00-18:00 of a weekday and Karl's window (ok: work window (weekday hours 07:00-18:00), until Mon 18:00)
+2026-11-30 08:37:31 port_gap4: hold set; waiting for the running research run to finish
+run-strata: stopping pid 1104911 (engine 1104930)
+run-strata: stopped
+run-strata: SearXNG: left running: SearXNG 8888 is the user service searxng-chat.service
+2026-11-30 08:38:49 port_gap4: gap open: test lock held (pid 1112363), 8080 stopped
+=== 2026-11-30 08:38:49 8080 down: engines left: none MemAvailable 87 GB; deadline 09:10 (32 min)
+=== 2026-11-30 08:38:49 server gocq11300837-RECL (RECL.json)
+server ready (guard pid 1112802, server pid 1112817) load_time_s 15.359266145 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gocq11300837-RECL_20261130T083850.log
+engine pid 1112838: binary dc9a58817ebb, 61 STRATA_* keys, 45 args
+ENGINE OK (RECL): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=unset, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN unset (the served rule) and STRATA_POOL_DEP=1 in the engine and its server
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+RECL chain rc 0
+=== 2026-11-30 08:40:38   gate info_swap_RECL INFO 08:39:01 the step's first swap-out episode (a one-off push-out: logged only)
+RECL: the start lines as configured (slots [3238, 3300], 0 replayed) -> PASS
+=== 2026-11-30 08:40:38   gate start_RECL INFO RECL chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+  H line fault=absent (want absent); replay=0 -> PASS
+  FIXTURES OK: 7 of 7 forced rejections (mtp 1, mtp 5, mtp 6, lookup 7, mtp 2, mtp 3, mtp 4) in FX.wrec; FXalt.wrec = FX with the 7 fixture windows' 12 rejected rows replaced; CTLalt.wrec = RECL with 609 natural rejections' 1014 rejected rows replaced; every committed sequence RECL's
+=== 2026-11-30 08:40:39 server gocq11300837-OFF (OFF.json)
+server ready (guard pid 1115692, server pid 1115707) load_time_s 15.353962184 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gocq11300837-OFF_20261130T084040.log
+engine pid 1115739: binary dc9a58817ebb, 63 STRATA_* keys, 45 args
+ENGINE OK (OFF): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN unset (the served rule) and STRATA_POOL_DEP=1 in the engine and its server
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+OFF chain rc 0
+=== 2026-11-30 08:42:28   gate info_swap_OFF INFO 08:40:51 the step's first swap-out episode (a one-off push-out: logged only)
+OFF: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-30 08:42:28   gate start_OFF INFO OFF chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+  ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+  SAME WORK: 3 requests, 4429 generated ids identical
+=== 2026-11-30 08:42:29 server gocq11300837-OFFrep (OFFrep.json)
+server ready (guard pid 1118725, server pid 1118740) load_time_s 15.346464356 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gocq11300837-OFFrep_20261130T084230.log
+engine pid 1118761: binary dc9a58817ebb, 63 STRATA_* keys, 45 args
+ENGINE OK (OFFrep): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN unset (the served rule) and STRATA_POOL_DEP=1 in the engine and its server
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+OFFrep chain rc 0
+=== 2026-11-30 08:44:18   gate info_swap_OFFrep INFO 08:42:41 the step's first swap-out episode (a one-off push-out: logged only)
+OFFrep: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-30 08:44:18   gate start_OFFrep INFO OFFrep chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+  ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+  SAME WORK: 3 requests, 4429 generated ids identical
+=== 2026-11-30 08:44:19 server gocq11300837-ON (ON.json)
+server ready (guard pid 1121783, server pid 1121798) load_time_s 15.356451444 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gocq11300837-ON_20261130T084420.log
+engine pid 1121819: binary 1916cdf4eb7a, 63 STRATA_* keys, 45 args
+ENGINE OK (ON): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN unset (the served rule) and STRATA_POOL_DEP=1 in the engine and its server
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+ON chain rc 0
+=== 2026-11-30 08:46:07   gate foreign_ON FAIL seen during ON (58 sample(s)): 08:44:24 pid 1121819 (strata, /home/USER/ai-speed-testing/strata-compare/engine-r26p0217rr-ocq/strata, 6278 MiB) - left out
+=== 2026-11-30 08:46:07   gate info_swap_ON INFO 08:44:31 the step's first swap-out episode (a one-off push-out: logged only)
+ON: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-30 08:46:07   gate start_ON INFO ON chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+  ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+  SAME WORK: 3 requests, 4429 generated ids identical
+=== 2026-11-30 08:46:08 server gocq11300837-ONrep (ONrep.json)
+server ready (guard pid 1124076, server pid 1124112) load_time_s 15.352064044 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gocq11300837-ONrep_20261130T084609.log
+engine pid 1124134: binary 1916cdf4eb7a, 63 STRATA_* keys, 45 args
+ENGINE OK (ONrep): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN unset (the served rule) and STRATA_POOL_DEP=1 in the engine and its server
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+ONrep chain rc 0
+=== 2026-11-30 08:47:56   gate foreign_ONrep FAIL seen during ONrep (58 sample(s)): 08:46:13 pid 1124134 (strata, /home/USER/ai-speed-testing/strata-compare/engine-r26p0217rr-ocq/strata, 6278 MiB) - left out
+=== 2026-11-30 08:47:56   gate info_swap_ONrep INFO 08:46:20 the step's first swap-out episode (a one-off push-out: logged only)
+ONrep: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-30 08:47:56   gate start_ONrep INFO ONrep chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+  ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+  SAME WORK: 3 requests, 4429 generated ids identical
+=== 2026-11-30 08:47:57 server gocq11300837-CTLmt (CTLmt.json)
+server ready (guard pid 1126494, server pid 1126509) load_time_s 15.351453752 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gocq11300837-CTLmt_20261130T084758.log
+engine pid 1126530: binary dc9a58817ebb, 64 STRATA_* keys, 45 args
+ENGINE OK (CTLmt): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 (the control's mt mode) and STRATA_POOL_DEP=1 in the engine and its server
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+CTLmt chain rc 0
+=== 2026-11-30 08:49:46   gate info_swap_CTLmt INFO 08:48:09 the step's first swap-out episode (a one-off push-out: logged only)
+CTLmt: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-30 08:49:46   gate start_CTLmt INFO CTLmt chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+  ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+  SAME WORK: 3 requests, 4429 generated ids identical
+=== 2026-11-30 08:49:46 server gocq11300837-FXoff (FXoff.json)
+server ready (guard pid 1129543, server pid 1129558) load_time_s 15.351662348 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gocq11300837-FXoff_20261130T084947.log
+engine pid 1129579: binary dc9a58817ebb, 63 STRATA_* keys, 45 args
+ENGINE OK (FXoff): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN unset (the served rule) and STRATA_POOL_DEP=1 in the engine and its server
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FXoff chain rc 0
+=== 2026-11-30 08:51:36   gate info_swap_FXoff INFO 08:49:58 the step's first swap-out episode (a one-off push-out: logged only)
+FXoff: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-30 08:51:36   gate start_FXoff INFO FXoff chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1433 windows, 4423 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1433 windows, 4423 committed tokens, identical
+  ROWS OK: 5448 rows (the sum of T), every W line with its '| g' picks, 5448 L lines of 8 ids and 5448 X lines - one each per row
+  SAME WORK: 3 requests, 4429 generated ids identical
+=== 2026-11-30 08:51:37 server gocq11300837-FXon (FXon.json)
+server ready (guard pid 1132443, server pid 1132458) load_time_s 15.352938871 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gocq11300837-FXon_20261130T085138.log
+engine pid 1132479: binary 1916cdf4eb7a, 63 STRATA_* keys, 45 args
+ENGINE OK (FXon): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN unset (the served rule) and STRATA_POOL_DEP=1 in the engine and its server
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+FXon chain rc 0
+=== 2026-11-30 08:53:25   gate foreign_FXon FAIL seen during FXon (58 sample(s)): 08:51:42 pid 1132479 (strata, /home/USER/ai-speed-testing/strata-compare/engine-r26p0217rr-ocq/strata, 6278 MiB) - left out
+=== 2026-11-30 08:53:25   gate info_swap_FXon INFO 08:51:49 the step's first swap-out episode (a one-off push-out: logged only)
+FXon: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-30 08:53:25   gate start_FXon INFO FXon chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1433 windows, 4423 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1433 windows, 4423 committed tokens, identical
+  ROWS OK: 5448 rows (the sum of T), every W line with its '| g' picks, 5448 L lines of 8 ids and 5448 X lines - one each per row
+  SAME WORK: 3 requests, 4429 generated ids identical
+=== 2026-11-30 08:53:25 server gocq11300837-ONmt (ONmt.json)
+server ready (guard pid 1134857, server pid 1134872) load_time_s 15.352666317 log /home/USER/ai-speed-testing/strata-compare/bringup/out/logs/server_gocq11300837-ONmt_20261130T085326.log
+engine pid 1134893: binary 1916cdf4eb7a, 64 STRATA_* keys, 45 args
+ENGINE OK (ONmt): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN=1 (the control's mt mode) and STRATA_POOL_DEP=1 in the engine and its server
+done: 3 of 3 requests (fallback); server.out / engine.out copied
+ONmt chain rc 0
+=== 2026-11-30 08:55:14   gate foreign_ONmt FAIL seen during ONmt (58 sample(s)): 08:53:30 pid 1134893 (strata, /home/USER/ai-speed-testing/strata-compare/engine-r26p0217rr-ocq/strata, 6278 MiB) - left out
+ONmt: the start lines as configured (slots [3238, 3300], 4 replayed) -> PASS
+=== 2026-11-30 08:55:14   gate start_ONmt INFO ONmt chain rc 0; 3 client record(s)
+  RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+  H line fault=absent (want absent); replay=1 -> PASS
+  FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+  ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+  SAME WORK: 3 requests, 4429 generated ids identical
+=== 2026-11-30 08:55:15 the gap's work took 16 min (deadline 32)
+=== 2026-11-30 08:55:15   gate gapend INFO the gap's steps ended 16 min after the open (the gates after this line are the end's and the CPU checks')
+=== 2026-11-30 08:55:15   lock sweep before the end
+=== 2026-11-30 08:55:15 port_gap4.sh end: the daily back on 8080 - nothing switched
+2026-11-30 08:55:20 port_gap4: memory back: MemAvailable 88 GB, no engine left; starting P028x
+strata: Loading the model for phase 4 gap end (usually under a minute).
+2026-11-30 08:55:34 port_gap4: WARNING: 3 MB swapped out while P028x started
+2026-11-30 08:55:34 port_gap4: served build back (f078f2684360), policy on, queue released
+=== 2026-11-30 08:55:34   gate kcheck_after PASS the kernel check after the daily came back
+=== 2026-11-30 08:55:34 8080 was down for about 16 min; kernel check after the gap: ok
+  twins: det_off: identical; det_on: identical; exact: identical; exact_fx: identical; control: before; info_mt: identical
+  twin_det_off PASS OFF vs OFFrep: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+  twin_det_on PASS ON vs ONrep: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+  twin_exact PASS OFF vs ON: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+  twin_exact_fx PASS FXoff vs FXon: BYTE-IDENTICAL - 1433 windows, 5448 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+  twin_control FAIL OFF vs CTLmt: DIFFER - first at request 0 window 0 row 0 (pos 24223): L/X differ: NON-DETERMINISM (a difference before the first changed window); 5437 differing row(s) of 5437 compared; first changed window None
+  twin_info_mt INFO CTLmt vs ONmt: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L, X), 0 rows masked in 0 changed window(s)
+THE OCQ EXACTNESS GATE (Karl 11-23: bit-exact against the current pool, fixtures + twin replay; else NLL + KL): OCQ NOT AVAILABLE (ON: foreign_ON FAIL; ONrep: foreign_ONrep FAIL; FXon: foreign_FXon FAIL) | STRATA_IQ_MT_MIN=1 only on the control arms CTLmt / ONmt; every other arm runs the served rule (unset), all with P3's STRATA_POOL_DEP=1; OFF = engine-r26p0217rr (OWN_CPU_QUANT=OFF), ON = engine-r26p0217rr-ocq (OWN_CPU_QUANT=ON)
+
+CONDITION 1 (the natural replay through both pools: OFF vs ON byte-identical over the whole replay): HOLDS - byte-identical, 5437 rows compared
+CONDITION 2 (the twin: the changed-rejected-rows fixture FX through both pools, FXoff vs FXon byte-identical over the whole replay): HOLDS - byte-identical, 5448 rows compared
+CONDITION 3 (the negative control is seen: OFF vs CTLmt (STRATA_IQ_MT_MIN=1, a known rounding-level change inside the CPU pool) differ): HOLDS - they first differ at request 0 window 0 row 0 (pos 24223): L/X differ (5437 differing row(s))
+ARMS: RECL ok; OFF ok; OFFrep ok; ON foreign_ON FAIL; ONrep foreign_ONrep FAIL; CTLmt ok; FXoff ok; FXon foreign_FXon FAIL; ONmt foreign_ONmt FAIL
+SLOTS: RECL (3238, 3300), OFF (3238, 3300), OFFrep (3238, 3300), CTLmt (3238, 3300), FXoff (3238, 3300)
+PAIR det_off (OFF vs OFFrep): OFF vs OFFrep: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L at %.9g, X)
+PAIR det_on (ON vs ONrep): ON vs ONrep: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L at %.9g, X)
+PAIR exact (OFF vs ON): OFF vs ON: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L at %.9g, X)
+PAIR exact_fx (FXoff vs FXon): FXoff vs FXon: BYTE-IDENTICAL - 1433 windows, 5448 compared rows (g, L at %.9g, X)
+PAIR control (OFF vs CTLmt): OFF vs CTLmt: DIFFER - first at request 0 window 0 row 0 (pos 24223): L/X differ; 5437 differing row(s) of 5437 compared; e.g. req 0 window 0 row 0 (L/X), req 0 window 1 row 0 (L/X), req 0 window 1 row 1 (L/X); differing rows: req 0 window 0 row 0 (L/X), req 0 window 1 row 0 (L/X), req 0 window 1 row 1 (L/X), req 0 window 1 row 2 (L/X), req 0 window 1 row 3 (L/X), req 0 window 2 row 0 (L/X)
+PAIR info_mt (CTLmt vs ONmt) INFO: CTLmt vs ONmt: BYTE-IDENTICAL - 1426 windows, 5437 compared rows (g, L at %.9g, X)
+GATE fix_FIX PASS FIXTURES OK: 7 of 7 forced rejections (mtp 1, mtp 5, mtp 6, lookup 7, mtp 2, mtp 3, mtp 4) in FX.wrec; FXalt.wrec = FX with the 7 fixture windows' 12 rejected rows replaced; CTLalt.wrec = RECL with 609 natural rejections
+GATE env_RECL PASS ENGINE OK (RECL): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=unset, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_M
+GATE line_RECL PASS RECL: the start lines as configured (slots [3238, 3300], 0 replayed)
+GATE rec_RECL PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE env_OFF PASS ENGINE OK (OFF): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN 
+GATE line_OFF PASS OFF: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_OFF PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_OFF PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_OFF PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_OFF PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_OFFrep PASS ENGINE OK (OFFrep): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_M
+GATE line_OFFrep PASS OFFrep: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_OFFrep PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_OFFrep PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_OFFrep PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_OFFrep PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_ON PASS ENGINE OK (ON): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN u
+GATE line_ON PASS ON: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_ON PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_ON PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_ON PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_ON PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_ONrep PASS ENGINE OK (ONrep): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MI
+GATE line_ONrep PASS ONrep: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_ONrep PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_ONrep PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_ONrep PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_ONrep PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_CTLmt PASS ENGINE OK (CTLmt): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MI
+GATE line_CTLmt PASS CTLmt: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_CTLmt PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_CTLmt PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_CTLmt PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_CTLmt PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_FXoff PASS ENGINE OK (FXoff): 1 engine, binary dc9a58817ebb, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MI
+GATE line_FXoff PASS FXoff: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_FXoff PASS RECORD OK: 4 requests, 1433 windows, 4423 committed tokens
+GATE fid_FXoff PASS FIDELITY OK: 1433 windows, 4423 committed tokens, identical
+GATE rows_FXoff PASS ROWS OK: 5448 rows (the sum of T), every W line with its '| g' picks, 5448 L lines of 8 ids and 5448 X lines - one each per row
+GATE same_FXoff PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_FXon PASS ENGINE OK (FXon): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN
+GATE line_FXon PASS FXon: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_FXon PASS RECORD OK: 4 requests, 1433 windows, 4423 committed tokens
+GATE fid_FXon PASS FIDELITY OK: 1433 windows, 4423 committed tokens, identical
+GATE rows_FXon PASS ROWS OK: 5448 rows (the sum of T), every W line with its '| g' picks, 5448 L lines of 8 ids and 5448 X lines - one each per row
+GATE same_FXon PASS SAME WORK: 3 requests, 4429 generated ids identical
+GATE env_ONmt PASS ENGINE OK (ONmt): 1 engine, binary 1916cdf4eb7a, the config's env exactly (no other STRATA_*: WINDOW_REPLAY=set, FAULT=unset), 2 GPUs, argv = [exe, --serve, *args], the parent server.py names the config; STRATA_IQ_MT_MIN
+GATE line_ONmt PASS ONmt: the start lines as configured (slots [3238, 3300], 4 replayed)
+GATE rec_ONmt PASS RECORD OK: 4 requests, 1426 windows, 4423 committed tokens
+GATE fid_ONmt PASS FIDELITY OK: 1426 windows, 4423 committed tokens, identical
+GATE rows_ONmt PASS ROWS OK: 5437 rows (the sum of T), every W line with its '| g' picks, 5437 L lines of 8 ids and 5437 X lines - one each per row
+GATE same_ONmt PASS SAME WORK: 3 requests, 4429 generated ids identical
+NOTHING SWITCHES: the OCQ exactness gate compares the CPU pool built OWN_CPU_QUANT=OFF and ON on the record / replay diagnostic engines, which are never served; the daily stays P3; adopting ON needs its speed gap and Karl's OK
+=== 2026-11-30 08:55:35 RESULT: DONE (OWN_CPU_QUANT exactness; nothing switched; 8080 down 16 min; kernel check after: ok): OCQ NOT AVAILABLE (ON: foreign_ON FAIL; ONrep: foreign_ONrep FAIL; FXon: foreign_FXon FAIL) | STRATA_IQ_MT_MIN=1 only on the control arms CTLmt / ONmt; every other arm runs the served rule (unset), all with P3's STRATA_POOL_DEP=1; OFF = engine-r26p0217rr (OWN_CPU_QUANT=OFF), ON = engine-r26p0217rr-ocq (OWN_CPU_QUANT=ON)

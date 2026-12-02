@@ -1,0 +1,221 @@
+gatep3cu_rules.py - r26 (written 2026-11-23 evening at the desk, NOT RUN on gate data; only its selftest ran, on stored and
+synthetic data): THE CATCH-UP STEP 1 GATE ON P3, ONE SWITCH AT A TIME UNDER THE 2D RULE. Karl 11-23, verbatim: "Catch-up step 1
+on P3, one switch at a time under the 2D rule: the v0.2.17 defaults still pinned off (Q80_ROWS1, EXP_MODE=8, CPU prompt
+share/VNNI, ...), plus any v0.2.19/v0.2.20 sm_120 switch that already exists in P3's code. Exact ones get a served A/B; others go
+through NLL + KL first. Results only; adopt nothing." Written by work/r26/gate-p3cu/scratch/make_gatep3cu.py from the reviewed
+gate 2D-v17 (work/r26/gate-0217s2d/gate0217s2d_rules.py, every edit counted there): its machinery, its exact7 rule with the
+control after a difference, its decode rule (gate 2B's 4 v 4 on the seeded six, the adjusted metric, its guards, the strict
+FASTER rule at slopes 2.3 / 3.03 / 4.2) and its prompt rows (2B's short part, 2D's cold 16k method). NINE GAPS, each ONE ARM
+judged ON ITS OWN against P3 (results/r26/port0217/r26-port0217-p3.json on engine-r26p0217s2 f078f2684360: the fork ON,
+STRATA_POOL_DEP=1, every other v0.2.17 default pinned off), each later part refused until the earlier part's verdict exists, in
+the order of the desk notes' expected value (results/r26/UPSTREAM-0220-DESK-1123.md item 3 and 7, Karl 11-23 14:55; RUN-ORDER):
+  CU-c1 (c1)  PF = P3 with STRATA_LFUSE=1                                   a DECODE switch   tag letter F
+  CU-c2 (c2)  PC = P3 with STRATA_PLE_COMPACT=1 + STRATA_PLE_COPY_STREAM=1    a PROMPT switch   tag letter C
+  CU-c3 (c3)  PS = P3 with STRATA_DEQUANT_SIDE=1                            a PROMPT switch   tag letter S
+  CU-c4 (c4)  PQ = P3 with STRATA_Q80_ROWS1=1        (P3 pins 0)            a DECODE switch   tag letter Q
+  CU-c5 (c5)  PU = P3 with STRATA_QFUSE=1                                   a DECODE switch   tag letter U
+  CU-c6 (c6)  PK = P3 without STRATA_NO_KQ512        (P3 pins 1)            a PROMPT switch   tag letter K
+  CU-c7 (c7)  PT = P3 without STRATA_SPLIT_CPU_SHARE (P3 pins 0)            a PROMPT switch   tag letter T
+  CU-c8 (c8)  PJ = P3 with STRATA_PF_FUSED_KQ=1                             a PROMPT switch   tag letter J
+  CU-c9 (c9)  PL = P3 with STRATA_L2_PF=1            (P3 pins 0)            a DECODE switch   tag letter L
+The values are upstream's own (the v0.2.19 / v0.2.20 sm_120 table, engine/src/core/nv_defaults.cpp at v0.2.19:96-111 /
+v0.2.20:111-128, and v0.2.17's defaults). None applies by itself on this PC (mixed cards; STRATA_DEFAULTS=026). NOT PRICED HERE
+(RUN-ORDER says why, each): STRATA_EXP_MODE=8 (2D-v17-3 on P2: -41 %), the link-aware CPU prompt share and
+STRATA_PREFILL_CPU_SHARE_NT=32 (not exact by their own code: rows move between the CPU and the GPU -> the NLL + KL rule first),
+--short-read 16 (exact7 cannot test it: the CLI never reads it; 2D-v17-6's served logprobs differed), STRATA_SIDE_MIXER=2 (P3's
+already), STRATA_PREFILL_NVFP4 (the NVFP4 path: not this pack), STRATA_VERIFY_DEVICE_HITS (not in P3's code; cards over 16 GiB).
+The driver: work/r26/gate-p3cu/gap-gatep3cu.sh PART (started by gate-start.sh); the configs: make_configsp3cu.py; the prompt
+client: prompt_client.py (gate 2B's reviewed client, byte for byte); the decode client: work/r23/confirm-0213/confirm_client.py
+(the seeded six). Written down BEFORE any run; the driver freezes this text (and the sha256 of every file the gap runs) into the
+gate's rules.txt before the gap opens; `decide` flags a later change. RESULTS ONLY: 8080 stays the daily, nothing switches,
+nothing is adopted; every verdict is a measurement reported to Karl.
+
+WHAT EACH SWITCH DOES (read 11-23 in P3's source, strata-r26p0217 at 351f41343):
+  STRATA_LFUSE (core/verify.cpp:121 g_lfuse, "1" on; acts at verify.cpp:1502: a decode / verify batch of 2-8 rows with the native
+    MoE combine) - the shared expert's gate and up in one launch and the KV q8 append fused ("bitwise the two calls", upstream's
+    shared_expert.cu). NOTE: v0.2.17's 301a45265 changed the gated shared-expert combine's rounding under STRATA_LFUSE only
+    (REBASE-0217.md: "changes that move bits but not on our path") - so exact7 may well say NOT EXACT here. No line of its own.
+  STRATA_PLE_COMPACT + STRATA_PLE_COPY_STREAM (prefill/prefill.cpp:285-295, each "1" on) - the prompt chunk's PLE rows go up raw
+    and are dequantized on the device ("the same floats as the host dequant, 7x fewer bytes over PCIe"); with PLE_COMPACT the raw
+    rows go up on a stream of their own ("the same bytes and kernels"). One feature, priced as the pair (Karl 11-23 14:55: "PLE_COMPACT
+    + COPY_STREAM"; COPY_STREAM does nothing without COMPACT). No line of its own.
+  STRATA_DEQUANT_SIDE (prefill/gemm.cu:665; prefill/gemm.hpp:70-72) - the prompt path's dense-weight dequant on a side stream into
+    a second scratch, "events order every write and read of each scratch, so the products are the serial form's, bit for bit".
+  STRATA_Q80_ROWS1 (kernels/cuda/native_mmvq.cu:1384) - the one-row-per-block Q8_0 dense matvec on the 12.0 card; this pack has one
+    Q8_0 dense tensor (blk.47.ffn_down_shexp); 2D-v17-2 on P2: 7/7, -0.1 % (within noise).
+  STRATA_QFUSE (core/verify.cpp:316, atoi != 0 on) - the HC read also writes the mixer's q8_1 image; `fused_gr_check` bit for bit;
+    expected NEGATIVE here (v0.2.20 #6583 took it out of the sm_86 / sm_89 tables: it overrides GR_UP75 and disables the 1-token
+    self_commit, about -5 % on partial-VRAM decode).
+  STRATA_NO_KQ512 removed (kernels/cpu/native_expert.cpp:661 / :781: on unless set) - the AVX-512 VNNI rows for Q4_K gate/up and
+    Q5_1 / Q8_0 down experts of 8+ tokens. This pack has none (IQ3_XXS / IQ3_S / IQ2_S / IQ4_XS gate/up, IQ4_NL / Q2_0 down): inert
+    by the code; priced because Karl named it ("CPU prompt share/VNNI").
+  STRATA_SPLIT_CPU_SHARE removed (program/generate.cpp:11867, share_rules.hpp split_share_env_of) - a two-card LAYER SPLIT arms the
+    CPU prompt share; our helper card is no layer split: inert by the code.
+  STRATA_PF_FUSED_KQ=1 (prefill/moe_fused_iq.cu:2881 / :2924 / :2993) - the fused prompt kernels for K-quant experts: inert (the
+    pack has no K-quant expert).
+  STRATA_L2_PF (core/verify.cpp:1531, atoi, 0 = off) - the next layer's dense weights prefetched into L2 while a decode window waits
+    for the CPU experts; it prints "strata: STRATA_L2_PF=1: next-layer dense-weight L2 prefetch ..." (the proof: sl_, acted_e7);
+    2D-v17-1 on P2: 7/7, -4.1 / -4.2 / -4.5 %; v0.2.20 made it opt-in on sm_120 (#6431: 8-12 % slower on 5080 / 5090).
+
+THE BUILDS AND THE CONFIGS (before the gap; a failure is a hard refusal unless noted):
+  build_p3 / build8 / buildopts  engine-r26p0217s2 = its SHA256 file = strata-r26p0217/build-r26/strata, SOURCE "v0.2.17 + 39
+             commits (branch r26-port0217 HEAD)", 39 commits on v0.2.17, the tree clean, its configure log's 8-row windows, no
+             STRATA_MMQ, STRATA_OWN_CPU_QUANT=OFF; AND the binary's sha = P3's engine (f078f2684360)
+  cfg        make_configsp3cu.py make + check (P3's file = make_p3.py's output from P2; P3 = 2B's served recipe on it, P3H = the
+             identity gate's CLI recipe on it; THE ONLY CHANGE, key by key)
+  pins / pins_p3 / pins_p3h   PINS3 at P3's values (the identity gate's list: 2A's 27 + v0.2.17's eight with STRATA_GR_FORK=1 and
+             STRATA_POOL_DEP=1, and the 4 keys) on r26-port0217-p3.json, P3.json and P3H.json
+  pins_arm / pins_armh        the same on the arm's served and CLI configs with the part's one exception (its keys at the arm's
+             values, or unset)
+  client_ok  prompt_client.py = gate 2B's reviewed client (sha256 0df9e38709ce) byte for byte
+  reqplan    (decode parts) confirm0213_rules.py plan: the seeded six (a refusal if not made)
+  promptplan (prompt parts) the 16k cold text = stage 1's stored plan (results/r25/gate-0216s1/coldplan.json); 12 short prompts, 8
+             counted, each under 1,024 tokens and its own text; the follow-ups 4, 3 counted (2B's check, for 16k)
+  prev_first (c2-c9) the part before wrote its verdict (results/r26/gate-p3cu-c{N-1}/verdict.txt): one at a time, in order
+STEP 1 EXACT7 at pin 2500 (bringup/lib/exact7.sh, port0211_rules.py e7gate), every item's engine checked as it starts (envcli
+  --mode e7 --kill: env_LABEL_e7) - gate 2D's machinery, with THE REFERENCE TAKEN IN THE SAME GAP (no stored exact7 of P3 exists):
+  e7_ref     P3H's exact7 first (label <stamp>-p3r): PASS = the run ran clean (its env checked, no foreign GPU user, no swap, every
+             item wrote its output); else NOT DECIDED (no reference: the arm's run is not judged). P3H = stage 1's PH form (the
+             port's CLI form with the fork on: "exact7: the port repeats itself" PASS, results/r25/STAGE1-RESULT-1119.md)
+  e7_arm     the arm's CLI form (XH) vs that reference (REF=<stamp>-p3r): PASS = 7/7 identical with slots MATCHED; FAIL = fewer at
+             MATCHED slots; slots not MATCHED = NOT DECIDED (the 10-22 slot-pin rule); a run whose items did not all write an
+             output (rc_e7LABEL) or that was left out = NOT DECIDED
+  e7_ctl     ONLY WHEN e7_arm FAILED at matched slots after a clean run: P3H again vs the same reference in this gap. PASS = P3
+             repeats itself, so the difference is the switch's -> NOT EXACT; FAIL = it does not -> NOT DECIDED (a FLAG); not run
+             (the deadline) -> NOT DECIDED
+  guards     "strata patch guards: 7 checked, 0 off" in the arm's x-math (REQUIRED)
+  acted_e7   (REQUIRED for c9; the others print no line of their own, their proof is envcli / armenv) c9: the L2_PF line in at
+             least one of the arm's 7 items' logs
+THE SPEED PART RUNS ONLY AFTER EXACT (Karl 11-23: "Exact ones get a served A/B; others go through NLL + KL first"): e7_arm PASS ->
+  step 2; NOT EXACT -> no speed part, the verdict "NOT EXACT - goes through NLL + KL first"; exactness NOT DECIDED -> no speed part,
+  the verdict NOT DECIDED (exactness). The driver writes speed_part INFO ("ran" / "skipped: ..."); a skipped speed part drops the
+  served-start checks (lost_answers, lossless_P / _X, cont_P / _X, admits, the start lines) from the REQUIRED list - nothing served.
+STEP 2, DECODE PARTS (c1 c4 c5 c9): P3 vs the arm - GATE 2B'S DECODE, UNCHANGED IN METHOD: 8 fresh test servers
+  P1 X2 X3 P4 P5 X6 X7 P8 (the letter the arm, the digit the start's place), each confirm_client.py --set main (the seeded six:
+  think-s1, code-s1, W3-s1, R1-s1, R4-s1, R4-s2). Per start t = generated / windows and m = generated ms / windows over its
+  engine runs (r24_rules.py start_stats); adjusted time = m - SLOPE x (t - P3's mean t); adjusted tok/s = 1000 x P3's mean t /
+  the mean adjusted time; noise = max(the larger half-range, 2 SE of the difference from the pooled per-start sd - at least the
+  fit's 0.29 % -, the 0.3 % floor) (r24's ADJ). THE TWO GUARDS (r24's): (1) acceptance - mean tokens per window beyond 2 SE with
+  the per-start sd at least 3.15 % -> NOT DECIDED; (2) the window-width mix at equal acceptance beyond 2 SE with sd at least
+  0.33 % -> JUDGED ON RAW tok/s (the speed rule with a 1.6 % floor). Each slope's word: BETTER / WITHIN NOISE / SLOWER.
+  THE STRICT "FASTER" RULE (gate 2D's, copied):
+    FASTER        BETTER at 2.3, 3.03 AND 4.2 (judged raw: raw BETTER), both guards ok
+    SLOWER        SLOWER at every slope (judged raw: raw SLOWER)
+    WITHIN NOISE  no slope SLOWER and not all BETTER
+    NOT DECIDED   SLOWER at some slopes only (the verdict depends on the slope: Karl 11-18, it must hold for every slope), the
+                  acceptance guard tripped, or fewer than 4 counted starts a side
+  (INFO) whether the looser form would hold (no slope SLOWER and BETTER at 3.03), and r24's net FLAG.
+  admits (REQUIRED, judged in decide as 2B's admits_P2) every counted decode start's "fetch: N admissions in W windows" lines
+  sum to N > 0 (both arms); cont_P / cont_X (REQUIRED) the answer_room continuations in each arm's decode starts: >= 1, all resumed
+  (work/r22/gap9_verdicts.py cont). WORK PER REQUEST (INFO, 2B's).
+STEP 2, PROMPT PARTS (c2 c3 c6 c7 c8): THE SHORT-PROMPT ROWS AND COLD 16K, P3 vs the arm (2D-v17-5's two rows, unchanged in method):
+  SHORT - GATE 2B'S SHORT PART: 6 fresh test servers (3 passes, P X / X P / P X), each 12 cold prompts of ~300 / 500 / 700 / 900
+    tokens (prompt_client.py --short: round 0 uncounted, rounds 1-2 counted = 8); the 11-07 amendment (the chat-cache save before
+    each new conversation excluded from both numbers); per start the mean net TTFT of its 8 counted prompts and its engine prompt
+    tok/s; noise = 2B's rel_noise with its 2 % floor; the arms' summed prompt tokens within 2 %.
+  COLD 16K - GATE 2D'S COLD METHOD AT 16K: 8 fresh test servers, 4 passes in turned order (P then X on odd passes, X then P on
+    even), each the 16k cold prompt (stage 1's text and needle) then 2B's 4 follow-ups (INFO); per start the engine's prompt tok/s
+    and the client's TTFT; 2B's counting; noise with the 1 % floor; token counts within 2 %.
+  Each row: FASTER = TTFT below P3's beyond noise AND prompt tok/s above beyond noise (gate 2D's strict form, both measures);
+  SLOWER = either beyond noise the wrong way (named); WITHIN NOISE otherwise; NOT DECIDED = fewer than 2 counted starts a side,
+  or the work differs. THE PROMPT SPEED RULE: 2D-v17-5's rule with its two rows made symmetric (the one rule choice of this gate,
+  said plainly: v5's share acted on short chunks only, so v5 asked SHORT FASTER and COLD 16K not slower; these switches act on
+  every prompt chunk - the PLE rows, the dense dequant, the CPU expert rows -, so either row may carry the gain): FASTER = one row
+  FASTER and the other FASTER or WITHIN NOISE; SLOWER = either row SLOWER (named); WITHIN NOISE = both rows WITHIN NOISE; NOT
+  DECIDED = a row not decided.
+  NEEDLES (INFO, 2B's / 2D's): every answer checked; the arm wrong more often than P3 -> a FLAG. WARM 16K (INFO, 2D's).
+START LINES ON EVERY COUNTED START (REQUIRED via startlines_all when the speed part ran; 2B's rule + the arm): all five of
+  port0211's wanted lines (the v2 line among them), none of the unwanted, THE FORK ON (STRATA_GR_FORK=1) and v2 1 in the engine's
+  and the server's environment as it served (armenv --dump); AND the part's keys in that environment (engine and server) as the
+  start's arm has them (P: P3's values; the arm: its value, or unset); c9: the L2_PF line on every arm start, none on a P3 start.
+AFTER THE GAP (CPU, when the speed part ran): lost_answers (#3961's line in no counted start's server log), lossless_P /
+  lossless_X (patchtest.sh lossless on each arm's config and its counted starts' engine-log slices) - REQUIRED.
+
+START GATES (every server start, every CLI job; 2D's rule): env_TAG (port0211_rules.py envcheck --ngpu 2 --pins on a served
+start; envcli on a CLI job), fenv_TAG (this file's armenv: one engine of the binary's sha, the fetch / instrumentation / fork /
+v2 / v0.2.17 / share keys as configured in the engine and its server, the parent's --config), line_TAG (the fetch=2 start line,
+only when the start served), fatal_TAG: a FAIL = FAIL (named). foreign_ / void_ / swap_ (THE STANDING SWAP RULE, Karl 10-26 /
+10-27, as work/ds41/tune/tunearm.sh applies it: an engine of this gate with VmSwap > 0, or swap-ins in 5 samples in a row (2 s
+apart) while swap use is not falling adding up to >= 4 MB, or swap-outs in 5 samples in a row adding up to >= 4 MB after the
+step's first swap-out episode (a new episode after >= 30 s without swap-outs; the first one is logged only, info_swap_TAG) /
+rc_ / timeout_ / mem_ (MemAvailable < 12 GB on 2 polls in a row): the start or run is LEFT OUT -> NOT DECIDED where it was
+needed (named). THE KERNEL-ERROR STOP as 2D: every gate inside the stop's window or of the step it names is "seen at the stop"
+(NOT DECIDED, stopped first), never a FAIL reason.
+
+THE EXACTNESS VERDICT: EXACT = e7_ref PASS and e7_arm PASS (7/7 at matched slots against P3H's exact7 in the same gap). NOT EXACT
+= e7_arm FAIL at matched slots with e7_ctl PASS. Otherwise NOT DECIDED (named). THE BASIS, named in the result text: exact7's
+seven items (four short prompts with their decode, x-p2000 / x-32k / x-112k: the prompt path, K/V streaming past 32,768 cells,
+and their decode) at pin 2500, against P3H's exact7 in the same gap; long40 is not part of this gate (2D's form).
+
+THE RESULT (verdict.txt, six lines; decision.txt / .json; result-line.txt). RESULTS ONLY (Karl 11-23: "adopt nothing"): no line
+says adoptable. Line 1, in this order:
+  CU-cN FAIL (named)                          a REQUIRED check or a start gate failed (the measurement may not be the arm's)
+  CU-cN ARM: NOT EXACT - goes through NLL + KL first   the exactness decided NOT EXACT (no speed part ran)
+  CU-cN NOT DECIDED (named)                   a REQUIRED check, the exactness or the speed not decided, a start left out, a stop
+  CU-cN ARM: EXACT, SLOWER AT ...             the speed SLOWER (named)
+  CU-cN ARM: EXACT, FASTER ...                every REQUIRED check passed, EXACT, FASTER, no FLAG on the arm
+  CU-cN ARM: EXACT, FASTER AS MEASURED - but a FLAG on ARM ...   EXACT and FASTER with a FLAG on the arm (for review)
+  CU-cN ARM: EXACT, WITHIN NOISE AT ...       otherwise
+  Lines 2-6: EXACTNESS (the verdict, exact7 and its basis) / DECODE (decode parts: the decision and the word at each slope) or
+  SHORT and COLD 16K (prompt parts), or "SPEED NOT MEASURED" when the speed part did not run / WORK (decode, INFO) or NEEDLES
+  (prompt, INFO) / PROMPTS NOT MEASURED (decode) or DECODE NOT MEASURED (prompt) / RESULTS ONLY - NOTHING ADOPTED, NOTHING
+  SWITCHES.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19):
+  pins CONFIG [--part P] / armenv EXE CONFIG --sha S [--dump F] [--mock-env F] / client FILE
+  promptplan OUT / window MINUTES / acted PROF LABEL --part P / e7outs PROF LABEL / startlines STARTLOG [SERVERLOG...] --env F
+  --letter L --part P / decode OUTDIR --part P / prompts OUTDIR --part P / rules OUT / decide OUTDIR --part P / selftest
+  (every gate subcommand also takes --gate --gates). (2D's v6 subcommands - srplan, sread, fzneed, fzline, refs - stay in the file,
+  unused: no part of this gate calls them.)
+
+The files this gate runs, imports or reads as configs, references and switch sources (sha256, first 16 hex, at the freeze):
+  work/r26/gate-p3cu/gap-gatep3cu.sh c53e776fc26fe25b
+  work/r26/gate-p3cu/gatep3cu_rules.py 9c8c2eff621957bd
+  work/r26/gate-p3cu/make_configsp3cu.py 6025d7ed244ef225
+  work/r26/gate-p3cu/prompt_client.py 0df9e38709ce830c
+  work/r26/gate-p3cu/gate-start.sh cecadc364566eb02
+  work/r25/gate-0216s2b/prompt_client.py 0df9e38709ce830c
+  work/r25/gate-0216s2b/gate0216s2b_rules.py 46d57e0338cbee80
+  work/r25/gate-0216s2d/gate0216s2d_rules.py 22ccf932663ba0a4
+  work/r25/gate-0216s2b/make_configs0216s2b.py c57cefcf00748f6d
+  work/r26/gate-0217id/make_configs0217id.py 1b54c7ecce5c7408
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r24/gaps/r24_rules.py fd0e6ef0b75b1db7
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/basalt_rules.py 5fb44880d107f797
+  work/r23/basalt_fix_rules.py 57e084be7983d644
+  work/r23/sampled-qwen/sq.py 477ca403318425fe
+  work/r23/confirm-0213/confirm0213_rules.py d256719406fa9da5
+  work/r23/confirm-0213/confirm_client.py ed7535323dbe7c7a
+  bringup/lib/exact7.sh f00520ecd4cf9a5a
+  bringup/lib/run.sh 310c36dcd1ef3945
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/guard.py 77992eb71027afb5
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/lib/p0_table.py 88895e273abb65e8
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/gap9_verdicts.py 578dd45559432581
+  work/r22/port_gap4.sh 6a7dfd269dc79ac2
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  results/r26/port/build-r26p0217.sh 3e5c17336fb79fd7
+  results/r25/port0216/r25-port0216-s2.json 626c7496d649a2c0
+  results/r26/port0217/r26-port0217-s2.json 47886f3a099fd3c5
+  results/r26/port0217/r26-port0217-p3.json 70b7a1133538ec8d
+  work/r26/gate-0217p3f/make_configs0217p3f.py 3c38a8b20ab4a559
+  work/r26/p3/make_p3.py 634e3bbcc6caa32b
+  results/r25/gate-0216s1/coldplan.json 6d688d1d4c28a5ea
+  work/r26/gate-p3cu/sr_client.py f913a580aa263166
+  strata-r26p0217/terminal/tools/strata_tokenizer.py 847b510673945008
+  strata-r26p0217/engine/src/core/nv_defaults.cpp 4c35843691006ca8
+  strata-r26p0217/engine/src/core/verify.cpp 27229c6b2ba7008f
+  strata-r26p0217/engine/src/kernels/cuda/native_mmvq.cu e91658e176d8c9e4
+  strata-r26p0217/engine/src/prefill/prefill.cpp 3f05092034ddfdcc
+  strata-r26p0217/engine/src/prefill/gemm.cu aad3618224d4d440
+  strata-r26p0217/engine/include/strata/prefill/gemm.hpp 9ebe4c5c4faed553
+  strata-r26p0217/engine/src/kernels/cpu/native_expert.cpp e6fd712ec6c69bb0
+  strata-r26p0217/engine/src/program/generate.cpp 136363070826c640
+  strata-r26p0217/engine/include/strata/prefill/share_rules.hpp aa6558e267441ec1
+  strata-r26p0217/engine/src/prefill/moe_fused_iq.cu 6a59d2a5da4e7fed

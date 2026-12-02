@@ -1,0 +1,195 @@
+gate0217s2c_rules.py - r26 (written 2026-11-20 at the desk, NOT RUN on gate data; only its selftest ran, on stored and
+synthetic data): GATE 2C-SERVE ON THE PORT REBASED ONTO v0.2.17 (results/r26/REBASE-0217.md 4.1; results/r26/GATE-0217-2C-2D.md),
+written from the reviewed work/r25/gate-0216s2c/gate0216s2c_rules.py (run 2's form) by work/r26/gate-0217s2c/scratch/
+make_gate0217s2c.py, every change counted there: P2 = r26-port0217-s2.json on engine-r26p0217s2 and strata-r26p0217/terminal;
+PINS3 (the identity gate's: 2A's 27 + v0.2.17's eight); #6120's repeat probe undrep_TP / undrep_case (PART 2); reader_src
+(PART 6: the reused reader is v0.2.17's own). The r25 text, renamed:
+THE v0.2.17 PORT'S GATE 2C-SERVE (results/r25/GATE-2C-PLAN-1120.md parts 1-6; results/r25/GATE-2C-1120.md;
+the Qwen4 shape parity, part 7, is its own gate: work/r25/gate-0216s2s/). A MEASUREMENT GATE: per part PASS / FAIL / NOT
+DECIDED; nothing it says switches anything. The arms (make_configs0217s2c.py, at run time into OUTDIR/configs):
+  TB  the daily's test form + its model guard key (configs/P028x.json on engine-r23afetch 153ce47d3ef0)
+  TP  P2's test form + its guard key (results/r26/port0217/r26-port0217-s2.json on engine-r26p0217s2: STRATA_GR_FORK=0,
+      STRATA_PREFILL_V2=1, "undeclared_tool_calls": "call", "tool_markup_retry": false, every v0.2.17 default pinned off)
+  SP  P2 as written (its served form: --vision with the daily's mtmd reader engine-r22p021/strata-vision, the fallback and guard
+      keys)
+  SV  SP with vision.exe = v0.2.17's own reader (engine-r25p0216vision/strata-vision; work/r25/gate-0216s2c/build-vision0216.sh:
+      REUSED - no input of the reader changed between v0.2.16 and v0.2.17 or between the two port branches: reader_src)
+The driver: work/r26/gate-0217s2c/gap-gate0217s2c.sh (gate 2B's machinery, copied: work/r25/gate-0216s2b/); the clients:
+serve_client.py (undeclared probe, guard, keep), pic_client.py (pictures), work/r22/toolrecovery/toolrecovery_live.py (the live
+tool-call test), work/r23/confirm-0213/confirm_client.py (the seeded six). Written down BEFORE any run; the driver freezes this
+text (and the sha256 of every file the gap runs) into the gate's rules.txt before the gap opens; `decide` flags a later change.
+NOTHING SWITCHES: 8080 stays the daily.
+
+0 BEFORE THE GAP (no GPU; REQUIRED unless INFO; a failure of build_p2 / build8 / buildopts / cfg / pins* is a refusal):
+  build_p2 / build8 / buildopts   gate 2B's (engine-r26p0217s2 = the recorded build of r26-port0217 at HEAD, 39 commits, the
+             tree clean; 8-row windows; no STRATA_MMQ line, STRATA_OWN_CPU_QUANT=OFF)
+  cfg        make_configs0217s2c.py make + check (TB / TP / SP / SV their recipes; SV not made while the reader is not built)
+  pins / pins_tp / pins_sp (/ pins_sv)   PINS3 (the identity gate's: 2A's 27 pins + v0.2.17's eight - STRATA_L2_PF /
+             Q80_ROWS1 / EXP_MODE / POOL_DEP / PREFILL_CPU_SHARE_AUTO / SPLIT_CPU_SHARE = 0, STRATA_NO_KQ512=1, --short-read 64 -
+             and the 4 keys) on r26-port0217-s2.json and on the gate's P2 arms
+PART 1  THE SERVE SUITE AND FENCE4 (CPU, 8080 serving; stage 1's form, work/r25/gate-0216s1/gap-gate0216s1.sh's suite() and fence4):
+  servesuite the port's full serve suite (unittest discover -s strata-r26p0217/terminal/serve -t terminal, node first on PATH,
+             nice 19, CUDA_VISIBLE_DEVICES empty): PASS = a "Ran N tests" line and 0 FAIL / ERROR (the plan's rule; stage 1:
+             1,950 / 0; the desk 11-19 with the undeclared rule: 1,997 / 0). Stock v0.2.17's suite is not run (the rule has no
+             baseline).
+  keep_live / thinking_hold / undecl_tests   stage 1's named-module rule (copied) on test_keep_live, test_thinking_hold and
+             test_undeclared_calls (the strict rule's 47 unit tests): each ran, none failed, not all skipped
+  fence4     port0211_rules.py fence4 on strata-r26p0217/terminal (stage 1's): PASS
+  node       (INFO) node --check terminal/serve/web/app.js
+PART 2  THE LIVE TOOL-CALL TEST (GPU, served starts TB and TP; the form of work/r22/gap16-toolcalls.sh):
+  toolcalls  toolrecovery_live.py (27 prompts x 2, the same seeds per prompt and repeat) on TB and TP; g16's rule: TP's
+             responses with a spurious call <= TB's AND with a lost call <= TB's, the same number of responses, no errors
+  undecl_TP  THE STRICT RULE LIVE (DESIGNED HERE - no earlier live probe exists): serve_client.py undecl (6 requests for an
+             undeclared tool written in the template's form, 4 for a declared one). PASS = >= 1 undeclared call out as a call
+             (its name as written, its argument right), 0 of them back as text (LOST), >= 1 declared call, 0 declared LOST, 0
+             errors, and the server's own count agrees: strata:tool_calls_undeclared_total rose by the undeclared calls and the
+             server log's "went out as call(s)" lines IN THE PROBE'S OWN SLICE of that log (its byte range, recorded by the
+             client) sum to them. Call markup left as text is classified WITH THE ARM'S OWN PARSER (re-review 11-20): its
+             config's server tree's serve/frontend.py (loaded read-only, as gate 2A's renderer loads a tree) - the server's
+             OutputParser with the server's settings for this request (the request's tools, recover = the config's
+             tool_call_recovery, declared_only, undeclared_calls on: the probe sends tools, no stop strings, no forced
+             tool_choice) fed the reply's text, then finish(the reply's finish reason), which holds the stop-turns-only
+             condition (_settle_undeclared); strict_call_end names the INFO kind. LOST = the arm's own parser makes that text
+             a call, but the server sent it as text: FAIL. INFO, the correct reading: STRICT NOT STOP (a strict-form block on
+             a turn that did not end on a stop), STRICT NO CALL (a strict-form block the parser still reads as text),
+             MALFORMED (no block in the strict form). (A strict-form call followed by more text on a stop turn IS a call on
+             both trees - their OutputParser sends the call and the prose as content, test_undeclared_calls.py
+             test_the_same_events_as_a_declared_call - so left as text it is LOST.) FAIL = a LOST, an error, or a count that
+             disagrees. NOT DECIDED = the model wrote no undeclared call (0 CALL and 0 LOST) or no declared one, or the arm's
+             parser could not be loaded. BAD ARGS / WRONG TOOL / NO CALL and the INFO kinds are the model's.
+  toolcalls_repeat (INFO ONLY, run 1 11-20; never part of the verdict) every case (prompt id, repeat) that came out LOST /
+             LOST? on either arm is asked REPEAT_N (4) more times on BOTH arms (serve_client.py repeat: the same request, new
+             seeds); the counts per arm and per case, so a later reader can tell chance from a systematic loss. (rr4 11-20)
+             The repeat runs ONLY in two starts of its own after SV - TRB (TB.json, the daily) and TRP (TP.json, the port), each
+             asking every case 4 times, each with its own ST_MIN / ST_LIM, each started only when a case is left and its time
+             fits (skip_TRB / skip_TRP INFO otherwise) - never inside the TB / TP starts, so it takes no time and no log slice
+             from the live test (TRP is no P2 start: outside startlines / lossless / lost_answers / srvpins). TRB's and TRP's
+             start gates (env_ / fenv_ / line_ / fatal_ / rc_ / timeout_ / ...) are INFO: they never change a part (a kernel
+             stop during either is still the gap's stop).
+  undecl_TB  (INFO, "as on the daily") the same probe on TB (the daily runs the same strict rule, bdf2795c9); a FLAG when TB
+             and TP differ in state
+  undrep_TP  #6120 (DESIGNED HERE; Karl accepted 11-20: "a repeated undeclared call keeps going out as a call"): v0.2.17 no
+             longer declares a name from the history when every call of it was REFUSED by the client (server_parts/http_api.py
+             _history_call_names / _refusal: "unknown tool", "no such tool", ...), where v0.2.16's #4663 did. serve_client.py undrep:
+             6 requests (3 order codes x streamed / not), each a conversation in which the model called lookup_order, the client
+             answered "Error: unknown tool lookup_order", and the user asks for the same call again. PASS = >= 1 repeated call out
+             as a call (the name as written, the argument right), 0 of them back as text (LOST, classified with the arm's own parser
+             as undecl_TP is), 0 errors, and the server counted them AS UNDECLARED: strata:tool_calls_undeclared_total rose by the
+             calls and the "went out as call(s)" lines in the probe's own slice of the server log sum to them (the refused name was
+             not declared again: v0.2.17's #6120 reading, our strict rule acting on the retry). FAIL = a LOST, an error, or a count
+             that disagrees (a rise below the calls = the name was declared from the history again: v0.2.16's #4663 reading on
+             the port). NOT DECIDED = the model never repeated the call, or the arm's parser could not be loaded.
+  undrep_case (desk, CPU, before the gap; REQUIRED) the probe's request IS #6120's case on the port: TP's config's server tree's
+             own with_history_tools (serve/server_parts/http_api.py, its four functions and _REFUSAL taken out with ast and run
+             alone - the module itself is not imported) leaves lookup_order out of the declared tools for each of the 6 requests,
+             and keeps it for the same request whose tool answer is a result, not a refusal (the control: the history rule is
+             live in that tree). undrep_case_TB (INFO): the daily's tree (strata-r22p028x has no with_history_tools: nothing is
+             declared from a history there, so the name is undeclared on the daily too).
+  undrep_TB  (INFO, "as on the daily") the same probe on TB; a FLAG when TB and TP differ in state
+  Not live here (the tool-markup retry is pinned off): stock v0.2.17's "call" means #4622's looser reading; a stock-vs-port
+  difference there is by design (the undeclared review's LOW).
+PART 3  THE MISMATCH GUARD (GPU; work/r23/gap-u-adopt.sh's served check, work/r23/u_adopt.py served(), copied):
+  guard_TP / guard_SP   a request naming deepseek-v4.1-flash -> HTTP 400 with "DeepSeek isn't running"; one chat naming
+             the served model -> 200 with tokens. PASS = both on each (as on the daily: guard_TB, INFO; a FLAG if TB fails)
+PART 4  THE SERVER-PROCESS PINS:
+  srvpins_TP / srvpins_SP (/ srvpins_SV)   the served start's SERVER process (the engine's parent server.py) has
+             STRATA_STREAM_WRITE_TIMEOUT_S=0 and STRATA_BLOCKING_CONSOLE=1 in its /proc environment (armenv --dump)
+  launcher   (desk, read only) the 8080 path would carry them at a switch: strata-ensure.sh starts bringup/lib/phase_end.sh
+             ondemand keep -> ./switch-model.sh strata (its STRATA_CONFIG default, configs/P028x.json) -> run-strata.sh start,
+             whose `mapfile -t envs` line prints every key of the config's "env" and whose `setsid nohup env "${envs[@]}"` starts
+             server.py with them; nothing on that path unsets a STRATA_ key or starts with env -i; the same one-line extraction on
+             P2's config yields both pins; the port's server.py reads both from os.environ. INFO: the config's fallback (started
+             by run-strata.sh when the 4060 Ti is short of memory) and whether it carries them. (Review 11-20, LOW 3, kept as is:
+             a TEXT check of the scripts - it reproduces run-strata.sh's env extraction on the config but starts nothing; the
+             live half is srvpins on the gate's own P2 starts.)
+PART 5  KEEP=1'S ENGINE HALF (GPU, SP; DESIGNED HERE beside stage 1's continuation check):
+  main_SP    (run 1, 11-20) the seeded six's own records (confirm_client.py --set main, RQ/SP/rec.jsonl): every planned
+             request has a record; FAIL = a record with an error (or finish "error", the lost-answer line), an eng_why (its
+             engine stats line(s) not seen) or no eng_off (no engine-log slice). Records without ids are INFO: SP runs P2 as
+             written, without STRATA_DEBUG, so the server writes no raw-ids line and confirm_client.py ends rc 1 for that
+             alone - SP's chain no longer fails on it (the client's own rc is recorded in client-rc.txt; a refusal, rc 2, or a
+             crash still ends the chain rc 1: the start left out). NOT DECIDED = fewer records than planned.
+  cont_SP    stage 1's check (work/r22/gap9_verdicts.py cont) on SP's engine-log slice after the seeded six
+             (confirm_client.py --set main) and the probe: >= 1 continuation, all resumed (read <= 64 tokens)
+  keep_SP    serve_client.py keep: K1 (a one-shot call under a 64-token thinking budget) is continued by the server's wrap-up:
+             two stats lines, the second a continuation reading <= 64 tokens, no drop line between them; K2 (budget 8,
+             max_tokens 16: the wrap-up does not fit, none is sent) one stats line; K3 (another request) carries EXACTLY ONE
+             "the kept one-shot session (keep=1) was not continued: dropped" line before its stats line. FAIL = K1's
+             continuation re-read (> 64) or was dropped first, or K3 without (or with more than one) drop line. NOT DECIDED =
+             K1 not continued (the thinking ended before the budget), K2 in two passes (the wrap-up fit), or a request failed.
+PART 6  PICTURES (the readers on the CPU; DESIGNED HERE from round 22's picture test, work/r22/pic_budget.py's pictures,
+  prompts and scoring):
+  reader_src (before the gap; REQUIRED) the reused reader engine-r25p0216vision/strata-vision IS v0.2.17's own: its SOURCE names
+             r25-port0216 981f2ab47, and every input of its build (terminal/tools/vision, engine/third_party/stb,
+             engine/include/strata/core/kpack_path.hpp) is byte-identical at r26-port0217 HEAD (git diff empty). Not shown -> NOT
+             DECIDED (build the reader from the r26 tree); not built -> INFO (SV not made: pictures NOT DECIDED).
+  pic_cpu    (CPU, before the gap) pic_client.py cpu: both readers alone, the same two pictures: PASS = each reads both (OK
+             lines); INFO: tokens / grid, the reader's ms per picture (first; median of 2 repeats; the order OLD NEW NEW OLD), the
+             embeddings' cosine (upstream's compare_towers.py numbers), the peak RSS. FAIL = v0.2.17's reader does not read a
+             picture; NOT DECIDED = it is not built, or the daily's reader fails.
+  pic_answers (GPU, SP then SV) pic_client.py ask: the 4K screenshot described twice and transcribed twice (scored against
+             truth.json by pic_budget.score), the terminal screenshot described once. An arm is RIGHT when both transcriptions
+             read the table exactly (13/13 rows, 65/65 fields; the log lines are INFO: the daily read 3/6 on 10-21) and every
+             description answered. PASS = both arms right; FAIL = the own reader's arm not right while the mtmd arm is; NOT
+             DECIDED = the mtmd arm not right (no baseline this time) or SV not run. Any difference between the arms (fields,
+             rows, log lines) is a FLAG: Karl decides. Time per picture (first answer token, cold) per arm: INFO. (Review 11-20,
+             LOW 2) every picture request carries a fixed seed, the same on both arms (both server trees pass a request's
+             seed to the engine's GEN / GENI line: sampling_keys), so the arms read the same sampled path where the engine
+             reproduces it; the exact-answer rule stays.
+AFTER THE GAP (CPU): sl_TP / sl_SP / sl_SV (gate 2A's start-line rule: all five wanted lines - the v2 line among them -, none of
+  the unwanted, the fork off and v2 on in the engine's and the server's environment from the dump) -> startlines_P2 (REQUIRED);
+  lossless (patchtest.sh lossless on SP's config and the counted P2 slices); lost_answers (#3961's line in no P2 server log).
+START GATES (every server start; gate 2B's): env_ / fenv_ / line_ / fatal_ FAIL = FAIL; foreign_ / void_ / swap_ (THE STANDING
+SWAP RULE) / rc_ / timeout_ / mem_ = the start LEFT OUT: the checks it feeds are not written -> their parts NOT DECIDED (named).
+THE KERNEL-ERROR STOP and THE PRIORITY RULE: the gap stops; every part not finished is NOT DECIDED (stopped).
+
+THE RESULT (verdict.txt: line 1, one line a part, NOTHING SWITCHES; decision.txt / .json; result-line.txt):
+  2C-SERVE FAIL (parts)          a REQUIRED check of a part failed
+  2C-SERVE NOT DECIDED (parts)   no failure, but a part not decided / not run / left out, or a stop
+  2C-SERVE PASS IN EVERY PART    every REQUIRED check passed
+All are measurements reported to Karl; no line here is a pass that switches anything.
+
+Subcommands (the driver calls them; Python: .venv/bin/python -I -B, nice 19; each gate subcommand takes --gate --gates):
+  pins CONFIG / armenv EXE CONFIG --sha S [--dump F] [--mock-env F] / startlines STARTLOG [SERVERLOG...] --env F
+  window MINUTES / suite OUT / namedtests OUT --module M / launcher CONFIG [--run-strata F ...] / srvpins --env F
+  toolcalls TB.jsonl TP.jsonl / undecl DIR [--serverlog F...] / undrep DIR [--serverlog F...] / undrepcase CONFIG / guard FILE
+  keep DIR / piccpu CPUJSON [--manifest F]
+  picanswers SPDIR SVDIR [--manifest F] / rules OUT / decide OUTDIR [--quiet] / selftest SCRATCH
+
+The files this gate runs, imports or reads as configs (sha256, first 16 hex, at the freeze):
+  work/r26/gate-0217s2c/gap-gate0217s2c.sh ab5adc85565b8287
+  work/r26/gate-0217s2c/gate0217s2c_rules.py c30f0bb83316ca35
+  work/r26/gate-0217s2c/make_configs0217s2c.py ceca90e009e9ac9f
+  work/r26/gate-0217s2c/serve_client.py f34e5c378091a72a
+  work/r26/gate-0217s2c/pic_client.py e2add73e6d62ab93
+  work/r26/gate-0217s2c/gate-start.sh 292bb3a7d5f7677e
+  work/r25/gate-0216s2c/build-vision0216.sh 638543664977467c
+  engine-r25p0216vision/strata-vision.SHA256 bfa8fc2ab9d2ce9e
+  engine-r25p0216vision/SOURCE 15a56df5ddb4c860
+  strata-r26p0217/terminal/serve/frontend.py ff05e09bff789722
+  strata-r26p0217/terminal/serve/server_parts/http_api.py 9380d17aadc662ae
+  work/r23/switch-gap/switch_rules.py c83670c447b4cf0c
+  work/r23/port0211_rules.py 89a50605d7060ff0
+  work/r22/g17_rules.py 92e2cf2ec88f6ee9
+  work/r26/gate-0217id/make_configs0217id.py 1b54c7ecce5c7408
+  work/r23/confirm-0213/confirm0213_rules.py d256719406fa9da5
+  work/r23/confirm-0213/confirm_client.py ed7535323dbe7c7a
+  work/r22/toolrecovery/toolrecovery_live.py 8b3c3df5bf986b96
+  work/r22/pic_budget.py fe839bd6dd89dbc6
+  work/r23/afetch-gap/afetch_rules.py 355cac03de462a0d
+  work/r23/sampled-qwen/sq.py 477ca403318425fe
+  bringup/lib/with_server.sh 9b7b4c46ca45a4f3
+  bringup/lib/srv.sh 97a4dd325fd39c2d
+  bringup/lib/kcheck.sh ce802952abb9f24e
+  bringup/patchtest.sh 54f863f310d55075
+  work/r22/gap9_verdicts.py 578dd45559432581
+  work/r22/port_gap4.sh 18456d4f15995872
+  work/r24/schedule/workwin.py 7f40ad3a8049493f
+  configs/P028x.json 88e6f86797e2afc3
+  results/r25/port0216/r25-port0216-s2.json 626c7496d649a2c0
+  results/r26/port0217/r26-port0217-s2.json 47886f3a099fd3c5
+  run-strata.sh 62e0d3122669c06f
+  switch-model.sh c8da6ef3971b07c2
+  bringup/lib/phase_end.sh dd715f68d9e9a8e5
+  configs/usability/bin/strata-ensure.sh 5ff133ecffbbfd70
+  engine-r22p021/strata-vision.SHA256 b8ad721cbec7ef0e

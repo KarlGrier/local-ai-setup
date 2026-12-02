@@ -122,6 +122,8 @@ NOTES.md:8064-8096 (0.2.2 port), 8193-8195 / 8342-8343 (IMMA), 8231 (arm C), 850
    pick list (untested upstream). If it is ever tested, judge it with our placement-variant KL band (as Karl's 11-04
    noise band, results/ds41/gate-1104-0725/kl-noise/); no new rule.
 
+- **Harness comparison on Qwen4 Flash (Karl 11-16, record only):** after the day-one config is settled - DS Harness, OpenCode, Codex, Qwen Code (+ Claude Code optional); 5-6 auto-checked tasks x 2-3 runs; blind ratings via To-rate; night button; never the Token Plan key. Plan: results/qwen4-kit/HARNESS-COMPARISON-PLAN-1116.md
+
 ## F. Catch-up list - other engines' ideas (review after item 7; read-only, under our unknown-code rules)
 
 **F1. Infernix** (github.com/Wallawalla47/Infernix, Apache-2.0; Karl 11-02). No work now. When reviewed: clone into its
@@ -316,3 +318,313 @@ put every prompt path, the decode reference included, in one scatter; the draft 
 - **Karl 11-10: T and C are PARKED until after Qwen4 day one.**
 - **11-10: the version-check fix is staged and replayed** (deep-research results/bench2/fixes/version-fix-1110/SUMMARY.txt). The re-enable condition is MET on the stored replay: o04 0, o05 0, o01 10 marks, all true. Waiting for Karl: install the patch + put "version" back into JOB_DEEP_FIX (only while no run is live), optionally after one live check.
 - **11-10 live check:** o01 9 (true), o04 0, **o05 10 false** (model_type, architectures: model config keys, as quant types were). The re-enable condition is not met live; Karl decides (off again, or a small extra fix: model-config keys are not settings, replayed on the live answers).
+
+## K. Served repeatability (Karl 11-11; parked)
+
+- **Lookup-drafter windows from a fixed table.** The prompt-lookup drafter's window policy picks lookup or MTP windows
+  from measured round times (`draft_policy.cpp:123-161`), so long requests diverge run to run under exact sampling
+  (`results/r23/port-0213/REPRO-1111.txt`). A fixed cost table would make that choice repeatable. **Only if a future
+  test needs served repeatability** - Karl 11-11: the daily stays adaptive; identical outputs on the live 8080 are not
+  required (the rule is exact7 / long40 on the test form plus rounding-level, distribution-preserving served
+  differences).
+
+## L. EAQ-style engine-aware quantization (Karl 2026-11-11: backlog, not now; desk study first)
+Bits per layer (later per expert), chosen from our own routing stats and from where each expert lives (5080 / the
+4060 Ti helper / CPU), instead of one uniform quant. Desk study first: which layers and experts dominate routed
+traffic and decode time per placement tier, what the quality cost of each bit choice is (KL / text NLL under the
+yardstick rule), and whether a mixed pack fits the slot budget. No builds or gaps until Karl picks it up.
+
+## M. Second PC as a LAN expert worker (Karl 2026-11-13: backlog for this round, don't start)
+When revisited, step 1 is a standalone kernel benchmark on the second PC's i7, with no network involved: rotating
+experts beyond its cache, with the real activation formats. Only if that is fast enough, step 2 tests a real link with
+full remote jobs.
+
+## N. Deep research+ hybrid (Karl 2026-11-13: parked)
+Opus 5.5 for the lead and the report, local Qwen for the reading. Resume from
+~/ai/deep-research/staging/plus/PARK-NOTES.md after this optimization round (see memory deep-research-plus).
+
+## N2. LDR page fetching: Firecrawl Local and the cheaper fixes (Karl 2026-11-18: backlog, next to deep research+)
+Read-only check, results/LDR-FETCH-CHECK-1118.md.
+
+**How LDR fetches today:**
+- LDR 1.10.7 downloads every page itself with `requests`, one at a time. Text is extracted by trafilatura / newspaper4k,
+  then readability / justext, then BeautifulSoup. PDFs go through pypdf.
+- There is no browser (JavaScript rendering is off, no Chromium installed).
+- Only HTTP 200 HTML is accepted.
+
+**Measured on our 219 test runs** (10-18 .. 11-09, 33,409 pages):
+- 75.0 % came back with text, 23.2 % failed, 1.8 % were empty; about 4.9 % of the text is junk;
+- so about 71 % of pages are usable (product questions: 36 % failed);
+- of the failures with a logged status: 403 59 %, 404 19 %, 429 11 %, 202 7 %.
+
+**Paid credits:**
+- none go to page content: every Tavily / Exa call is a search;
+- the test runs used 384 Tavily + 288 Exa, about $1.15.
+
+**Firecrawl Local** (the official Rust rebuild, merged upstream 11-11, AGPL-3.0, a Firecrawl-compatible API + MCP on
+loopback) has no use now:
+- it cannot cut paid credits (none go to content, and its search is cloud-only);
+- it would add an estimated 3-6 % usable pages, mostly through JavaScript rendering, which needs a local Chrome;
+- it does not help with the 403 / 429 / 404 losses;
+- it is 7 days old, with no prebuilt binaries.
+
+**Cheaper first steps, if page quality becomes the problem:**
+- LDR's own JavaScript rendering with a user-space Chromium;
+- accepting plain-text / JSON answers (html.py:147-172).
+
+Measure either one on an offline replay of the stored test-run URLs (the report has the plan) before any live run.
+Revisit Firecrawl Local when it ships binaries, or if deep research+ (N) needs better pages.
+
+**Karl 11-18 (later): improve LDR's own fetching.** After Thursday 11-19's usage reset. It needs no GPU, so it can run
+around the port, under nogap-run so it pauses while a gap is open.
+
+**The four changes,** each a local LDR patch (~/ai/deep-research/patches/ldr), all off for real runs until Karl OKs them:
+1. **Browser-style request headers** (User-Agent, Accept, Accept-Language), keeping the per-host rate limits.
+   - HTML pages already send a Chrome 120 / Windows user agent (constants.py:10-21, html.py:31).
+   - PDFs and the academic APIs send "Local-Deep-Research/1.10.7 (...)" (base.py:50).
+   - Check first which Accept / Accept-Language LDR sends today. Then decide per path: academic APIs (arXiv,
+     Semantic Scholar) probably keep an identifying string.
+2. **Retry 429s and timeouts once or twice with backoff** (HTML pages get no retries today; PDFs already get 3 with
+   per-host waits, base.py:207-315). Honour Retry-After, and keep the per-host limits.
+3. **For 403 / 404, fall back to the Internet Archive's saved copy when one exists** (its availability lookup, then the
+   snapshot). Mark the text as an archived copy with its date, so a stale page is visible as such.
+4. **Accept plain-text and JSON responses** (html.py:147-172 rejects every 200 that is not HTML).
+
+**The measurement, before anything is turned on:**
+- **Links:** re-fetch the stored links of OUR test runs only (results/bench2 evidence; no research runs, no model calls,
+  no paid searches). Use the failed, empty, junk and non-HTML cases plus a random sample of successes, weighted toward
+  the product set (shop-7e).
+- **Arms:** today's path, each change alone, and all four together. Same 30 s timeout, a polite rate, aggregate counts
+  only.
+- **Measured:** the usable-page rate (text, not empty, not junk by the check's heuristic) overall and for product
+  questions, the failure split by status, seconds per page, and the archive fallback's hit rate and snapshot age.
+- **The baseline today** (the 11-18 check): about 71 % usable overall; product questions 36 % failed, 9 % junk.
+- **Report to Karl before any real run uses them.**
+- JavaScript rendering only if bot challenges (202 / 403 pages) still matter after these.
+
+**DONE 11-30 (the cheaper fixes; Firecrawl Local not started):** measured (r26/LDR-FETCH-RESULT-1130.md: failure list usable
+6.2 % -> 27.4 % with all fixes), patch 0007 built to Karl's 11-30 spec (archive <= 12 months with the label, 429/503 retry
+but not timeouts, PDFs' browser agent only after a 403), reviewed 3x, tested (58 checks, 10 broken copies caught), test run
+`fetchfix-1130-s4b` passed. **Default for deep research since 11-30 ~16:10** (Karl's OK): run-ldr.sh deep block exports
+`LDR_FETCH_FIXES=${LDR_FETCH_FIXES:-1}`. Quick jobs (baseline profile) are unchanged. JavaScript rendering: not needed
+so far; look again if 403 pages without an archived copy keep costing answers.
+
+## O. YaRN (Karl 2026-11-14: backlog)
+Only needed past 262,144 tokens (the GGUF header allows 262,144 without it); static YaRN changes attention at every
+length. Revisit only if 256K turns out not to be enough.
+
+## P. DFlash2 vs our tuned MTP on Qwen3.8-Flash-Next (Karl 2026-11-16: backlog, don't start)
+Upstream measured about +7 % over stock MTP at slot counts like ours (its best configuration), a tie on a two-card
+split; our helper-GPU setup (the 4060 Ti beside the 5080) is unmeasured. Our v0.2.8 daily (P028x) doesn't have it.
+Only worth testing on the newer port base (r23-port0213 or later), and only if Qwen4 Flash is still weeks away: the
+drafter is specific to Qwen3.8-Flash-Next, so the work is lost when the daily moves to Qwen4. Any test: against our
+tuned MTP (not stock), slots matched, the usual gates (exact7 / long40 / the sampled-distribution test) before a speed
+result counts.
+
+## Q. Weekly-backup export-rule LOWs (Karl 2026-11-16: backlog)
+From the 11-16 combined review of the source-copy / CMake rule (build_manifest.py 10f2c6a34347): (1) "published" means
+the local clone's refs - stricter: count origin/main, upstream tags and the fork refs the weekly actually fetched;
+(2) source_copy opens files that consider() leaves unopened (home-folder listings; nothing leaves the process);
+(3) cmake-build prunes a whole folder, so a .ready pin inside one is not protected; (4) the BRANCHES-equality check
+runs only in the harness - a one-line run-time check (exit 1 on a mismatch) would close it.
+
+## R. Copy drafts only where MTP agrees (Karl 2026-11-17: backlog, from the X10 replay)
+X10 on B1's capture (results/r24/C1-X10-REPLAY-1117.md): 13.8 % of generated tokens lie in long repeats, but a trigger
+on match length alone loses (every wrong copy row costs about 3 ms); the hindsight ceiling is about +5 %. The idea:
+when the 4-token match proposes a copy, open a wide copy window only if the MTP drafter's own first drafts agree with
+the copy's first rows, so the copy inherits MTP's acceptance evidence. Step 1 is an offline test on B1's window
+record: it holds MTP's drafts at today's MTP window starts (about 98 % of windows), enough for a first estimate with
+copies allowed only at those positions, scored as time per committed token with the measured window costs. No build
+until it predicts about +3 %.
+
+## S. X7, the exact-zero census (Karl 2026-11-17: skip this round, backlog)
+From PLAN-EXPERIMENTAL-1113 X7: count, for the activation rows each expert kernel reads (gate/up input and down input,
+after the engine's own quantization), individual zero codes, whole zero-contribution blocks under the real dot-product
+formula including scales, zero runs inside blocks, zeros shared by every row of one expert call, and the weight bytes
+that could be skipped. Kill the current-layout block-skipping variant below ~5 % byte-weighted skippable work (5 % of
+CPU down bytes is worth ~0.8 % of a window). No capture holds these rows (P1_IFACE: "not in engine-r24diag2"): it needs
+its own aggregate-only logging switch and a short gap.
+
+## T. Astra 6.2's other experiments (Karl 2026-11-17: backlog, with Astra's kill tests; research/engine-speed-1117/Astra62_Ideas.pdf)
+- **#04 share VRAM between scratch buffers with disjoint lifetimes** (0-5 % decode; 256-512 MiB would buy ~131-262 slots).
+  Kill: a lifetime simulation over the worst legal schedule first; replay only the truly recoverable bytes as extra
+  slots on held-out B1 requests (CPU exposure, evictions, admissions); kill if the projected saving misses 0.687 ms a
+  window. Then canaries, exact output at fixed placement, the rounding gate with the larger cache; redo the liveness
+  for Qwen4's shapes at maximum context.
+- **#06 a restart checkpoint inside the fast prompt chunk** (keeps the tail split's +6.1 / +2.6 % prompt gain without
+  losing the 16K checkpoint; 0-5 % session rate). Kill: count usable prefix boundaries on real edits; charge the state
+  copy and lost cache capacity on every capture; credit only incremental cold gains over today's daily; restore
+  before / at / after the boundary and compare next state, logits and continuations; chunk-shape changes pass the
+  rounding gates.
+- **#07 give an outstanding GPU copy a short head start on DDR** (stagger CPU tile release on steps where the GPU
+  finishes last; 0-4 % decode). Kill: sweep 0 / 8 / 16 / 32 us delays on identical co-active jobs with a reverse-order
+  control; measure both finish times with the true copy start (see #01); kill below 0.687 ms net; a fixed-plan run
+  must match bitwise; repeat after X11.
+- **#09 cancel unissued prompt uploads after the exact router runs** (fused prompt path; 0-12 % TTFT on 1-4K suffixes).
+  Kill: log fusion and the real issuer mode, the bitmap's ready time and outstanding descriptors by layer; count bytes
+  still cancellable then; charge synchronisation and a shallower queue; kill if that budget cannot beat today's fused
+  path; byte-compare before / after at fixed assignment; bin around the 1,792-token CPU-share boundary.
+- **#10 protect frequently revisited sparse-attention KV pages** (S3-FIFO-style probation instead of CLOCK; 0-6 % long
+  decode). Kill: on a few hundred 128K / 200K windows log the exact per-layer required page sets and the exposed copy
+  / resolve time; replay CLOCK, two FIFO queues + ghost tags and the offline optimum as a ceiling; stop if even the
+  ceiling is negligible; pin in-flight pages, keep data and id order. Qwen4 matters only if sparse pages spill to host.
+- **#11 split one missed expert: gate/up on the CPU, down projection on the GPU** (0-5 % decode, 5-10 days). Kill: fit
+  per-projection CPU and copy times on one representative layer per real quant mix; price the joint CPU / GPU
+  deadline, deferred full-slot fills and late reuse; never expose a partly filled slot; stop if the bound after those
+  charges misses the build hurdle; cross-tier intermediate quantization needs the rounding-level gates.
+- **#12 a schema / edit-syntax drafter for tool calls** (propose tokens from a parser over committed output; 0-5 %
+  coding decode). Kill: reconstruct parser states chronologically on held-out agent sessions and compare against both
+  served lookup and MTP, scored with the target's p(t), charging parser work and ~3 ms per extra row; it needs about 30 %
+  coverage at its saving; never mask the target; verify boundary tokenization, rollback and unstructured answers.
+- **#13 lay cold SSD experts out in co-request order** (only if Qwen4 spills experts to the SSD; 0 % today, 0-8 %
+  SSD-bound decode). Kill: force the existing file tier on a trace window; benchmark 1 / 2 / 4 contiguous blobs vs
+  equal random groups at the real queue depth on a held-out replay of cold misses; charge extra bytes, lost
+  parallelism and GPU / CPU slack; kill if adjacency rarely recurs or the SSD is already byte-bandwidth bound; check
+  the logical-to-physical map, hashes, outputs and direct-read alignment.
+
+## U. #05 STRATA_QSA_ROWS on the 5080 (Karl 2026-11-18: dropped from this round, backlog; expected gain at most ~1 %)
+Astra #05: block_scores_rows_kernel (STRATA_QSA_ROWS=1) is a per-card default only on sm_86 and was never measured on
+the 5080. Its only measurement path, upstream's `src/kernels/qsa_rows_bench.cpp` (EXCLUDE_FROM_ALL, `--rows` bit parity
++ timing at 16K / 64K / 131K / 200K, weighted by A1's width histogram), faulted in gap FE.
+- **The bench bug:** at `--ctx 16384` the GPU took an Xid 31 (MMU fault) at 00:45 on 11-18 (results/r24/FE/FE-RESULT-1117.md).
+  - Static analysis: the "dense" part builds ids `ctx + t + 1 - 32768 + j`, which go below 0 whenever ctx < 32768.
+  - `qsa_decode_attn.cu` then reads `page_table[cell / page_size]` with no lower bound.
+- **Karl 11-18: never run qsa_rows_bench again without a bounds fix** (the dense window clamped to the context, or
+  dense skipped below 32768, plus a review). `--no-dense` alone is not enough by this rule.
+- The upstream issue draft is in results/r24/FE/UPSTREAM-ISSUE-QSA-BENCH-DRAFT.md (Karl posts it himself).
+- Revisit with Qwen4's QSA shapes, or if upstream fixes the bench.
+
+## V. #01 copy timing: FE parked, the copy-engine variant parked, and the share rule is bandwidth-only (Karl 2026-11-18)
+- **FE** (variant 1, the copy on a branch stream): +1.3 % adjusted at the default grid and +2.6 % at grid 84. Both
+  contracts held. It is under the +3 % bar for new code: parked, not adopted (results/r24/FE/FE-RESULT-1117.md).
+- **Variant 2** (the copy engine) is parked by Karl's rule: the share controller cannot rebalance for a hidden copy
+  (results/r24/FE/COPY-ENGINE-DESK-1118.md).
+  - PcieAuto reads only the start-up copy-engine probe and the CPU pool's time per missed expert.
+  - After the copy is hidden, the CPU side bounds the window: CPU-rows wait 15 -> 23-28 µs per layer-step.
+  - The early copy costs the pool 3-4 % of its DRAM rate.
+- **If revisited:** a share rule that sees exposed time (the CPU-rows wait). Rough ceiling about +2.5 % with today's SM
+  copy, before the contention losses. Revisit with Qwen4's expert sizes and miss shares.
+- **D1, the two-group overlap (Fable xhigh #1): NO-GO, accepted by Karl 11-18** (results/r24/D/D1-TWO-GROUP-OVERLAP-1118.md).
+  - Central +0.1 %: today's GPU is ~95 % busy in a window, and a second group adds a 101-112 µs dense pass per layer.
+  - It pays (+3.0-4.2 %) only with a PCIe copy that costs the SMs ~nothing.
+  - If the copy-engine variant above is ever built and measured with near-zero SM cost and little pool contention, give
+    D1 one more desk pass, for wide windows only (width 6 and up).
+  - `--spec-split` already exists and turns ADAPT_FETCH off.
+
+## W. Exclusive residency for the helper's fixed experts (Phase D2; Karl 2026-11-18: parked until Qwen4 Flash's size is known)
+The helper's 3,300 experts are fixed for a session (results/r24/D/D2-EXCLUSIVE-RESIDENCY-1118.md).
+- 6.2 GiB of host RAM is freeable only with a compacted arena; in place it is 1.0 GiB, because the arena is one
+  CUDA-registered range.
+- Decode benefit ~0. The prompt path reads these experts from RAM; the opt-in helper-source path cost +0.2-2.2 % TTFT in
+  round 19.
+- **Revisit** only if Qwen4 Flash's experts at Karl's chosen quant miss the ~58 GiB arena limit and the extra ~6 GiB
+  would make them fit. No pricing gap now.
+- Effort when revisited: about 1-1.5 weeks.
+
+## X. Speedy's prompt-path and long-context ideas (Karl 2026-11-19: desk only, backlog, no porting now)
+Desk read: results/r25/SPEEDY-DESK-1119.md (Speedy 0.4.12, 7d500de; a Strata v0.2.7.1 fork). The read-only clone was removed 11-19
+(Karl).
+- **Its own code is under a personal / non-commercial license, not MIT.** Take ideas, or the MIT upstream PRs it
+  carries; never its own code.
+- **Cold prompts:** the daily is level or ahead: 4,598 / 4,382 tok/s at 128K / 200K and 45.8 s for a cold 200K, against
+  their 4,284 / 4,264 and 47 s on 2x RTX 3080 (unlocked). Their speed comes from the second equal card in a layer split.
+- **Their decode (163) runs STRATA_VERIFY_DEFER_CPU**, which is lossy by their own notes.
+
+**Items, in order:**
+1. **STRATA_KV_PREFETCH=1** (upstream opt-in; never set or priced by us). **PLANNED (Karl 11-19):** stage 2D, right after KV
+   host DMA (results/r25/STAGE2-PLAN-1119.md). Their numbers: +1.4 % at 128K.
+   - It acts exactly where our K/V streams (past 32,768 resident cells).
+   - Kill test: one flag on the port, with exact7 / long40 KL byte-identical or rounding-level, and cold 128K / 200K
+     faster beyond the 1 % noise.
+2. **The Qwen4 1M kit.** **IN THE DAY-ONE LIST (Karl 11-19):** results/PORT-V0210-PLAN.md, "the 1M-context kit". If Qwen4 is native 1M or more there is no YaRN; otherwise check static YaRN's short-context
+   quality first.
+   - At --max-context 1M, read the start log for every buffer sized by --max-context: the K/V staging pool, the QSA
+     indexer keys, the RoPE tables, the pinned host K/V and the auto chunk.
+   - On a small-chunk failure, re-implement Speedy's elastic ideas, all bit-exact by design: a per-request staging
+     pool (their 1M chunk went 512 -> 4,608 and a 300K cold prompt 3.3x faster), a VMM-backed indexer, a
+     MAP_NORESERVE host K/V, host RoPE tables.
+   - Upstream v0.2.16 already has --kv-grow for the VRAM K/V.
+   - Their 1M K/V was 12.38 GiB pinned (Q2_0): price that against our RAM floor and expert arena.
+   - Add needle recall to ~1M and growth recall to the gate.
+3. **STRATA_PREFILL_ROUTED_STREAM (#4283):** a one-flag test. It gained only on packs that stream a lot; expect ~0 on
+   IQ3_S.
+4. **The message-boundary / prompt-cache-tail checkpoints** (upstream opt-ins) for edited last messages: low, warm turns
+   only.
+
+**Not taking:**
+- gpu-unlock (excluded);
+- VERIFY_DEFER_CPU and KVA (lossy);
+- HC_Q8 (not exact);
+- IMMA (our D3 retest stands);
+- the two-card layer split (needs a second 5080-class card).
+
+## Y. STRATA_IQ_MT_MIN=1 for the served daily (Karl 11-20, off the critical path)
+- The CPU pool's group-size rule (#152) makes a kept row's bits depend on how many window rows share a CPU expert (results/r25/GATE-CP-RESULT-1120.md). IQ_MT_MIN=1 sends every group to the row-independent multi-token kernels.
+- Price it for the daily: exact7 (it changes arithmetic, so a new reference), decode 4 v 4 adjusted, the long-text NLL rule. If it costs nothing, served outputs become more repeatable. Upstream's notes: -1..-3 % decode.
+
+## Z. Concurrency (two requests at once) for Flash-Next: PARKED (Karl 2026-11-20)
+- **What it covers:** an anti-phase interleave of two requests, or batch slots.
+- **Why parked:**
+  - X9 shows the GPU ~95 % busy per decode window: it waits 0.74 ms for CPU rows and 0.14 ms for the plan, in 18.7 ms. So filling
+    every gap is worth ~1.05x.
+  - An outside review estimated 0.9-1.1x total for 2 agents.
+- **Meanwhile:** agents keep using the queue (tool-wait overlap measured +5 % / +46 % in round 7).
+- **Revisit:** per model, with the Qwen4 day-one kit's GPU-busy check (results/PORT-V0210-PLAN.md).
+
+## AA. The helper card's value (full / half / none): normal priority (Karl 2026-11-20)
+- **Not brought forward.** results/qwen4/PROFILE-PACK-flashnext-test.md (154.8 v 134.5 tok/s, +15.1 %; fixtures +10.9 %) answers the
+  question.
+- **Note:** the helper gap had already run on 11-20 before this decision (results/r26/GATE-HELPER-RESULT-1120.md): the helper is worth
+  ~9.7 % of decode on the adjusted metric (half: ~5 %), about 0.16 % per 100 MiB of helper cache. Nothing further is planned.
+
+## AB. --short-read at a threshold near 40 (Karl 2026-11-21: parked until after the switch)
+- **What v6 showed** (results/r26/GATE-0217-2D-V6-RESULT-1120.md): upstream's 16 is slower at 24-32 new tokens (+5-24 %) and faster
+  at 48-64 (-5-25 %) than our 64.
+- **The idea:** a 40 threshold would keep only the gains.
+- **How it is judged:** it is not bit-exact, so by the long-text NLL + KL rule, after the switch. The v6 gate's L 8 plan bug gets fixed
+  first.
+
+## AC. Deferred catch-up items on P3 (Karl 2026-11-24: recorded, not done; the project pauses after today's switch)
+1. **Switch-acted traces** for LFUSE, the PLE compact pair, Q80_ROWS1 and QFUSE. The night's chain showed each exact and within
+   noise, but only that the env key was set. A trace or log line that proves each acted is needed before any verdict on it
+   (results/r26/GATE-P3CU-RESULT-1124.md).
+2. **DEQUANT_SIDE, speed first:** not exact (exact7 3/7). Measure its speed first; only if it is worth it, judge it under the NLL + KL
+   rule.
+3. **OWN_CPU_QUANT=ON on P3:**
+   - build it (nice 19);
+   - bit-exact against the current pool via the fixtures + the twin replay, with our CPU-pool patches carried over;
+   - else the NLL + KL rule.
+4. **The v0.2.21 target notes:**
+   - DOT_X4 off;
+   - the tiny-cache case;
+   - #4870's mid-coverage adapt defaults against our ADAPT_FETCH;
+   - #6776.
+   - Read them at the next catch-up's desk check, with the v0.2.20 pins already listed in results/r26/UPSTREAM-0220-DESK-1123.md
+     (SM120_PERF=1, adapt 4 / 96 / 0.7, CACHE_PIN_FRAC=0).
+- Also still open from the catch-up plan: the --short-read 40 arm, the link-aware prompt share and PREFILL_CPU_SHARE_NT (all under
+  NLL + KL), then the rebase onto v0.2.20 / v0.2.21.
+- **11-30 (Karl: upstream since v0.2.21, desk only; results/r26/UPSTREAM-0223-DESK-1130.md):**
+  - STRATA_ALLOWED_HOSTS (#7130) is the desktop app's own listener; 8080's own Host check is unchanged since v0.2.17 and the 8460
+    gateway rewrites Host to 127.0.0.1:8080: nothing to set; keep the LAN call through 8460 in the post-update check.
+  - #7070: P3 not affected (lacks #6536 from v0.2.20; its config sampling block would guard anyway). Rebase to v0.2.22 or later;
+    keep the config's sampling block; post-rebase: no greedy-under-MTP log line.
+  - #7075 STRATA_DOT_X4 (v0.2.23): only inside OWN_CPU_QUANT=ON builds. If ON is adopted: three arms (0 / default / 1) under
+    the 2D rule, exactness by fixtures + twin replay with a broken-x4 negative control.
+  - The rebase waits for ERNIE 5.5 Flash support (not in v0.2.23).
+- **11-30 Karl's decisions on items 1-3 (after the OCQ gates):**
+  - **Item 3, OWN_CPU_QUANT=ON: not adopted now; it goes in with the rebase.** 8080 stays on P3 as is (f078f2684360, OFF).
+    The baseline for the rebase is today's pair:
+    - exactness OCQ EXACT (results/r26/GATE-OCQ-RESULT-1130.md): OFF = ON byte-identical on 5,689 natural-replay rows and 5,700
+      fixture rows, the STRATA_IQ_MT_MIN=1 control seen on every row, determinism both sides; engines engine-r26p0217rr
+      dc9a58817ebb v engine-r26p0217rr-ocq 1916cdf4eb7a;
+    - speed ON AT LEAST AS FAST IN EVERY PART (results/r26/GATE-OCQS-RESULT-1130.md): P3 on engine-r26p0217s2-ocq 02bb6c6da19f
+      v the daily f078f2684360; decode adjusted 164.77 -> 165.36 / 165.49 / 165.68 tok/s at slopes 2.3 / 3.03 / 4.2 (+0.36 /
+      +0.43 / +0.55 %), cold 16K / 128K / 200K 4,418 / 4,623 / 4,406 v 4,404 / 4,624 / 4,406 prompt tok/s, warm, short and
+      mid-size within noise; all within noise in plain words.
+    - At the rebase: the ON build there (with the v0.2.19 / v0.2.20 ZMM dots, dot_x4, SIMD quantize_q8_K and #7075) is
+      judged against this baseline: the same fixtures + twin replay with a negative control, and the same speed gate; the
+      #7075 three arms as above.
+  - **Items 1 and 2 (the switch-acted traces for LFUSE / PLE pair / Q80_ROWS1 / QFUSE, and DEQUANT_SIDE speed first): parked.
+    They fold into the rebase's pricing round** (traced and priced on the rebased engine, not on P3).
+
+- AC baseline caveat: Note (11-30 evening): the monitor was on the 5080 all of 11-30 (Xorg: connected on GPU-0 from ~00:04), not on the iGPU. The served P3 got 4,368 expert slots (8.33 GiB) instead of its usual 4,466 (8.52 GiB). The exactness gate is unaffected (every arm pinned at 3,238 slots). The speed gate's two arms both ran at 4,368, so the ON-vs-OFF comparison holds, but its absolute numbers are from ~2 % fewer slots. A rebase comparison should re-measure B in the same session rather than reuse these absolutes.

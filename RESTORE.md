@@ -51,11 +51,14 @@ The engine source is the fork [KarlGrier/Strata](https://github.com/KarlGrier/St
 
 | Build | Branch (tag) | Build script | Result |
 |---|---|---|---|
-| **Qwen, served** | `r23-adaptfetch` (`served-2026-11-09-afetch2`) | `work/r23/build-afetch.sh` | `engine-r23afetch/strata` |
-| Qwen server code | `r22-port028x` worktree `strata-r22p028x` | (Python, no build) | `strata-r22p028x/serve/server.py` |
-| Qwen rollback (the switch back from the fetch build: `work/r23/afetch-adopt/served-afetch.sh p028x`) | `r22-port028x` at `served-2026-10-30-p028x` | `work/r22/build-port028x.sh` (it expects 28 commits: build at the tag, or set `PORT_COMMITS=29`) | `engine-r22p028x/strata` |
+| **Qwen, served** (P3, since 2026-11-24) | `r26-port0217` (`served-2026-11-24-p028x`) | `results/r26/port/build-r26p0217.sh engine` | `engine-r26p0217s2/strata` |
+| Qwen server code | `r26-port0217` worktree `strata-r26p0217` | (Python, no build) | `strata-r26p0217/terminal/serve/server.py` |
+| **Picture reader**, served | `r26-port0217` (its `terminal/tools/vision` is the same as on `r25-port0216`, where it was built) | in the `strata-r26p0217` worktree: `cmake -S terminal/tools/vision -B build-vision -DSTRATA_VISION_CUDA=OFF -DSTRATA_PORTABLE=OFF`, target `strata-vision` (since v0.2.16 no llama.cpp is built into it; `work/r25/gate-0216s2c/build-vision0216.sh` ran the same command in the r25 worktree) | `engine-r25p0216vision/strata-vision` |
+| Qwen rollback (the switch back from P3: `work/r26/switch-p3/served-p3.sh p028x`) | `r23-adaptfetch` (`served-2026-11-09-afetch2`) | `work/r23/build-afetch.sh` | `engine-r23afetch/strata` |
+| Rollback server code | `r22-port028x` worktree `strata-r22p028x` | (Python, no build) | `strata-r22p028x/serve/server.py` |
+| Older Qwen rollback (the switch back from the fetch build: `work/r23/afetch-adopt/served-afetch.sh p028x`) | `r22-port028x` at `served-2026-10-30-p028x` | `work/r22/build-port028x.sh` (it expects 28 commits: build at the tag, or set `PORT_COMMITS=29`) | `engine-r22p028x/strata` |
 | Older Qwen rollback config (`configs/P021m.json`) | `r22-port021-cont2` (`served-2026-10-23-p021m`) | `work/r22/build-port021m.sh` | `engine-r22p021m/strata` |
-| Picture reader | `r22-port021` | `cmake -S tools/vision -B build-vision -DLLAMA_DIR=<llama.cpp> -DSTRATA_VISION_CUDA=OFF -DSTRATA_PORTABLE=OFF`, target `strata-vision` | `engine-r22p021/strata-vision` |
+| Picture reader of the rollbacks | `r22-port021` | `cmake -S tools/vision -B build-vision -DLLAMA_DIR=<llama.cpp> -DSTRATA_VISION_CUDA=OFF -DSTRATA_PORTABLE=OFF`, target `strata-vision` | `engine-r22p021/strata-vision` |
 | One-GPU fallback | `r20-trial-v04441` | `work/r20/build-cstar18.sh` | `engine-cstar18/strata` |
 | **DeepSeek, daily** | `ds41-v026-daily` (`served-2026-10-27-ds41-daily`) | `work/ds41/after/build-variant.sh "p343+slotram"` (adds `-DSTRATA_BUILD_DSV41=ON`, target `strata-dsv41`, builds offline) | `engine-v026p343-slotram-ds41/strata-dsv41` |
 | DeepSeek server code | `ds41-v026-daily`, worktree `strata-v026` | (Python) | `strata-v026/serve/server.py` |
@@ -64,10 +67,12 @@ Each build's sha256, as recorded in its engine folder's `SHA256` file:
 
 | Engine | sha256 |
 |---|---|
-| `engine-r23afetch/strata` (Qwen, served) | `153ce47d3ef03e5c189dc8725d6f9165eecbb8868f3c088c2eada8460d739706` |
-| `engine-r22p028x/strata` (Qwen rollback) | `f4c4f654fb24e5e2c5d6ff92bcbe7ce0ac603c89e99b2930de9ff990f636801a` |
+| `engine-r26p0217s2/strata` (Qwen, served: P3) | `f078f26843605f1574250b34580819d1ac53cf36a9260e10dbeb6da2b3fdf8bf` |
+| `engine-r25p0216vision/strata-vision` (picture reader, served) | `5f99ff778671bb00baccda7e787124de90f169711c6dc80d99e46e0b0f871b16` |
+| `engine-r23afetch/strata` (Qwen rollback: the fetch build) | `153ce47d3ef03e5c189dc8725d6f9165eecbb8868f3c088c2eada8460d739706` |
+| `engine-r22p028x/strata` (older Qwen rollback) | `f4c4f654fb24e5e2c5d6ff92bcbe7ce0ac603c89e99b2930de9ff990f636801a` |
 | `engine-r22p021m/strata` (older rollback config) | `7b38796237f5073fbd6cad6041eb286e4dd6f60663833368377df7a31c5ae745` |
-| `engine-r22p021/strata-vision` (picture reader) | `4829c210f71d9e2ce2c74fce413784efa16b279434673e652389bdf333d4c9e9` |
+| `engine-r22p021/strata-vision` (the rollbacks' picture reader) | `4829c210f71d9e2ce2c74fce413784efa16b279434673e652389bdf333d4c9e9` |
 | `engine-cstar18/strata` (one-GPU fallback) | `e428a826c5fb017686fb00b24fdebec4858f085bd856d2197e418a4316642ae7` |
 | `engine-v026p343-slotram-ds41/strata-dsv41` (DeepSeek, daily) | `575de3a8df3ff378535378b7ec477bf146fe2ccbd77fef2310455886ee050323` |
 
@@ -84,8 +89,9 @@ MODELS.md lists every file, its source and its sha256, and how to rebuild each p
 ## 5. Configs, launchers, guards
 
 1. **Copy the configs:** `configs/` from this repo to `$WS/configs/`.
-   - `P028x.json` is the Qwen daily.
-   - `P028x.json.afetch1-1109`, `.afetch2-1109` and `.before-afetch2-1109` are the switch and rollback forms; `work/r23/afetch-adopt/served-afetch.sh p028x|afetch1|afetch2` switches between them.
+   - `P028x.json` is the Qwen daily: P3 since 2026-11-24.
+   - `P028x.json.p3-1123` (P3) and `P028x.json.p028x-1123` (the fetch build) are the switch and rollback forms; `work/r26/switch-p3/served-p3.sh p3|p028x` switches between them.
+   - The older forms `P028x.json.afetch1-1109`, `.afetch2-1109` and `.before-afetch2-1109`: `work/r23/afetch-adopt/served-afetch.sh p028x|afetch1|afetch2` switches between them.
    - `DS41-daily.json` is the DeepSeek daily.
    - `Cstar18-single.json` is the one-GPU fallback.
    - Each `*.shared-settings.json` holds the chat settings its config starts with.
@@ -195,10 +201,10 @@ Each `settings*.yml` here has `server.secret_key: "<generate: openssl rand -hex 
 1. **After every boot:**
    - `$WS/bringup/lib/kcheck.sh` exits 0;
    - `systemctl --user status boot-check` passed;
-   - `$DR/logs/boot-resume.log` says 8080 is up on engine 153ce47d3ef0;
+   - `$DR/logs/boot-resume.log` says 8080 is up on engine f078f2684360;
    - `deepseek-session.sh status` shows Qwen, with no session and no hold;
    - `systemctl --user is-active` shows each unit in section 9 as active.
-2. **Engines:** `sha256sum $WS/engine-r23afetch/strata` starts with `153ce47d3ef0`, and `$WS/engine-v026p343-slotram-ds41/strata-dsv41` with `575de3a8df3f`. The v0.2.8 engine's process name is `strata-host`.
+2. **Engines:** `sha256sum $WS/engine-r26p0217s2/strata` starts with `f078f2684360`, and `$WS/engine-v026p343-slotram-ds41/strata-dsv41` with `575de3a8df3f`. The Qwen engine's process name is `strata-host`.
 3. **Health:**
    - `curl -s --noproxy '*' http://127.0.0.1:8080/health` shows `"loaded": true`;
    - `curl -sf http://127.0.0.1:8888/healthz`, and the same on 8889 and 8890.

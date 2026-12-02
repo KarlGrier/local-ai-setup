@@ -270,7 +270,7 @@ Source keys:
 
 - **Two requests in one verify window; --batch 4** - dropped - pairs finish 20 % later; batch slots cut the cache from 4,585 to 2,781 slots (r7, r12; tried)
 - **Two column groups offset half a layer so GPU and CPU phases overlap (drafting hidden too)** - dropped - Phase D cost model: central +0.1 %; the GPU is ~95 % busy in a window and a second group adds a 101-112 us dense pass per layer; +3.0-4.2 % only with a PCIe copy that costs the GPU ~no compute; the earlier --spec-split lost (Fable xhigh #1; r24 D1)
-- **Anti-phase interleave of two concurrent requests** - backlog - helps only with two requests at once; r7 estimated +28 % total at best (Fable Max #3; Fable High; r7)
+- **Concurrency for Flash-Next: two requests at once (anti-phase interleave or batch slots)** - parked (Karl 11-20) - X9 shows the GPU ~95 % busy in a decode window (it waits 0.74 ms for CPU rows and 0.14 ms for the plan in 18.7 ms), so filling every gap is worth ~1.05x; an outside review estimated 0.9-1.1x total for 2 agents. Agents keep using the queue (tool-wait overlap +5 % / +46 %, r7). Re-check per model with the GPU-busy test in the Qwen4 day-one kit (r7; X9; Fable Max #3)
 - **Display on the iGPU, not the helper card** - adopted - desktop redraws on the helper cost up to ~17 % on research traffic (r11)
 - **Reasoning effort medium by default** - adopted - suite 94.5 vs 90.7 for xhigh, in about 1/3 the time (r21; tried)
 - **Picture reader on the CPU** - adopted - a GPU reader on the helper cost 1-2 % decode (tried)

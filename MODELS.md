@@ -8,8 +8,10 @@ Paths are relative to the workspace folder `strata-compare/` unless they say oth
 
 | Config | What | Packs used |
 |---|---|---|
-| `configs/P028x.json` (Qwen, port 8080) | The daily: P3 since 2026-11-24 (`engine-r26p0217s2`, the picture reader `engine-r25p0216vision`) | A (IQ3_S, both shards), B (picture reader), C (MTP draft layer), D1 (pack), E (expert profile) |
-| `configs/P028x.json.p028x-1123` | The Qwen rollback: the fetch build (`engine-r23afetch`), the switch back from P3, `work/r26/switch-p3/served-p3.sh p028x` | The same files as the daily |
+| `configs/P028x.json` (Qwen) | The daily: R28 since 2026-12-08 (`engine-r28p0228`, the picture reader `engine-r28p0228vision`) | A (IQ3_S, both shards), B (picture reader), C (MTP draft layer), D1 (pack), E (expert profile) |
+| `configs/P028x.json.r27-1207` | The Qwen rollback: R27 (`engine-r27p0224`), served 2026-12-07 to 2026-12-08; the switch back from R28, `work/r28/switch-r28/served-r28.sh r27` | The same files as the daily |
+| `configs/P028x.json.p3-1123` | An older Qwen rollback: P3 (`engine-r26p0217s2`), served 2026-11-24 to 2026-12-07, `work/r28/switch-r28/served-r28.sh p3` | The same files as the daily |
+| `configs/P028x.json.p028x-1123` | An older Qwen rollback: the fetch build (`engine-r23afetch`), the switch back from P3, `work/r26/switch-p3/served-p3.sh p028x` | The same files as the daily |
 | `configs/P028x.json.before-afetch2-1109` | An older Qwen rollback on `engine-r22p028x`: the switch back from the fetch build, `work/r23/afetch-adopt/served-afetch.sh p028x` | The same files as the daily |
 | `configs/P021m.json` | The older Qwen rollback config | The same files, with another engine |
 | `configs/Cstar18-single.json` | The one-GPU fallback | A, C, D2, E (its copy in `strata-v0115/data/`) |
@@ -36,7 +38,7 @@ sha256sum models/ISTA-GSQ-RCO/IQ3_S/*.gguf
 
 - **Source:** the same ISTA repo, revision `ed59f92082b1e93c0e96d60a8b11aab089b52f09`.
 - **File:** `models/vision-r22/mmproj-Qwen3.8-Flash-Next-BF16.gguf`, 907,543,008 bytes, sha256 `b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0`.
-- The reader binary `strata-vision` is built from the engine's branch (RESTORE.md section 3): the daily's is `engine-r25p0216vision/strata-vision`, the rollbacks' `engine-r22p021/strata-vision`.
+- The reader binary `strata-vision` is built from the engine's branch (RESTORE.md section 3): the daily's is `engine-r28p0228vision/strata-vision` (R27's reader has the same bytes), the rollbacks' `engine-r22p021/strata-vision`.
 
 ## C. The MTP draft layer `rt` (served)
 

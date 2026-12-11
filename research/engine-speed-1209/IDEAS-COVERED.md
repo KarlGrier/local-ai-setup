@@ -9,7 +9,7 @@ setup, check it is not here; if it is, say what is new about your version.
 line of the 11-17 list whose status, numbers or sources changed since 11-18: its old text comes first, and the new facts follow
 "Since 11-18" (the updated concurrency line also adds its older history, before 11-18, after "The history:"). Every other
 line is copied from the 11-17 list unchanged; in those lines "this round" means r24 (11-13..18).
-This version has 33 new lines and 25 updated lines.
+This version has 33 new lines and 25 updated lines. (12-11) Nine lines marked "(new 12-11)" price switches found in the source by an outside report of 12-11, and one line marked "(updated 12-11)" corrects an interval; port-0229 has been the served build since 2026-12-10.
 
 ## Setup (2026-12-09)
 
@@ -158,6 +158,8 @@ Source labels new on 12-09:
 - **Qwen4-35B rehearsal** = the 12-08..09 rehearsal of the Qwen4 day-one kit on Qwen4-35B-A3B (UD-Q4_K_XL) with port-0228's
   base, incl. the placement screen. Not adopted.
 - **looping desk** = the 12-03 desk study of a loop adapter, and the setup owner's own test on 12-06.
+- **Fable xhigh 12-10 / Fable Max 12-11** = the two outside reports of the 12-10 / 12-11 round, by idea id.
+- **code r29** = read in the port-0229 source (12-11); the file:line evidence is kept in the local notes.
 - **engine S** = a fourth local engine (a Strata fork under a non-commercial license: ideas only), reviewed 11-19.
 
 ## Expert placement and caching
@@ -304,7 +306,7 @@ Source labels new on 12-09:
 - **Upstream SPEC_PROB (also with GATE=top); upstream coupled drafting** - dropped - biased by min-p gating on the drawn token's q; slower (r8, r19; tried)
 - **Upstream cost-aware window (STRATA_SPEC_COST), live miss-aware gate** - dropped - within noise (-0.48 %); incoherent stacked on COST_GATE + DRAFT_CUM (Fable High #6; 11-11; r24 A5)
 - **Expected-miss feature in the cost gate (X12); pricing every draft depth** - dropped - feature -0.03 %, re-tuned per-depth stop +0.17 % on held-out requests (Fable Max #8; Fable xhigh #10; r24 X12)
-- **Block verification of the single MTP chain** - dropped - +0.175 % committed tokens per window (95 %: +0.11 to +0.22 %), from a capture of the drafter's exact q and the target's top-64 rows; the prediction matched observed acceptance within 0.5 points at every depth (Astra #3; Fable xhigh #3; Fable High #4; Pro plan #4; 11-11; r24 BV)
+- (updated 12-11) **Block verification of the single MTP chain** - dropped - +0.175 % committed tokens per window (95 %: +0.11 to +0.22 %), from a capture of the drafter's exact q and the target's top-64 rows; the prediction matched observed acceptance within 0.5 points at every depth. Since 11-18: the capture's three starts were byte-identical copies, so the interval counted each request three times; on one start +0.175 % reproduces exactly with 95 %: +0.035 to +0.249 %; still dropped (Astra #3; Fable xhigh #3; Fable High #4; Pro plan #4; 11-11; r24 BV; code r29)
 - **Token recycling: the target's past distributions at the same recent ids as the first draft** - dropped - an oracle replay gains +0.062 commits a window, under the 0.12 hurdle; MTP's first draft already overlaps the target 80 % (Astra 6.2 #03; r24 BV capture)
 - **Multi-draft / tree verification (GBV with K>1, traversal, OT multi-draft)** - dropped - tree drafting measured -10 %; wider expert unions per window (r12; 11-11; audits)
 - **Relaxed verifiers that accept near-misses** - dropped - not distribution-preserving (Astra)
@@ -339,6 +341,7 @@ Source labels new on 12-09:
 - **Next chunk's expert fetch ahead (STRATA_PF_AHEAD)** - dropped - exact, +0.2 / +0.6 %, within noise (tried; 11-11)
 - **Larger first chunk + 22,528-token cap stack** - backlog - prompt +15.9 / +8.9 % but decode -3 to -4 %; retry without the checkpoint pool (tried; backlog H)
 - **Checkpoint pool (STRATA_CKPT_POOL)** - dropped - no gain; it excludes the chat cache (tried)
+- (new 12-11) **Background copy of a checkpoint's GDN state (STRATA_CKPT_ASYNC=1)** - dropped - it would act on our prompt checkpoints and is exact (byte copies), but it moves only the ~118 MB device-to-host copy (the vector's page faults stay): ~5-20 ms per checkpoint, ~0.2-0.8 % of a cold 64K read (guess), under the +3 % bar, for a permanent ~118 MB VRAM stage; the checkpoint pool priced the larger part at noise (Fable Max 12-11; code r29)
 - **Larger prompt chunks (4K -> 8K -> 16K)** - adopted - 16K: TTFT -2.9 / -3.7 %; 12K and 32K rejected (r1, r2, r10, r11; tried)
 - **Equal-size prompt chunks (#693)** - adopted - up to -12.4 % TTFT, never slower; dropped once in r11 for a lost checkpoint (r11; tried)
 - (updated 12-09) **CPU share for short prompt chunks (0.4 below 1,792 tokens)** - adopted - first token -15 / -21 %; it costs above ~2K tokens. Since 11-18, on stock (a share up to 3,072 tokens): capping it at 1,792 read 8K prompts 1.6-1.7 % faster, turning it off 2.2-2.4 % faster (rounding-level; prompt-read-only settings cannot be checked by the NLL scorer, so they stayed out of stock tuned) (r16, r19; tried; stock tuned S24c, S17b, S17c)
@@ -349,6 +352,7 @@ Source labels new on 12-09:
 - **Prompt MMQ tile sizes** - dropped - the best fixed tile saves 0.3 % of a 32K prompt (r9)
 - (updated 12-09) **Int8 tensor-core prompt attention (PROMPT_ATTN_IMMA)** - dropped - TTFT -2.7 % but changed top-1 picks below the floor; retest against a higher-precision reference backlogged. Since 11-18: worth about +1.6 % at 8K (upstream's figure on another sm_120 card) and +2.8 % from 32K (our own TTFT measurement); alone it fails only the top-1 count (16 of 120 changed against a bound of 12.1) while its KL is the lowest of any variant; one of the three stock prompt defaults behind stock's faster prompt read (tried; backlog D3; speed lead 1; prompt-read lead)
 - **Layer-major / layered prefill** - dropped - another summation order; upstream's switch targets layer splits; pinned off (11-11; Fable xhigh audit)
+- (new 12-11) **Super-chunk size of the layer-major prompt walk (STRATA_PREFILL_LM_TOKENS)** - dropped - a knob of the layer-major walk (pinned off, and it refuses our fused prompt layout); default 32,768 at our 16,384 chunk; a super-chunk takes no checkpoint before its end, so the periodic 16K checkpoints thin out (one in two at 32,768); rounding-level as the walk (Fable Max 12-11; code r29)
 - **GDN chunked prefill (FlashQLA-style)** - dropped - BF16 ~1,600x less accurate; the recurrence is 7.6 % of prompt GPU time (r8; tried)
 - (updated 12-09) **Upstream GDN prompt paths (GDN_TC, GDN_CONVL2)** - dropped - failed the 40-prompt KL band; pinned off. Since 11-18, split by switch: GDN_TC (a chunked tensor-core scan: another algorithm) is worth about +2-3 % (desk estimate: the remainder of the measured stock gap) and fails clearly (KL mean 0.86 on the port, 0.67 on stock, against a bound of 0.401; not from one prompt); GDN_CONVL2=2 (one-pass conv + q/k norm, a last-bit change) is worth ~+0.6 % (estimated from bytes moved) and fails only the KL mean, all of it from one prompt (0.486 against 0.401); v0.2.29's register kernel CONVL2=1, called bit-for-bit upstream, is not bit-exact in our nvcc 13.3 build (its compiled code fuses a square into an FMA where our path rounds it); the long-text NLL scorer reads through the decode windows and cannot see these prompt-only paths (tried; backlog G2; speed lead 1; prompt-read lead)
 - **PF_HC_REGION with PREFILL_V2** - dropped - not exact (tried)
@@ -388,12 +392,19 @@ Source labels new on 12-09:
 - **Other KV formats (q4_0 and others)** - backlog - q4_0 gave nothing at <= 32K early on; no A/B on current builds (r1; tried)
 - **Custom chat cache patch (park conversations in RAM, 16 slots / 12 GiB)** - adopted - back to a parked chat in 0.36-0.75 s (r3, r8, r9; tried)
 - **Upstream conversation cache** - dropped - prompt -6.8 %; synchronous parks; ~3.5 GB more RAM (r8; tried)
+- (new 12-11) **Asynchronous park of upstream's conversation cache (STRATA_PARK_ASYNC=1: device K/V staged in VRAM, copied to the host on a background thread)** - dropped - acts only in upstream's conversation cache, which runs off here (--conversation-cache-mib 0); our --chat-cache parks host-to-host and never calls it, so an async park for us would be a new patch (park 100-139 ms at 54K); exact (byte copies) (Fable Max 12-11; code r29)
+- (new 12-11) **Parked K/V kept in VRAM for device-to-device returns (STRATA_PARK_VRAM_MIB=N, with PARK_ASYNC)** - dropped - the same upstream conversation-cache path, off here; on the 5080 that VRAM would come out of the expert slots; exact (byte copies) (Fable Max 12-11; code r29)
 - **Cached-turn re-encoding fix (#567)** - adopted - TTFT -31 / -61 % on cached 31K / 98K turns (r11, r18)
 - **Prefix cache with RAM + file tiers that survives restarts (engine I)** - backlog - not reviewed (backlog F1)
 - **Reuse chat-cache save buffers** - dropped - theory not supported by the page-fault data (tried)
 - **Lazy CUDA module loading** - adopted - ~250 MiB more free VRAM after load (r4)
 - **Experts beyond RAM: file tier with direct reads (used for DeepSeek; Qwen4 fallback)** - planned - Qwen4 day-one arm only if the quant doesn't fit RAM; direct reads +15-48 % over the page cache; stand-ins ran 14-51 tok/s (r15, r19; r24 X4; Fable Max #5)
 - **New io_uring SSD expert reader / buffer manager; chat-cache spill to NVMe** - backlog - only if the existing O_DIRECT tier proves the bottleneck (Fable Max #5; Fable moonshot #10; r24 X4)
+- (new 12-11) **Upstream's RAM-copy adaptation in the resident RAM mode (STRATA_RAM_ADAPT=n: between windows, up to n experts the windows keep routing to take the RAM-copy places of unused ones, <= 4 pairs a layer)** - backlog - acts only in the resident RAM mode (needs the file tier's RAM copy), so not in today's arena mode; placement only, rounding-level at worst (a promoted expert becomes pinned, so the PCIe share may take it); price only on a Qwen4 that runs in resident mode (Fable Max 12-11; code r29)
+- (new 12-11) **Staged RAM-copy promotions seeded by the prompt's routing (STRATA_RAM_ADAPT2=1, with RAM_ADAPT=n)** - backlog - resident RAM mode only, as RAM_ADAPT; its prompt seed comes from the prompt path's routing hook, which our fused prompt kernels never call for chunks of 1,792+ tokens, so with our prompt path it reduces to staged RAM_ADAPT; Qwen4 resident arm only (Fable Max 12-11; code r29)
+- (new 12-11) **File-tier read-ahead (STRATA_IO_PREFETCH: whole-blob preads and the next layers' predicted experts on 8 I/O threads, behind a page-cache gate; on by default on the Linux mapped tier)** - dropped - mapped (page-cache) tier only, a no-op with the direct reads we chose for overflow; r15 priced it on the mapped tier: +4.2 % in a 4.5 % spread, +12.5 % in a 38.7 % spread, -8.7 %; exact (reads only) (Fable Max 12-11; code r29; r15 s4; r24 X4)
+- (new 12-11) **Scheduled read-ahead (STRATA_IO_PF_SCHED=1: a deadline per read, confidence admission, a per-window byte budget)** - dropped - works only inside STRATA_IO_PREFETCH, so mapped tier only and inactive with direct reads; exact (reads only) (Fable Max 12-11; code r29)
+- (new 12-11) **Prompt reads unbuffered while decode keeps the page cache (STRATA_PROMPT_DIRECT=1)** - dropped - acts only when the file tier is buffered; on the direct tier prompt reads are already unbuffered (direct reads +15-48 % over the page cache); same bytes; revisit only if a Qwen4 arm reads decode through the page cache (Fable Max 12-11; code r29)
 - **Lower swappiness for long-prompt swap-outs (DeepSeek)** - backlog - needs root (backlog D8)
 - **Vision tower kept in RAM between pictures (DeepSeek, upstream v0.2.10)** - backlog - ~320 MiB more VRAM for experts; next DeepSeek round (backlog F2)
 - **Share VRAM between scratch buffers with disjoint lifetimes** - backlog - a lifetime simulation over the worst legal schedule first; kill below 0.687 ms a window (Astra 6.2 #04)

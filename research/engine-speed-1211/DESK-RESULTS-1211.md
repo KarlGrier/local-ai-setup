@@ -15,7 +15,7 @@ aggregates are given. Code references are to the fork's branch `r29-port0229-fix
 |---|---|---|---|
 | Max A1, coin-aware draft length | under +1.5 % adjusted | +0.93 % (95 %: +0.51 to +1.55) at the r24 per-row cost fit, +1.24 % (+0.62 to +2.20) at X10's measured window costs; re-tuning today's rule without the coin: +0.01 %; an oracle that stops at the first rejection: +13 % | killed |
 | Max A3, a helper set from the request's own routing | under 3 points of CPU + PCIe share | hindsight oracle (top 3,300 per request): 2.0 points (16.53 % -> 14.54 %); capped at 25/22/20 % helper share: 1.96/1.90/1.71; the previous request's set as a causal stand-in: -2.52 | killed |
-| Max C1 as written, admissions in resident-RAM mode through a churn-set overlap | a small, stable churn set | no stable core: a median request evicts 3,928 of the 4,467 experts resident at its start (88 %; p90 98 %); all starting residents are gone by request 10; 21,137 distinct victims (40.3 GiB) over the trace | killed as written (narrow variant in section 2) |
+| Max C1 as written, admissions in resident-RAM mode through a churn-set overlap | a small, stable churn set | no stable core: a median request evicts 3,928 of the 4,467 experts resident at its start (88 %; p90 98 %); all starting residents are gone by request 10; 21,137 distinct victims (40.3 GiB) over the trace | killed as written; the narrow variant also fails with the helper attached (section 2) |
 | xhigh A1, loop-aware retraining of the MTP draft layer | acceptance falling 8+ points by depth 3 | acceptance given "reached depth k" rises: 78.5 -> 82.2 -> 88.6 -> 91.2 % (coding); deeper drafts lose only 3-4.5 points against depth-1 drafts of the same confidence | dropped |
 | xhigh B2, block-aligned int8 tensor-core prompt GEMMs | the prompt-expert kernels already use mma | they do: both the older fused kernel and the v2 kernels use int8 `mma.sync` m16n8k32 (m16n8k16 for formats scaled per 16) (`engine/src/prefill/moe_fused_iq.cu`) | dead |
 
@@ -59,11 +59,29 @@ systemd drop-in may be refused by the service's own launcher, `AllowedCPUs=` is 
 delegated (root), and `CPUWeight=` would hurt the engine (it enables the cpu controller and splits the engine's weight over
 its 16 busy CPUs).
 
-**Max C1, narrow variant for a model that leaves arena mode.** Resident-RAM mode already keeps RAM copies of the cache slots
-lent to the prompt path (3,295 of 4,464 on the served chunk), so only ~1,169 slots (~2.3 GiB) have no RAM copy. "Pin that
-core and admit with any other victim" would need no extra RAM; on the trace ~6 % of admissions would need another victim.
-Unmeasured; open question whether resident mode's exchange swaps overwrite the lent copies. A GPU gap of resident vs arena
-mode (4 v 4) is planned to size the stake.
+**Max C1, narrow variant: withdrawn (corrected 12-11); a loan-tail snapshot (Astra 6.3) takes its place, Flash day only.**
+The first version of this file said resident-RAM mode already keeps RAM copies of the cache slots lent to the prompt path
+(3,295 of 4,464 on the served chunk), so only ~1,169 slots (~2.3 GiB) would lack one. That holds only without the helper.
+With the 4060 Ti's 3,300 experts attached (`--expert-cache-device1`, no layer split) the helper's ids reach the RAM-copy
+planner as "additional GPU" experts (`engine/src/program/generate.cpp:12797-12804`, passed at 12934), and both of the
+planner's lend paths require that list to be empty (`engine/src/core/expert_source.cpp:4215`, `4242`); the per-part lend
+regions that back lent slots in spite of it are built only for a layer split (`generate.cpp:12821`,
+`expert_source.cpp:4302-4337`; all upstream code, the same in r28). The planner's own code, compiled from the pinned source with synthetic ids at 4,464 /
+3,295 / 3,300 slots, backs 3,295 lent slots with the main card alone, **0 with the helper**, and 3,295 again when the main
+card's tail is handed over as an explicit region, with and without a RAM budget; with the two "empty list" guards cut, the
+helper case gives 3,295 (negative control). So in our configuration all 4,464 main-cache experts (8.5 GiB) start without a
+RAM copy, "pin the copy-less core" pins the whole cache, and the variant would need ~6.3 GiB of extra RAM (the explicit
+region), the RAM that a model leaving arena mode lacks. The earlier open question also has a code answer: the resident
+tier's adaptive exchanges hand the RAM place of the expert they move onto the GPU to the expert they evict, and refuse a
+victim that already has a copy (`expert_source.cpp:375-381`, `4935-4946`, `4992-4996`), so experts the adaptive tier places
+lose their copy too. Status: dropped for this configuration (it stands only for one card without the helper or for a
+layer split). What replaces it is Astra 6.3's C1: before the prompt path borrows the tail slots, copy their current experts
+from the GPU into a temporary host buffer, serve the prompt chunks and the final refill from it, then free it. Zero in
+today's arena mode (the arena holds every expert); it matters only if a model runs in resident mode with the helper. Kill
+test: bucket every prompt and refill blob by main-lent, helper-only or real overflow and by its actual source, and time the
+final refill; stop if cached reads or overlap leave under ~383 ms exposed at a cold 64K prompt (the +3 % mark). Upside
+(Astra's guess): 0.3-2 s less cold time to first token when exposed. This is a startup-plan result: a live check reads the
+slot owners before and after swaps.
 
 **Upstream's CKPT_ASYNC** acts on our path and is exact (byte copies), but moves only the ~118 MB device-to-host copy of
 each checkpoint: a guess of ~0.2-0.8 % of a cold 64K read, under the +3 % bar (see section 3).
@@ -101,8 +119,7 @@ None is set in the served config. Details and IDEAS-COVERED lines: `../engine-sp
 
 ## 5. What the reports got wrong about this setup
 
-- Max: the coin argument misses position-keyed draws reused across windows (section 1); C1 assumes a stable core and misses
-  that resident mode already copies the lent slots; "12 workers level with 16" was 12 vs 15; "harnesses on the Windows PC keep
+- Max: the coin argument misses position-keyed draws reused across windows (section 1); C1 assumes a stable core; "12 workers level with 16" was 12 vs 15; "harnesses on the Windows PC keep
   tools off this box" holds only for one harness (the coding agent's mobile client runs its tools on this PC); the cgroup
   recipe (section 2); the 5080-alone layer-major test (section 4); "or MMQ" in B2 (every layer runs the fused kernels at
   chunks of 1,792+ tokens). Max's code citations are otherwise right (line numbers moved between r28 and r29).
@@ -115,14 +132,14 @@ None is set in the served config. Details and IDEAS-COVERED lines: `../engine-sp
   and RAM appear only in the reports. True: two ConnectX-4 25GbE cards are owned (not yet linking the PCs); the 4060 Ti sits
   on a chipset x4 link; the chat cache is 12 GiB / 16 slots.
 - Our own record: the r24 block-verification sizing counted each request three times (the capture's three starts were
-  copies); on one start +0.175 % reproduces exactly with 95 %: +0.035 to +0.249 % (not +0.11 to +0.22 %). Still dropped.
+  copies); on one start +0.175 % reproduces exactly with 95 %: +0.035 to +0.249 % (not +0.11 to +0.22 %). Still dropped. The first version of this file (12-11) also said resident-RAM mode keeps RAM copies of the 3,295 lent slots; with the helper attached it keeps none (an outside report's planner probe, re-run here, and the code; section 2).
 
 ## 6. Next (GPU, one reviewed gap at a time; not done yet)
 
 1. The full `STRATA_PREFILL_TIMING` table at 8K / 64K / 128K on the served build, plus a short probe confirming which
    layer-major guard fires.
 2. Resident-RAM vs arena mode, 4 v 4, on short decode and the tool / coding replays (sizes the stake for a model that
-   overflows RAM), with an arm that turns admissions off as a positive control.
+   overflows RAM), with an arm that turns admissions off as a positive control. With the helper attached, the resident arm also reads the lent slots' experts (~3,295) and the helper's 3,300 from the model files during prompts (expert_source.cpp:4839-4841; the helper as a prompt source is opt-in, generate.cpp:13208-13223), and its startup log says so: no "N of the prompt path's M lendable slots keep their experts in RAM" line, "3300 verified additional-GPU experts remain on the mmap fallback", and the #669 warning that only 0 of the lent slots' experts fit in RAM (generate.cpp:12987-12999), although RAM is not the cause.
 3. Layer-major A/B only if the probe shows a path that engages.
 4. Max's free-cold-path replay (the CPU pool's rows served from a recorded memo; needs a diagnostic build) - the ceiling for
    the second-PC and memory-bandwidth ideas. The desk bound from an earlier stamped trace: between +4.1 % (the 5080 waits

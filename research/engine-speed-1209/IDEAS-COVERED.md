@@ -9,7 +9,7 @@ setup, check it is not here; if it is, say what is new about your version.
 line of the 11-17 list whose status, numbers or sources changed since 11-18: its old text comes first, and the new facts follow
 "Since 11-18" (the updated concurrency line also adds its older history, before 11-18, after "The history:"). Every other
 line is copied from the 11-17 list unchanged; in those lines "this round" means r24 (11-13..18).
-This version has 33 new lines and 25 updated lines. (12-11) Nine lines marked "(new 12-11)" price switches found in the source by an outside report of 12-11, and one line marked "(updated 12-11)" corrects an interval; port-0229 has been the served build since 2026-12-10.
+This version has 33 new lines and 25 updated lines. (12-11) Nine lines marked "(new 12-11)" price switches found in the source by an outside report of 12-11, one line marked "(updated 12-11)" corrects an interval, and one more "(new 12-11)" line records a corrected resident-mode finding; port-0229 has been the served build since 2026-12-10.
 
 ## Setup (2026-12-09)
 
@@ -202,6 +202,7 @@ Source labels new on 12-09:
 - **Pin experts by need (STRATA_PIN_BY_NEED)** - dropped - single-GPU only; refused with a helper cache (11-11; Fable High audit)
 - **Partial-expert residency / expert splitting** - dropped - same value per VRAM byte as whole experts (Fable moonshot; r12)
 - **Exclusive GPU residency: drop host copies of permanently GPU-held experts** - backlog - Phase D: the helper's 3,300 experts are fixed for a session; 6.2 GiB freeable with a compacted arena (1.0 GiB in place, one CUDA-registered range); decode ~0 %; parked until Qwen4 Flash's size is known, revisit if its experts miss the ~58 GiB arena limit by less than ~6 GiB (Astra #10; Pro plan #8; r24 D2)
+- (new 12-11) **Lent prompt-path slots backed in RAM in the resident RAM mode: Max C1's narrow form (admit only over victims with a RAM copy, pin the copy-less core) and Astra 6.3's snapshot of the live loan tail (copy the lent slots' current experts to a temporary host buffer before the prompt borrows them, serve the chunks and the refill from it)** - backlog (Flash day, resident mode with the helper only); the narrow form dropped - correction of 12-11: with the helper attached the resident RAM copy backs 0 of the main card's ~3,295 lent slots (and none of the helper's 3,300), not 3,295: the planner's single lend region needs an empty helper list and the per-part regions exist only for a layer split (planner re-run on the pinned r29 code: main card alone 3,295, with the helper 0, with an explicit main-tail region 3,295, budget or not; guards cut 3,295), so all 4,464 main slots start copy-less and the narrow form costs ~6.3 GiB of RAM; zero in today's arena mode; kill: bucket prompt and refill blobs by main-lent / helper-only / overflow and by source, time the final refill, stop under ~383 ms exposed at a cold 64K (the +3 % mark); guess 0.3-2 s less cold first-token time when exposed (Fable Max 12-11; Astra 6.3 12-11; code r29)
 - **Smaller VRAM reserve for more slots (512 MiB)** - dropped - +108 slots but decode -5.0 %, free VRAM under the floor (r21; tried)
 - **Upstream ForesightSwap (per-layer swap slots, STRATA_FS_SLOTS)** - dropped - dropped upstream: the smaller cache cost more than it returned on every box measured (upstream)
 
